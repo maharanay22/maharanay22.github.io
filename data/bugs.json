@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-11-28T19:24:35Z",
+ "generated_at": "2026-11-28T19:36:38Z",
  "stages": [
   "reported",
   "fix sent",
@@ -50,7 +50,7 @@
     "Data Loss"
    ],
    "stars": 3380,
-   "forks": 719,
+   "forks": 720,
    "package": "deltalake",
    "impact": "Prevents silent data loss and wrong results: VACUUM keeps files still in use, deletion vectors and change data feed return the right rows, timestamps and decimal statistics are read and written correctly, and MERGE and ADD CONSTRAINT no longer duplicate rows or commit over violating data.",
    "downloads_month": 10825991,
@@ -2413,7 +2413,7 @@
      "lines": [
       [
        "h",
-       "@@ -150,11 +150,72 @@"
+       "@@ -150,11 +150,87 @@"
       ],
       [
        "c",
@@ -2533,7 +2533,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 63,
+     "additions": 78,
      "deletions": 2
     },
     {
@@ -2541,7 +2541,7 @@
      "lines": [
       [
        "h",
-       "@@ -53,18 +53,24 @@"
+       "@@ -53,18 +53,28 @@"
       ],
       [
        "c",
@@ -2617,6 +2617,22 @@
       ],
       [
        "a",
+       "{{- /* PgJDBC reads dbname, host and port in any case as PGDBNAME, PGHOST and PGPORT, which override the URL's target. */}}"
+      ],
+      [
+       "a",
+       "{{- if or (has (upper $key) (list \"DBNAME\" \"HOST\" \"PORT\")) (has $key (list \"PGDBNAME\" \"PGHOST\" \"PGPORT\")) }}"
+      ],
+      [
+       "a",
+       "{{- fail (printf \"server.db.postgresqlConfig.extraParams.%s would override the database the chart connects to: remove it from extraParams and set server.db.postgresqlConfig.host, port or dbName instead\" $key) }}"
+      ],
+      [
+       "a",
+       "{{- end }}"
+      ],
+      [
+       "a",
        "{{- $_ := set $params $key $value }}"
       ],
       [
@@ -2642,26 +2658,10 @@
       [
        "d",
        "{{- $urlParamsList = append $urlParamsList (printf \"%s=%s\" $key $value) }}"
-      ],
-      [
-       "a",
-       "{{- $urlParamsList = append $urlParamsList (printf \"%s=%s\" $key (urlquery $value)) }}"
-      ],
-      [
-       "c",
-       "{{- end }}"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "{{- $urlParams := \"\" }}"
       ]
      ],
-     "truncated": false,
-     "additions": 11,
+     "truncated": true,
+     "additions": 15,
      "deletions": 5
     }
    ],
@@ -2675,7 +2675,7 @@
       "maintainer": true,
       "path": "helm/templates/server/_config.tpl",
       "text": "**Nit (not a blocker):** An extra parameter can redirect schema upgrades to another database PgJDBC reads the database from the URL path and then applies the `dbname` query parameter to the same property. The schema migrator uses that URL too, so **the effective migration target can differ from the chart's database se…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review changes requested",
@@ -2728,19 +2728,19 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "approved",
     "approved_by": [
      "timothyw553"
     ],
-    "last_push": "2026-11-25T20:12:53Z",
-    "updated_at": "2026-11-28T07:51:42Z",
+    "last_push": "2026-11-28T19:28:18Z",
+    "updated_at": "2026-11-28T19:34:35Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "shba24 left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by timothyw553. Waiting to be merged"
    },
    "id": 171
   },
