@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-11-29T04:27:29Z",
+ "generated_at": "2026-11-29T08:20:51Z",
  "stages": [
   "reported",
   "fix sent",
@@ -78,7 +78,7 @@
     "AI data"
    ],
    "stars": 7400,
-   "forks": 971,
+   "forks": 972,
    "package": "pylance",
    "impact": null,
    "downloads_month": 3782700,
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29008,
+   "stars": 29012,
    "forks": 6676,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -134,7 +134,7 @@
     "String regex"
    ],
    "stars": 50662,
-   "forks": 20732,
+   "forks": 20733,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 716524082,
@@ -200,7 +200,7 @@
     "Lakehouse"
    ],
    "stars": 9086,
-   "forks": 2229,
+   "forks": 2230,
    "package": "delta-spark",
    "impact": "In review: replaceWhere and generated columns with BETWEEN, case-insensitive CLUSTER BY, and Python clone returning a DeltaTable.",
    "downloads_month": 24349014,
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64089,
-   "forks": 13652,
+   "stars": 64100,
+   "forks": 13657,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 105713666,
@@ -2735,7 +2735,7 @@
      "timothyw553"
     ],
     "last_push": "2026-11-28T19:28:18Z",
-    "updated_at": "2026-11-28T20:41:02Z",
+    "updated_at": "2026-11-29T06:02:31Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -6684,7 +6684,7 @@
      "lines": [
       [
        "h",
-       "@@ -236,6 +236,8 @@"
+       "@@ -238,6 +238,8 @@"
       ],
       [
        "c",
@@ -6724,211 +6724,199 @@
      "deletions": 0
     },
     {
-     "path": "rust/lance/src/dataset/write/merge_insert.rs",
+     "path": "rust/lance-datafusion/src/logical_expr.rs",
      "lines": [
       [
        "h",
-       "@@ -370,9 +370,15 @@"
+       "@@ -166,21 +166,17 @@"
       ],
       [
        "c",
-       "    DoNothing,"
+       "            }"
       ],
       [
        "c",
-       "    /// The row is updated (similar to UpdateAll) only for rows where the expression evaluates to"
+       "        }"
       ],
       [
        "c",
-       "    /// true"
-      ],
-      [
-       "a",
-       "    ///"
-      ],
-      [
-       "a",
-       "    /// Columns are qualified with `source.` or `target.`. An unqualified column refers to the"
-      ],
-      [
-       "a",
-       "    /// target when the source does not carry it, and is rejected as ambiguous when it does."
-      ],
-      [
-       "c",
-       "    UpdateIf(String),"
-      ],
-      [
-       "c",
-       "    /// The row is updated (similar to UpdateAll) only for rows where the expression evaluates to"
-      ],
-      [
-       "c",
-       "    /// true"
-      ],
-      [
-       "a",
-       "    ///"
-      ],
-      [
-       "a",
-       "    /// Columns are qualified with the `source` or `target` relation. An unqualified column refers"
-      ],
-      [
-       "a",
-       "    /// to the target when the source does not carry it, and is rejected as ambiguous when it does."
-      ],
-      [
-       "c",
-       "    UpdateIfExpr(Expr),"
-      ],
-      [
-       "c",
-       "    /// Fail the operation if a match is found"
-      ],
-      [
-       "c",
-       "    ///"
-      ]
-     ],
-     "truncated": false,
-     "additions": 6,
-     "deletions": 0
-    },
-    {
-     "path": "rust/lance/src/dataset/write/merge_insert/assign_action.rs",
-     "lines": [
-      [
-       "h",
-       "@@ -5,8 +5,9 @@"
-      ],
-      [
-       "c",
-       "use crate::{Result, dataset::WhenMatched};"
-      ],
-      [
-       "c",
-       "use datafusion::common::{"
-      ],
-      [
-       "c",
-       "    Column, TableReference,"
+       "        Expr::InList(in_list) => {"
       ],
       [
        "d",
-       "    tree_node::{Transformed, TransformedResult, TreeNode},"
+       "            if matches!(in_list.expr.as_ref(), Expr::Column(_)) {"
+      ],
+      [
+       "d",
+       "                if let Some(resolved_type) = resolve_column_type(in_list.expr.as_ref(), schema) {"
+      ],
+      [
+       "d",
+       "                    let resolved_values = in_list"
+      ],
+      [
+       "d",
+       "                        .list"
+      ],
+      [
+       "d",
+       "                        .iter()"
+      ],
+      [
+       "d",
+       "                        .map(|val| coerce_expr(val, &resolved_type))"
+      ],
+      [
+       "d",
+       "                        .collect::<Result<Vec<_>>>()?;"
+      ],
+      [
+       "d",
+       "                    Ok(Expr::in_list("
+      ],
+      [
+       "d",
+       "                        in_list.expr.as_ref().clone(),"
+      ],
+      [
+       "d",
+       "                        resolved_values,"
+      ],
+      [
+       "d",
+       "                        in_list.negated,"
+      ],
+      [
+       "d",
+       "                    ))"
+      ],
+      [
+       "d",
+       "                } else {"
+      ],
+      [
+       "d",
+       "                    Ok(expr.clone())"
+      ],
+      [
+       "d",
+       "                }"
       ],
       [
        "a",
-       "    tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRecursion},"
-      ],
-      [
-       "c",
-       "};"
+       "            if let Some(resolved_type) = resolve_column_type(in_list.expr.as_ref(), schema) {"
       ],
       [
        "a",
-       "use datafusion::functions::core::expr_fn::get_field;"
+       "                let resolved_values = in_list"
       ],
       [
-       "c",
-       "use datafusion::scalar::ScalarValue;"
+       "a",
+       "                    .list"
       ],
       [
-       "c",
-       "use datafusion_expr::{Case, Expr, col};"
+       "a",
+       "                    .iter()"
       ],
       [
-       "c",
-       "use lance_core::datatypes::Schema;"
+       "a",
+       "                    .map(|val| coerce_expr(val, &resolved_type))"
       ],
+      [
+       "a",
+       "                    .collect::<Result<Vec<_>>>()?;"
+      ],
+      [
+       "a",
+       "                Ok(Expr::in_list("
+      ],
+      [
+       "a",
+       "                    in_list.expr.as_ref().clone(),"
+      ],
+      [
+       "a",
+       "                    resolved_values,"
+      ],
+      [
+       "a",
+       "                    in_list.negated,"
+      ],
+      [
+       "a",
+       "                ))"
+      ]
+     ],
+     "truncated": true,
+     "additions": 46,
+     "deletions": 15
+    },
+    {
+     "path": "rust/lance-datafusion/src/planner.rs",
+     "lines": [
       [
        "h",
-       "@@ -118,6 +119,95 @@"
+       "@@ -4,7 +4,8 @@"
       ],
       [
        "c",
-       "    })"
-      ],
-      [
-       "c",
-       "}"
+       "//! Exec plan planner"
       ],
       [
        "c",
        ""
       ],
       [
-       "a",
-       "/// Rewrites the column references of a condition planned over a `source` and a"
+       "c",
+       "use std::borrow::Cow;"
+      ],
+      [
+       "d",
+       "use std::collections::VecDeque;"
       ],
       [
        "a",
-       "/// `target` struct column (the merger's form) to fields of those structs,"
+       "use std::collections::{BTreeSet, VecDeque};"
       ],
       [
        "a",
-       "/// following the rule of [`condition_reads_target`]: an unqualified dataset"
+       "use std::ops::ControlFlow;"
       ],
       [
-       "a",
-       "/// column is the target's when the source lacks it, and ambiguous when both"
+       "c",
+       "use std::sync::Arc;"
       ],
       [
-       "a",
-       "/// carry it. An unqualified name is matched to a dataset column as the"
+       "c",
+       ""
       ],
       [
-       "a",
-       "/// planner matches column names: exactly, or else ignoring ASCII case."
+       "c",
+       "use crate::exec::{LanceExecutionOptions, get_session_context};"
       ],
-      [
-       "a",
-       "///"
-      ],
-      [
-       "a",
-       "/// A relation names the struct only when its first part is `source` or"
-      ],
-      [
-       "a",
-       "/// `target`, so `target.s.x` (relation `target.s`) reads `target.s.x` while"
-      ],
-      [
-       "a",
-       "/// `foo.target.a` is left for planning to reject. `source` and `target`"
-      ],
-      [
-       "a",
-       "/// themselves, and names that are not dataset columns, are left unchanged."
-      ],
-      [
-       "a",
-       "pub fn bind_struct_columns("
-      ],
-      [
-       "a",
-       "    condition: Expr,"
-      ],
-      [
-       "a",
-       "    dataset_schema: &Schema,"
-      ],
-      [
-       "a",
-       "    source: &arrow_schema::Schema,"
-      ]
-     ],
-     "truncated": true,
-     "additions": 91,
-     "deletions": 1
-    },
-    {
-     "path": "rust/lance/src/dataset/write/merge_insert/job.rs",
-     "lines": [
       [
        "h",
-       "@@ -6,7 +6,7 @@"
+       "@@ -45,11 +46,11 @@"
+      ],
+      [
+       "c",
+       "    AccessExpr, Array as SQLArray, BinaryOperator, CeilFloorKind, DataType as SQLDataType,"
+      ],
+      [
+       "c",
+       "    DateTimeField, ExactNumberInfo, Expr as SQLExpr, Function, FunctionArg, FunctionArgExpr,"
+      ],
+      [
+       "c",
+       "    FunctionArguments, Ident, ObjectNamePart, Subscript, TimezoneInfo, TypedString, UnaryOperator,"
+      ],
+      [
+       "d",
+       "    Value, ValueWithSpan,"
+      ],
+      [
+       "a",
+       "    Value, ValueWithSpan, visit_expressions,"
       ],
       [
        "c",
@@ -6936,24 +6924,38 @@
       ],
       [
        "c",
-       "use super::inserted_rows::{KeyExistenceFilter, KeyExistenceFilterBuilder};"
-      ],
-      [
-       "c",
-       ""
+       "use datafusion::{"
       ],
       [
        "d",
-       "use super::merger::Merger;"
+       "    common::Column,"
+      ],
+      [
+       "d",
+       "    logical_expr::{Between, BinaryExpr, Like, Operator},"
+      ],
+      [
+       "a",
+       "    common::{Column, TableReference},"
       ]
      ],
      "truncated": true,
-     "additions": 28,
-     "deletions": 7
+     "additions": 73,
+     "deletions": 6
     }
    ],
    "track": {
     "feedback": [
+     {
+      "kind": "review changes requested",
+      "who": "Xuanwo",
+      "at": "2026-11-29T08:17:24Z",
+      "url": "https://github.com/lance-format/lance/pull/11332#pullrequestreview-6102050807",
+      "maintainer": true,
+      "path": null,
+      "text": "AI-assisted review of `5ef7c1e6`. Indexed and scan merges now agree on Float32 `IN` and `NOT IN` predicates and on functions with target-only arguments. For a nested `Int8` field, `s.q IN (100 + 100, 44)` now matches both `-56` and `44`. The previous reviewed wheel matched only `44`. After reopening the dataset, the e…",
+      "answered": true
+     },
      {
       "kind": "review changes requested",
       "who": "Xuanwo",
@@ -6962,20 +6964,20 @@
       "maintainer": true,
       "path": null,
       "text": "**AI-assisted review of `73f96dce`** Please preserve the same `update_if` result with and without an index when the source omits a target column used by the predicate. Two cases remain from source inspection: - **`IN` and `NOT IN`:** binding a target-only `Float32` column produces a struct-field access. The `InList` c…",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 3,
     "checks": "failing",
     "review": "changes requested",
     "approved_by": [],
-    "last_push": "2026-11-28T06:05:10Z",
-    "updated_at": "2026-11-28T10:11:05Z",
-    "conflicts": true,
+    "last_push": "2026-11-29T08:17:52Z",
+    "updated_at": "2026-11-29T08:18:40Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo asked for changes. Update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Requested changes are pushed. Waiting for Xuanwo to look again"
    },
    "id": 152
   },
@@ -7000,6 +7002,82 @@
    },
    "release": null,
    "files": [
+    {
+     "path": "python/python/lance/dataset.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1501,6 +1501,16 @@"
+      ],
+      [
+       "c",
+       "            If True, completely replace all metadata for the specified fields."
+      ],
+      [
+       "c",
+       "            If False, incrementally update only the specified keys for each field."
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "            A replace removes every key it does not restate, so restate the"
+      ],
+      [
+       "a",
+       "            annotations needed to decode or interpret the values a field"
+      ],
+      [
+       "a",
+       "            already holds: the packed markers (``packed``,"
+      ],
+      [
+       "a",
+       "            ``lance-encoding:packed``), the blob marker"
+      ],
+      [
+       "a",
+       "            (``lance-encoding:blob``), and extension-type metadata"
+      ],
+      [
+       "a",
+       "            (``ARROW:extension:name``, ``ARROW:extension:metadata``). A"
+      ],
+      [
+       "a",
+       "            replace that changes how stored data decodes is refused. Other"
+      ],
+      [
+       "a",
+       "            extension-type metadata is not checked, and dropping it makes"
+      ],
+      [
+       "a",
+       "            readers return the values as their storage type."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "        Examples"
+      ],
+      [
+       "c",
+       "        --------"
+      ],
+      [
+       "c",
+       "        >>> import lance"
+      ]
+     ],
+     "truncated": false,
+     "additions": 10,
+     "deletions": 0
+    },
     {
      "path": "rust/lance-table/src/transaction/action/apply.rs",
      "lines": [
@@ -7041,15 +7119,15 @@
       ],
       [
        "h",
-       "@@ -393,6 +393,10 @@"
+       "@@ -240,6 +240,10 @@"
       ],
       [
        "c",
-       "            )?;"
+       "    /// tombstoned."
       ],
       [
        "c",
-       "        }"
+       "    tombstoned_fields: HashMap<(u64, i32), TombstonedField>,"
       ],
       [
        "c",
@@ -7057,67 +7135,75 @@
       ],
       [
        "a",
-       "        // Compared before assembly, which may promote a blob to v2 on its own,"
+       "    /// Whether a [`ConfigUpdate`](super::ConfigUpdate) changed field metadata,"
       ],
       [
        "a",
-       "        // and raised after the blob nesting check, which has the more specific"
+       "    /// the only way an operation can change how a committed field decodes."
       ],
       [
        "a",
-       "        // error."
+       "    updates_field_metadata: bool,"
       ],
       [
        "a",
-       "        let decoding_check = check_field_decoding_unchanged(&current_manifest.schema, &schema);"
+       ""
       ],
       [
        "c",
-       "        let mut manifest = transaction.assemble_manifest("
+       "    /// Committed fragments whose values a data-changing action changed in"
       ],
       [
        "c",
-       "            Some(current_manifest),"
+       "    /// place, which on a stable row id table leaves their row versions stale,"
       ],
       [
        "c",
-       "            schema,"
+       "    /// and the committed fragments a"
       ],
       [
        "h",
-       "@@ -406,6 +410,7 @@"
+       "@@ -319,6 +323,7 @@"
       ],
       [
        "c",
-       "        )?;"
+       "            reserved_row_ids: 0,"
       ],
       [
        "c",
-       "        // After assembly, which may promote a blob to v2."
+       "            touched_index_names: BTreeSet::new(),"
       ],
       [
        "c",
-       "        check_blob_nesting(&manifest, Some(current_manifest))?;"
+       "            tombstoned_fields: HashMap::new(),"
       ],
       [
        "a",
-       "        decoding_check?;"
+       "            updates_field_metadata: false,"
       ],
       [
        "c",
-       "        // Checked on the final schema because several actions shape the key: a"
+       "            value_changed_fragments: BTreeSet::new(),"
       ],
       [
        "c",
-       "        // ConfigUpdate declares it, an AlterField can loosen a key column's"
+       "            restamped_fragments: BTreeSet::new(),"
       ],
       [
        "c",
-       "        // nullability. A table whose key was invalid before this check existed"
+       "            removed_fragments: HashMap::new(),"
+      ],
+      [
+       "h",
+       "@@ -363,6 +368,8 @@"
+      ],
+      [
+       "c",
+       "            config: dataset_config,"
       ]
      ],
-     "truncated": false,
-     "additions": 6,
+     "truncated": true,
+     "additions": 64,
      "deletions": 1
     },
     {
@@ -7125,7 +7211,39 @@
      "lines": [
       [
        "h",
-       "@@ -280,11 +280,11 @@"
+       "@@ -68,6 +68,7 @@"
+      ],
+      [
+       "c",
+       "        if self.field_metadata.is_empty() {"
+      ],
+      [
+       "c",
+       "            return Ok(());"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "a",
+       "        state.note_field_metadata_update();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        // The unenforced primary and clustering keys are reserved schema"
+      ],
+      [
+       "c",
+       "        // properties: each is immutable once set, and its reserved keys cannot"
+      ],
+      [
+       "h",
+       "@@ -280,11 +281,13 @@"
       ],
       [
        "c",
@@ -7142,127 +7260,11 @@
       [
        "d",
        "        added_field, apply, backed_manifest, footprint,"
-      ],
-      [
-       "a",
-       "        added_field, apply, backed_manifest, footprint, unbacked_manifest,"
-      ],
-      [
-       "c",
-       "    };"
-      ],
-      [
-       "c",
-       "    use crate::transaction::action::{Action, AddField, DropField};"
-      ],
-      [
-       "c",
-       "    use crate::transaction::update_map::UpdateMapEntry;"
-      ],
-      [
-       "d",
-       "    use lance_arrow::{ARROW_EXT_NAME_KEY, BLOB_V2_EXT_NAME};"
-      ],
-      [
-       "a",
-       "    use lance_arrow::{ARROW_EXT_NAME_KEY, BLOB_META_KEY, BLOB_V2_EXT_NAME};"
-      ],
-      [
-       "c",
-       "    use lance_core::datatypes::Schema;"
-      ],
-      [
-       "c",
-       "    use std::sync::Arc;"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "h",
-       "@@ -779,4 +779,98 @@"
-      ],
-      [
-       "c",
-       "        assert!(!primary_key(1).conflicts_with(&clustering_key));"
-      ],
-      [
-       "c",
-       "        assert!(!primary_key(1).conflicts_with(&comment));"
-      ],
-      [
-       "c",
-       "    }"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "a",
-       "    fn mark_blob(field: FieldRef) -> Action {"
-      ],
-      [
-       "a",
-       "        Action::ConfigUpdate(ConfigUpdate {"
-      ],
-      [
-       "a",
-       "            field_metadata: vec![FieldMetadataUpdate {"
-      ],
-      [
-       "a",
-       "                field,"
-      ],
-      [
-       "a",
-       "                updates: merge(&[(BLOB_META_KEY, Some(\"true\"))]),"
-      ],
-      [
-       "a",
-       "            }],"
-      ],
-      [
-       "a",
-       "            ..Default::default()"
-      ],
-      [
-       "a",
-       "        })"
-      ],
-      [
-       "a",
-       "    }"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "a",
-       "    /// Data files keep the layout they were written with, so the action path"
       ]
      ],
      "truncated": true,
-     "additions": 96,
-     "deletions": 2
-    },
-    {
-     "path": "rust/lance-table/src/transaction/manifest_build.rs",
-     "lines": [
-      [
-       "h",
-       "@@ -52,7 +52,9 @@"
-      ],
-      [
-       "c",
-       "use crate::transaction::prepare::{FragReuseUpdate, PreparedIndices};"
-      ]
-     ],
-     "truncated": true,
-     "additions": 12,
-     "deletions": 1
+     "additions": 159,
+     "deletions": 3
     }
    ],
    "track": {
@@ -7275,20 +7277,20 @@
       "maintainer": true,
       "path": null,
       "text": "**AI-assisted technical review of `e10ffb8b`** Two blockers remain from source inspection. 1. `packed_markers` and the 2.0 struct writer apply different rules for alias precedence and key presence. A metadata edit that passes the commit check can still change how a later append lays out the struct. Please validate aga…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "failing",
+    "stage": 4,
+    "checks": "passing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-11-28T06:05:56Z",
-    "updated_at": "2026-11-28T09:17:19Z",
+    "last_push": "2026-11-29T05:42:13Z",
+    "updated_at": "2026-11-29T06:00:39Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 151
   },
@@ -8200,17 +8202,19 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
-    "review": "commented",
-    "approved_by": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
     "last_push": "2026-11-29T04:24:39Z",
-    "updated_at": "2026-11-29T04:25:43Z",
+    "updated_at": "2026-11-29T05:58:38Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Approved by Xuanwo. Waiting to be merged"
    },
    "id": 148
   },
@@ -19622,11 +19626,11 @@
     "approved_by": [],
     "last_push": "2026-11-15T20:09:30Z",
     "updated_at": "2026-11-15T20:29:55Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "The branch conflicts with main. Rebase it"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. A maintainer's approval is required before it can merge"
    },
    "id": 98
   },
@@ -20076,7 +20080,7 @@
      "yili-db"
     ],
     "last_push": "2026-11-25T18:10:05Z",
-    "updated_at": "2026-11-28T19:14:35Z",
+    "updated_at": "2026-11-29T05:59:39Z",
     "conflicts": false,
     "last_comment": {
      "who": "shba24",
