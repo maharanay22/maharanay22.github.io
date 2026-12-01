@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-01T00:41:34Z",
+ "generated_at": "2026-12-01T00:59:28Z",
  "stages": [
   "reported",
   "fix sent",
@@ -63,7 +63,7 @@
    "period_commits": 23,
    "period_total": 33,
    "period_since": "2026-07-18",
-   "period_checked": "2026-11-30"
+   "period_checked": "2026-12-01"
   },
   {
    "full": "lance-format/lance",
@@ -87,11 +87,11 @@
    "contributor_commits": 13,
    "contributor_total": 300,
    "contributors_checked": "2026-12-01",
-   "period_rank": 37,
-   "period_commits": 9,
-   "period_total": 70,
+   "period_rank": 30,
+   "period_commits": 13,
+   "period_total": 74,
    "period_since": "2026-07-18",
-   "period_checked": "2026-11-30"
+   "period_checked": "2026-12-01"
   },
   {
    "full": "mlflow/mlflow",
@@ -211,9 +211,9 @@
    "contributors_checked": "2026-12-01",
    "period_rank": null,
    "period_commits": null,
-   "period_total": 56,
+   "period_total": 57,
    "period_since": "2026-07-18",
-   "period_checked": "2026-11-30"
+   "period_checked": "2026-12-01"
   },
   {
    "full": "databricks/databricks-sql-python",
@@ -663,7 +663,7 @@
       ],
       [
        "a",
-       "            If provided and not empty, only the permissions for the specified principal (user or group) are returned."
+       "            If provided, only the permissions for the specified principal, a user's email, are returned. Grants to groups are not supported yet. A principal that names no user, or an empty one, returns NOT_FOUND, and a caller who can only see their own grants gets PERMISSION_DENIED for another principal."
       ],
       [
        "c",
@@ -739,103 +739,11 @@
      "deletions": 1
     },
     {
-     "path": "server/src/main/java/io/unitycatalog/server/persist/UserRepository.java",
-     "lines": [
-      [
-       "h",
-       "@@ -140,6 +140,20 @@"
-      ],
-      [
-       "c",
-       "        /* readOnly= */ true);"
-      ],
-      [
-       "c",
-       "  }"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "a",
-       "  /**"
-      ],
-      [
-       "a",
-       "   * Looks up a user's id by email, matched as {@link #getUserByEmail(String)} matches it."
-      ],
-      [
-       "a",
-       "   *"
-      ],
-      [
-       "a",
-       "   * @param email the email to look up"
-      ],
-      [
-       "a",
-       "   * @return the user's id, or empty if no user has that email"
-      ],
-      [
-       "a",
-       "   */"
-      ],
-      [
-       "a",
-       "  public Optional<UUID> findUserIdByEmail(String email) {"
-      ],
-      [
-       "a",
-       "    return TransactionManager.executeWithTransaction("
-      ],
-      [
-       "a",
-       "        sessionFactory,"
-      ],
-      [
-       "a",
-       "        session -> Optional.ofNullable(getUserByEmail(session, email)).map(UserDAO::getId),"
-      ],
-      [
-       "a",
-       "        \"Failed to find user by email\","
-      ],
-      [
-       "a",
-       "        /* readOnly= */ true);"
-      ],
-      [
-       "a",
-       "  }"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "c",
-       "  public User getUserByExternalId(String externalId) {"
-      ],
-      [
-       "c",
-       "    return TransactionManager.executeWithTransaction("
-      ],
-      [
-       "c",
-       "        sessionFactory,"
-      ]
-     ],
-     "truncated": false,
-     "additions": 14,
-     "deletions": 0
-    },
-    {
      "path": "server/src/main/java/io/unitycatalog/server/service/PermissionService.java",
      "lines": [
       [
        "h",
-       "@@ -86,59 +86,69 @@"
+       "@@ -86,64 +86,91 @@"
       ],
       [
        "c",
@@ -904,11 +812,103 @@
       [
        "a",
        "    return getAuthorization(CATALOG, name, principal);"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  @Get(\"/schema/{name}\")"
+      ],
+      [
+       "c",
+       "  @AuthorizeExpression(AuthorizeExpressions.GET_RESOURCE_AUTHORIZATION)"
+      ],
+      [
+       "d",
+       "  public HttpResponse getSchemaAuthorization(@Param(\"name\") String name) {"
+      ],
+      [
+       "d",
+       "    return getAuthorization(SCHEMA, name);"
+      ],
+      [
+       "a",
+       "  public HttpResponse getSchemaAuthorization("
+      ],
+      [
+       "a",
+       "      @Param(\"name\") String name, @Param(\"principal\") Optional<String> principal) {"
+      ],
+      [
+       "a",
+       "    return getAuthorization(SCHEMA, name, principal);"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  @Get(\"/table/{name}\")"
       ]
      ],
      "truncated": true,
-     "additions": 36,
+     "additions": 56,
      "deletions": 19
+    },
+    {
+     "path": "ui/src/types/api/catalog.gen.ts",
+     "lines": [
+      [
+       "h",
+       "@@ -2990,7 +2990,7 @@"
+      ],
+      [
+       "c",
+       "  get: {"
+      ],
+      [
+       "c",
+       "    parameters: {"
+      ],
+      [
+       "c",
+       "      query?: {"
+      ],
+      [
+       "d",
+       "        /** @description If provided, only the permissions for the specified principal (user or group) are returned."
+      ],
+      [
+       "a",
+       "        /** @description If provided, only the permissions for the specified principal, a user's email, are returned. Grants to groups are not supported yet. A principal that names no user, or an empty one, returns NOT_FOUND, and a caller who can only see their own grants gets PERMISSION_DENIED for another principal."
+      ],
+      [
+       "c",
+       "         *      */"
+      ],
+      [
+       "c",
+       "        principal?: string;"
+      ],
+      [
+       "c",
+       "      };"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
     }
    ],
    "track": {
@@ -921,7 +921,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Requesting changes for two cases where the new filter answers 200 with an empty list, which a client cannot tell apart from \"this principal has no grants\": an unknown principal, and a caller without read-all access naming someone else. Inline comments below, each with a test. The rest are an ask and nits…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -931,7 +931,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/service/PermissionService.java",
       "text": "[AI Assisted] Blocker: when `findUserIdByEmail` finds no user, the filter keeps nothing and the response is 200 with an empty list. A mistyped email then looks the same as a real principal with no grants, and the caller cannot tell them apart. Could we return 404 with `ErrorCode.NOT_FOUND` and a message that names the…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -941,7 +941,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/service/PermissionService.java",
       "text": "[AI Assisted] An empty `principal` is treated as no filter here, so `principal=` returns every grant the caller can see. Could an empty value be rejected the same way as an unknown principal (404), and only an absent parameter mean no filter? A client that sends `principal=` by mistake then gets an error instead of th…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -951,7 +951,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/service/PermissionService.java",
       "text": "[AI Assisted] Blocker: a caller without read-all access who names another principal gets 200 with an empty list. Nothing leaks, but the caller cannot tell \"not allowed to see this principal's grants\" from \"this principal has no grants\". Could we return 403 when `canReadAllGrants` is false and the named principal is no…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -961,7 +961,7 @@
       "maintainer": true,
       "path": null,
       "text": "overall looks good, no production code issues. left one comment on real-server non-owner test coverage.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -971,20 +971,20 @@
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/service/PermissionServiceTest.java",
       "text": "this only checks the filtered get as the admin, while the non-owner filter cases only use mocked auth (and `nonOwnerCanReadCatalogPermissions` creates no grants, so it wouldn't catch a leak). could we also test `REGULAR_1` against the real server when both `REGULAR_1` and `REGULAR_2` have `USE_CATALOG`, checking self,…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "changes requested",
     "approved_by": [],
-    "last_push": "2026-11-26T00:39:06Z",
-    "updated_at": "2026-11-30T08:19:49Z",
+    "last_push": "2026-12-01T00:56:44Z",
+    "updated_at": "2026-12-01T00:56:57Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db asked for changes. Update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Requested changes are pushed. Waiting for yili-db to look again"
    },
    "id": 184
   },
@@ -9267,7 +9267,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-01T00:38:13Z",
-    "updated_at": "2026-12-01T00:38:31Z",
+    "updated_at": "2026-12-01T00:48:55Z",
     "conflicts": false,
     "last_comment": {
      "who": "yili-db",
@@ -20064,11 +20064,11 @@
     "approved_by": [],
     "last_push": "2026-11-15T20:09:30Z",
     "updated_at": "2026-11-15T20:29:55Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "The branch conflicts with main. Rebase it"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. A maintainer's approval is required before it can merge"
    },
    "id": 98
   },
@@ -22526,11 +22526,11 @@
     ],
     "last_push": "2026-12-01T00:16:22Z",
     "updated_at": "2026-12-01T00:22:24Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review. Shahzeb-DataEngineer approved it as a community reviewer"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 90
   },
