@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-01T00:59:28Z",
+ "generated_at": "2026-12-01T01:40:18Z",
  "stages": [
   "reported",
   "fix sent",
@@ -21,7 +21,7 @@
     "Tool Calling",
     "Windows"
    ],
-   "stars": 3593,
+   "stars": 3594,
    "forks": 711,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
@@ -133,7 +133,7 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50684,
+   "stars": 50685,
    "forks": 20738,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64198,
+   "stars": 64202,
    "forks": 13698,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -979,7 +979,7 @@
     "review": "changes requested",
     "approved_by": [],
     "last_push": "2026-12-01T00:56:44Z",
-    "updated_at": "2026-12-01T00:56:57Z",
+    "updated_at": "2026-12-01T01:17:32Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -1546,7 +1546,11 @@
      "lines": [
       [
        "h",
-       "@@ -8,13 +8,20 @@"
+       "@@ -7,11 +7,18 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.utils.NormalizedURL;"
       ],
       [
        "c",
@@ -1555,6 +1559,10 @@
       [
        "c",
        "import io.unitycatalog.server.utils.ValidationUtils;"
+      ],
+      [
+       "a",
+       "import java.net.URI;"
       ],
       [
        "c",
@@ -1589,6 +1597,10 @@
        "import java.util.stream.Collectors;"
       ],
       [
+       "a",
+       "import org.apache.iceberg.CatalogUtil;"
+      ],
+      [
        "c",
        "import org.apache.iceberg.TableMetadata;"
       ],
@@ -1605,32 +1617,12 @@
        "import org.apache.iceberg.TableProperties;"
       ],
       [
-       "a",
-       "import org.apache.iceberg.io.BulkDeletionFailureException;"
-      ],
-      [
        "c",
        "import org.apache.iceberg.io.FileIO;"
       ],
       [
-       "a",
-       "import org.apache.iceberg.io.SupportsBulkOperations;"
-      ],
-      [
-       "c",
-       "import org.slf4j.Logger;"
-      ],
-      [
-       "c",
-       "import org.slf4j.LoggerFactory;"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
        "h",
-       "@@ -95,6 +102,90 @@"
+       "@@ -95,6 +102,80 @@"
       ],
       [
        "c",
@@ -1663,10 +1655,18 @@
       [
        "a",
        "   * location are deleted, since the log comes from metadata files this server may not have written."
+      ],
+      [
+       "a",
+       "   *"
+      ],
+      [
+       "a",
+       "   * @param base the metadata the commit replaced"
       ]
      ],
      "truncated": true,
-     "additions": 91,
+     "additions": 81,
      "deletions": 0
     }
    ],
@@ -1680,7 +1680,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks for the `Map.of` fix; the end-to-end test now passes. Items to fix before merge: - Query and fragment in log entries (inline on `isMetadataFileUnder`). - Docs wording (inline on `iceberg.md`). - Same-commit property test (inline on the property check). - Reuse `CatalogUtil.deleteFiles` (replied in…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1690,7 +1690,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/service/iceberg/MetadataService.java",
       "text": "[AI Assisted] Please reject a log entry with a query or fragment before treating it as a metadata file, including an empty `?` or `#`. `parseMetadataVersion` only reads the last path segment, and `NormalizedURL.normalize` does not check query or fragment for s3, gs or abfs. Iceberg's `S3URI` splits the key at `?` and…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1700,7 +1700,7 @@
       "maintainer": true,
       "path": "docs/usage/api/iceberg.md",
       "text": "[AI Assisted] Two changes here. \"Each commit writes a new metadata file\" does not hold for a no-op commit, which returns before any write, so say \"Each commit that changes the table writes ...\". Also add that the property applies to external tables too, that only metadata-named files under the table location are delet…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1710,7 +1710,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/service/iceberg/MetadataService.java",
       "text": "[AI Assisted] Please add a test where the commit that turns this flag on, with `write.metadata.previous-versions-max=1`, drops entries, and one where a commit turns it off. Every table in these tests sets the flag at create time, so reading `base` here instead of `committed` passes all 39 tests in this class. I checke…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -1720,7 +1720,7 @@
       "maintainer": true,
       "path": null,
       "text": "left a couple comments on two edge cases in `MetadataService` (path normalization before comparing `kept`, and query/fragment strings in `isMetadataFileUnder`). also left a small suggestion about reusing `CatalogUtil.deleteFiles`.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1730,20 +1730,20 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/service/iceberg/MetadataService.java",
       "text": "here we check `!kept.contains(file)` on raw strings, then normalize with `NormalizedURL.from(file)` later when building `deletable`. if `base` and `committed` spell the same retained entry differently (e.g. a `/./` segment), could cleanup delete a file `committed` still keeps? should we normalize valid entries on both…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-11-26T01:54:07Z",
-    "updated_at": "2026-11-30T08:46:22Z",
+    "last_push": "2026-12-01T01:37:34Z",
+    "updated_at": "2026-12-01T01:37:40Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 181
   },
