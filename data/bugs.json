@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-01T02:53:57Z",
+ "generated_at": "2026-12-01T03:05:30Z",
  "stages": [
   "reported",
   "fix sent",
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64206,
+   "stars": 64207,
    "forks": 13701,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -1833,7 +1833,43 @@
      "lines": [
       [
        "h",
-       "@@ -281,6 +281,110 @@"
+       "@@ -97,7 +97,7 @@"
+      ],
+      [
+       "c",
+       "          # The create-users job calls the server through its Service, so it uses the Service port."
+      ],
+      [
+       "c",
+       "          out=\"$(helm template uc helm --set server.deployment.port=9000 --set server.service.port=8181 \\"
+      ],
+      [
+       "c",
+       "            --set auth.enabled=true --set 'auth.users[0].name=admin' --set 'auth.users[0].email=admin@example.com')\""
+      ],
+      [
+       "d",
+       "          grep -qF 'uc-unitycatalog-server:8181/api/' <<<\"$out\""
+      ],
+      [
+       "a",
+       "          grep -qF 'value: \"http://uc-unitycatalog-server:8181\"' <<<\"$out\""
+      ],
+      [
+       "c",
+       "          ! grep -qF 'uc-unitycatalog-server:9000' <<<\"$out\" || exit 1"
+      ],
+      [
+       "c",
+       "          # With obsPort, the flag, the container port and the probes all use it."
+      ],
+      [
+       "c",
+       "          out=\"$(helm template uc helm --set server.deployment.obsPort=9099 \\"
+      ],
+      [
+       "h",
+       "@@ -281,6 +281,136 @@"
       ],
       [
        "c",
@@ -1869,127 +1905,87 @@
       ],
       [
        "a",
-       "          mkdir \"$dir/bin\" \"$dir/key\""
+       "          mkdir \"$dir/bin\" \"$dir/key\" \"$dir/scripts\""
       ],
       [
        "a",
-       "          touch \"$dir/key/private_key.pem\""
+       "          render_job() {"
       ],
       [
        "a",
-       "          printf '#!/bin/sh\\n' > \"$dir/bin/apk\""
+       "            helm template uc helm --set auth.enabled=true -f \"$1\" --show-only templates/server/create-users-job.yaml"
       ],
       [
        "a",
-       "          printf '#!/bin/sh\\necho token\\n' > \"$dir/bin/jwt\""
+       "          }"
       ],
       [
        "a",
-       "          cp \"$dir/bin/jwt\" \"$dir/bin/uuidgen\""
+       "          # The users go into the ConfigMap, so the Job and its command stay the same for any number of users."
       ],
       [
        "a",
-       "          chmod +x \"$dir/bin/\"*"
+       "          for n in 1 500; do"
       ],
       [
        "a",
-       "          # Like Scim2UserService, an unfiltered list returns the first 50 users, and the filter ignores case. raced@"
+       "            { printf 'auth:\\n  users:\\n'; seq -f '    - {email: user%g@example.com}' \"$n\"; } > \"$dir/users.yaml\""
       ],
       [
        "a",
-       "          # exists but the lookup misses it, as when another client creates it after the lookup."
+       "            render_job \"$dir/users.yaml\" | yq 'select(.kind == \"Job\")' > \"$dir/job-$n.yaml\""
       ],
       [
        "a",
-       "          python3 - \"$dir\" <<'EOF' &"
+       "          done"
       ],
       [
        "a",
-       "          import json, os, re, sys"
+       "          diff \"$dir/job-1.yaml\" \"$dir/job-500.yaml\""
       ],
       [
        "a",
-       "          from http.server import BaseHTTPRequestHandler, HTTPServer"
+       "          # A user without an email, or with an empty one, fails the render."
       ],
       [
        "a",
-       "          from urllib.parse import parse_qs, urlsplit"
-      ],
-      [
-       "a",
-       "          users = [f\"user{i}@example.com\" for i in range(58)]"
-      ],
-      [
-       "a",
-       "          users += [\"CaseUser@example.com\", 'late+\"quoted\"@example.com', \"raced@example.com\"]"
-      ],
-      [
-       "a",
-       "          log = open(f\"{sys.argv[1]}/requests.jsonl\", \"a\")"
-      ],
-      [
-       "a",
-       "          class Stub(BaseHTTPRequestHandler):"
-      ],
-      [
-       "a",
-       "              def log_message(self, *args):"
-      ],
-      [
-       "a",
-       "                  pass"
-      ],
-      [
-       "a",
-       "              def reply(self, status, body):"
-      ],
-      [
-       "a",
-       "                  self.send_response(status)"
-      ],
-      [
-       "a",
-       "                  self.end_headers()"
+       "          for user in '{name: a}' '{name: a, email: \"\"}'; do"
       ]
      ],
      "truncated": true,
-     "additions": 104,
-     "deletions": 0
+     "additions": 131,
+     "deletions": 1
     },
     {
-     "path": "helm/templates/server/create-users-job.yaml",
+     "path": "helm/.helmignore",
      "lines": [
       [
        "h",
-       "@@ -55,30 +55,39 @@"
+       "@@ -23,7 +23,8 @@"
       ],
       [
        "c",
-       "              -X GET \"http://{{ include \"unitycatalog.server.fullname\" . }}:{{ .Values.server.service.port }}/api/2.1/unity-catalog/metastore_summary\" \\"
+       "*.tmproj"
       ],
       [
        "c",
-       "              -H \"Content-Type: application/json\" | jq -e '.metastore_id')"
+       ".vscode/"
       ],
       [
        "c",
-       ""
+       "# Maintainer scripts"
       ],
       [
        "d",
-       "              USERS_RESPONSE=$(curl --fail-with-body -H \"Authorization: Bearer ${TOKEN}\" \\"
-      ],
-      [
-       "d",
-       "                  -X GET \"http://{{ include \"unitycatalog.server.fullname\" $ }}:{{ $.Values.server.service.port }}/api/1.0/unity-control/scim2/Users\" \\"
-      ],
-      [
-       "d",
-       "                  -H \"Content-Type: application/json\")"
+       "*.sh"
       ],
       [
        "a",
-       "              USERS_URL=\"http://{{ include \"unitycatalog.server.fullname\" $ }}:{{ $.Values.server.service.port }}/api/1.0/unity-control/scim2/Users\""
+       "/generate-docs.sh"
+      ],
+      [
+       "a",
+       "/package-chart.sh"
       ],
       [
        "c",
@@ -1997,92 +1993,104 @@
       ],
       [
        "c",
-       "              {{- range $index, $user := .Values.auth.users }}"
-      ],
-      [
-       "d",
-       "              if echo \"${USERS_RESPONSE}\" | jq -e '.Resources[] | select(.emails[0].value == \"{{ $user.email }}\")'"
-      ],
-      [
-       "a",
-       "              EMAIL='{{ required \"auth.users[].email is required\" $user.email | toString | replace \"'\" \"'\\\\''\" }}'"
-      ],
-      [
-       "a",
-       "              NAME='{{ $user.name | default \"\" | toString | replace \"'\" \"'\\\\''\" }}'"
-      ],
-      [
-       "a",
-       "              # The list returns one page of users, so look the user up by email."
-      ],
-      [
-       "a",
-       "              FILTER=$(jq -rn --arg email \"${EMAIL}\" '\"emails.value eq \\($email | tojson)\"')"
-      ],
-      [
-       "a",
-       "              USER_EXISTS=$(curl --fail-with-body -sS -G -H \"Authorization: Bearer ${TOKEN}\" \\"
-      ],
-      [
-       "a",
-       "                  --data-urlencode \"filter=${FILTER}\" \"${USERS_URL}\" \\"
-      ],
-      [
-       "a",
-       "                  | jq --arg email \"${EMAIL}\" 'any(.Resources[]?; .emails[0].value == $email)')"
-      ],
-      [
-       "a",
-       "              if [ \"${USER_EXISTS}\" = true ]"
+       "# Maintainer docs"
       ],
       [
        "c",
-       "              then"
-      ],
+       "RELEASING.md"
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 1
+    },
+    {
+     "path": "helm/files/create-users.sh",
+     "lines": [
       [
-       "d",
-       "                  USER_ID=$(echo \"${USERS_RESPONSE}\" | jq -r '.Resources[] | select(.emails[0].value == \"{{ $user.email }}\") | .id')"
-      ],
-      [
-       "d",
-       "                  echo \"User {{ $user.email }} already exists\""
-      ],
-      [
-       "a",
-       "                  echo \"User ${EMAIL} already exists\""
-      ],
-      [
-       "c",
-       "              else"
-      ],
-      [
-       "d",
-       "                  echo \"User {{ $user.email }} is being created\""
-      ],
-      [
-       "d",
-       "                  USER_ID=$(curl --fail-with-body -H \"Authorization: Bearer ${TOKEN}\" \\"
-      ],
-      [
-       "d",
-       "                  -X POST \"http://{{ include \"unitycatalog.server.fullname\" $ }}:{{ $.Values.server.service.port }}/api/1.0/unity-control/scim2/Users\" \\"
+       "h",
+       "@@ -0,0 +1,73 @@"
       ],
       [
        "a",
-       "                  echo \"User ${EMAIL} is being created\""
+       "#!/bin/sh"
       ],
       [
        "a",
-       "                  STATUS=$(curl -sS -o /dev/stderr -w '%{http_code}' -H \"Authorization: Bearer ${TOKEN}\" \\"
+       "# Creates the users listed in the JSON array in $USERS_FILE on the server at $SERVER_URL, signing in"
       ],
       [
        "a",
-       "                  -X POST \"${USERS_URL}\" \\"
+       "# with the key in $KEY_DIR, and grants CREATE CATALOG to each user with canCreateCatalogs."
+      ],
+      [
+       "a",
+       "set -eo pipefail"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "apk add --no-cache curl"
+      ],
+      [
+       "a",
+       "apk add --no-cache jq"
+      ],
+      [
+       "a",
+       "apk add --no-cache uuidgen"
+      ],
+      [
+       "a",
+       "apk add --no-cache openssl"
+      ],
+      [
+       "a",
+       "apk add --no-cache jwt-cli --repository=https://dl-cdn.alpinelinux.org/alpine/edge/testing/"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "if [ -f \"${KEY_DIR}/private_key.pem\" ]; then"
+      ],
+      [
+       "a",
+       "  KEY=\"${KEY_DIR}/private_key.pem\""
+      ],
+      [
+       "a",
+       "elif [ -f \"${KEY_DIR}/private_key.der\" ]; then"
+      ],
+      [
+       "a",
+       "  KEY=\"${KEY_DIR}/private_key.der\""
+      ],
+      [
+       "a",
+       "else"
+      ],
+      [
+       "a",
+       "  echo \"Private key not found in ${KEY_DIR} directory. Exiting.\""
+      ],
+      [
+       "a",
+       "  exit 1"
+      ],
+      [
+       "a",
+       "fi"
       ]
      ],
      "truncated": true,
-     "additions": 22,
-     "deletions": 13
+     "additions": 73,
+     "deletions": 0
     }
    ],
    "track": {
@@ -2095,7 +2103,7 @@
       "maintainer": true,
       "path": null,
       "text": "**On lines this pull request does not change** `helm/values.yaml:68` **Nit (not a blocker):** The chart reference omits a condition that can stop an upgrade The values reference lists the fields by example. Operators checking an existing values file cannot see that **a missing or empty email now fails rendering**. Thi…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -2105,7 +2113,7 @@
       "maintainer": true,
       "path": ".github/workflows/helm-chart-tests.yml",
       "text": "**Nit (not a blocker):** The race fixture never creates the raced user The comment describes a successful creation. The fixture verifies **a grant request after a create conflict**. **For example:** `raced@example.com` is present before the job starts. Its POST takes the `409` branch before `users.append(email)`, and…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -2115,7 +2123,7 @@
       "maintainer": true,
       "path": "helm/templates/server/create-users-job.yaml",
       "text": "**Nit (not a blocker):** A successful user creation can fail the upgrade `api/control.yaml` documents `200` for a successful create, while `Scim2UserService` currently sends `201`. The new status switch makes **the hook fail after a successful create** for a server following the published response contract. **For exam…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -2125,7 +2133,7 @@
       "maintainer": true,
       "path": ".github/workflows/helm-chart-tests.yml",
       "text": "**Nit (not a blocker):** The stub's copy of server behavior can fall out of step with the server The stub hardcodes `users[:50]` for an unfiltered list and a case-insensitive filter, mirroring `Scim2UserService`. It also returns 409 based on a case-sensitive `email in users`. Nothing connects these to the server code.…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -2135,7 +2143,7 @@
       "maintainer": true,
       "path": ".github/workflows/helm-chart-tests.yml",
       "text": "**Nit (not a blocker):** The test depends on the template's exact indentation to find the script `run_job` gets the script from the rendered Job with `sed -n '/^ - |-$/,/^ volumeMounts:$/'`, removes 14 spaces, and then rewrites `/key/` and the service host. It works only while the script stays inline in the template a…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -2145,20 +2153,20 @@
       "maintainer": true,
       "path": "helm/templates/server/create-users-job.yaml",
       "text": "**Nit (not a blocker):** A case-only email conflict can grant access to a different stored principal The lookup checks the stored spelling, but the `409` branch discards that distinction. On an existing MySQL database with a case-insensitive email column, the duplicate check and permission lookup both use database equ…",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 3,
     "checks": "failing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-11-25T22:09:19Z",
-    "updated_at": "2026-11-30T17:26:47Z",
+    "last_push": "2026-12-01T03:02:15Z",
+    "updated_at": "2026-12-01T03:02:43Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "shba24 left review comments. Reply or update the PR"
+    "next": "Some tests failed. Check the logs"
    },
    "id": 180
   },
@@ -22585,7 +22593,7 @@
      "Shahzeb-DataEngineer"
     ],
     "last_push": "2026-12-01T00:16:22Z",
-    "updated_at": "2026-12-01T00:22:24Z",
+    "updated_at": "2026-12-01T02:52:37Z",
     "conflicts": true,
     "last_comment": null,
     "state": "action",
@@ -37691,11 +37699,11 @@
     ],
     "last_push": "2026-11-10T21:58:18Z",
     "updated_at": "2026-11-19T02:30:25Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "The branch conflicts with main. Rebase it"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review. VANDRANKI approved it as a community reviewer"
    },
    "id": 23
   },
