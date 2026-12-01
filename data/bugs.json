@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-01T01:40:18Z",
+ "generated_at": "2026-12-01T02:11:31Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29037,
+   "stars": 29038,
    "forks": 6683,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -199,7 +199,7 @@
     "Scala",
     "Lakehouse"
    ],
-   "stars": 9086,
+   "stars": 9087,
    "forks": 2230,
    "package": "delta-spark",
    "impact": "In review: replaceWhere and generated columns with BETWEEN, case-insensitive CLUSTER BY, and Python clone returning a DeltaTable.",
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64202,
-   "forks": 13698,
+   "stars": 64205,
+   "forks": 13699,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 104518936,
@@ -974,8 +974,8 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "changes requested",
     "approved_by": [],
     "last_push": "2026-12-01T00:56:44Z",
@@ -1062,11 +1062,27 @@
      "lines": [
       [
        "h",
-       "@@ -55,6 +55,13 @@"
+       "@@ -52,9 +52,16 @@"
       ],
       [
        "c",
+       "  public static volatile GenericCredentialFetcherFactory genericCredFetcherFactory ="
+      ],
+      [
+       "c",
+       "      GenericCredentialFetcher::create;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
        "  static final CredentialCache<CredId, List<GenericCredential>> initialCredCache ="
+      ],
+      [
+       "a",
+       "  static final CredentialCache<InitialCredKey, List<GenericCredential>> initialCredCache ="
       ],
       [
        "c",
@@ -1082,15 +1098,15 @@
       ],
       [
        "a",
-       "   * The least part of the lifetime a credential had left when received that must remain for {@link"
+       "   * Fraction of the lifetime a credential had left when received that must remain for {@link"
       ],
       [
        "a",
-       "   * #initialCredCache} to hand it to another load. Without renewal the credential is written as"
+       "   * #initialCredCache} to hand it to another load without renewal, where it is written as fixed"
       ],
       [
        "a",
-       "   * fixed keys that nothing refreshes, so this is the least a query starts with."
+       "   * keys that nothing refreshes. The renewal lead time is a floor."
       ],
       [
        "a",
@@ -1118,72 +1134,116 @@
       ],
       [
        "h",
-       "@@ -274,16 +281,42 @@"
+       "@@ -195,7 +202,13 @@"
       ],
       [
        "c",
-       "          Clock clock = ClockUtil.resolveClock(hadoopConf);"
+       "    }"
       ],
       [
        "c",
-       "          List<GenericCredential> credentials ="
+       "    List<GenericCredential> credentials ="
       ],
       [
        "c",
-       "              createCredentials(apiClient, catalogUri, tokenProvider, appVersions, credId);"
-      ],
-      [
-       "a",
-       "          long receivedAtMillis = clock.now().toEpochMilli();"
-      ],
-      [
-       "c",
-       "          return new RenewableCredential<>(credentials) {"
-      ],
-      [
-       "c",
-       "            @Override"
-      ],
-      [
-       "c",
-       "            public boolean readyToRenew() {"
-      ],
-      [
-       "c",
-       "              return credentials.stream()"
+       "        fetchGenericCredentials("
       ],
       [
        "d",
-       "                  .anyMatch(c -> c.readyToRenew(clock, renewalLeadTimeMillis));"
+       "            hadoopConf, apiClient, catalogUri, tokenProvider, appVersions, credId);"
       ],
       [
        "a",
-       "                  .anyMatch("
+       "            renewCredEnabled,"
       ],
       [
        "a",
-       "                      c ->"
+       "            hadoopConf,"
       ],
       [
        "a",
-       "                          c.readyToRenew("
+       "            apiClient,"
       ],
       [
        "a",
-       "                              clock,"
+       "            catalogUri,"
       ],
       [
        "a",
-       "                              reuseLeadTimeMillis(c, receivedAtMillis, renewalLeadTimeMillis)));"
+       "            tokenProvider,"
       ],
       [
-       "c",
-       "            }"
+       "a",
+       "            appVersions,"
+      ],
+      [
+       "a",
+       "            credId);"
       ]
      ],
      "truncated": true,
-     "additions": 34,
-     "deletions": 1
+     "additions": 75,
+     "deletions": 4
+    },
+    {
+     "path": "connectors/hadoop/src/main/java/io/unitycatalog/hadoop/internal/auth/CredentialCache.java",
+     "lines": [
+      [
+       "h",
+       "@@ -6,9 +6,9 @@"
+      ],
+      [
+       "c",
+       "import java.util.stream.Collectors;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "/**"
+      ],
+      [
+       "d",
+       " * Caches vended credentials keyed by the supplied key ({@code K}). A cached value is reused while"
+      ],
+      [
+       "d",
+       " * it is still valid and re-fetched via the supplied factory only once it is about to expire, as"
+      ],
+      [
+       "d",
+       " * decided by the cached entry's {@link RenewableCredential#readyToRenew()} implementation."
+      ],
+      [
+       "a",
+       " * Caches vended credentials keyed by the supplied key ({@code K}). A cached value is reused until"
+      ],
+      [
+       "a",
+       " * its {@link RenewableCredential#readyToRenew()} reports true, and is then re-fetched via the"
+      ],
+      [
+       "a",
+       " * supplied factory."
+      ],
+      [
+       "c",
+       " */"
+      ],
+      [
+       "c",
+       "public class CredentialCache<K, T> {"
+      ],
+      [
+       "c",
+       "  private static final int DEFAULT_MAX_SIZE = 1024;"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 3
     }
    ],
    "track": {
@@ -1196,7 +1256,7 @@
       "maintainer": true,
       "path": "connectors/hadoop/src/main/java/io/unitycatalog/hadoop/internal/CredPropsUtil.java",
       "text": "[AI Assisted] The description says a query gets at most two vends per credential lifetime. That holds when each fetch returns a fresh credential. With `server.storage-credential-cache.enabled` on, the server serves a cached credential until one minute before its expiry, so a reader gets a partly used credential, and e…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1206,7 +1266,7 @@
       "maintainer": true,
       "path": "connectors/hadoop/src/main/java/io/unitycatalog/hadoop/internal/CredPropsUtil.java",
       "text": "[AI Assisted] With renewal on, the vended provider already renews at the lead time, so the half-lifetime floor only adds cost here. For a 1 hour credential with the server cache off, a renewal-on table load vends about every 30 minutes instead of about every hour. Could we apply the rule only when `renewCredEnabled` i…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1216,7 +1276,7 @@
       "maintainer": true,
       "path": "connectors/hadoop/src/main/java/io/unitycatalog/hadoop/internal/CredPropsUtil.java",
       "text": "[AI Assisted] The rule applies with renewal on too, and the lead time is a floor, so \"without renewal\" and \"the least a query starts with\" mislead. Suggest: \"Fraction of the lifetime a credential had left when received that must remain for it to be handed to another load. The renewal lead time is a floor. Applies with…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1226,7 +1286,7 @@
       "maintainer": true,
       "path": "connectors/hadoop/src/test/java/io/unitycatalog/hadoop/internal/CredPropsCacheTest.java",
       "text": "[AI Assisted] `BoundedKeyedCache.getOrLoad` returns a freshly loaded value without checking freshness, so a credential received inside the lead time still reaches the caller that fetched it (existing behavior). This Javadoc says a query never starts on one that is about to expire. Could we narrow it to \"never reuses a…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -1236,20 +1296,20 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Verdict: comment. No blockers. The core logic checks out: the threshold is measured from receipt, null and already-expired expirations are handled, Long.MAX_VALUE does not overflow, and the cache key and config names are unchanged. Two normal items to settle before approval (inline comments on the renewa…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-11-26T00:27:46Z",
-    "updated_at": "2026-11-30T08:56:10Z",
+    "last_push": "2026-12-01T02:05:45Z",
+    "updated_at": "2026-12-01T02:09:31Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 183
   },
@@ -1738,7 +1798,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-01T01:37:34Z",
-    "updated_at": "2026-12-01T01:37:40Z",
+    "updated_at": "2026-12-01T01:50:56Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -9259,8 +9319,8 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "approved",
     "approved_by": [
      "timothyw553",
@@ -20064,11 +20124,11 @@
     "approved_by": [],
     "last_push": "2026-11-15T20:09:30Z",
     "updated_at": "2026-11-15T20:29:55Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. A maintainer's approval is required before it can merge"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 98
   },
