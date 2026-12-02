@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-02T03:38:39Z",
+ "generated_at": "2026-12-02T04:53:16Z",
  "stages": [
   "reported",
   "fix sent",
@@ -63,7 +63,7 @@
    "period_commits": 23,
    "period_total": 33,
    "period_since": "2026-07-18",
-   "period_checked": "2026-12-01"
+   "period_checked": "2026-12-02"
   },
   {
    "full": "lance-format/lance",
@@ -77,7 +77,7 @@
     "Python",
     "AI data"
    ],
-   "stars": 7415,
+   "stars": 7416,
    "forks": 977,
    "package": "pylance",
    "impact": null,
@@ -213,7 +213,7 @@
    "period_commits": null,
    "period_total": 57,
    "period_since": "2026-07-18",
-   "period_checked": "2026-12-01"
+   "period_checked": "2026-12-02"
   },
   {
    "full": "databricks/databricks-sql-python",
@@ -241,7 +241,7 @@
    "period_commits": null,
    "period_total": 11,
    "period_since": "2026-07-18",
-   "period_checked": "2026-12-01"
+   "period_checked": "2026-12-02"
   },
   {
    "full": "databricks/dbt-databricks",
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64287,
-   "forks": 13729,
+   "stars": 64288,
+   "forks": 13728,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 108143897,
@@ -978,7 +978,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/service/PermissionService.java",
       "text": "[AI Assisted] The `Objects.requireNonNull` around `getUserByEmail(email).getId()` adds nothing here, since the value is passed straight to `UUID.fromString`. It can be dropped.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review changes requested",
@@ -1021,19 +1021,19 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "approved",
     "approved_by": [
      "yili-db"
     ],
-    "last_push": "2026-12-01T00:56:44Z",
-    "updated_at": "2026-12-01T17:36:48Z",
+    "last_push": "2026-12-02T04:50:13Z",
+    "updated_at": "2026-12-02T04:50:23Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by yili-db. Waiting to be merged"
    },
    "id": 184
   },
@@ -1855,11 +1855,11 @@
      }
     ],
     "stage": 3,
-    "checks": "running",
+    "checks": "failing",
     "review": "changes requested",
     "approved_by": [],
     "last_push": "2026-12-02T03:35:41Z",
-    "updated_at": "2026-12-02T03:35:50Z",
+    "updated_at": "2026-12-02T04:47:41Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -2570,6 +2570,56 @@
    "track": {
     "feedback": [
      {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-02T03:48:34Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2378#discussion_r4764461243",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/service/credential/StorageLimits.java",
+      "text": "to my understanding `getPath()` decodes percent escapes like `%61` and `%2f`, while the s3, gcs, and azure clients keep them raw in the object name -- so `%61` repeated 342 times passes here at 342 chars even though the real name is 1,026 bytes, and `a%2f` repeated 254 times gets falsely rejected on azure. should we u…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-02T03:48:34Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2378#discussion_r4764461247",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/TableRepository.java",
+      "text": "this check only runs when saving the table, so external iceberg stage-create doesn't hit it and can let a client stage a table and write data before failing on commit (for instance if the initial metadata file fits on azure but the reserved manifest-list name doesn't). should we add a read-only preflight check and cal…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-02T03:48:34Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2378#discussion_r4764461254",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/utils/StorageLocationValidator.java",
+      "text": "nit: this comment leaves out the delta and iceberg extents, and `validateManagedLocation` below says every managed table uses `MANAGED_DELTA_TABLE` when iceberg uses `ICEBERG_TABLE`. should we update both javadocs? [code]",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-02T03:48:34Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2378#discussion_r4764461259",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
+      "text": "nit: looks like the only caller of this overload is still inside `ExternalLocationUtils` -- can we keep it `private`? [code]",
+      "answered": false
+     },
+     {
+      "kind": "review commented",
+      "who": "timothyw553",
+      "at": "2026-12-02T03:48:33Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2378#pullrequestreview-6144438481",
+      "maintainer": true,
+      "path": null,
+      "text": "looks close overall -- left two comments on raw path handling and external iceberg stage-create validation, plus two small nits.",
+      "answered": false
+     },
+     {
       "kind": "review commented",
       "who": "timothyw553",
       "at": "2026-11-26T00:04:49Z",
@@ -2578,56 +2628,6 @@
       "path": null,
       "text": "useful checks overall, and thanks for addressing the earlier threads. i left two comments, one on iceberg staging table reserves and a small wording fix in the docs.",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-11-26T00:04:49Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2378#discussion_r4702354929",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/persist/StagingTableRepository.java",
-      "text": "iceberg rest table creation without a location also goes through here, so it ends up reserving 162 chars for a delta checkpoint sidecar file and failing with a delta-specific error. should we let the caller pass the extent (keeping `MANAGED_DELTA_TABLE` for delta and using an iceberg extent from `IcebergRestCatalogSer…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-11-26T00:04:49Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2378#discussion_r4702354934",
-      "maintainer": true,
-      "path": "docs/server/configuration.md",
-      "text": "cloud checks still run when no external location covers the path, and are only skipped when a covering location's credential was force-deleted (which also skips the gcs object-name check). could we tighten the wording here? [code]",
-      "answered": true
-     },
-     {
-      "kind": "review commented",
-      "who": "yili-db",
-      "at": "2026-11-25T22:19:39Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2378#pullrequestreview-6065783845",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] Comment at f2af7af7. Thanks for fixing the Delta budget, the catch-all, and the two failing tests. Three normal items remain, with inline notes: the Iceberg metadata budget, the credential-only update path, and the read-only check on external locations. The Delta and managed sidecar budgets look right.",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-11-25T22:19:39Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2378#discussion_r4701545213",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/service/credential/StorageLimits.java",
-      "text": "[AI Assisted] Iceberg tables still use PREFIX, which reserves only a slash and one character under the table location. MetadataService writes a metadata file named with the version and a UUID under the table, so a location near the limit can pass validation and still have no room for its metadata. Ask: add an Iceberg…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-11-25T22:19:39Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2378#discussion_r4701545224",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/persist/ExternalLocationRepository.java",
-      "text": "[AI Assisted] A credential-only update re-checks the stored URL against the new credential's limits, so a location created before these limits, with an over-limit URL, cannot have its credential rotated unless the URL also changes. Ask: state this rule in configuration.md and pin it with a test, or check only the rule…",
-      "answered": true
      }
     ],
     "stage": 4,
@@ -2635,12 +2635,12 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-11-28T19:22:05Z",
-    "updated_at": "2026-11-30T06:22:10Z",
+    "updated_at": "2026-12-02T03:48:34Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "timothyw553 left review comments. Reply or update the PR"
    },
    "id": 178
   },
