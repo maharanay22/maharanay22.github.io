@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-03T03:56:26Z",
+ "generated_at": "2026-12-03T04:10:20Z",
  "stages": [
   "reported",
   "fix sent",
@@ -329,6 +329,316 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Follow up on the create-users review",
+   "date": "2026-12-03",
+   "created_at": "2026-12-03T04:07:40Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2434,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2434"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": ".github/workflows/helm-chart-tests.yml",
+     "lines": [
+      [
+       "h",
+       "@@ -448,7 +448,7 @@"
+      ],
+      [
+       "c",
+       "                  if self.command == \"POST\":"
+      ],
+      [
+       "c",
+       "                      email = body[\"emails\"][0][\"value\"]"
+      ],
+      [
+       "c",
+       "                      if email.startswith(\"fail\"):"
+      ],
+      [
+       "d",
+       "                          return self.reply(500, {\"detail\": \"failed\"})"
+      ],
+      [
+       "a",
+       "                          return self.reply(500, {\"detail\": \"create failed\"})"
+      ],
+      [
+       "c",
+       "                      if email in users:"
+      ],
+      [
+       "c",
+       "                          return self.reply(409, {\"detail\": \"exists\"})"
+      ],
+      [
+       "c",
+       "                      users.append(email)"
+      ],
+      [
+       "h",
+       "@@ -460,7 +460,7 @@"
+      ],
+      [
+       "c",
+       "                      return self.reply(400, {\"detail\": \"bad filter\"})"
+      ],
+      [
+       "c",
+       "                  email = json.loads(m[1])"
+      ],
+      [
+       "c",
+       "                  if email.startswith(\"lookupfail\"):"
+      ],
+      [
+       "d",
+       "                      return self.reply(500, {\"detail\": \"failed\"})"
+      ],
+      [
+       "a",
+       "                      return self.reply(500, {\"detail\": \"lookup failed\"})"
+      ],
+      [
+       "c",
+       "                  found = [u for u in users if u.lower() == email.lower() and u != \"raced@example.com\"]"
+      ],
+      [
+       "c",
+       "                  self.reply(200, {\"Resources\": [{\"emails\": [{\"value\": u}]} for u in found]})"
+      ],
+      [
+       "c",
+       "              do_GET = do_POST = do_PATCH = handle_one"
+      ],
+      [
+       "h",
+       "@@ -524,14 +524,18 @@"
+      ],
+      [
+       "c",
+       "            | diff - \"$dir/grants\""
+      ],
+      [
+       "c",
+       "          jq -r 'select(.method == \"PATCH\") | .path' \"$dir/requests.jsonl\" | sort -u \\"
+      ],
+      [
+       "c",
+       "            | diff - <(echo /api/2.1/unity-catalog/permissions/metastore/m)"
+      ],
+      [
+       "d",
+       "          # A failed lookup or create stops the job at that request, before any grant."
+      ],
+      [
+       "d",
+       "          for case in GET:lookupfail@example.com POST:fail@example.com; do"
+      ],
+      [
+       "d",
+       "            printf 'auth:\\n  users:\\n    - {name: f, email: %s, canCreateCatalogs: true}\\n' \"${case#*:}\" > \"$dir/users.yaml\""
+      ],
+      [
+       "d",
+       "            if run_job \"$dir/users.yaml\"; then exit 1; fi"
+      ],
+      [
+       "d",
+       "            jq -se --arg method \"${case%%:*}\" --arg email \"${case#*:}\" \\"
+      ],
+      [
+       "a",
+       "          # A failed lookup or create stops the job at that request, before any grant, and logs the server's response."
+      ],
+      [
+       "a",
+       "          while IFS='|' read -r method email response; do"
+      ],
+      [
+       "a",
+       "            printf 'auth:\\n  users:\\n    - {name: f, email: %s, canCreateCatalogs: true}\\n' \"$email\" > \"$dir/users.yaml\""
+      ]
+     ],
+     "truncated": true,
+     "additions": 12,
+     "deletions": 8
+    },
+    {
+     "path": "api/control.yaml",
+     "lines": [
+      [
+       "h",
+       "@@ -22,7 +22,7 @@"
+      ],
+      [
+       "c",
+       "            schema:"
+      ],
+      [
+       "c",
+       "              $ref: '#/components/schemas/UserResource'"
+      ],
+      [
+       "c",
+       "      responses:"
+      ],
+      [
+       "d",
+       "        '200':"
+      ],
+      [
+       "a",
+       "        '201':"
+      ],
+      [
+       "c",
+       "          description: The new user was successfully created."
+      ],
+      [
+       "c",
+       "          content:"
+      ],
+      [
+       "c",
+       "            application/scim+json:"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
+    },
+    {
+     "path": "helm/.helmignore",
+     "lines": [
+      [
+       "h",
+       "@@ -22,7 +22,7 @@"
+      ],
+      [
+       "c",
+       ".idea/"
+      ],
+      [
+       "c",
+       "*.tmproj"
+      ],
+      [
+       "c",
+       ".vscode/"
+      ],
+      [
+       "d",
+       "# Maintainer scripts"
+      ],
+      [
+       "a",
+       "# Maintainer scripts. List each new script at the chart root here, or the packaged chart includes it."
+      ],
+      [
+       "c",
+       "/generate-docs.sh"
+      ],
+      [
+       "c",
+       "/package-chart.sh"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
+    },
+    {
+     "path": "helm/files/create-users.sh",
+     "lines": [
+      [
+       "h",
+       "@@ -40,9 +40,12 @@"
+      ],
+      [
+       "c",
+       "    NAME=$(printf '%s' \"${ENTRY}\" | jq -r '.name')"
+      ],
+      [
+       "c",
+       "    # The list returns one page of users, so look the user up by email."
+      ],
+      [
+       "c",
+       "    FILTER=$(jq -rn --arg email \"${EMAIL}\" '\"emails.value eq \\($email | tojson)\"')"
+      ],
+      [
+       "d",
+       "    USER_EXISTS=$(curl --fail-with-body -sS -G -H \"Authorization: Bearer ${TOKEN}\" \\"
+      ],
+      [
+       "d",
+       "        --data-urlencode \"filter=${FILTER}\" \"${USERS_URL}\" \\"
+      ],
+      [
+       "d",
+       "        | jq --arg email \"${EMAIL}\" 'any(.Resources[]?; .emails[0].value == $email)')"
+      ],
+      [
+       "a",
+       "    LOOKUP=$(curl --fail-with-body -sS -G -H \"Authorization: Bearer ${TOKEN}\" \\"
+      ],
+      [
+       "a",
+       "        --data-urlencode \"filter=${FILTER}\" \"${USERS_URL}\") \\"
+      ],
+      [
+       "a",
+       "        || { echo \"Looking up user ${EMAIL} failed: ${LOOKUP}\" >&2; exit 1; }"
+      ],
+      [
+       "a",
+       "    # The server's filter ignores case, but a database may compare emails exactly, so only an exact match"
+      ],
+      [
+       "a",
+       "    # means this user exists."
+      ]
+     ],
+     "truncated": true,
+     "additions": 6,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-03T04:06:49Z",
+    "updated_at": "2026-12-03T04:07:41Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 190
+  },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
@@ -2087,7 +2397,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-02T03:35:41Z",
-    "updated_at": "2026-12-03T03:47:58Z",
+    "updated_at": "2026-12-03T03:55:28Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -2453,7 +2763,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-02T05:06:25Z",
-    "updated_at": "2026-12-02T21:55:49Z",
+    "updated_at": "2026-12-03T04:07:59Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
