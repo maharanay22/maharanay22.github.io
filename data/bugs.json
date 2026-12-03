@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-03T04:25:52Z",
+ "generated_at": "2026-12-03T05:21:14Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29059,
+   "stars": 29058,
    "forks": 6692,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -134,7 +134,7 @@
     "String regex"
    ],
    "stars": 50732,
-   "forks": 20767,
+   "forks": 20769,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 721994715,
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64372,
-   "forks": 13757,
+   "stars": 64374,
+   "forks": 13758,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 109937647,
@@ -792,16 +792,16 @@
    "track": {
     "feedback": [],
     "stage": 3,
-    "checks": "running",
+    "checks": "failing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-03T03:53:47Z",
     "updated_at": "2026-12-03T03:54:24Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
    },
    "id": 189
   },
@@ -3175,8 +3175,8 @@
     "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-03T04:23:33Z",
-    "updated_at": "2026-12-03T04:23:35Z",
+    "last_push": "2026-12-03T05:19:07Z",
+    "updated_at": "2026-12-03T05:19:11Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -20584,7 +20584,7 @@
      "lines": [
       [
        "h",
-       "@@ -1372,6 +1372,15 @@"
+       "@@ -1379,6 +1379,19 @@"
       ],
       [
        "c",
@@ -20616,11 +20616,27 @@
       ],
       [
        "a",
+       "    # Cast only the other elements, so they are converted as when nothing is missing."
+      ],
+      [
+       "a",
        "    if dtype in (DataType.string, DataType.boolean, DataType.binary) and enforced.isna().any():"
       ],
       [
        "a",
-       "        return enforced.to_numpy(dtype=object, na_value=None)"
+       "        result = enforced.to_numpy(dtype=object, na_value=None)"
+      ],
+      [
+       "a",
+       "        present = enforced.notna().to_numpy()"
+      ],
+      [
+       "a",
+       "        result[present] = enforced[present].to_numpy(dtype=dtype.to_numpy()).tolist()"
+      ],
+      [
+       "a",
+       "        return result"
       ],
       [
        "a",
@@ -20648,7 +20664,7 @@
       ],
       [
        "h",
-       "@@ -1388,13 +1397,7 @@"
+       "@@ -1395,15 +1408,7 @@"
       ],
       [
        "c",
@@ -20664,48 +20680,32 @@
       ],
       [
        "d",
-       "        data_enforced = ("
+       "        if len(data) > 0:"
       ],
       [
        "d",
-       "            _enforce_mlflow_datatype(\"\", pd.Series(data), arr.dtype).to_numpy("
+       "            values = _enforce_mlflow_datatype(\"\", pd.Series(data), arr.dtype)"
       ],
       [
        "d",
-       "                dtype=arr.dtype.to_numpy()"
+       "            if isinstance(values.dtype, pd.StringDtype):"
       ],
       [
        "d",
-       "            )"
+       "                # pandas 3 infers StringDtype for string data, and its to_numpy(dtype=str)"
       ],
       [
        "d",
-       "            if len(data) > 0"
+       "                # truncates every element to one character when a missing value is present."
       ],
       [
        "d",
-       "            else data"
-      ],
-      [
-       "d",
-       "        )"
-      ],
-      [
-       "a",
-       "        data_enforced = _enforce_array_of_datatype(data, arr.dtype) if len(data) > 0 else data"
-      ],
-      [
-       "c",
-       "    else:"
-      ],
-      [
-       "c",
-       "        data_enforced = [_enforce_type(x, arr.dtype, required=required) for x in data]"
+       "                values = pd.Series(data, dtype=object)"
       ]
      ],
      "truncated": true,
-     "additions": 10,
-     "deletions": 7
+     "additions": 14,
+     "deletions": 9
     }
    ],
    "track": {
@@ -20718,7 +20718,7 @@
       "maintainer": false,
       "path": null,
       "text": "The nullable fast path also skips the existing conversion of nonmissing `Array(string)` elements. At `1674b2fea6d0b057002fed4f639d90cd11c29b3e`, the same integer becomes a string only when there is no sibling `None`: [code] `[\"hello\", False, None]` similarly retains a boolean at head. `_enforce_mlflow_datatype` delibe…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -20735,13 +20735,13 @@
     "checks": "passing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-11-15T20:09:30Z",
-    "updated_at": "2026-12-02T12:33:34Z",
-    "conflicts": true,
+    "last_push": "2026-12-03T04:08:13Z",
+    "updated_at": "2026-12-03T04:45:55Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "BlueRaddish left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. A maintainer's approval is required before it can merge"
    },
    "id": 98
   },
