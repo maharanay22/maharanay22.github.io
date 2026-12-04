@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-04T09:49:09Z",
+ "generated_at": "2026-12-04T14:18:44Z",
  "stages": [
   "reported",
   "fix sent",
@@ -49,8 +49,8 @@
     "Python",
     "Data Loss"
    ],
-   "stars": 3384,
-   "forks": 728,
+   "stars": 3385,
+   "forks": 729,
    "package": "deltalake",
    "impact": "Prevents silent data loss and wrong results: VACUUM keeps files still in use, deletion vectors and change data feed return the right rows, timestamps and decimal statistics are read and written correctly, and MERGE and ADD CONSTRAINT no longer duplicate rows or commit over violating data.",
    "downloads_month": 10930071,
@@ -77,7 +77,7 @@
     "Python",
     "AI data"
    ],
-   "stars": 7422,
+   "stars": 7423,
    "forks": 981,
    "package": "pylance",
    "impact": null,
@@ -105,8 +105,8 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29081,
-   "forks": 6699,
+   "stars": 29083,
+   "forks": 6700,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 24303525,
@@ -133,8 +133,8 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50758,
-   "forks": 20786,
+   "stars": 50765,
+   "forks": 20788,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 721994715,
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64478,
-   "forks": 13811,
+   "stars": 64489,
+   "forks": 13812,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 109937647,
@@ -1368,7 +1368,91 @@
      "lines": [
       [
        "h",
-       "@@ -160,6 +160,7 @@"
+       "@@ -152,6 +152,20 @@"
+      ],
+      [
+       "c",
+       "        bucket);"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * Creates an external location. The create waits for other creates and URL changes of external"
+      ],
+      [
+       "a",
+       "   * locations, so its overlap check sees the locations they committed."
+      ],
+      [
+       "a",
+       "   *"
+      ],
+      [
+       "a",
+       "   * @param createExternalLocation The external location to create"
+      ],
+      [
+       "a",
+       "   * @return The created external location"
+      ],
+      [
+       "a",
+       "   * @throws BaseException with EXTERNAL_LOCATION_ALREADY_EXISTS if the name is taken"
+      ],
+      [
+       "a",
+       "   * @throws BaseException with NOT_FOUND if the credential doesn't exist"
+      ],
+      [
+       "a",
+       "   * @throws BaseException with INVALID_ARGUMENT if the name, URL or settings are invalid, or the"
+      ],
+      [
+       "a",
+       "   *     URL overlaps another external location or managed storage"
+      ],
+      [
+       "a",
+       "   * @throws BaseException with UNAVAILABLE, to retry, if a lock is not acquired within the"
+      ],
+      [
+       "a",
+       "   *     database's lock timeout"
+      ],
+      [
+       "a",
+       "   * @throws BaseException with INTERNAL if the server has not initialized the metastore"
+      ],
+      [
+       "a",
+       "   */"
+      ],
+      [
+       "c",
+       "  public ExternalLocationInfo addExternalLocation(CreateExternalLocation createExternalLocation) {"
+      ],
+      [
+       "c",
+       "    ValidationUtils.validateSqlObjectName(createExternalLocation.getName());"
+      ],
+      [
+       "c",
+       "    ValidationUtils.checkArgument(createExternalLocation.getUrl() != null, \"url is required.\");"
+      ],
+      [
+       "h",
+       "@@ -160,6 +174,7 @@"
       ],
       [
        "c",
@@ -1400,95 +1484,11 @@
       ],
       [
        "h",
-       "@@ -307,6 +308,9 @@"
-      ],
-      [
-       "c",
-       "    return TransactionManager.executeWithTransaction("
-      ],
-      [
-       "c",
-       "        sessionFactory,"
-      ],
-      [
-       "c",
-       "        session -> {"
-      ],
-      [
-       "a",
-       "          if (updateExternalLocation.getUrl() != null) {"
-      ],
-      [
-       "a",
-       "            lockExternalLocationUrls(session);"
-      ],
-      [
-       "a",
-       "          }"
-      ],
-      [
-       "c",
-       "          // The location, then its credential, are locked on their first read in this session."
-      ],
-      [
-       "c",
-       "          ExternalLocationDAO existingLocation = getExternalLocationDAOForUpdate(session, name);"
-      ],
-      [
-       "c",
-       "          if (existingLocation == null) {"
-      ],
-      [
-       "h",
-       "@@ -511,6 +515,22 @@"
-      ],
-      [
-       "c",
-       "        /* readOnly= */ false);"
-      ],
-      [
-       "c",
-       "  }"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "a",
-       "  /**"
-      ],
-      [
-       "a",
-       "   * Locks the metastore row until the transaction ends. Every change that checks a URL against the"
-      ],
-      [
-       "a",
-       "   * other external locations takes it first, before any other lock, so the checks take turns and"
-      ],
-      [
-       "a",
-       "   * each sees the locations the others committed. No unique constraint can keep one URL from being"
-      ],
-      [
-       "a",
-       "   * under another, and two unlocked checks would each miss the other's uncommitted location."
-      ],
-      [
-       "a",
-       "   *"
-      ],
-      [
-       "a",
-       "   * @throws BaseException with INTERNAL if the server has not initialized the metastore"
-      ],
-      [
-       "a",
-       "   */"
+       "@@ -294,6 +309,10 @@"
       ]
      ],
      "truncated": true,
-     "additions": 20,
+     "additions": 38,
      "deletions": 0
     },
     {
@@ -1630,7 +1630,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Locking looks correct to me. The lock order is metastore, then location, then credential, on both create and URL update. I found no path that takes them in reverse, and READ_COMMITTED is the right level for both transactions. The race test is a real two-transaction test: with the lock calls removed, 7 of…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1640,7 +1640,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/ExternalLocationRepository.java",
       "text": "[AI Assisted] The description and the code comment say an update that keeps the URL takes no new lock, but this guard is getUrl() != null, so any update that sends a URL takes the metastore lock, including an unchanged one. Please reword to \"an update that includes a URL\", or keep the guard and say so in the descripti…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1650,7 +1650,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/ExternalLocationRepository.java",
       "text": "[AI Assisted] This create can now fail with UNAVAILABLE (a retry is safe) or INTERNAL (no metastore row). addExternalLocation has no Javadoc, so please add one with @throws for both. The updateExternalLocation Javadoc needs the same two @throws entries.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1660,7 +1660,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/MetastoreRepository.java",
       "text": "[AI Assisted] UNAVAILABLE here is only raised once the database's lock timeout expires. No lock timeout is set in main, and PostgreSQL's default lock_timeout is 0 (disabled), so on PostgreSQL a waiting create or URL change queues without bound unless the deployment sets it. MySQL defaults to 50 seconds. Waiting reques…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1670,7 +1670,7 @@
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/persist/ExternalLocationRepositoryTest.java",
       "text": "[AI Assisted] This passes whichever row sorts first, because the added row's id is random. Use a fixed id that sorts before the existing row, so the lock has to pick the first row by id.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1680,20 +1680,20 @@
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/persist/ExternalLocationRepositoryTest.java",
       "text": "[AI Assisted] The description says delete takes no metastore lock, and a rename-only update takes none, but no test checks that. Under the held lock in this test, please also assert that deleteExternalLocation and a rename-only update do not throw UNAVAILABLE, so a later change that adds the lock is caught.",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-03T17:16:16Z",
-    "updated_at": "2026-12-04T08:53:22Z",
+    "last_push": "2026-12-04T14:12:09Z",
+    "updated_at": "2026-12-04T14:15:56Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 193
   },
