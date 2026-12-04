@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-04T03:26:48Z",
+ "generated_at": "2026-12-04T09:12:35Z",
  "stages": [
   "reported",
   "fix sent",
@@ -49,7 +49,7 @@
     "Python",
     "Data Loss"
    ],
-   "stars": 3385,
+   "stars": 3384,
    "forks": 728,
    "package": "deltalake",
    "impact": "Prevents silent data loss and wrong results: VACUUM keeps files still in use, deletion vectors and change data feed return the right rows, timestamps and decimal statistics are read and written correctly, and MERGE and ADD CONSTRAINT no longer duplicate rows or commit over violating data.",
@@ -78,7 +78,7 @@
     "AI data"
    ],
    "stars": 7422,
-   "forks": 980,
+   "forks": 981,
    "package": "pylance",
    "impact": null,
    "downloads_month": 3729813,
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29076,
+   "stars": 29080,
    "forks": 6698,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -133,8 +133,8 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50748,
-   "forks": 20782,
+   "stars": 50758,
+   "forks": 20786,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 721994715,
@@ -199,7 +199,7 @@
     "Scala",
     "Lakehouse"
    ],
-   "stars": 9096,
+   "stars": 9097,
    "forks": 2234,
    "package": "delta-spark",
    "impact": "In review: replaceWhere and generated columns with BETWEEN, case-insensitive CLUSTER BY, and Python clone returning a DeltaTable.",
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64447,
-   "forks": 13802,
+   "stars": 64471,
+   "forks": 13810,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 109937647,
@@ -480,18 +480,69 @@
     }
    ],
    "track": {
-    "feedback": [],
-    "stage": 3,
-    "checks": "running",
-    "review": "waiting",
+    "feedback": [
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-04T08:55:26Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2452#pullrequestreview-6186120778",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Core change looks right: a stored-metadata failure is now a server error, the 409/400 mapping is unchanged, and the staged-create path is untouched. Please address the open thread on the raw Iceberg message in the 500 response (I replied there), which the new test does not check. Two smaller points are i…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T08:55:26Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2452#discussion_r4797598226",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/service/IcebergRestCatalogServiceTest.java",
+      "text": "[AI Assisted] Nit: this test asserts only the code and type. Adding the message fragment \"unsupported format version\" would pin the rejection the test is about. The probe shows the `UpgradeFormatVersion(Integer.MAX_VALUE)` update is what rejects today.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T08:55:26Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2452#discussion_r4797598238",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
+      "text": "[AI Assisted] Nit: the Javadoc reads as a guarantee. `build()` in `applyUpdates` still checks the stored base together with the updates, so a stored defect that only shows up there still answers 400. A short comment above the `buildFrom(base)` line on why it sits outside the wrapped call would keep someone from moving…",
+      "answered": false
+     },
+     {
+      "kind": "review commented",
+      "who": "timothyw553",
+      "at": "2026-12-04T07:18:37Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2452#pullrequestreview-6184985379",
+      "maintainer": true,
+      "path": null,
+      "text": "core fix looks good, left one comment about the 500 error message leaking internal iceberg class names.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-04T07:18:37Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2452#discussion_r4796698570",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
+      "text": "when `TableMetadata.buildFrom(base)` fails (e.g. on duplicate encryption keys), does the raw exception message leak internal iceberg class names like `BaseEncryptedKey` in the 500 response? could we catch `IllegalStateException` here, throw a generic `ServiceFailureException`, and assert that in the test? [code]",
+      "answered": false
+     }
+    ],
+    "stage": 4,
+    "checks": "passing",
+    "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-04T03:20:33Z",
-    "updated_at": "2026-12-04T03:21:16Z",
+    "updated_at": "2026-12-04T08:55:45Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 197
   },
@@ -761,18 +812,39 @@
     }
    ],
    "track": {
-    "feedback": [],
-    "stage": 3,
-    "checks": "running",
-    "review": "waiting",
+    "feedback": [
+     {
+      "kind": "review commented",
+      "who": "timothyw553",
+      "at": "2026-12-04T07:36:33Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#pullrequestreview-6185169350",
+      "maintainer": true,
+      "path": null,
+      "text": "left one comment about where the json conversion happens. keeping native python values in `execute_function` and converting during serialization should avoid breaking function chaining.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-04T07:36:33Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4796847034",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/client.py",
+      "text": "why are we converting in `execute_function` instead of during serialization? doing it here changes `FunctionExecutionResult.value` for python callers too, which breaks function chaining when a `timedelta` or nested date is passed to the next function. could we keep the native python objects here (and in `execute_funct…",
+      "answered": false
+     }
+    ],
+    "stage": 4,
+    "checks": "passing",
+    "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-04T03:23:08Z",
-    "updated_at": "2026-12-04T03:23:48Z",
+    "updated_at": "2026-12-04T07:46:31Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "timothyw553 left review comments. Reply or update the PR"
    },
    "id": 196
   },
@@ -927,18 +999,49 @@
     }
    ],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-04T08:19:38Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4797238682",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+      "text": "this runs `_quote_annotations` on every helper even on python 3.14 where deferred annotations already work, so `get_type_hints` regresses from returning resolved types to `NameError: name 'List' is not defined`. should we keep annotations that the execution runtime can already resolve (keeping in mind the server or sa…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-04T08:19:38Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4797238691",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+      "text": "this only walks `node.body` directly, so annotations inside class `if`, `try`, or `with` blocks stay unquoted and still hit `NameError` on python 3.10-3.13 (or silently drop a method inside `try/except NameError`). should we traverse child nodes instead so we reach class control blocks without entering function bodies…",
+      "answered": false
+     },
+     {
+      "kind": "review commented",
+      "who": "timothyw553",
+      "at": "2026-12-04T08:19:37Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#pullrequestreview-6185665147",
+      "maintainer": true,
+      "path": null,
+      "text": "the fix handles the missing-import error, though quoting unconditionally breaks working annotation resolution on python 3.14. i left two comments on narrowing the rewrite (or moving helpers past leading imports) and covering class control blocks.",
+      "answered": false
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
+    "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-03T16:39:41Z",
-    "updated_at": "2026-12-04T01:19:48Z",
+    "updated_at": "2026-12-04T08:19:38Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "timothyw553 left review comments. Reply or update the PR"
    },
    "id": 195
   },
@@ -1093,18 +1196,59 @@
     }
    ],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "review commented",
+      "who": "timothyw553",
+      "at": "2026-12-04T08:40:04Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#pullrequestreview-6185912908",
+      "maintainer": true,
+      "path": null,
+      "text": "nice fix overall, i left a couple comments on nested bytes from toolkits and map-key collisions, plus a changelog nit.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-04T08:40:04Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4797435090",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/client.py",
+      "text": "to my understanding `to_tool_call_parameters({\"x\": [b\"hi\"]})` produces `{\"x\": [\"hi\"]}`, which now hits base64 decoding here and fails with an `Incorrect padding` error for `ARRAY<BINARY>` (affecting langchain, dspy, crewai, and llamaindex). should `to_tool_call_parameters` base64-encode `bytes` recursively, or should…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-04T08:40:04Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4797435107",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/client.py",
+      "text": "what happens if two different keys in the input dict become equal after conversion, like `{\"1.0\": 10, \"1.00\": 20}` for `MAP<DECIMAL(10,2), ...>` or equivalent date/timestamp strings? right now the dict comprehension silently overwrites the first entry. could we check for collisions and raise a `ValueError` instead (an…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-04T08:40:04Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4797435123",
+      "maintainer": true,
+      "path": "ai/CHANGELOG.md",
+      "text": "nit: this enum formatting change actually starts in python 3.11, and it only fixes conversion errors (type-mismatch errors like passing `5` to a `DATE` parameter still report `ColumnTypeName.DATE`). could we tighten the wording here? [code]",
+      "answered": false
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
+    "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-04T01:19:53Z",
-    "updated_at": "2026-12-04T01:19:55Z",
+    "updated_at": "2026-12-04T08:40:04Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "timothyw553 left review comments. Reply or update the PR"
    },
    "id": 194
   },
@@ -1387,18 +1531,79 @@
     }
    ],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-04T08:53:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2444#pullrequestreview-6186094219",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Locking looks correct to me. The lock order is metastore, then location, then credential, on both create and URL update. I found no path that takes them in reverse, and READ_COMMITTED is the right level for both transactions. The race test is a real two-transaction test: with the lock calls removed, 7 of…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T08:53:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2444#discussion_r4797577517",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/ExternalLocationRepository.java",
+      "text": "[AI Assisted] The description and the code comment say an update that keeps the URL takes no new lock, but this guard is getUrl() != null, so any update that sends a URL takes the metastore lock, including an unchanged one. Please reword to \"an update that includes a URL\", or keep the guard and say so in the descripti…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T08:53:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2444#discussion_r4797577522",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/ExternalLocationRepository.java",
+      "text": "[AI Assisted] This create can now fail with UNAVAILABLE (a retry is safe) or INTERNAL (no metastore row). addExternalLocation has no Javadoc, so please add one with @throws for both. The updateExternalLocation Javadoc needs the same two @throws entries.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T08:53:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2444#discussion_r4797577530",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/MetastoreRepository.java",
+      "text": "[AI Assisted] UNAVAILABLE here is only raised once the database's lock timeout expires. No lock timeout is set in main, and PostgreSQL's default lock_timeout is 0 (disabled), so on PostgreSQL a waiting create or URL change queues without bound unless the deployment sets it. MySQL defaults to 50 seconds. Waiting reques…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T08:53:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2444#discussion_r4797577539",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/persist/ExternalLocationRepositoryTest.java",
+      "text": "[AI Assisted] This passes whichever row sorts first, because the added row's id is random. Use a fixed id that sorts before the existing row, so the lock has to pick the first row by id.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T08:53:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2444#discussion_r4797577546",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/persist/ExternalLocationRepositoryTest.java",
+      "text": "[AI Assisted] The description says delete takes no metastore lock, and a rename-only update takes none, but no test checks that. Under the held lock in this test, please also assert that deleteExternalLocation and a rename-only update do not throw UNAVAILABLE, so a later change that adds the lock is caught.",
+      "answered": false
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
+    "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-03T17:16:16Z",
-    "updated_at": "2026-12-04T01:19:39Z",
+    "updated_at": "2026-12-04T08:53:22Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 193
   },
@@ -1553,18 +1758,79 @@
     }
    ],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "review commented",
+      "who": "timothyw553",
+      "at": "2026-12-04T09:02:35Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#pullrequestreview-6186211292",
+      "maintainer": true,
+      "path": null,
+      "text": "good fix for the compose paths and volumes overall, though the default `:latest` image fails to start with the checkout's `hibernate.properties` and the migration/upgrade steps need safer ordering and permission notes.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-04T09:02:35Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4797668845",
+      "maintainer": true,
+      "path": "compose.yaml",
+      "text": "this mounts `etc/conf/hibernate.properties` from main, which removed `hibernate.hbm2ddl.auto=update`, while `unitycatalog/unitycatalog:latest` is still v0.7.0 and fails to start with `Table \"UC_METASTORE\" not found`. should we build from this checkout or pin a matching image version instead? if we do a local build: [c…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-04T09:02:35Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4797668861",
+      "maintainer": true,
+      "path": "compose.yaml",
+      "text": "bind mounts preserve host permissions, and `read_only: true` doesn't let uid 100 / gid 101 read a mounted config file or private key if host permissions are restrictive (like `0600`). could we document the required permissions in `docs/docker_compose.md`, e.g. `0644` for config files and group `101` with `0640` for pr…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-04T09:02:35Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4797668870",
+      "maintainer": true,
+      "path": "docs/docker_compose.md",
+      "text": "copying `etc/db` while the old container is running can copy an inconsistent h2 database, and running `docker compose up` before restoring starts the replacement server on the sample database first. should we tell users to `stop` before copying out, then `docker compose create server`, copy the backups in, keep the `c…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-04T09:02:35Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4797668877",
+      "maintainer": true,
+      "path": "docs/docker_compose.md",
+      "text": "these commands modify the database without a backup first, keep running even if `--check-schema` fails, and use options that don't exist in v0.7.0. could we mark this as v0.8+ (or match a local build if we change `compose.yaml`), back up `etc/db` after stopping, and chain with `&&`? [code]",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-04T09:02:35Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4797668889",
+      "maintainer": true,
+      "path": "docs/docker_compose.md",
+      "text": "to keep existing tokens valid, wouldn't the user also need to copy `private_key.der` out of the old container (`docker compose cp server:/home/unitycatalog/etc/conf/private_key.der ./private_key.der`) before replacing it? also worth noting `server.token-signing-private-key-file` is v0.8+ and doesn't exist in v0.7.0.",
+      "answered": false
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
+    "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-03T16:29:27Z",
-    "updated_at": "2026-12-04T01:19:35Z",
+    "updated_at": "2026-12-04T09:02:35Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "timothyw553 left review comments. Reply or update the PR"
    },
    "id": 192
   },
@@ -1590,18 +1856,79 @@
    "release": null,
    "files": [],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:04:18Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#discussion_r4797688363",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/migrate/RealUpgradeTest.java",
+      "text": "[AI Assisted] nit: the file path comes from a substring of the JDBC URL, and `CREATE USER` is built by concatenation. Both work with the current URL shape. A small helper that returns the H2 file path would keep this correct if the URL gains an option later.",
+      "answered": false
+     },
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-04T09:04:17Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#pullrequestreview-6186235317",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for the repair. The SQL is a no-op where the columns are already NOT NULL and where the index does not exist, and the new RealUpgradeTest cases run the shipped sample files through the real 0.7.0 server. I ran the migrate package on H2 at this head: 246 passed, 0 failed. Removing the DROP INDEX li…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:04:17Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#discussion_r4797688333",
+      "maintainer": true,
+      "path": "docs/server/upgrades.md",
+      "text": "[AI Assisted] If a `SET NOT NULL` fails because a `name` is NULL, the statements before it have already run: H2 commits each DDL statement on its own, so the checks are already replaced and the database is partly repaired. Please say what to do with that row, for example set a name on it or remove it after the backup,…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:04:17Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#discussion_r4797688341",
+      "maintainer": true,
+      "path": "docs/server/upgrades.md",
+      "text": "[AI Assisted] This paragraph sits between the instruction to replace the two checks and the one to find their names, so the repair steps read across two topics. Moving it below the H2 block would keep each instruction with its statements.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:04:17Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#discussion_r4797688350",
+      "maintainer": true,
+      "path": "docs/server/upgrades.md",
+      "text": "[AI Assisted] nit: \"the last five statements\" depends on the order of the block. Naming the statements by kind (the NOT NULL and DROP INDEX lines) keeps the text correct if the block changes.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:04:17Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#discussion_r4797688354",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/migrate/RealUpgradeTest.java",
+      "text": "[AI Assisted] nit, optional: the v0.1.0 case could also assert the index message. The DROP INDEX line is already guarded through the upgrade, so this is only a clearer failure for a future sample file.",
+      "answered": false
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
+    "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-03T17:05:49Z",
-    "updated_at": "2026-12-04T01:19:31Z",
+    "updated_at": "2026-12-04T09:04:18Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 191
   },
@@ -1939,7 +2266,7 @@
      "shba24"
     ],
     "last_push": "2026-12-04T01:21:53Z",
-    "updated_at": "2026-12-04T02:14:24Z",
+    "updated_at": "2026-12-04T07:46:08Z",
     "conflicts": false,
     "last_comment": {
      "who": "shba24",
