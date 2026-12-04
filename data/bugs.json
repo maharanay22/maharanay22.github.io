@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-04T14:18:44Z",
+ "generated_at": "2026-12-04T14:32:49Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29083,
+   "stars": 29084,
    "forks": 6700,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64489,
-   "forks": 13812,
+   "stars": 64490,
+   "forks": 13813,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 109937647,
@@ -355,7 +355,39 @@
      "lines": [
       [
        "h",
-       "@@ -549,7 +549,8 @@"
+       "@@ -94,6 +94,7 @@"
+      ],
+      [
+       "c",
+       "import org.apache.iceberg.exceptions.NamespaceNotEmptyException;"
+      ],
+      [
+       "c",
+       "import org.apache.iceberg.exceptions.NoSuchTableException;"
+      ],
+      [
+       "c",
+       "import org.apache.iceberg.exceptions.NoSuchViewException;"
+      ],
+      [
+       "a",
+       "import org.apache.iceberg.exceptions.ServiceFailureException;"
+      ],
+      [
+       "c",
+       "import org.apache.iceberg.exceptions.ValidationException;"
+      ],
+      [
+       "c",
+       "import org.apache.iceberg.rest.Endpoint;"
+      ],
+      [
+       "c",
+       "import org.apache.iceberg.rest.RESTCatalogProperties;"
+      ],
+      [
+       "h",
+       "@@ -554,7 +555,8 @@"
       ],
       [
        "c",
@@ -371,11 +403,11 @@
       ],
       [
        "d",
-       "                    request.schema(), spec, writeOrder, null, properties));"
+       "                    request.schema(), spec, writeOrder, VALIDATION_LOCATION, properties));"
       ],
       [
        "a",
-       "                    request.schema(), spec, writeOrder, null, properties),"
+       "                    request.schema(), spec, writeOrder, VALIDATION_LOCATION, properties),"
       ],
       [
        "a",
@@ -395,7 +427,7 @@
       ],
       [
        "h",
-       "@@ -699,17 +700,9 @@"
+       "@@ -704,17 +706,16 @@"
       ],
       [
        "c",
@@ -414,7 +446,19 @@
        "    TableMetadata updatedWithoutLocation;"
       ],
       [
-       "d",
+       "a",
+       "    // Outside rejectInvalidMetadata: stored metadata Iceberg cannot update is a server error, not"
+      ],
+      [
+       "a",
+       "    // the caller's. Iceberg's message names internal classes, so the response leaves it out."
+      ],
+      [
+       "a",
+       "    TableMetadata.Builder builder;"
+      ],
+      [
+       "c",
        "    try {"
       ],
       [
@@ -428,55 +472,11 @@
       [
        "d",
        "      // The update carries table state, such as a sequence number, that another commit has moved"
-      ],
-      [
-       "d",
-       "      // past since the caller read the table. A CommitFailedException makes an Iceberg client"
-      ],
-      [
-       "d",
-       "      // refresh and retry, as Iceberg's reference catalog answers it."
-      ],
-      [
-       "d",
-       "      throw new CommitFailedException(e, \"Validation failed, please retry: %s\", e.getMessage());"
-      ],
-      [
-       "d",
-       "    } catch (ValidationException | IllegalStateException e) {"
-      ],
-      [
-       "d",
-       "      throw invalidMetadata(e);"
-      ],
-      [
-       "d",
-       "    }"
-      ],
-      [
-       "a",
-       "    TableMetadata.Builder builder = TableMetadata.buildFrom(base);"
-      ],
-      [
-       "a",
-       "    TableMetadata updatedWithoutLocation ="
-      ],
-      [
-       "a",
-       "        rejectInvalidMetadata(() -> applyUpdates(builder, request), /* retryStale= */ true);"
-      ],
-      [
-       "c",
-       "    if (updatedWithoutLocation.changes().isEmpty()) {"
-      ],
-      [
-       "c",
-       "      // No-op update: requirements were validated, but there is no new metadata file or DAO write."
       ]
      ],
      "truncated": true,
-     "additions": 23,
-     "deletions": 20
+     "additions": 33,
+     "deletions": 21
     }
    ],
    "track": {
@@ -489,7 +489,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Core change looks right: a stored-metadata failure is now a server error, the 409/400 mapping is unchanged, and the staged-create path is untouched. Please address the open thread on the raw Iceberg message in the 500 response (I replied there), which the new test does not check. Two smaller points are i…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -499,7 +499,7 @@
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/service/IcebergRestCatalogServiceTest.java",
       "text": "[AI Assisted] Nit: this test asserts only the code and type. Adding the message fragment \"unsupported format version\" would pin the rejection the test is about. The probe shows the `UpgradeFormatVersion(Integer.MAX_VALUE)` update is what rejects today.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -509,7 +509,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
       "text": "[AI Assisted] Nit: the Javadoc reads as a guarantee. `build()` in `applyUpdates` still checks the stored base together with the updates, so a stored defect that only shows up there still answers 400. A short comment above the `buildFrom(base)` line on why it sits outside the wrapped call would keep someone from moving…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -519,7 +519,7 @@
       "maintainer": true,
       "path": null,
       "text": "core fix looks good, left one comment about the 500 error message leaking internal iceberg class names.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -529,20 +529,20 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
       "text": "when `TableMetadata.buildFrom(base)` fails (e.g. on duplicate encryption keys), does the raw exception message leak internal iceberg class names like `BaseEncryptedKey` in the 500 response? could we catch `IllegalStateException` here, throw a generic `ServiceFailureException`, and assert that in the test? [code]",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-04T03:20:33Z",
-    "updated_at": "2026-12-04T08:55:45Z",
-    "conflicts": true,
+    "last_push": "2026-12-04T14:29:57Z",
+    "updated_at": "2026-12-04T14:30:17Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 197
   },
@@ -1688,7 +1688,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-04T14:12:09Z",
-    "updated_at": "2026-12-04T14:15:56Z",
+    "updated_at": "2026-12-04T14:26:49Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -9785,7 +9785,7 @@
     "approved_by": [],
     "last_push": "2026-11-29T08:17:52Z",
     "updated_at": "2026-11-29T18:22:30Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
     "state": "waiting",
     "waiting_on": "maintainers",
