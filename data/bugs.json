@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-04T09:12:35Z",
+ "generated_at": "2026-12-04T09:49:09Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,8 +105,8 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29080,
-   "forks": 6698,
+   "stars": 29081,
+   "forks": 6699,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 24303525,
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64471,
-   "forks": 13810,
+   "stars": 64478,
+   "forks": 13811,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 109937647,
@@ -538,7 +538,7 @@
     "approved_by": [],
     "last_push": "2026-12-04T03:20:33Z",
     "updated_at": "2026-12-04T08:55:45Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -814,23 +814,63 @@
    "track": {
     "feedback": [
      {
-      "kind": "review commented",
-      "who": "timothyw553",
-      "at": "2026-12-04T07:36:33Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#pullrequestreview-6185169350",
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:14:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4797794059",
       "maintainer": true,
-      "path": null,
-      "text": "left one comment about where the json conversion happens. keeping native python values in `execute_function` and converting during serialization should avoid breaking function chaining.",
+      "path": "ai/core/src/unitycatalog/ai/core/utils/type_utils.py",
+      "text": "[AI Assisted] Converting dict keys can merge entries silently. `{b\"hi\": \"a\", \"aGk=\": \"b\"}` becomes `{\"aGk=\": \"b\"}`, and `{date(2024, 1, 2): 1, \"2024-01-02\": 2}` becomes `{\"2024-01-02\": 2}`. Main keeps both entries in value, so this is new data loss for direct callers and for the Anthropic and LiteLLM str() paths. Rais…",
       "answered": false
      },
      {
       "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-04T07:36:33Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4796847034",
+      "who": "yili-db",
+      "at": "2026-12-04T09:14:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4797794069",
+      "maintainer": true,
+      "path": "ai/core/tests/core/oss/test_oss_client.py",
+      "text": "[AI Assisted] Tuple keys still fail in to_json with `TypeError: keys must be str, int, float, bool or None, not tuple`; main fails the same way, so this is not a regression. The title, CHANGELOG and docstring say the values are JSON serializable, and this test asserts only `.value`, so it hides the failure. Either con…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:14:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4797794080",
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/client.py",
-      "text": "why are we converting in `execute_function` instead of during serialization? doing it here changes `FunctionExecutionResult.value` for python callers too, which breaks function chaining when a `timedelta` or nested date is passed to the next function. could we keep the native python objects here (and in `execute_funct…",
+      "text": "[AI Assisted] The conversion sits outside the try/except, so a self-referencing result raises `RecursionError` out of execute_function. Main returns the value and fails only in to_json; I confirmed this on the server for both sync and async paths. Moving the conversion to serialization removes this, or wrap it so the…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:14:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4797794087",
+      "maintainer": true,
+      "path": "docs/ai/client.md",
+      "text": "[AI Assisted] This says \"date, time, decimal and binary values\", but time is not converted and INTERVAL is missing. Suggest \"DATE, TIMESTAMP, DECIMAL, BINARY and INTERVAL values\". Nit.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:14:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4797794098",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/type_utils.py",
+      "text": "[AI Assisted] \"keys of these types\" can be read as keys of the lists or dicts. Say \"dict keys that are ...\", and say that other values are returned unchanged. Nit.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:14:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4797794111",
+      "maintainer": true,
+      "path": "ai/CHANGELOG.md",
+      "text": "[AI Assisted] The entry should mention bytearray and the dict key conversion, and say that other values are returned unchanged. Nit.",
       "answered": false
      }
     ],
@@ -839,12 +879,12 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-04T03:23:08Z",
-    "updated_at": "2026-12-04T07:46:31Z",
+    "updated_at": "2026-12-04T09:14:39Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "timothyw553 left review comments. Reply or update the PR"
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 196
   },
@@ -1001,33 +1041,63 @@
    "track": {
     "feedback": [
      {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-04T08:19:38Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4797238682",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
-      "text": "this runs `_quote_annotations` on every helper even on python 3.14 where deferred annotations already work, so `get_type_hints` regresses from returning resolved types to `NameError: name 'List' is not defined`. should we keep annotations that the execution runtime can already resolve (keeping in mind the server or sa…",
-      "answered": false
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-04T08:19:38Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4797238691",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
-      "text": "this only walks `node.body` directly, so annotations inside class `if`, `try`, or `with` blocks stay unquoted and still hit `NameError` on python 3.10-3.13 (or silently drop a method inside `try/except NameError`). should we traverse child nodes instead so we reach class control blocks without entering function bodies…",
-      "answered": false
-     },
-     {
       "kind": "review commented",
-      "who": "timothyw553",
-      "at": "2026-12-04T08:19:37Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#pullrequestreview-6185665147",
+      "who": "yili-db",
+      "at": "2026-12-04T09:13:39Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#pullrequestreview-6186363729",
       "maintainer": true,
       "path": null,
-      "text": "the fix handles the missing-import error, though quoting unconditionally breaks working annotation resolution on python 3.14. i left two comments on narrowing the rewrite (or moving helpers past leading imports) and covering class control blocks.",
+      "text": "[AI Assisted] Review of 78c4aa64 (ai/core only). Checked on Python 3.12 and 3.14 probes, the ai/core suite on the head and on main, and a UC server built from this checkout. Items 1 and 2 should be fixed before merge. Item 2 also has a Python 3.14 part: on 3.14, `typing.get_type_hints` inside the stored body works on…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:13:39Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4797787499",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+      "text": "[AI Assisted] Confirmed on 3.12: a helper class whose annotated method sits under a class-level `if True:` still raises `NameError: cannot access free variable 'List'`. Recursing into child statements (ast.stmt, ast.excepthandler, ast.match_case) and stopping at function bodies covers it. A test for a conditional meth…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:13:39Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4797787511",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+      "text": "[AI Assisted] Quoting every annotation changes helpers that already work on main. (a) A decorator that calls isinstance on an annotation gets a string and raises TypeError on 3.12 and 3.14. (b) On 3.14, get_type_hints inside the body resolves on main and raises NameError here unless localns is passed. Quoting only ann…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:13:39Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4797787519",
+      "maintainer": true,
+      "path": "ai/CHANGELOG.md",
+      "text": "[AI Assisted] The compatibility note only covers get_type_hints with localns. Please also say that a decorator reading annotations at definition time now sees strings, and that on Python 3.14 helper annotations that resolved on main are now strings. The same applies to ai/core/README.md line 166. Normal.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:13:39Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4797787526",
+      "maintainer": true,
+      "path": "ai/core/tests/core/test_wrapped_utils.py",
+      "text": "[AI Assisted] A string annotation such as `label: \"str\"` is re-quoted to `\"'str'\"`, a nested string. An annotation that is already a string literal could be left as written, as `from __future__ import annotations` does. Nit.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:13:39Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4797787533",
+      "maintainer": true,
+      "path": "ai/core/tests/core/test_wrapped_utils.py",
+      "text": "[AI Assisted] This test pins stored text that is not valid Python (`[lambda x: x], key=id`) and depends on how inspect slices a multi-line call. Suggest testing the non-parseable fallback on a plain string, or dropping it. The name also has a temporal reference (`as_before`). Nit.",
       "answered": false
      }
     ],
@@ -1036,12 +1106,12 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-03T16:39:41Z",
-    "updated_at": "2026-12-04T08:19:38Z",
+    "updated_at": "2026-12-04T09:13:40Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "timothyw553 left review comments. Reply or update the PR"
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 195
   },
@@ -1199,42 +1269,62 @@
     "feedback": [
      {
       "kind": "review commented",
-      "who": "timothyw553",
-      "at": "2026-12-04T08:40:04Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#pullrequestreview-6185912908",
+      "who": "yili-db",
+      "at": "2026-12-04T09:10:19Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#pullrequestreview-6186322319",
       "maintainer": true,
       "path": null,
-      "text": "nice fix overall, i left a couple comments on nested bytes from toolkits and map-key collisions, plus a changelog nit.",
+      "text": "[AI Assisted] Review of ec779907. Items 1 and 2 should be fixed before merge. The rest are follow-ups or nits. Before merge - Malformed nested `type_json` crashes execution instead of passing the argument through, as the description and CHANGELOG say (inline, client.py 1327). - Colliding converted map keys drop entrie…",
       "answered": false
      },
      {
       "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-04T08:40:04Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4797435090",
+      "who": "yili-db",
+      "at": "2026-12-04T09:10:19Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4797756100",
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/client.py",
-      "text": "to my understanding `to_tool_call_parameters({\"x\": [b\"hi\"]})` produces `{\"x\": [\"hi\"]}`, which now hits base64 decoding here and fails with an `Incorrect padding` error for `ARRAY<BINARY>` (affecting langchain, dspy, crewai, and llamaindex). should `to_tool_call_parameters` base64-encode `bytes` recursively, or should…",
+      "text": "[AI Assisted] Blocker: `_parameter_type` guards only the top level of `type_json`. A `type_json` that parses but is malformed deeper down, such as `{\"type\": {\"type\": \"array\"}}`, `{\"type\": 5}` or a struct with `\"fields\": null`, raises `KeyError`, `AttributeError` or `TypeError` from `_convert_json_nested_value` instead…",
       "answered": false
      },
      {
       "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-04T08:40:04Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4797435107",
+      "who": "yili-db",
+      "at": "2026-12-04T09:10:19Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4797756116",
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/client.py",
-      "text": "what happens if two different keys in the input dict become equal after conversion, like `{\"1.0\": 10, \"1.00\": 20}` for `MAP<DECIMAL(10,2), ...>` or equivalent date/timestamp strings? right now the dict comprehension silently overwrites the first entry. could we check for collisions and raise a `ValueError` instead (an…",
+      "text": "[AI Assisted] Normal: a DECIMAL that does not parse reaches the caller as `... invalid value 'abc': [<class 'decimal.ConversionSyntax'>]`, because `decimal.InvalidOperation` is formatted with `{e}`. The top-level path already does this on main, but the nested messages this PR adds show it for map values and struct fie…",
       "answered": false
      },
      {
       "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-04T08:40:04Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4797435123",
+      "who": "yili-db",
+      "at": "2026-12-04T09:10:19Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4797756127",
       "maintainer": true,
-      "path": "ai/CHANGELOG.md",
-      "text": "nit: this enum formatting change actually starts in python 3.11, and it only fixes conversion errors (type-mismatch errors like passing `5` to a `DATE` parameter still report `ColumnTypeName.DATE`). could we tighten the wording here? [code]",
+      "path": "ai/core/src/unitycatalog/ai/core/client.py",
+      "text": "[AI Assisted] Follow-up: JSON object keys are always strings, and only DATE, TIMESTAMP and DECIMAL keys are converted here. So `MAP<BIGINT, STRING>` with `{\"1\": \"x\"}` reaches the function as `{'1': 'x'}`. Either convert the integer and boolean key types in the same loop, or say in the docs that these keys stay strings…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:10:19Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4797756143",
+      "maintainer": true,
+      "path": "ai/core/tests/core/oss/test_oss_client.py",
+      "text": "[AI Assisted] Nit: the PR says a nested value of another JSON type, such as `5` in an `ARRAY<DATE>`, is passed through unchanged. No case here pins that, so a later change could alter it silently. A parametrized case would protect it.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:10:19Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4797756155",
+      "maintainer": true,
+      "path": "ai/core/tests/core/oss/test_oss_client.py",
+      "text": "[AI Assisted] Nit: this test calls only `execute_function`, while the description says the nested tests go through both APIs. Please add the `execute_function_async` call here too. A `None` `type_json` case is not needed, since `FunctionParameterInfo` rejects `None`.",
       "answered": false
      }
     ],
@@ -1243,12 +1333,12 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-04T01:19:53Z",
-    "updated_at": "2026-12-04T08:40:04Z",
+    "updated_at": "2026-12-04T09:10:20Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "timothyw553 left review comments. Reply or update the PR"
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 194
   },
@@ -1761,6 +1851,36 @@
     "feedback": [
      {
       "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-04T09:15:00Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#pullrequestreview-6186380854",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for this. I ran the compose file against the published image: the mount targets, the uid, and the seeding of new and existing volumes match, and the documented restore works (copy-out, recreate, stop, copy in, chown, start). Item 1 should be fixed before merge. The default path now needs the check…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:15:00Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4797801181",
+      "maintainer": true,
+      "path": "docs/docker_compose.md",
+      "text": "[AI Assisted] Recreating the container regenerates the files the server writes under etc/conf: I saw all of them change on recreate. The audit log under etc/logs is dropped too. The docs cover the key files; could we add a named volume or an example mount for etc/conf, and mention etc/logs?",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T09:15:00Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4797801196",
+      "maintainer": true,
+      "path": "docs/docker_compose.md",
+      "text": "[AI Assisted] A named volume that already has data keeps its contents, so the sample database fix in #2442 will not reach an existing unitycatalog_db volume. An empty one is seeded from the image, which I checked. Could the docs say so?",
+      "answered": false
+     },
+     {
+      "kind": "review commented",
       "who": "timothyw553",
       "at": "2026-12-04T09:02:35Z",
       "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#pullrequestreview-6186211292",
@@ -1788,36 +1908,6 @@
       "path": "compose.yaml",
       "text": "bind mounts preserve host permissions, and `read_only: true` doesn't let uid 100 / gid 101 read a mounted config file or private key if host permissions are restrictive (like `0600`). could we document the required permissions in `docs/docker_compose.md`, e.g. `0644` for config files and group `101` with `0640` for pr…",
       "answered": false
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-04T09:02:35Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4797668870",
-      "maintainer": true,
-      "path": "docs/docker_compose.md",
-      "text": "copying `etc/db` while the old container is running can copy an inconsistent h2 database, and running `docker compose up` before restoring starts the replacement server on the sample database first. should we tell users to `stop` before copying out, then `docker compose create server`, copy the backups in, keep the `c…",
-      "answered": false
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-04T09:02:35Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4797668877",
-      "maintainer": true,
-      "path": "docs/docker_compose.md",
-      "text": "these commands modify the database without a backup first, keep running even if `--check-schema` fails, and use options that don't exist in v0.7.0. could we mark this as v0.8+ (or match a local build if we change `compose.yaml`), back up `etc/db` after stopping, and chain with `&&`? [code]",
-      "answered": false
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-04T09:02:35Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4797668889",
-      "maintainer": true,
-      "path": "docs/docker_compose.md",
-      "text": "to keep existing tokens valid, wouldn't the user also need to copy `private_key.der` out of the old container (`docker compose cp server:/home/unitycatalog/etc/conf/private_key.der ./private_key.der`) before replacing it? also worth noting `server.token-signing-private-key-file` is v0.8+ and doesn't exist in v0.7.0.",
-      "answered": false
      }
     ],
     "stage": 4,
@@ -1825,12 +1915,12 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-03T16:29:27Z",
-    "updated_at": "2026-12-04T09:02:35Z",
+    "updated_at": "2026-12-04T09:15:00Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "timothyw553 left review comments. Reply or update the PR"
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 192
   },
@@ -1857,6 +1947,26 @@
    "files": [],
    "track": {
     "feedback": [
+     {
+      "kind": "review commented",
+      "who": "timothyw553",
+      "at": "2026-12-04T09:10:58Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#pullrequestreview-6186331060",
+      "maintainer": true,
+      "path": null,
+      "text": "overall LGTM. left one small doc nit, otherwise good to go.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-04T09:10:58Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#discussion_r4797762317",
+      "maintainer": true,
+      "path": "docs/server/upgrades.md",
+      "text": "nit: didn't release 0.1.0 declare this index in its entity mapping too, so any h2 database created by 0.1.0 has it rather than just the sample? lines 62-64 already phrase it that way. [code]",
+      "answered": false
+     },
      {
       "kind": "inline comment",
       "who": "yili-db",
@@ -1896,26 +2006,6 @@
       "path": "docs/server/upgrades.md",
       "text": "[AI Assisted] This paragraph sits between the instruction to replace the two checks and the one to find their names, so the repair steps read across two topics. Moving it below the H2 block would keep each instruction with its statements.",
       "answered": false
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T09:04:17Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#discussion_r4797688350",
-      "maintainer": true,
-      "path": "docs/server/upgrades.md",
-      "text": "[AI Assisted] nit: \"the last five statements\" depends on the order of the block. Naming the statements by kind (the NOT NULL and DROP INDEX lines) keeps the text correct if the block changes.",
-      "answered": false
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T09:04:17Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#discussion_r4797688354",
-      "maintainer": true,
-      "path": "server/src/test/java/io/unitycatalog/server/migrate/RealUpgradeTest.java",
-      "text": "[AI Assisted] nit, optional: the v0.1.0 case could also assert the index message. The DROP INDEX line is already guarded through the upgrade, so this is only a clearer failure for a future sample file.",
-      "answered": false
      }
     ],
     "stage": 4,
@@ -1923,12 +2013,12 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-03T17:05:49Z",
-    "updated_at": "2026-12-04T09:04:18Z",
+    "updated_at": "2026-12-04T09:10:58Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "next": "timothyw553 left review comments. Reply or update the PR"
    },
    "id": 191
   },
