@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-04T14:32:49Z",
+ "generated_at": "2026-12-04T18:01:50Z",
  "stages": [
   "reported",
   "fix sent",
@@ -50,7 +50,7 @@
     "Data Loss"
    ],
    "stars": 3385,
-   "forks": 729,
+   "forks": 730,
    "package": "deltalake",
    "impact": "Prevents silent data loss and wrong results: VACUUM keeps files still in use, deletion vectors and change data feed return the right rows, timestamps and decimal statistics are read and written correctly, and MERGE and ADD CONSTRAINT no longer duplicate rows or commit over violating data.",
    "downloads_month": 10930071,
@@ -105,8 +105,8 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29084,
-   "forks": 6700,
+   "stars": 29087,
+   "forks": 6702,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 24303525,
@@ -133,8 +133,8 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50765,
-   "forks": 20788,
+   "stars": 50762,
+   "forks": 20787,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 721994715,
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64490,
-   "forks": 13813,
+   "stars": 64502,
+   "forks": 13818,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 109937647,
@@ -533,16 +533,16 @@
      }
     ],
     "stage": 3,
-    "checks": "running",
+    "checks": "failing",
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-04T14:29:57Z",
     "updated_at": "2026-12-04T14:30:17Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
    },
    "id": 197
   },
@@ -1683,8 +1683,8 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-04T14:12:09Z",
@@ -1692,8 +1692,8 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 193
   },
@@ -1948,6 +1948,36 @@
    "track": {
     "feedback": [
      {
+      "kind": "inline comment",
+      "who": "shba24",
+      "at": "2026-12-04T17:09:22Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#discussion_r4803102555",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/migrate/RealUpgradeTest.java",
+      "text": "**Nit, high probability:** The existing upgrade tests still run on all three databases The description assigns the H2 restriction to `RealUpgradeTest`. **Only the new sample-file case is H2-only**. <details> <summary>Details</summary> **For example:** The PostgreSQL and MySQL jobs both select `RealUpgradeTest` with `U…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "shba24",
+      "at": "2026-12-04T17:09:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#discussion_r4803102286",
+      "maintainer": true,
+      "path": "docs/server/upgrades.md",
+      "text": "**Nit, high probability:** Later quickstart samples produce no index diagnostic The overview groups the columns and index together for the quickstart sample. An operator checking a later sample will see **only the column differences** alongside the function checks. <details> <summary>Details</summary> **For example:**…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "shba24",
+      "at": "2026-12-04T17:09:19Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#discussion_r4803101993",
+      "maintainer": true,
+      "path": "docs/server/upgrades.md",
+      "text": "**Blocker, low probability:** The repair can remove another table's uniqueness guarantee `IF EXISTS` checks the index name within the schema. If another table owns `idx_updated_at`, this statement drops its index and can **allow duplicate writes in another application**. <details> <summary>Details</summary> **For exam…",
+      "answered": false
+     },
+     {
       "kind": "review commented",
       "who": "timothyw553",
       "at": "2026-12-04T09:10:58Z",
@@ -1976,36 +2006,6 @@
       "path": "server/src/test/java/io/unitycatalog/server/migrate/RealUpgradeTest.java",
       "text": "[AI Assisted] nit: the file path comes from a substring of the JDBC URL, and `CREATE USER` is built by concatenation. Both work with the current URL shape. A small helper that returns the H2 file path would keep this correct if the URL gains an option later.",
       "answered": false
-     },
-     {
-      "kind": "review commented",
-      "who": "yili-db",
-      "at": "2026-12-04T09:04:17Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#pullrequestreview-6186235317",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] Thanks for the repair. The SQL is a no-op where the columns are already NOT NULL and where the index does not exist, and the new RealUpgradeTest cases run the shipped sample files through the real 0.7.0 server. I ran the migrate package on H2 at this head: 246 passed, 0 failed. Removing the DROP INDEX li…",
-      "answered": false
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T09:04:17Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#discussion_r4797688333",
-      "maintainer": true,
-      "path": "docs/server/upgrades.md",
-      "text": "[AI Assisted] If a `SET NOT NULL` fails because a `name` is NULL, the statements before it have already run: H2 commits each DDL statement on its own, so the checks are already replaced and the database is partly repaired. Please say what to do with that row, for example set a name on it or remove it after the backup,…",
-      "answered": false
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T09:04:17Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#discussion_r4797688341",
-      "maintainer": true,
-      "path": "docs/server/upgrades.md",
-      "text": "[AI Assisted] This paragraph sits between the instruction to replace the two checks and the one to find their names, so the repair steps read across two topics. Moving it below the H2 block would keep each instruction with its statements.",
-      "answered": false
      }
     ],
     "stage": 4,
@@ -2013,12 +2013,12 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-03T17:05:49Z",
-    "updated_at": "2026-12-04T09:10:58Z",
+    "updated_at": "2026-12-04T17:09:25Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "timothyw553 left review comments. Reply or update the PR"
+    "next": "shba24 left review comments. Reply or update the PR"
    },
    "id": 191
   },
