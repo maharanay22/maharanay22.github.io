@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-07T19:58:17Z",
+ "generated_at": "2026-12-07T20:05:22Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29126,
+   "stars": 29127,
    "forks": 6719,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -133,7 +133,7 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50791,
+   "stars": 50792,
    "forks": 20815,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64681,
+   "stars": 64680,
    "forks": 13881,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -908,7 +908,7 @@
     "review": "changes requested",
     "approved_by": [],
     "last_push": "2026-12-07T19:55:20Z",
-    "updated_at": "2026-12-07T19:55:35Z",
+    "updated_at": "2026-12-07T19:57:11Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -1274,7 +1274,7 @@
      "lines": [
       [
        "h",
-       "@@ -4,6 +4,7 @@"
+       "@@ -4,8 +4,11 @@"
       ],
       [
        "c",
@@ -1297,16 +1297,32 @@
        "import logging"
       ],
       [
+       "a",
+       "import math"
+      ],
+      [
        "c",
        "import os"
+      ],
+      [
+       "a",
+       "import re"
       ],
       [
        "c",
        "import threading"
       ],
       [
+       "c",
+       "from enum import Enum"
+      ],
+      [
+       "c",
+       "from functools import partial, wraps"
+      ],
+      [
        "h",
-       "@@ -1086,7 +1087,7 @@"
+       "@@ -1086,7 +1089,7 @@"
       ],
       [
        "c",
@@ -1342,7 +1358,7 @@
       ],
       [
        "h",
-       "@@ -1323,7 +1324,43 @@"
+       "@@ -1323,7 +1326,43 @@"
       ],
       [
        "c",
@@ -1375,26 +1391,10 @@
       [
        "a",
        "    try:"
-      ],
-      [
-       "a",
-       "        type_json = json.loads(param.type_json)[\"type\"]"
-      ],
-      [
-       "a",
-       "    except (TypeError, ValueError, KeyError):"
-      ],
-      [
-       "a",
-       "        return param.type_name"
-      ],
-      [
-       "a",
-       "    return type_json if _is_type_json(type_json) else param.type_name"
       ]
      ],
      "truncated": true,
-     "additions": 136,
+     "additions": 140,
      "deletions": 9
     },
     {
@@ -1422,7 +1422,7 @@
       ],
       [
        "a",
-       "from pydantic import BaseModel, BeforeValidator, Field, create_model"
+       "from pydantic import BeforeValidator, Field, PlainSerializer, create_model"
       ],
       [
        "c",
@@ -1438,7 +1438,7 @@
       ],
       [
        "h",
-       "@@ -64,6 +64,8 @@"
+       "@@ -64,6 +64,12 @@"
       ],
       [
        "c",
@@ -1458,7 +1458,23 @@
       ],
       [
        "a",
-       "            pydantic_type = Annotated[pydantic_type, BeforeValidator(_decode_base64_text)]"
+       "            pydantic_type = Annotated["
+      ],
+      [
+       "a",
+       "                pydantic_type,"
+      ],
+      [
+       "a",
+       "                BeforeValidator(_decode_base64_text),"
+      ],
+      [
+       "a",
+       "                PlainSerializer(_encode_bytes, when_used=\"json\"),"
+      ],
+      [
+       "a",
+       "            ]"
       ],
       [
        "c",
@@ -1474,7 +1490,7 @@
       ],
       [
        "h",
-       "@@ -228,8 +230,6 @@"
+       "@@ -228,8 +234,6 @@"
       ],
       [
        "c",
@@ -1503,26 +1519,10 @@
       [
        "c",
        "    description = param_info.comment or \"\""
-      ],
-      [
-       "c",
-       "    if param_info.parameter_default:"
-      ],
-      [
-       "h",
-       "@@ -305,18 +305,29 @@"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "def to_tool_call_parameters(arguments: Dict[str, Any]) -> Dict[str, Any]:"
       ]
      ],
      "truncated": true,
-     "additions": 20,
+     "additions": 23,
      "deletions": 9
     }
    ],
@@ -1536,7 +1536,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Re-review of 707fc3b2. Addressed: the malformed nested `type_json` fix (1), the colliding map keys (2), the DECIMAL error message (3), integer and boolean map keys (4), the async call in the unusable-`type_json` test (6) and the passthrough case (7). Thanks. Deferred and accepted: the INTERVAL round trip…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1546,7 +1546,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/client.py",
       "text": "[AI Assisted] Must fix: a NaN or infinite key bypasses the collision check. `float(\"nan\") != float(\"nan\")`, so `converted_key in first_keys` never matches. For `MAP<DOUBLE, BIGINT>` and `MAP<FLOAT, BIGINT>`, `{\"nan\": 1, \"NaN\": 2}` reaches the function as `{nan: 1, nan: 2}`, two keys nobody can look up, with no error.…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1556,7 +1556,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
       "text": "[AI Assisted] Must fix (regression for existing callers): the `BaseModel` branch now calls `model_dump` in Python mode, which drops JSON-only field serializers. With a model that has `@field_serializer(\"n\", when_used=\"json\")` returning `f\"json-{v}\"`, `to_tool_call_parameters({\"x\": Model(n=1)})` gives `{'x': {'n': 1}}`…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1566,7 +1566,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/client.py",
       "text": "[AI Assisted] Should fix: a bare `\"array\"`, `\"map\"` or `\"struct\"` string counts as a complete type, because this branch returns `True` for every string. So `{\"type\": \"map\", \"keyType\": \"date\", \"valueType\": \"array\"}` is treated as fully described, and the `array` value is passed through as if it were a scalar. This gap…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1576,7 +1576,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/client.py",
       "text": "[AI Assisted] Followup: `int()` also accepts `\"1_000\"`, `\" 1 \"`, `\"+5\"` and Unicode digits, so `{\"1_000\": 1}` for `MAP<LONG, BIGINT>` becomes `{1000: 1}`. I verified this regex on 707fc3b2, and only the intended inputs change. Not a blocker. [code] This needs `import re`.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -1589,17 +1589,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "changes requested",
     "approved_by": [],
-    "last_push": "2026-12-05T00:42:17Z",
-    "updated_at": "2026-12-07T07:18:08Z",
+    "last_push": "2026-12-07T20:02:39Z",
+    "updated_at": "2026-12-07T20:02:57Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db asked for changes. Update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Requested changes are pushed. Waiting for yili-db to look again"
    },
    "id": 194
   },
