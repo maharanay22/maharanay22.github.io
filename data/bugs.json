@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-07T15:32:11Z",
+ "generated_at": "2026-12-07T19:58:17Z",
  "stages": [
   "reported",
   "fix sent",
@@ -78,7 +78,7 @@
     "AI data"
    ],
    "stars": 7432,
-   "forks": 980,
+   "forks": 982,
    "package": "pylance",
    "impact": null,
    "downloads_month": 3510763,
@@ -105,8 +105,8 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29119,
-   "forks": 6718,
+   "stars": 29126,
+   "forks": 6719,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 24041895,
@@ -133,8 +133,8 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50785,
-   "forks": 20812,
+   "stars": 50791,
+   "forks": 20815,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 705077025,
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64670,
-   "forks": 13869,
+   "stars": 64681,
+   "forks": 13881,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 112650166,
@@ -311,7 +311,7 @@
     "Env Vars",
     "CLI"
    ],
-   "stars": 1508,
+   "stars": 1509,
    "forks": 280,
    "package": "pydantic-settings",
    "impact": "Settings read field names correctly when validate_by_alias=False is used with pydantic 2.14.",
@@ -620,7 +620,7 @@
       ],
       [
        "h",
-       "@@ -31,7 +32,7 @@"
+       "@@ -31,7 +32,30 @@"
       ],
       [
        "c",
@@ -643,20 +643,72 @@
        "        return json.dumps(convert_to_json_value(data))"
       ],
       [
-       "c",
+       "a",
        ""
       ],
       [
-       "c",
+       "a",
+       "    def to_json_value(self) -> Any:"
+      ],
+      [
+       "a",
+       "        \"\"\""
+      ],
+      [
+       "a",
+       "        Returns `value` in the form that `to_json()` sends, which `json.dumps` can serialize."
+      ],
+      [
+       "a",
+       "        DATE and TIMESTAMP values become ISO 8601 strings, DECIMAL values strings, BINARY values"
+      ],
+      [
+       "a",
+       "        base64 text and day-time INTERVAL values `INTERVAL '...' DAY TO SECOND` strings, also"
+      ],
+      [
+       "a",
+       "        inside lists, tuples and dicts."
+      ],
+      [
+       "a",
        ""
       ],
       [
-       "c",
-       "class BaseFunctionClient(ABC):"
+       "a",
+       "        Raises:"
+      ],
+      [
+       "a",
+       "            ValueError: If `value` contains itself, or if two keys of a dict in it would be"
+      ],
+      [
+       "a",
+       "                written as the same JSON key."
+      ],
+      [
+       "a",
+       "        \"\"\""
+      ],
+      [
+       "a",
+       "        return convert_to_json_value(self.value)"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    def to_text(self) -> str:"
+      ],
+      [
+       "a",
+       "        \"\"\""
       ]
      ],
-     "truncated": false,
-     "additions": 2,
+     "truncated": true,
+     "additions": 25,
      "deletions": 1
     },
     {
@@ -786,66 +838,6 @@
      "truncated": true,
      "additions": 64,
      "deletions": 0
-    },
-    {
-     "path": "ai/integrations/anthropic/src/unitycatalog/ai/anthropic/utils.py",
-     "lines": [
-      [
-       "h",
-       "@@ -7,6 +7,7 @@"
-      ],
-      [
-       "c",
-       "from unitycatalog.ai.core.base import BaseFunctionClient"
-      ],
-      [
-       "c",
-       "from unitycatalog.ai.core.utils.client_utils import validate_or_set_default_client"
-      ],
-      [
-       "c",
-       "from unitycatalog.ai.core.utils.function_processing_utils import construct_original_function_name"
-      ],
-      [
-       "a",
-       "from unitycatalog.ai.core.utils.type_utils import convert_to_json_value"
-      ],
-      [
-       "c",
-       "from unitycatalog.ai.core.utils.validation_utils import mlflow_tracing_enabled"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "_logger = logging.getLogger(__name__)"
-      ],
-      [
-       "h",
-       "@@ -68,7 +69,7 @@"
-      ],
-      [
-       "c",
-       "        )"
-      ],
-      [
-       "c",
-       "        if result.error is not None:"
-      ],
-      [
-       "c",
-       "            return result.to_json(), True"
-      ],
-      [
-       "d",
-       "        return str(result.value), False"
-      ]
-     ],
-     "truncated": true,
-     "additions": 2,
-     "deletions": 1
     }
    ],
    "track": {
@@ -858,7 +850,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Short re-review of beb1ddc1. Fixed: the Decimal vs float collision now raises a clear ValueError (main raised TypeError there). The OpenAI snippets now call convert_to_json_value. Keeping int/str, None/\"null\" and True/\"true\" as errors is accepted, and so is deferring INTERVAL argument parsing. Blocker: t…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -868,7 +860,7 @@
       "maintainer": true,
       "path": "ai/integrations/anthropic/src/unitycatalog/ai/anthropic/utils.py",
       "text": "[AI Assisted] Blocker: on main this returned str(value) and never raised. Here, convert_to_json_value raises ValueError for the inputs below, so the tool call fails where main succeeded (the text is a Python repr, not JSON, so the collision check adds no safety on this path): - {b\"hi\": \"a\", \"aGk=\": \"b\"}, {date(2024, 1…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -878,7 +870,7 @@
       "maintainer": true,
       "path": "ai/integrations/litellm/src/unitycatalog/ai/litellm/utils.py",
       "text": "[AI Assisted] Same blocker as the Anthropic call site: this str(convert_to_json_value(...)) raises for the inputs listed there (six collision types, a nested collision, a self-referencing list) where main returned text. Same suggested direction, not prototyped: keep str(value) here or skip the JSON-key and cycle check…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -888,7 +880,7 @@
       "maintainer": true,
       "path": "docs/ai/integrations/openai.md",
       "text": "[AI Assisted] Nit: this imports convert_to_json_value from unitycatalog.ai.core.utils.type_utils, which is an internal module. Consider a public accessor on FunctionExecutionResult next to to_json(), and use it here and in ai/integrations/openai/README.md.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -911,17 +903,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "changes requested",
     "approved_by": [],
-    "last_push": "2026-12-06T03:37:11Z",
-    "updated_at": "2026-12-07T07:10:34Z",
+    "last_push": "2026-12-07T19:55:20Z",
+    "updated_at": "2026-12-07T19:55:35Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db asked for changes. Update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Requested changes are pushed. Waiting for yili-db to look again"
    },
    "id": 196
   },
@@ -1247,7 +1239,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-05T00:02:35Z",
-    "updated_at": "2026-12-07T07:20:55Z",
+    "updated_at": "2026-12-07T19:52:30Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
@@ -2590,6 +2582,36 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-07T18:59:09Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2434#pullrequestreview-6227741134",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks, this covers the follow-ups from #2382: the lookup response is logged on failure, the exact-match comment, the `.helmignore` note, a SCIM test that crosses the 100-row batch, and the 201 in `control.yaml`. One follow-up outside this PR (inline): user listing pages by a name that isn't unique. Two…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T18:59:09Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2434#discussion_r4830503155",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/service/Scim2UserServiceTest.java",
+      "text": "[AI Assisted] Not for this PR: `UserRepository.listUsers` pages through `PagedListingHelper` on `name > <last name>`, and a user's name is its display name, which is not unique. Users who share a name past the first 100-row batch are skipped, so the `emails.value eq` lookup misses them. The chart sends an empty displa…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T18:59:09Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2434#discussion_r4830503170",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/service/Scim2UserServiceTest.java",
+      "text": "[AI Assisted] Nit, optional: JUnit 5 doesn't need `public` on the test methods here and below, and `UserRepositoryTest` next door uses package-private test methods.",
+      "answered": false
+     },
+     {
       "kind": "inline comment",
       "who": "timothyw553",
       "at": "2026-12-04T00:29:26Z",
@@ -2624,19 +2646,20 @@
     "checks": "passing",
     "review": "approved",
     "approved_by": [
-     "shba24"
+     "shba24",
+     "yili-db"
     ],
     "last_push": "2026-12-04T01:21:53Z",
-    "updated_at": "2026-12-04T07:46:08Z",
+    "updated_at": "2026-12-07T18:59:09Z",
     "conflicts": false,
     "last_comment": {
      "who": "shba24",
      "at": "2026-12-03T22:03:43Z",
      "maintainer": true
     },
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Approved by shba24. Waiting to be merged"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 190
   },
@@ -3612,10 +3635,11 @@
     "checks": "passing",
     "review": "approved",
     "approved_by": [
-     "yili-db"
+     "yili-db",
+     "tdas"
     ],
     "last_push": "2026-12-03T03:01:52Z",
-    "updated_at": "2026-12-03T07:43:40Z",
+    "updated_at": "2026-12-07T16:37:23Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
