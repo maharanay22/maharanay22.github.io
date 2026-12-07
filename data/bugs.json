@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-07T04:11:48Z",
+ "generated_at": "2026-12-07T08:16:56Z",
  "stages": [
   "reported",
   "fix sent",
@@ -50,7 +50,7 @@
     "Data Loss"
    ],
    "stars": 3386,
-   "forks": 733,
+   "forks": 735,
    "package": "deltalake",
    "impact": "Prevents silent data loss and wrong results: VACUUM keeps files still in use, deletion vectors and change data feed return the right rows, timestamps and decimal statistics are read and written correctly, and MERGE and ADD CONSTRAINT no longer duplicate rows or commit over violating data.",
    "downloads_month": 10557406,
@@ -78,7 +78,7 @@
     "AI data"
    ],
    "stars": 7428,
-   "forks": 981,
+   "forks": 980,
    "package": "pylance",
    "impact": null,
    "downloads_month": 3510763,
@@ -105,8 +105,8 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29111,
-   "forks": 6714,
+   "stars": 29115,
+   "forks": 6715,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 24041895,
@@ -133,8 +133,8 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50777,
-   "forks": 20809,
+   "stars": 50780,
+   "forks": 20816,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 705077025,
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64632,
+   "stars": 64645,
    "forks": 13864,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -851,6 +851,46 @@
    "track": {
     "feedback": [
      {
+      "kind": "review changes requested",
+      "who": "yili-db",
+      "at": "2026-12-07T07:10:34Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#pullrequestreview-6217035681",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Short re-review of beb1ddc1. Fixed: the Decimal vs float collision now raises a clear ValueError (main raised TypeError there). The OpenAI snippets now call convert_to_json_value. Keeping int/str, None/\"null\" and True/\"true\" as errors is accepted, and so is deferring INTERVAL argument parsing. Blocker: t…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T07:10:34Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4822024798",
+      "maintainer": true,
+      "path": "ai/integrations/anthropic/src/unitycatalog/ai/anthropic/utils.py",
+      "text": "[AI Assisted] Blocker: on main this returned str(value) and never raised. Here, convert_to_json_value raises ValueError for the inputs below, so the tool call fails where main succeeded (the text is a Python repr, not JSON, so the collision check adds no safety on this path): - {b\"hi\": \"a\", \"aGk=\": \"b\"}, {date(2024, 1…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T07:10:34Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4822024811",
+      "maintainer": true,
+      "path": "ai/integrations/litellm/src/unitycatalog/ai/litellm/utils.py",
+      "text": "[AI Assisted] Same blocker as the Anthropic call site: this str(convert_to_json_value(...)) raises for the inputs listed there (six collision types, a nested collision, a self-referencing list) where main returned text. Same suggested direction, not prototyped: keep str(value) here or skip the JSON-key and cycle check…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T07:10:34Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4822024816",
+      "maintainer": true,
+      "path": "docs/ai/integrations/openai.md",
+      "text": "[AI Assisted] Nit: this imports convert_to_json_value from unitycatalog.ai.core.utils.type_utils, which is an internal module. Consider a public accessor on FunctionExecutionResult next to to_json(), and use it here and in ai/integrations/openai/README.md.",
+      "answered": false
+     },
+     {
       "kind": "review commented",
       "who": "yili-db",
       "at": "2026-12-05T00:59:24Z",
@@ -869,59 +909,19 @@
       "path": "ai/core/src/unitycatalog/ai/core/utils/type_utils.py",
       "text": "[AI Assisted] Blocker: the collision check compares converted Python keys, but json.dumps writes keys as text. `{Decimal(\"0.1\"): \"x\", 0.1: \"y\"}` converts to two different Python keys, so nothing raises, and the JSON has two members named \"0.1\" (json.loads keeps one). Main raises TypeError here, so this is a new silent…",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T09:14:21Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4797794059",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/utils/type_utils.py",
-      "text": "[AI Assisted] Converting dict keys can merge entries silently. `{b\"hi\": \"a\", \"aGk=\": \"b\"}` becomes `{\"aGk=\": \"b\"}`, and `{date(2024, 1, 2): 1, \"2024-01-02\": 2}` becomes `{\"2024-01-02\": 2}`. Main keeps both entries in value, so this is new data loss for direct callers and for the Anthropic and LiteLLM str() paths. Rais…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T09:14:21Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4797794069",
-      "maintainer": true,
-      "path": "ai/core/tests/core/oss/test_oss_client.py",
-      "text": "[AI Assisted] Tuple keys still fail in to_json with `TypeError: keys must be str, int, float, bool or None, not tuple`; main fails the same way, so this is not a regression. The title, CHANGELOG and docstring say the values are JSON serializable, and this test asserts only `.value`, so it hides the failure. Either con…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T09:14:21Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4797794080",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/client.py",
-      "text": "[AI Assisted] The conversion sits outside the try/except, so a self-referencing result raises `RecursionError` out of execute_function. Main returns the value and fails only in to_json; I confirmed this on the server for both sync and async paths. Moving the conversion to serialization removes this, or wrap it so the…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T09:14:21Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4797794087",
-      "maintainer": true,
-      "path": "docs/ai/client.md",
-      "text": "[AI Assisted] This says \"date, time, decimal and binary values\", but time is not converted and INTERVAL is missing. Suggest \"DATE, TIMESTAMP, DECIMAL, BINARY and INTERVAL values\". Nit.",
-      "answered": true
      }
     ],
     "stage": 4,
     "checks": "passing",
-    "review": "commented",
+    "review": "changes requested",
     "approved_by": [],
     "last_push": "2026-12-06T03:37:11Z",
-    "updated_at": "2026-12-07T04:08:44Z",
+    "updated_at": "2026-12-07T07:10:34Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db asked for changes. Update the PR"
    },
    "id": 196
   },
@@ -1182,6 +1182,36 @@
    "track": {
     "feedback": [
      {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-07T07:20:55Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#pullrequestreview-6217132451",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Short re-review of 3c2f782e. Addressed: N1 (the for and with targets, and except names, are seeded into their child blocks; the with-target case now works where main fails), N2 (a class-level type alias is a bound name, and get_type_hints works on 3.12 and 3.14), and N3 (a trailing semicolon after an imp…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T07:20:55Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4822103235",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+      "text": "[AI Assisted] The for/else gap. The header names are also seeded into the orelse block, so a for-loop target used in the else annotation is treated as bound. The else block runs when the iterable is empty, and then the target is unbound. Probe: `class H: for t in []: pass / else: @decorator def f(self) -> t` gives Nam…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T07:20:55Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4822103245",
+      "maintainer": true,
+      "path": "docs/ai/client.md",
+      "text": "[AI Assisted] Narrow this wording. Helpers can use built-in names only when the primary body does not rebind them. If the body assigns a built-in name (for example list = [1] after the helper call), an annotation using that name raises UnboundLocalError on 3.12, on head and on main. On 3.14 both pass. The same sentenc…",
+      "answered": false
+     },
+     {
       "kind": "inline comment",
       "who": "yili-db",
       "at": "2026-12-04T23:49:24Z",
@@ -1210,36 +1240,6 @@
       "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
       "text": "[AI Assisted] N3 (nit): an import that ends with a semicolon, such as `import decimal;`, is not treated as ending its line here, so a helper whose default uses `decimal` still fails with `UnboundLocalError`. Main fails the same way, so this is not a regression and can be a follow-up.",
       "answered": true
-     },
-     {
-      "kind": "review commented",
-      "who": "yili-db",
-      "at": "2026-12-04T23:49:23Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#pullrequestreview-6198529767",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] Short re-review of 3549ebb4. Addressed: class-level if, try and with helpers (probe E1 now passes on 3.12 and 3.14), a decorator reading annotations (E2), get_type_hints inside the body for names bound by the leading imports (H1), string annotations kept as written, the lambda test, and the docs. The 3.1…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T09:13:39Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4797787499",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
-      "text": "[AI Assisted] Confirmed on 3.12: a helper class whose annotated method sits under a class-level `if True:` still raises `NameError: cannot access free variable 'List'`. Recursing into child statements (ast.stmt, ast.excepthandler, ast.match_case) and stopping at function bodies covers it. A test for a conditional meth…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T09:13:39Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4797787511",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
-      "text": "[AI Assisted] Quoting every annotation changes helpers that already work on main. (a) A decorator that calls isinstance on an annotation gets a string and raises TypeError on 3.12 and 3.14. (b) On 3.14, get_type_hints inside the body resolves on main and raises NameError here unless localns is passed. Quoting only ann…",
-      "answered": true
      }
     ],
     "stage": 4,
@@ -1247,12 +1247,12 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-05T00:02:35Z",
-    "updated_at": "2026-12-07T04:08:45Z",
+    "updated_at": "2026-12-07T07:20:55Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 195
   },
@@ -1537,6 +1537,56 @@
    "track": {
     "feedback": [
      {
+      "kind": "review changes requested",
+      "who": "yili-db",
+      "at": "2026-12-07T07:18:07Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#pullrequestreview-6217107397",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Re-review of 707fc3b2. Addressed: the malformed nested `type_json` fix (1), the colliding map keys (2), the DECIMAL error message (3), integer and boolean map keys (4), the async call in the unusable-`type_json` test (6) and the passthrough case (7). Thanks. Deferred and accepted: the INTERVAL round trip…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T07:18:07Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4822083914",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/client.py",
+      "text": "[AI Assisted] Must fix: a NaN or infinite key bypasses the collision check. `float(\"nan\") != float(\"nan\")`, so `converted_key in first_keys` never matches. For `MAP<DOUBLE, BIGINT>` and `MAP<FLOAT, BIGINT>`, `{\"nan\": 1, \"NaN\": 2}` reaches the function as `{nan: 1, nan: 2}`, two keys nobody can look up, with no error.…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T07:18:07Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4822083939",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+      "text": "[AI Assisted] Must fix (regression for existing callers): the `BaseModel` branch now calls `model_dump` in Python mode, which drops JSON-only field serializers. With a model that has `@field_serializer(\"n\", when_used=\"json\")` returning `f\"json-{v}\"`, `to_tool_call_parameters({\"x\": Model(n=1)})` gives `{'x': {'n': 1}}`…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T07:18:07Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4822083947",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/client.py",
+      "text": "[AI Assisted] Should fix: a bare `\"array\"`, `\"map\"` or `\"struct\"` string counts as a complete type, because this branch returns `True` for every string. So `{\"type\": \"map\", \"keyType\": \"date\", \"valueType\": \"array\"}` is treated as fully described, and the `array` value is passed through as if it were a scalar. This gap…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T07:18:07Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4822083952",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/client.py",
+      "text": "[AI Assisted] Followup: `int()` also accepts `\"1_000\"`, `\" 1 \"`, `\"+5\"` and Unicode digits, so `{\"1_000\": 1}` for `MAP<LONG, BIGINT>` becomes `{1000: 1}`. I verified this regex on 707fc3b2, and only the intended inputs change. Not a blocker. [code] This needs `import re`.",
+      "answered": false
+     },
+     {
       "kind": "review commented",
       "who": "yili-db",
       "at": "2026-12-04T09:10:19Z",
@@ -1545,69 +1595,19 @@
       "path": null,
       "text": "[AI Assisted] Review of ec779907. Items 1 and 2 should be fixed before merge. The rest are follow-ups or nits. Before merge - Malformed nested `type_json` crashes execution instead of passing the argument through, as the description and CHANGELOG say (inline, client.py 1327). - Colliding converted map keys drop entrie…",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T09:10:19Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4797756100",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/client.py",
-      "text": "[AI Assisted] Blocker: `_parameter_type` guards only the top level of `type_json`. A `type_json` that parses but is malformed deeper down, such as `{\"type\": {\"type\": \"array\"}}`, `{\"type\": 5}` or a struct with `\"fields\": null`, raises `KeyError`, `AttributeError` or `TypeError` from `_convert_json_nested_value` instead…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T09:10:19Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4797756116",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/client.py",
-      "text": "[AI Assisted] Normal: a DECIMAL that does not parse reaches the caller as `... invalid value 'abc': [<class 'decimal.ConversionSyntax'>]`, because `decimal.InvalidOperation` is formatted with `{e}`. The top-level path already does this on main, but the nested messages this PR adds show it for map values and struct fie…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T09:10:19Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4797756127",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/client.py",
-      "text": "[AI Assisted] Follow-up: JSON object keys are always strings, and only DATE, TIMESTAMP and DECIMAL keys are converted here. So `MAP<BIGINT, STRING>` with `{\"1\": \"x\"}` reaches the function as `{'1': 'x'}`. Either convert the integer and boolean key types in the same loop, or say in the docs that these keys stay strings…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T09:10:19Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4797756143",
-      "maintainer": true,
-      "path": "ai/core/tests/core/oss/test_oss_client.py",
-      "text": "[AI Assisted] Nit: the PR says a nested value of another JSON type, such as `5` in an `ARRAY<DATE>`, is passed through unchanged. No case here pins that, so a later change could alter it silently. A parametrized case would protect it.",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T09:10:19Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4797756155",
-      "maintainer": true,
-      "path": "ai/core/tests/core/oss/test_oss_client.py",
-      "text": "[AI Assisted] Nit: this test calls only `execute_function`, while the description says the nested tests go through both APIs. Please add the `execute_function_async` call here too. A `None` `type_json` case is not needed, since `FunctionParameterInfo` rejects `None`.",
-      "answered": true
      }
     ],
     "stage": 4,
     "checks": "passing",
-    "review": "commented",
+    "review": "changes requested",
     "approved_by": [],
     "last_push": "2026-12-05T00:42:17Z",
-    "updated_at": "2026-12-07T04:08:48Z",
+    "updated_at": "2026-12-07T07:18:08Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db asked for changes. Update the PR"
    },
    "id": 194
   },
