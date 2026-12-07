@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-07T21:08:04Z",
+ "generated_at": "2026-12-07T21:42:40Z",
  "stages": [
   "reported",
   "fix sent",
@@ -228,7 +228,7 @@
     "Arrow"
    ],
    "stars": 235,
-   "forks": 163,
+   "forks": 164,
    "package": "databricks-sql-connector",
    "impact": "In review: NaN kept distinct from NULL, no ZeroDivisionError on fast CloudFetch downloads, and faster row iteration.",
    "downloads_month": 36632002,
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64684,
-   "forks": 13881,
+   "stars": 64683,
+   "forks": 13882,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 112650166,
@@ -352,7 +352,7 @@
     "review": null,
     "approved_by": [],
     "last_push": null,
-    "updated_at": "2026-12-07T21:05:55Z",
+    "updated_at": "2026-12-07T21:18:50Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -875,6 +875,56 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-07T21:11:40Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#pullrequestreview-6229696925",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Approving 8a86bc2e. This lifts our earlier REQUEST_CHANGES. The Anthropic and LiteLLM text paths now use result.to_text(). On the collision and cycle inputs they match main, and tests cover both integrations, including {1: \"a\", \"1\": \"b\"} and a self-referencing value. The OpenAI docs use to_json_value().…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T21:11:40Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4832095319",
+      "maintainer": true,
+      "path": "docs/ai/client.md",
+      "text": "[AI Assisted] Non-blocking: to_text() is not mentioned in this paragraph (it appears in the CHANGELOG only). A sentence saying that Anthropic and LiteLLM send the text of the converted value, and str(value) when there is no JSON form, would cover it.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T21:11:40Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4832095334",
+      "maintainer": true,
+      "path": "docs/ai/client.md",
+      "text": "[AI Assisted] Non-blocking: this says the tool calls of the integrations send these values in a JSON form. That holds for OpenAI and the to_json() toolkits. Anthropic and LiteLLM send the text of the converted value (a Python repr such as ['2024-01-02', 'aGk='] for a list), not JSON.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T21:11:40Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4832095341",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/base.py",
+      "text": "[AI Assisted] Non-blocking: the docstring says the result is in the form that json.dumps can serialize. That is not true for values that pass through unchanged, such as a dict with a tuple key. Suggest saying the result is the form to_json() sends, with tuples as lists and convertible dict keys converted, and that oth…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T21:11:39Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4832095292",
+      "maintainer": true,
+      "path": "ai/integrations/openai/src/unitycatalog/ai/openai/utils.py",
+      "text": "[AI Assisted] Non-blocking: this still imports convert_to_json_value from unitycatalog.ai.core.utils.type_utils and calls it directly. Using result.to_json_value() here would keep one entry point, and the docs already use it.",
+      "answered": false
+     },
+     {
       "kind": "review changes requested",
       "who": "yili-db",
       "at": "2026-12-07T07:10:34Z",
@@ -883,69 +933,21 @@
       "path": null,
       "text": "[AI Assisted] Short re-review of beb1ddc1. Fixed: the Decimal vs float collision now raises a clear ValueError (main raised TypeError there). The OpenAI snippets now call convert_to_json_value. Keeping int/str, None/\"null\" and True/\"true\" as errors is accepted, and so is deferring INTERVAL argument parsing. Blocker: t…",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-07T07:10:34Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4822024798",
-      "maintainer": true,
-      "path": "ai/integrations/anthropic/src/unitycatalog/ai/anthropic/utils.py",
-      "text": "[AI Assisted] Blocker: on main this returned str(value) and never raised. Here, convert_to_json_value raises ValueError for the inputs below, so the tool call fails where main succeeded (the text is a Python repr, not JSON, so the collision check adds no safety on this path): - {b\"hi\": \"a\", \"aGk=\": \"b\"}, {date(2024, 1…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-07T07:10:34Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4822024811",
-      "maintainer": true,
-      "path": "ai/integrations/litellm/src/unitycatalog/ai/litellm/utils.py",
-      "text": "[AI Assisted] Same blocker as the Anthropic call site: this str(convert_to_json_value(...)) raises for the inputs listed there (six collision types, a nested collision, a self-referencing list) where main returned text. Same suggested direction, not prototyped: keep str(value) here or skip the JSON-key and cycle check…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-07T07:10:34Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4822024816",
-      "maintainer": true,
-      "path": "docs/ai/integrations/openai.md",
-      "text": "[AI Assisted] Nit: this imports convert_to_json_value from unitycatalog.ai.core.utils.type_utils, which is an internal module. Consider a public accessor on FunctionExecutionResult next to to_json(), and use it here and in ai/integrations/openai/README.md.",
-      "answered": true
-     },
-     {
-      "kind": "review commented",
-      "who": "yili-db",
-      "at": "2026-12-05T00:59:24Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#pullrequestreview-6199183946",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] Short re-review of 131ff1cd. Addressed: chaining (the INTERVAL, DATE, DECIMAL and ARRAY-of-DATE chains now match main), RecursionError (execute_function returns the value, and to_json raises a ValueError), the tuple-key narrowing, the docs, the CHANGELOG and the unit tests. Deferring the two-table dedupe…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-05T00:59:24Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2451#discussion_r4807973246",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/utils/type_utils.py",
-      "text": "[AI Assisted] Blocker: the collision check compares converted Python keys, but json.dumps writes keys as text. `{Decimal(\"0.1\"): \"x\", 0.1: \"y\"}` converts to two different Python keys, so nothing raises, and the JSON has two members named \"0.1\" (json.loads keeps one). Main raises TypeError here, so this is a new silent…",
-      "answered": true
      }
     ],
     "stage": 3,
-    "checks": "failing",
-    "review": "changes requested",
-    "approved_by": [],
+    "checks": "running",
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-07T19:55:20Z",
-    "updated_at": "2026-12-07T20:39:49Z",
+    "updated_at": "2026-12-07T21:11:40Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Requested changes are pushed. Waiting for yili-db to look again"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 196
   },
@@ -1047,7 +1049,7 @@
       ],
       [
        "h",
-       "@@ -214,13 +217,168 @@"
+       "@@ -214,13 +217,171 @@"
       ],
       [
        "c",
@@ -1095,7 +1097,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 216,
+     "additions": 219,
      "deletions": 11
     },
     {
@@ -1213,7 +1215,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Short re-review of 3c2f782e. Addressed: N1 (the for and with targets, and except names, are seeded into their child blocks; the with-target case now works where main fails), N2 (a class-level type alias is a bound name, and get_type_hints works on 3.12 and 3.14), and N3 (a trailing semicolon after an imp…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1223,7 +1225,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
       "text": "[AI Assisted] The for/else gap. The header names are also seeded into the orelse block, so a for-loop target used in the else annotation is treated as bound. The else block runs when the iterable is empty, and then the target is unbound. Probe: `class H: for t in []: pass / else: @decorator def f(self) -> t` gives Nam…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1233,7 +1235,7 @@
       "maintainer": true,
       "path": "docs/ai/client.md",
       "text": "[AI Assisted] Narrow this wording. Helpers can use built-in names only when the primary body does not rebind them. If the body assigns a built-in name (for example list = [1] after the helper call), an annotation using that name raises UnboundLocalError on 3.12, on head and on main. On 3.14 both pass. The same sentenc…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1266,17 +1268,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "failing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-05T00:02:35Z",
-    "updated_at": "2026-12-07T19:52:30Z",
+    "last_push": "2026-12-07T16:13:49Z",
+    "updated_at": "2026-12-07T21:13:36Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "next": "Some tests failed. Check the logs"
    },
    "id": 195
   },
@@ -1561,6 +1563,56 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-07T21:20:06Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#pullrequestreview-6229816898",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Approving f1ef6217. This lifts our REQUEST_CHANGES from 707fc3b2. Must-fix items are resolved, and I checked each on this head against main and the earlier head: - NaN and inf map keys are rejected with a finite-number check. - Model JSON-only serializers are kept. BINARY fields inside a tool's schema mo…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T21:20:06Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4832195854",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/client.py",
+      "text": "[AI Assisted] Non-blocking: an empty string, or SQL-form text such as `array<date>`, still counts as a complete type. So a map whose `valueType` is `\"\"` is treated as fully described, and its values pass through as an unknown type. A possible guard: [code] This does not change `decimal(10,2)` or other parameterized sc…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T21:20:06Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4832195869",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/client.py",
+      "text": "[AI Assisted] Non-blocking: FLOAT and DOUBLE keys accept surrounding spaces and underscores. `float(\" 1.5 \")` gives `1.5`, and `float(\"1_0\")` gives `10.0`, so `{\" 1.5 \": 1}` is accepted. Either reject these with a numeric regex, or say in the changelog that only integer keys are strict.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T21:20:06Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4832195882",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+      "text": "[AI Assisted] Non-blocking: `PlainSerializer` has no `return_type`, so the serialization-mode JSON schema shows a BINARY field as `{}`. Adding `return_type=str` gives `\"type\": \"string\"`. I checked on this head that the serialized output does not change. [code]",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T21:20:06Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4832195908",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+      "text": "[AI Assisted] Non-blocking, behavior note: a plain user pydantic model with a `bytes` field, which is not a generated tool schema, now serializes as UTF-8 text. So `{\"b\": b\"hi\"}` gives `\"hi\"`, and non-UTF-8 bytes raise `UnicodeDecodeError`. The same bytes inside a list or dict give base64, and 707fc3b2 gave base64 for…",
+      "answered": false
+     },
+     {
       "kind": "review changes requested",
       "who": "yili-db",
       "at": "2026-12-07T07:18:07Z",
@@ -1569,69 +1621,21 @@
       "path": null,
       "text": "[AI Assisted] Re-review of 707fc3b2. Addressed: the malformed nested `type_json` fix (1), the colliding map keys (2), the DECIMAL error message (3), integer and boolean map keys (4), the async call in the unusable-`type_json` test (6) and the passthrough case (7). Thanks. Deferred and accepted: the INTERVAL round trip…",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-07T07:18:07Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4822083914",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/client.py",
-      "text": "[AI Assisted] Must fix: a NaN or infinite key bypasses the collision check. `float(\"nan\") != float(\"nan\")`, so `converted_key in first_keys` never matches. For `MAP<DOUBLE, BIGINT>` and `MAP<FLOAT, BIGINT>`, `{\"nan\": 1, \"NaN\": 2}` reaches the function as `{nan: 1, nan: 2}`, two keys nobody can look up, with no error.…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-07T07:18:07Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4822083939",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
-      "text": "[AI Assisted] Must fix (regression for existing callers): the `BaseModel` branch now calls `model_dump` in Python mode, which drops JSON-only field serializers. With a model that has `@field_serializer(\"n\", when_used=\"json\")` returning `f\"json-{v}\"`, `to_tool_call_parameters({\"x\": Model(n=1)})` gives `{'x': {'n': 1}}`…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-07T07:18:07Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4822083947",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/client.py",
-      "text": "[AI Assisted] Should fix: a bare `\"array\"`, `\"map\"` or `\"struct\"` string counts as a complete type, because this branch returns `True` for every string. So `{\"type\": \"map\", \"keyType\": \"date\", \"valueType\": \"array\"}` is treated as fully described, and the `array` value is passed through as if it were a scalar. This gap…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-07T07:18:07Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4822083952",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/client.py",
-      "text": "[AI Assisted] Followup: `int()` also accepts `\"1_000\"`, `\" 1 \"`, `\"+5\"` and Unicode digits, so `{\"1_000\": 1}` for `MAP<LONG, BIGINT>` becomes `{1000: 1}`. I verified this regex on 707fc3b2, and only the intended inputs change. Not a blocker. [code] This needs `import re`.",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T09:10:19Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#discussion_r4797756100",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/client.py",
-      "text": "[AI Assisted] Blocker: `_parameter_type` guards only the top level of `type_json`. A `type_json` that parses but is malformed deeper down, such as `{\"type\": {\"type\": \"array\"}}`, `{\"type\": 5}` or a struct with `\"fields\": null`, raises `KeyError`, `AttributeError` or `TypeError` from `_convert_json_nested_value` instead…",
-      "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
-    "review": "changes requested",
-    "approved_by": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-07T20:02:39Z",
-    "updated_at": "2026-12-07T20:39:47Z",
+    "updated_at": "2026-12-07T21:20:06Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Requested changes are pushed. Waiting for yili-db to look again"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 194
   },
@@ -2674,15 +2678,15 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "approved",
     "approved_by": [
      "shba24",
      "yili-db"
     ],
     "last_push": "2026-12-07T20:11:10Z",
-    "updated_at": "2026-12-07T20:39:46Z",
+    "updated_at": "2026-12-07T21:11:54Z",
     "conflicts": false,
     "last_comment": {
      "who": "shba24",
@@ -5113,19 +5117,19 @@
      "lines": [
       [
        "h",
-       "@@ -72,6 +72,11 @@"
+       "@@ -77,6 +77,11 @@"
       ],
       [
        "c",
-       "    return TransactionManager.executeWithTransaction("
+       "                ErrorCode.CATALOG_ALREADY_EXISTS,"
       ],
       [
        "c",
-       "        sessionFactory,"
+       "                \"Catalog already exists: \" + createCatalog.getName());"
       ],
       [
        "c",
-       "        session -> {"
+       "          }"
       ],
       [
        "a",
@@ -5149,15 +5153,15 @@
       ],
       [
        "c",
-       "          if (RepositoryUtils.getCatalogDaoOpt(session, createCatalog.getName()).isPresent()) {"
+       "          CatalogInfoDAO catalogInfoDAO = CatalogInfoDAO.from(catalogInfo);"
       ],
       [
        "c",
-       "            throw new BaseException("
+       "          PropertyDAO.from(catalogInfo.getProperties(), catalogInfoDAO.getId(), Constants.CATALOG)"
       ],
       [
        "c",
-       "                ErrorCode.CATALOG_ALREADY_EXISTS,"
+       "              .forEach(session::persist);"
       ]
      ],
      "truncated": false,
@@ -5255,7 +5259,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks for the work on this round. Fixed since the last review: the Iceberg extent for the manifest list (I1), the external Iceberg location checked before a staged create or commit writes (a20feba1), and the staged location checked against the committed format. The credential-only update check (C1) is a…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -5265,7 +5269,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/StorageLocationValidator.java",
       "text": "[AI Assisted] The external location check is read-only: `Use.REQUESTED` is `SELECT` only, so an external table, an external volume or an external location URL is checked against the read policy. A writable table or volume can pass here and then fail on every write vend, which sends the longer `SELECT` and `UPDATE` pol…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -5275,7 +5279,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/service/credential/StorageLimits.java",
       "text": "[AI Assisted] Percent escapes are counted after decoding here (`getPath`). Your reply says the limits measure the decoded name because the policy grants it, but Iceberg writes the object key as given, so an escaped path can be stored over the object limit while passing validation. Ask: either count the encoded length…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -5285,7 +5289,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/CatalogRepository.java",
       "text": "[AI Assisted] The catalog storage root is validated before the already-exists check, so a duplicate name with an over-long or cloud-invalid root now returns `INVALID_ARGUMENT` instead of `CATALOG_ALREADY_EXISTS`. A client that treats \"already exists\" as success on retry would see the new error. Ask: move the root vali…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -5295,7 +5299,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/StorageLocationValidator.java",
       "text": "[AI Assisted] A force-deleted covering credential skips every cloud limit check here, including the GCS object-name check, which does not need the credential. The configuration docs say so, so this is a documented gap. Ask: either keep it documented and say it in the API spec too, or split the credential-independent o…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -5308,17 +5312,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-03T05:19:07Z",
-    "updated_at": "2026-12-03T08:12:22Z",
-    "conflicts": true,
+    "last_push": "2026-12-07T21:35:58Z",
+    "updated_at": "2026-12-07T21:40:04Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 178
   },
@@ -10126,7 +10130,7 @@
     "approved_by": [],
     "last_push": "2026-11-29T08:17:52Z",
     "updated_at": "2026-11-29T18:22:30Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
     "state": "waiting",
     "waiting_on": "maintainers",
