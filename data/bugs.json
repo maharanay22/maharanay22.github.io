@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-07T21:59:01Z",
+ "generated_at": "2026-12-07T23:51:32Z",
  "stages": [
   "reported",
   "fix sent",
@@ -106,7 +106,7 @@
     "GenAI Eval"
    ],
    "stars": 29130,
-   "forks": 6721,
+   "forks": 6722,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 24041895,
@@ -133,7 +133,7 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50798,
+   "stars": 50800,
    "forks": 20813,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64683,
-   "forks": 13882,
+   "stars": 64688,
+   "forks": 13885,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 112650166,
@@ -652,7 +652,7 @@
       ],
       [
        "h",
-       "@@ -31,7 +32,30 @@"
+       "@@ -31,7 +32,31 @@"
       ],
       [
        "c",
@@ -688,19 +688,23 @@
       ],
       [
        "a",
-       "        Returns `value` in the form that `to_json()` sends, which `json.dumps` can serialize."
+       "        Returns `value` in the form that `to_json()` sends. DATE and TIMESTAMP values become"
       ],
       [
        "a",
-       "        DATE and TIMESTAMP values become ISO 8601 strings, DECIMAL values strings, BINARY values"
+       "        ISO 8601 strings, DECIMAL values strings, BINARY values base64 text and day-time INTERVAL"
       ],
       [
        "a",
-       "        base64 text and day-time INTERVAL values `INTERVAL '...' DAY TO SECOND` strings, also"
+       "        values `INTERVAL '...' DAY TO SECOND` strings, also inside lists, tuples and dicts and as"
       ],
       [
        "a",
-       "        inside lists, tuples and dicts."
+       "        dict keys, and tuples become lists. Other values, including dict keys of other types such"
+      ],
+      [
+       "a",
+       "        as tuples, are returned unchanged."
       ],
       [
        "a",
@@ -733,14 +737,10 @@
       [
        "a",
        "    def to_text(self) -> str:"
-      ],
-      [
-       "a",
-       "        \"\"\""
       ]
      ],
      "truncated": true,
-     "additions": 25,
+     "additions": 26,
      "deletions": 1
     },
     {
@@ -892,7 +892,7 @@
       "maintainer": true,
       "path": "docs/ai/client.md",
       "text": "[AI Assisted] Non-blocking: to_text() is not mentioned in this paragraph (it appears in the CHANGELOG only). A sentence saying that Anthropic and LiteLLM send the text of the converted value, and str(value) when there is no JSON form, would cover it.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -902,7 +902,7 @@
       "maintainer": true,
       "path": "docs/ai/client.md",
       "text": "[AI Assisted] Non-blocking: this says the tool calls of the integrations send these values in a JSON form. That holds for OpenAI and the to_json() toolkits. Anthropic and LiteLLM send the text of the converted value (a Python repr such as ['2024-01-02', 'aGk='] for a list), not JSON.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -912,7 +912,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/base.py",
       "text": "[AI Assisted] Non-blocking: the docstring says the result is in the form that json.dumps can serialize. That is not true for values that pass through unchanged, such as a dict with a tuple key. Suggest saying the result is the form to_json() sends, with tuples as lists and convertible dict keys converted, and that oth…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -922,7 +922,7 @@
       "maintainer": true,
       "path": "ai/integrations/openai/src/unitycatalog/ai/openai/utils.py",
       "text": "[AI Assisted] Non-blocking: this still imports convert_to_json_value from unitycatalog.ai.core.utils.type_utils and calls it directly. Using result.to_json_value() here would keep one entry point, and the docs already use it.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review changes requested",
@@ -941,13 +941,13 @@
     "approved_by": [
      "yili-db"
     ],
-    "last_push": "2026-12-07T19:55:20Z",
-    "updated_at": "2026-12-07T21:11:40Z",
+    "last_push": "2026-12-07T23:49:20Z",
+    "updated_at": "2026-12-07T23:49:24Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by yili-db. Waiting to be merged"
    },
    "id": 196
   },
@@ -1210,6 +1210,46 @@
      {
       "kind": "review commented",
       "who": "yili-db",
+      "at": "2026-12-07T23:29:18Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#pullrequestreview-6231447941",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Re-review of e36ea674. The for/else pinning and the narrowed built-in names docs are fine. Two fixes from the earlier round regress code that works on main, so both should be fixed before merge: 1. A lambda parameter inside a helper annotation is quoted (callable_utils.py:285). A decorator that reads __a…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T23:29:18Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4833598845",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+      "text": "[AI Assisted] Blocker. _uses_missing_name collects every ast.Name in the annotation, including names the annotation binds itself (lambda parameters, comprehension targets). In a class-body helper this quotes an annotation that works on main: [code] Stored with helpers [reads_annotations, LambdaHelper]: main returns 2…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T23:29:18Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4833598858",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+      "text": "[AI Assisted] Blocker. _bound_names (line 223 on) does not return names bound by a with statement's target, so a with target used after the statement is quoted. Repro in a class body: [code] Stored with helpers [reads_annotations, WithHelper]: main returns 3 on 3.12 and 3.14. This head quotes Result, so the decorator…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T23:29:18Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4833598870",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+      "text": "[AI Assisted] Pre-existing, not a regression, so normal rather than blocking. available = set(vars(builtins)) | set(names) treats every builtin as usable, even when the primary body assigns it: [code] On 3.12, head and main both raise UnboundLocalError. On 3.14 both pass. The docs describe the shadowed case as handled…",
+      "answered": false
+     },
+     {
+      "kind": "review commented",
+      "who": "yili-db",
       "at": "2026-12-07T07:20:55Z",
       "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#pullrequestreview-6217132451",
       "maintainer": true,
@@ -1226,59 +1266,19 @@
       "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
       "text": "[AI Assisted] The for/else gap. The header names are also seeded into the orelse block, so a for-loop target used in the else annotation is treated as bound. The else block runs when the iterable is empty, and then the target is unbound. Probe: `class H: for t in []: pass / else: @decorator def f(self) -> t` gives Nam…",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-07T07:20:55Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4822103245",
-      "maintainer": true,
-      "path": "docs/ai/client.md",
-      "text": "[AI Assisted] Narrow this wording. Helpers can use built-in names only when the primary body does not rebind them. If the body assigns a built-in name (for example list = [1] after the helper call), an annotation using that name raises UnboundLocalError on 3.12, on head and on main. On 3.14 both pass. The same sentenc…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T23:49:24Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4807415657",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
-      "text": "[AI Assisted] N1 (blocker): a name bound by a loop or a with header is not seen by the block that runs after it. In a class body, `for result_type in (int,):` followed by `@as_return_type def convert(self, value) -> result_type` quotes `result_type`, so a decorator that reads `__annotations__` gets a string and raises…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T23:49:24Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4807415667",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
-      "text": "[AI Assisted] N2 (blocker): `_bound_names` has no case for `type Value = int`. A class body with `type Value = int` and `def identity(self, value: Value) -> Value` quotes `Value`, so `typing.get_type_hints(AliasHelper.identity)` raises `NameError: name 'Value' is not defined` on 3.12 and 3.14. Main returns the alias a…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T23:49:24Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2446#discussion_r4807415673",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
-      "text": "[AI Assisted] N3 (nit): an import that ends with a semicolon, such as `import decimal;`, is not treated as ending its line here, so a helper whose default uses `decimal` still fails with `UnboundLocalError`. Main fails the same way, so this is not a regression and can be a follow-up.",
-      "answered": true
      }
     ],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-07T16:13:49Z",
-    "updated_at": "2026-12-07T21:13:36Z",
+    "updated_at": "2026-12-07T23:29:18Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "Some tests failed. Check the logs"
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 195
   },
@@ -1564,6 +1564,16 @@
     "feedback": [
      {
       "kind": "review approved",
+      "who": "timothyw553",
+      "at": "2026-12-07T22:56:08Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#pullrequestreview-6231079975",
+      "maintainer": true,
+      "path": null,
+      "text": "looks good now, thanks for addressing the earlier comments. LGTM.",
+      "answered": true
+     },
+     {
+      "kind": "review approved",
       "who": "yili-db",
       "at": "2026-12-07T21:20:06Z",
       "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#pullrequestreview-6229816898",
@@ -1611,26 +1621,17 @@
       "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
       "text": "[AI Assisted] Non-blocking, behavior note: a plain user pydantic model with a `bytes` field, which is not a generated tool schema, now serializes as UTF-8 text. So `{\"b\": b\"hi\"}` gives `\"hi\"`, and non-UTF-8 bytes raise `UnicodeDecodeError`. The same bytes inside a list or dict give base64, and 707fc3b2 gave base64 for…",
       "answered": false
-     },
-     {
-      "kind": "review changes requested",
-      "who": "yili-db",
-      "at": "2026-12-07T07:18:07Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2445#pullrequestreview-6217107397",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] Re-review of 707fc3b2. Addressed: the malformed nested `type_json` fix (1), the colliding map keys (2), the DECIMAL error message (3), integer and boolean map keys (4), the async call in the unusable-`type_json` test (6) and the passthrough case (7). Thanks. Deferred and accepted: the INTERVAL round trip…",
-      "answered": true
      }
     ],
     "stage": 4,
     "checks": "passing",
     "review": "approved",
     "approved_by": [
+     "timothyw553",
      "yili-db"
     ],
     "last_push": "2026-12-07T20:02:39Z",
-    "updated_at": "2026-12-07T21:20:06Z",
+    "updated_at": "2026-12-07T22:56:08Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
@@ -2151,62 +2152,62 @@
      {
       "kind": "review commented",
       "who": "yili-db",
-      "at": "2026-12-04T09:15:00Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#pullrequestreview-6186380854",
+      "at": "2026-12-07T23:03:20Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#pullrequestreview-6231161071",
       "maintainer": true,
       "path": null,
-      "text": "[AI Assisted] Thanks for this. I ran the compose file against the published image: the mount targets, the uid, and the seeding of new and existing volumes match, and the documented restore works (copy-out, recreate, stop, copy in, chown, start). Item 1 should be fixed before merge. The default path now needs the check…",
-      "answered": true
+      "text": "[AI Assisted] Re-checked at 2e4b9eab. We agree with shba24's two blockers: the build context puts the checkout's generated signing key and logs into the image, and nothing in CI runs the root compose file or the documented command sequences. We also think item N1 below should be fixed before merge. What is in this rev…",
+      "answered": false
      },
      {
       "kind": "inline comment",
       "who": "yili-db",
-      "at": "2026-12-04T09:15:00Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4797801181",
+      "at": "2026-12-07T23:03:20Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4833349810",
       "maintainer": true,
       "path": "docs/docker_compose.md",
-      "text": "[AI Assisted] Recreating the container regenerates the files the server writes under etc/conf: I saw all of them change on recreate. The audit log under etc/logs is dropped too. The docs cover the key files; could we add a named volume or an example mount for etc/conf, and mention etc/logs?",
-      "answered": true
+      "text": "[AI Assisted] The migration block nests the copy on a second run. When ./db-backup already exists, `docker compose cp` writes ./db-backup/db/, and the top-level backup stays the older one. The restore on line 159 (and the data copy on line 160) can then restore that older copy. We reproduced this by running the sequen…",
+      "answered": false
      },
      {
       "kind": "inline comment",
       "who": "yili-db",
-      "at": "2026-12-04T09:15:00Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4797801196",
+      "at": "2026-12-07T23:03:20Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4833349822",
+      "maintainer": true,
+      "path": "compose.yaml",
+      "text": "[AI Assisted] `docker compose build` does not forward MAVEN_PROXY_URL, which the Dockerfile asks for. Behind a firewall that reaches Maven only through a mirror, the default `up` fails at the sbt launcher download. We reproduced this. With the variable passed through the build args (for example `MAVEN_PROXY_URL: ${MAV…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-07T23:03:20Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4833349834",
       "maintainer": true,
       "path": "docs/docker_compose.md",
-      "text": "[AI Assisted] A named volume that already has data keeps its contents, so the sample database fix in #2442 will not reach an existing unitycatalog_db volume. An empty one is seeded from the image, which I checked. Could the docs say so?",
-      "answered": true
-     },
-     {
-      "kind": "review commented",
-      "who": "timothyw553",
-      "at": "2026-12-04T09:02:35Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#pullrequestreview-6186211292",
-      "maintainer": true,
-      "path": null,
-      "text": "good fix for the compose paths and volumes overall, though the default `:latest` image fails to start with the checkout's `hibernate.properties` and the migration/upgrade steps need safer ordering and permission notes.",
-      "answered": true
+      "text": "[AI Assisted] This says to run the `chown` above, but this section has none. The command is in the migration block, which runs it after the copy in. Could the rollback repeat it: `docker compose run --rm --user root server chown -R 100:101 etc/db`?",
+      "answered": false
      },
      {
       "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-04T09:02:35Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4797668845",
+      "who": "shba24",
+      "at": "2026-12-07T22:53:58Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4833258404",
       "maintainer": true,
-      "path": "compose.yaml",
-      "text": "this mounts `etc/conf/hibernate.properties` from main, which removed `hibernate.hbm2ddl.auto=update`, while `unitycatalog/unitycatalog:latest` is still v0.7.0 and fails to start with `Table \"UC_METASTORE\" not found`. should we build from this checkout or pin a matching image version instead? if we do a local build: [c…",
-      "answered": true
+      "path": "docs/docker_compose.md",
+      "text": "**Nit, medium probability:** An unreadable `server.properties` starts the server on defaults instead of failing `ServerProperties.readPropertiesFromFile` catches the `IOException` (including `AccessDeniedException`), logs it and carries on with the defaults. Only `hibernate.properties` rethrows and stops startup. <det…",
+      "answered": false
      },
      {
       "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-04T09:02:35Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4797668861",
+      "who": "shba24",
+      "at": "2026-12-07T22:53:57Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4833258260",
       "maintainer": true,
       "path": "compose.yaml",
-      "text": "bind mounts preserve host permissions, and `read_only: true` doesn't let uid 100 / gid 101 read a mounted config file or private key if host permissions are restrictive (like `0600`). could we document the required permissions in `docs/docker_compose.md`, e.g. `0644` for config files and group `101` with `0640` for pr…",
-      "answered": true
+      "text": "**Blocker, high probability:** A wrong volume target in `compose.yaml` would again lose catalogs on recreate without any check failing The `unitycatalog_db` and `unitycatalog_data` targets are what keep a user's catalogs across `docker compose down`/`up`. No CI job validates or runs the root `compose.yaml`, so the ear…",
+      "answered": false
      }
     ],
     "stage": 4,
@@ -2214,23 +2215,23 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-04T23:53:53Z",
-    "updated_at": "2026-12-06T03:24:13Z",
+    "updated_at": "2026-12-07T23:03:40Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 192
   },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Repair the nullable name columns of the quickstart sample database before the upgrade",
    "date": "2026-12-04",
    "created_at": "2026-12-04T01:19:29Z",
-   "merged_at": null,
+   "merged_at": "2026-12-07",
    "reported": true,
    "pr": {
     "number": 2442,
@@ -2246,6 +2247,36 @@
    "files": [],
    "track": {
     "feedback": [
+     {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-07T22:50:25Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#pullrequestreview-6231012832",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Reviewed at 9fe07118. The repair SQL, the docs and the RealUpgradeTest cases look correct on H2, and the migrate package passes on H2 (246 passed, 0 failed). PostgreSQL and MySQL are covered by CI.",
+      "answered": true
+     },
+     {
+      "kind": "review approved",
+      "who": "shba24",
+      "at": "2026-12-07T22:23:07Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#pullrequestreview-6230671104",
+      "maintainer": true,
+      "path": null,
+      "text": "Reviewed at 9fe07118: no issues found.",
+      "answered": true
+     },
+     {
+      "kind": "review approved",
+      "who": "timothyw553",
+      "at": "2026-12-07T22:16:06Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#pullrequestreview-6230583652",
+      "maintainer": true,
+      "path": null,
+      "text": "the repair SQL, doc updates, and sample database upgrade tests look good to me. LGTM.",
+      "answered": true
+     },
      {
       "kind": "inline comment",
       "who": "shba24",
@@ -2275,49 +2306,22 @@
       "path": "docs/server/upgrades.md",
       "text": "**Nit, high probability:** Later quickstart samples produce no index diagnostic The overview groups the columns and index together for the quickstart sample. An operator checking a later sample will see **only the column differences** alongside the function checks. <details> <summary>Details</summary> **For example:**…",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "shba24",
-      "at": "2026-12-04T17:09:19Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#discussion_r4803101993",
-      "maintainer": true,
-      "path": "docs/server/upgrades.md",
-      "text": "**Blocker, low probability:** The repair can remove another table's uniqueness guarantee `IF EXISTS` checks the index name within the schema. If another table owns `idx_updated_at`, this statement drops its index and can **allow duplicate writes in another application**. <details> <summary>Details</summary> **For exam…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-04T09:10:58Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#discussion_r4797762317",
-      "maintainer": true,
-      "path": "docs/server/upgrades.md",
-      "text": "nit: didn't release 0.1.0 declare this index in its entity mapping too, so any h2 database created by 0.1.0 has it rather than just the sample? lines 62-64 already phrase it that way. [code]",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-04T09:04:18Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2442#discussion_r4797688363",
-      "maintainer": true,
-      "path": "server/src/test/java/io/unitycatalog/server/migrate/RealUpgradeTest.java",
-      "text": "[AI Assisted] nit: the file path comes from a substring of the JDBC URL, and `CREATE USER` is built by concatenation. Both work with the current URL shape. A small helper that returns the H2 file path would keep this correct if the URL gains an option later.",
-      "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "timothyw553",
+     "yili-db"
+    ],
     "last_push": "2026-12-06T03:26:17Z",
-    "updated_at": "2026-12-07T04:08:47Z",
+    "updated_at": "2026-12-07T22:50:48Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 191
   },
@@ -2618,6 +2622,26 @@
    "track": {
     "feedback": [
      {
+      "kind": "comment",
+      "who": "shba24",
+      "at": "2026-12-07T22:21:35Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2434#issuecomment-7497981025",
+      "maintainer": true,
+      "path": null,
+      "text": "Thanks for updating the Testing section and making the test methods package-private. I checked the head and all three methods in `Scim2UserServiceTest` no longer have `public`, so I'm happy with this.",
+      "answered": false
+     },
+     {
+      "kind": "comment",
+      "who": "shba24",
+      "at": "2026-12-07T22:21:34Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2434#issuecomment-7497980609",
+      "maintainer": true,
+      "path": null,
+      "text": "Thanks for pushing the change: at this head `USERS` is 110, so listing and filtering cross the 100-row batch, and the new paging and mixed-case/unknown-email checks cover what was asked. Nothing more from me here.",
+      "answered": false
+     },
+     {
       "kind": "review approved",
       "who": "yili-db",
       "at": "2026-12-07T18:59:09Z",
@@ -2656,26 +2680,6 @@
       "path": "server/src/test/java/io/unitycatalog/server/service/Scim2UserServiceTest.java",
       "text": "every filter here uses the exact casing of an existing email. since the helm script relies on empty results for missing users and assumes case-insensitive filtering, could we add a mixed-case check and a non-matching check too? [code]",
       "answered": true
-     },
-     {
-      "kind": "review commented",
-      "who": "timothyw553",
-      "at": "2026-12-04T00:29:25Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2434#pullrequestreview-6181134427",
-      "maintainer": true,
-      "path": null,
-      "text": "the logging change and 201 fix look good to me. i left one comment on the filter test cases and +1'd shba24's pagination comment. +1 on also fetching the second page — 60 users also still fits inside one db batch of 100, so should we bump `USERS` to 110 too?",
-      "answered": true
-     },
-     {
-      "kind": "comment",
-      "who": "shba24",
-      "at": "2026-12-03T22:03:43Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2434#issuecomment-7393684290",
-      "maintainer": true,
-      "path": null,
-      "text": "Nit: Would you mind changing the test to also list the second page of the listUsers API to make sure listing is working fully?",
-      "answered": true
      }
     ],
     "stage": 4,
@@ -2683,19 +2687,20 @@
     "review": "approved",
     "approved_by": [
      "shba24",
+     "timothyw553",
      "yili-db"
     ],
     "last_push": "2026-12-07T20:11:10Z",
-    "updated_at": "2026-12-07T21:11:54Z",
+    "updated_at": "2026-12-07T22:21:35Z",
     "conflicts": false,
     "last_comment": {
      "who": "shba24",
-     "at": "2026-12-03T22:03:43Z",
+     "at": "2026-12-07T22:21:35Z",
      "maintainer": true
     },
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Approved by shba24, yili-db. Waiting to be merged"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "shba24 commented. Reply or update the PR"
    },
    "id": 190
   },
@@ -5252,6 +5257,16 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-07T23:20:25Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2378#pullrequestreview-6231353821",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Approving at ed35cac8. Thanks for the fixes since the last round. The read-only check, percent-escape counting, catalog existence order and the GCS object-name check for a deleted credential look right. Follow-ups, none blocking: - Staged tables committed as managed Delta are not re-checked for the commi…",
+      "answered": true
+     },
+     {
       "kind": "review commented",
       "who": "yili-db",
       "at": "2026-12-03T08:12:21Z",
@@ -5300,29 +5315,21 @@
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/StorageLocationValidator.java",
       "text": "[AI Assisted] A force-deleted covering credential skips every cloud limit check here, including the GCS object-name check, which does not need the credential. The configuration docs say so, so this is a documented gap. Ask: either keep it documented and say it in the API spec too, or split the credential-independent o…",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-02T03:48:34Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2378#discussion_r4764461243",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/service/credential/StorageLimits.java",
-      "text": "to my understanding `getPath()` decodes percent escapes like `%61` and `%2f`, while the s3, gcs, and azure clients keep them raw in the object name -- so `%61` repeated 342 times passes here at 342 chars even though the real name is 1,026 bytes, and `a%2f` repeated 254 times gets falsely rejected on azure. should we u…",
-      "answered": true
      }
     ],
     "stage": 3,
     "checks": "running",
-    "review": "commented",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-07T21:35:58Z",
-    "updated_at": "2026-12-07T21:40:04Z",
+    "updated_at": "2026-12-07T23:45:44Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Approved by yili-db. Waiting to be merged"
    },
    "id": 178
   },
