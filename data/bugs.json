@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-08T07:45:40Z",
+ "generated_at": "2026-12-08T14:34:30Z",
  "stages": [
   "reported",
   "fix sent",
@@ -78,7 +78,7 @@
     "AI data"
    ],
    "stars": 7434,
-   "forks": 983,
+   "forks": 984,
    "package": "pylance",
    "impact": null,
    "downloads_month": 3510763,
@@ -105,8 +105,8 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29138,
-   "forks": 6725,
+   "stars": 29142,
+   "forks": 6724,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 24041895,
@@ -133,8 +133,8 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50802,
-   "forks": 20815,
+   "stars": 50804,
+   "forks": 20817,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 705077025,
@@ -200,7 +200,7 @@
     "Lakehouse"
    ],
    "stars": 9098,
-   "forks": 2234,
+   "forks": 2235,
    "package": "delta-spark",
    "impact": "In review: replaceWhere and generated columns with BETWEEN, case-insensitive CLUSTER BY, and Python clone returning a DeltaTable.",
    "downloads_month": 24524754,
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64707,
-   "forks": 13890,
+   "stars": 64736,
+   "forks": 13897,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 112650166,
@@ -311,7 +311,7 @@
     "Env Vars",
     "CLI"
    ],
-   "stars": 1510,
+   "stars": 1509,
    "forks": 280,
    "package": "pydantic-settings",
    "impact": "Settings read field names correctly when validate_by_alias=False is used with pydantic 2.14.",
@@ -329,6 +329,2476 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Reject column definitions that table create cannot fully parse",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T14:30:50Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2478,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2478"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "low",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/CliUtils.java",
+     "lines": [
+      [
+       "h",
+       "@@ -862,66 +862,93 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  private static final Pattern COLUMN_PATTERN ="
+      ],
+      [
+       "c",
+       "      Pattern.compile("
+      ],
+      [
+       "d",
+       "          \"(\\\\w+)\\\\s+(\\\\w+)(?:\\\\(([^)]+)\\\\)|(?<=(?i:decimal|geometry|geography))\\\\s*\\\\(([^)]*)\\\\))?\");"
+      ],
+      [
+       "a",
+       "          \"([\\\\w-]+)\\\\s+(\\\\w+)(?:\\\\s*\\\\(([^()]*)\\\\))?\", Pattern.UNICODE_CHARACTER_CLASS);"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "  private static final Pattern UNPARSED_PARAMS = Pattern.compile(\"\\\\s*[(\\\\[\\\\d]\");"
+      ],
+      [
+       "a",
+       "  private static final Pattern COLUMN_HEAD_PATTERN ="
+      ],
+      [
+       "a",
+       "      Pattern.compile(\"([\\\\w-]+)\\\\s+(\\\\w+)\", Pattern.UNICODE_CHARACTER_CLASS);"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "  private static final Set<String> NESTED_TYPES = Set.of(\"ARRAY\", \"MAP\", \"STRUCT\");"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  /**"
+      ],
+      [
+       "c",
+       "   * Method to convert the columns string to a list of ColumnInfo objects the columns string is"
+      ],
+      [
+       "c",
+       "   * expected to be in the format: column1 type1, column2 type2, ... e.g., id INT, name String, age"
+      ],
+      [
+       "d",
+       "   * INT"
+      ],
+      [
+       "a",
+       "   * INT. Every comma separated definition must be exactly one column name and one type, otherwise"
+      ],
+      [
+       "a",
+       "   * the whole string is rejected."
+      ],
+      [
+       "c",
+       "   *"
+      ],
+      [
+       "c",
+       "   * @param columnsString"
+      ],
+      [
+       "c",
+       "   * @return"
+      ],
+      [
+       "c",
+       "   */"
+      ],
+      [
+       "c",
+       "  public static List<ColumnInfo> parseColumns(String columnsString) {"
+      ],
+      [
+       "a",
+       "    List<String> specs = splitColumnSpecs(columnsString);"
+      ],
+      [
+       "c",
+       "    List<ColumnInfo> columns = new ArrayList<>();"
+      ],
+      [
+       "d",
+       "    Matcher matcher = COLUMN_PATTERN.matcher(columnsString);"
+      ],
+      [
+       "d",
+       "    Matcher unparsedParams = UNPARSED_PARAMS.matcher(columnsString);"
+      ],
+      [
+       "d",
+       "    int position = 0;"
+      ],
+      [
+       "d",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 82,
+     "deletions": 61
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T14:22:45Z",
+    "updated_at": "2026-12-08T14:30:52Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 209
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Keep server-derived properties of managed Delta tables on a commit with metadata",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T14:30:45Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2477,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2477"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/DeltaCommitRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -21,6 +21,7 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.persist.utils.FileOperations;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.persist.utils.RepositoryUtils;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.persist.utils.TransactionManager;"
+      ],
+      [
+       "a",
+       "import io.unitycatalog.server.service.delta.DeltaConsts.TableProperties;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.delta.DeltaUniformUtils;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.delta.UcManagedDeltaContract;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.utils.Constants;"
+      ],
+      [
+       "h",
+       "@@ -1296,7 +1297,8 @@"
+      ],
+      [
+       "c",
+       "    boolean hasUpdates = false;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    if (commit.getMetadata() != null) {"
+      ],
+      [
+       "d",
+       "      updateTableMetadata(session, tableId, tableInfoDAO, commit.getMetadata());"
+      ],
+      [
+       "a",
+       "      updateTableMetadata("
+      ],
+      [
+       "a",
+       "          session, tableId, tableInfoDAO, commit.getMetadata(), commit.getCommitInfo());"
+      ],
+      [
+       "c",
+       "      hasUpdates = true;"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -1318,8 +1320,13 @@"
+      ],
+      [
+       "c",
+       "   * metadata provided in a commit. This method handles:"
+      ],
+      [
+       "c",
+       "   *"
+      ],
+      [
+       "c",
+       "   * <ul>"
+      ],
+      [
+       "d",
+       "   *   <li>Properties: Replaces all existing properties with new ones, and clears the UniForm"
+      ],
+      [
+       "d",
+       "   *       metadata when the new properties no longer enable UniForm-Iceberg"
+      ],
+      [
+       "a",
+       "   *   <li>Properties: Replaces all existing properties with new ones, except the synthetic keys the"
+      ],
+      [
+       "a",
+       "   *       server derives from the protocol, domain metadata and commit bookkeeping (see {@link"
+      ],
+      [
+       "a",
+       "   *       UcManagedDeltaContract#isSyntheticPropertyKey}), which are kept unless the request sets"
+      ],
+      [
+       "a",
+       "   *       them. Clears the UniForm metadata when the new properties no longer enable"
+      ],
+      [
+       "a",
+       "   *       UniForm-Iceberg"
+      ],
+      [
+       "a",
+       "   *   <li>Bookkeeping: Advances {@code delta.lastUpdateVersion} and {@code"
+      ]
+     ],
+     "truncated": true,
+     "additions": 32,
+     "deletions": 11
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/service/delta/UcManagedDeltaContract.java",
+     "lines": [
+      [
+       "h",
+       "@@ -97,7 +97,7 @@"
+      ],
+      [
+       "c",
+       "   * True for a key in {@link #SYNTHETIC_PROPERTY_KEYS} or any {@code delta.feature.<name>} key,"
+      ],
+      [
+       "c",
+       "   * whatever the feature name. Protocol and feature changes go through {@code set-protocol}."
+      ],
+      [
+       "c",
+       "   */"
+      ],
+      [
+       "d",
+       "  static boolean isSyntheticPropertyKey(String key) {"
+      ],
+      [
+       "a",
+       "  public static boolean isSyntheticPropertyKey(String key) {"
+      ],
+      [
+       "c",
+       "    return key != null"
+      ],
+      [
+       "c",
+       "        && (SYNTHETIC_PROPERTY_KEYS.contains(key)"
+      ],
+      [
+       "c",
+       "            || key.startsWith(TableProperties.FEATURE_PREFIX));"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T14:22:48Z",
+    "updated_at": "2026-12-08T14:30:46Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 208
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Reject overlapping table and volume storage when authorization is disabled",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T14:30:39Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2476,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2476"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/CatalogRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -74,6 +74,7 @@"
+      ],
+      [
+       "c",
+       "        session -> {"
+      ],
+      [
+       "c",
+       "          if (storageRoot != null) {"
+      ],
+      [
+       "c",
+       "            ExternalLocationUtils.lockStorageAllocation(session);"
+      ],
+      [
+       "a",
+       "            ExternalLocationUtils.validateStorageRootNotInDataSecurable(session, storageRoot);"
+      ],
+      [
+       "c",
+       "            ExternalLocationUtils.validateNotOverlapWithRegisteredTables("
+      ],
+      [
+       "c",
+       "                session, NormalizedURL.from(catalogInfo.getStorageLocation()));"
+      ],
+      [
+       "c",
+       "          }"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 0
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/SchemaRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -89,6 +89,7 @@"
+      ],
+      [
+       "c",
+       "            NormalizedURL storageLocation ="
+      ],
+      [
+       "c",
+       "                ExternalLocationUtils.getManagedLocationForSchema(storageRoot, schemaId);"
+      ],
+      [
+       "c",
+       "            ExternalLocationUtils.validateNotOverlapWithRegisteredTables(session, storageLocation);"
+      ],
+      [
+       "a",
+       "            ExternalLocationUtils.validateStorageRootNotInDataSecurable(session, storageRoot);"
+      ],
+      [
+       "c",
+       "            schemaInfo.setStorageRoot(storageRoot.toString());"
+      ],
+      [
+       "c",
+       "            schemaInfo.setStorageLocation(storageLocation.toString());"
+      ],
+      [
+       "c",
+       "          }"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 0
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/StagingTableRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -84,6 +84,7 @@"
+      ],
+      [
+       "c",
+       "          ExternalLocationUtils.lockStorageAllocation(session);"
+      ],
+      [
+       "c",
+       "          ExternalLocationUtils.validateNotOverlapWithManagedStorage(session, location);"
+      ],
+      [
+       "c",
+       "          ExternalLocationUtils.validateNotOverlapWithRegisteredTables(session, location);"
+      ],
+      [
+       "a",
+       "          ExternalLocationUtils.validateNotOverlapWithDataSecurables(session, location);"
+      ],
+      [
+       "c",
+       "          return null;"
+      ],
+      [
+       "c",
+       "        },"
+      ],
+      [
+       "c",
+       "        \"Failed to validate external Iceberg storage\","
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 0
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/TableRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -1082,6 +1082,7 @@"
+      ],
+      [
+       "c",
+       "                createTable.getStorageLocation());"
+      ],
+      [
+       "c",
+       "            ExternalLocationUtils.validateNotOverlapWithManagedStorage(session, storageLocation);"
+      ],
+      [
+       "c",
+       "            ExternalLocationUtils.validateNotOverlapWithRegisteredTables(session, storageLocation);"
+      ],
+      [
+       "a",
+       "            ExternalLocationUtils.validateNotOverlapWithDataSecurables(session, storageLocation);"
+      ],
+      [
+       "c",
+       "            tableUUID = UUID.randomUUID();"
+      ],
+      [
+       "c",
+       "          } else if (tableType == TableType.MANAGED) {"
+      ],
+      [
+       "c",
+       "            storageLocation = NormalizedURL.from(createTable.getStorageLocation());"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 0
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/VolumeRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -83,6 +83,7 @@"
+      ],
+      [
+       "c",
+       "                \"External volume storage location must include a non-empty path prefix: %s\","
+      ],
+      [
+       "c",
+       "                createVolumeRequest.getStorageLocation());"
+      ],
+      [
+       "c",
+       "            ExternalLocationUtils.validateNotOverlapWithManagedStorage(session, storageLocation);"
+      ],
+      [
+       "a",
+       "            ExternalLocationUtils.validateNotOverlapWithDataSecurables(session, storageLocation);"
+      ],
+      [
+       "c",
+       "          }"
+      ],
+      [
+       "c",
+       "          ExternalLocationUtils.validateNotOverlapWithRegisteredTables(session, storageLocation);"
+      ],
+      [
+       "c",
+       "          Date now = new Date();"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 0
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
+     "lines": [
+      [
+       "h",
+       "@@ -753,8 +753,8 @@"
+      ],
+      [
+       "c",
+       "          ErrorCode.INVALID_ARGUMENT, \"Input path '\" + url + \"' overlaps with managed storage.\");"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    // volumes, committed tables, and models are already checked by KeyMapper. Uncommitted staging"
+      ],
+      [
+       "d",
+       "    // tables aren't yet."
+      ],
+      [
+       "a",
+       "    // volumes, committed tables, and models are checked by validateNotOverlapWithDataSecurables."
+      ],
+      [
+       "a",
+       "    // Uncommitted staging tables aren't yet."
+      ],
+      [
+       "c",
+       "    // In normal cases the staging tables are under catalogs or schemas so the above check already"
+      ],
+      [
+       "c",
+       "    // makes sure the input url doesn't cover any staging tables or tables. However, because the"
+      ],
+      [
+       "c",
+       "    // staging tables are not deleted synchronously when the catalog/schema is deleted, there can be"
+      ],
+      [
+       "h",
+       "@@ -1268,6 +1268,51 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * Validates that no table, volume, or registered model is stored at, above, or under a URL that a"
+      ],
+      [
+       "a",
+       "   * new external table or volume will claim. This holds whether or not authorization is enabled."
+      ],
+      [
+       "a",
+       "   *"
+      ],
+      [
+       "a",
+       "   * @param session the caller's Hibernate session, holding {@link #lockStorageAllocation}"
+      ]
+     ],
+     "truncated": true,
+     "additions": 47,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T14:22:46Z",
+    "updated_at": "2026-12-08T14:30:40Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 207
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Let libraries imported by sandboxed functions import their own dependencies",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T14:24:36Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2475,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2475"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/executor/local.py",
+     "lines": [
+      [
+       "h",
+       "@@ -4,6 +4,7 @@"
+      ],
+      [
+       "c",
+       "import multiprocessing"
+      ],
+      [
+       "c",
+       "import multiprocessing.connection"
+      ],
+      [
+       "c",
+       "import pickle"
+      ],
+      [
+       "a",
+       "import sys"
+      ],
+      [
+       "c",
+       "import traceback"
+      ],
+      [
+       "c",
+       "from typing import Any, Callable, Optional"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -99,15 +100,36 @@"
+      ],
+      [
+       "c",
+       "        return None"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "def _disable_unwanted_imports():"
+      ],
+      [
+       "a",
+       "def _is_library_code("
+      ],
+      [
+       "a",
+       "    caller_globals: dict[str, Any], func_globals: Optional[dict[str, Any]]"
+      ],
+      [
+       "a",
+       ") -> bool:"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    Returns whether code running with `caller_globals` belongs to an imported module"
+      ],
+      [
+       "a",
+       "    other than the one that defines the sandboxed function."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    if func_globals is None or caller_globals is func_globals:"
+      ],
+      [
+       "a",
+       "        return False"
+      ],
+      [
+       "a",
+       "    module = sys.modules.get(caller_globals.get(\"__name__\"))"
+      ],
+      [
+       "a",
+       "    return getattr(module, \"__dict__\", None) is caller_globals"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "def _disable_unwanted_imports(func: Callable[..., Any]):"
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "c",
+       "    Override the built-in __import__ and open function to block"
+      ],
+      [
+       "d",
+       "    potentially dangerous modules and file access."
+      ]
+     ],
+     "truncated": true,
+     "additions": 28,
+     "deletions": 4
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T14:25:09Z",
+    "updated_at": "2026-12-08T14:25:13Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 206
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Fail DROP TABLE on a view on Spark 4.0 and 4.1 instead of reporting success",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T14:24:27Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2474,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2474"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "high",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "connectors/spark/src/main/scala-shims/spark-4.0-4.1/io/unitycatalog/spark/UCProxyViewSupport.scala",
+     "lines": [
+      [
+       "h",
+       "@@ -25,6 +25,19 @@"
+      ],
+      [
+       "c",
+       "  protected[spark] def hideFromTableListing(tableType: TableType): Boolean ="
+      ],
+      [
+       "c",
+       "    UCViewTypes.isViewLikeTableType(tableType) && tableType != TableType.VIEW"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  // A plain view loads as a table here, so Spark's `DROP TABLE` sees it as existing and ignores"
+      ],
+      [
+       "a",
+       "  // what `dropTable` returns. Returning false would report a drop that did not happen, so refuse."
+      ],
+      [
+       "a",
+       "  // Other view kinds do not load (`tableExists` is false), so `DROP TABLE` already reports them as"
+      ],
+      [
+       "a",
+       "  // not found."
+      ],
+      [
+       "a",
+       "  protected[spark] def dropViewLikeFromTableSurface(t: UCTableInfo, ident: Identifier): Boolean ="
+      ],
+      [
+       "a",
+       "    if (t.getTableType == TableType.VIEW) {"
+      ],
+      [
+       "a",
+       "      throw new UnsupportedOperationException("
+      ],
+      [
+       "a",
+       "        s\"Cannot drop view ${t.getCatalogName}.${t.getSchemaName}.${t.getName}: dropping a view \" +"
+      ],
+      [
+       "a",
+       "          \"is not supported on Spark 4.0 and 4.1\")"
+      ],
+      [
+       "a",
+       "    } else {"
+      ],
+      [
+       "a",
+       "      false"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "  // A UC view has no storage or data source format; Spark resolves it from its SQL text. Returning"
+      ],
+      [
+       "c",
+       "  // a VIEW `CatalogTable` routes resolution through Spark's relation resolver, which parses"
+      ],
+      [
+       "c",
+       "  // `viewText` against the view's default catalog/namespace."
+      ]
+     ],
+     "truncated": false,
+     "additions": 13,
+     "deletions": 0
+    },
+    {
+     "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCProxyViewSupport.scala",
+     "lines": [
+      [
+       "h",
+       "@@ -95,6 +95,13 @@"
+      ],
+      [
+       "c",
+       "  protected[spark] def hideFromTableListing(tableType: TableType): Boolean ="
+      ],
+      [
+       "c",
+       "    UCViewTypes.isViewLikeTableType(tableType)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  // `RelationCatalog` puts tables and views in a shared identifier namespace, and its spec requires"
+      ],
+      [
+       "a",
+       "  // `dropTable` to passive-filter view-like rows: a `DROP TABLE <view>` must look like \"nothing"
+      ],
+      [
+       "a",
+       "  // here\" and return false rather than delete the view. (`dropView` is symmetric: returns false"
+      ],
+      [
+       "a",
+       "  // for a table.)"
+      ],
+      [
+       "a",
+       "  protected[spark] def dropViewLikeFromTableSurface(t: UCTableInfo, ident: Identifier): Boolean ="
+      ],
+      [
+       "a",
+       "    false"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "  override def loadRelation(ident: Identifier): Relation = {"
+      ],
+      [
+       "c",
+       "    val t = getUCTableLike(ident).getOrElse(throw new NoSuchTableException(ident))"
+      ],
+      [
+       "c",
+       "    if (UCViewTypes.isViewLikeTableType(t.getTableType)) {"
+      ]
+     ],
+     "truncated": false,
+     "additions": 7,
+     "deletions": 0
+    },
+    {
+     "path": "connectors/spark/src/main/scala/io/unitycatalog/spark/UCSingleCatalog.scala",
+     "lines": [
+      [
+       "h",
+       "@@ -1448,18 +1448,15 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  override def dropTable(ident: Identifier): Boolean = {"
+      ],
+      [
+       "c",
+       "    // Spark's `DROP TABLE` always lands in `TableCatalog.dropTable`, regardless of what kind"
+      ],
+      [
+       "d",
+       "    // of object actually sits at `ident`. `RelationCatalog` puts tables and views in a"
+      ],
+      [
+       "d",
+       "    // shared identifier namespace, and the spec requires `dropTable` to passive-filter"
+      ],
+      [
+       "d",
+       "    // view-like rows -- a `DROP TABLE <view>` must look like \"nothing here\" and return false"
+      ],
+      [
+       "d",
+       "    // rather than delete the view. (`dropView` is symmetric: returns false for a table.)"
+      ],
+      [
+       "d",
+       "    // We resolve the kind via UC `getTable` first so a view-like row never reaches"
+      ],
+      [
+       "d",
+       "    // `tablesApi.deleteTable`."
+      ],
+      [
+       "a",
+       "    // of object actually sits at `ident`. We resolve the kind via UC `getTable` first so a"
+      ],
+      [
+       "a",
+       "    // view-like row never reaches `tablesApi.deleteTable`; the version-specific hook decides"
+      ],
+      [
+       "a",
+       "    // whether such a row is passively filtered (returns false) or rejected."
+      ],
+      [
+       "c",
+       "    val t = getUCTableLike(ident) match {"
+      ],
+      [
+       "c",
+       "      case Some(t) => t"
+      ],
+      [
+       "c",
+       "      case None => return false"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "    if (UCViewTypes.isViewLikeTableType(t.getTableType)) {"
+      ],
+      [
+       "d",
+       "      return false"
+      ],
+      [
+       "a",
+       "      return dropViewLikeFromTableSurface(t, ident)"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "    // `deleteTable` returns the (empty) response body, not an HTTP status; a real failure throws"
+      ],
+      [
+       "c",
+       "    // ApiException. Issue the delete for its side effect and report success."
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 7
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T14:22:47Z",
+    "updated_at": "2026-12-08T14:24:28Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 205
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Declare DATE, TIMESTAMP, INTERVAL and DECIMAL Gemini tool parameters as JSON types",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T14:24:22Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2473,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2473"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/integrations/gemini/src/unitycatalog/ai/gemini/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1,3 +1,4 @@"
+      ],
+      [
+       "a",
+       "import copy"
+      ],
+      [
+       "c",
+       "import hashlib"
+      ],
+      [
+       "c",
+       "import itertools"
+      ],
+      [
+       "c",
+       "import json"
+      ],
+      [
+       "h",
+       "@@ -8,7 +9,7 @@"
+      ],
+      [
+       "c",
+       "from typing import Any, Callable, Dict, List, Optional, Union"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "from google.generativeai.types import CallableFunctionDeclaration, content_types"
+      ],
+      [
+       "d",
+       "from pydantic import BaseModel, ConfigDict, Field, model_validator"
+      ],
+      [
+       "a",
+       "from pydantic import BaseModel, ConfigDict, Field, create_model, model_validator"
+      ],
+      [
+       "c",
+       "from pydantic_core import to_jsonable_python"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.client import BaseFunctionClient"
+      ],
+      [
+       "h",
+       "@@ -123,6 +124,106 @@"
+      ],
+      [
+       "c",
+       "    return value"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "_GEMINI_STRING_TYPE_NAMES = frozenset("
+      ],
+      [
+       "a",
+       "    {\"DATE\", \"TIMESTAMP\", \"TIMESTAMP_NTZ\", \"INTERVAL\", \"INTERVAL DAY TO SECOND\"}"
+      ],
+      [
+       "a",
+       ")"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "def _gemini_type_json(uc_type_json: Union[str, Dict[str, Any]]) -> Union[str, Dict[str, Any]]:"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    Returns the UC type json with DATE, TIMESTAMP and INTERVAL types replaced by STRING and DECIMAL"
+      ],
+      [
+       "a",
+       "    types replaced by DOUBLE, including in STRUCT fields and ARRAY elements."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    The core maps these types to a union of a python type and its JSON form, and a Gemini function"
+      ],
+      [
+       "a",
+       "    schema accepts no union type. The function clients convert the JSON form of these values. MAP"
+      ]
+     ],
+     "truncated": true,
+     "additions": 106,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T14:25:22Z",
+    "updated_at": "2026-12-08T14:25:25Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 204
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Escape control characters in string parameter defaults",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T14:24:16Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2472,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2472"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -299,6 +299,20 @@"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "# Escapes for SQL string literals that Spark SQL and Python's ast.literal_eval"
+      ],
+      [
+       "a",
+       "# both decode back to the original character (\\' is an escaped quote; '' is"
+      ],
+      [
+       "a",
+       "# not). Control characters are escaped because a raw newline, carriage return"
+      ],
+      [
+       "a",
+       "# or NUL makes the stored default unparseable with ast.literal_eval."
+      ],
+      [
+       "a",
+       "_SQL_STRING_ESCAPES = {"
+      ],
+      [
+       "a",
+       "    **{code: f\"\\\\u{code:04x}\" for code in range(0x20)},"
+      ],
+      [
+       "a",
+       "    ord(\"\\t\"): \"\\\\t\","
+      ],
+      [
+       "a",
+       "    ord(\"\\n\"): \"\\\\n\","
+      ],
+      [
+       "a",
+       "    ord(\"\\r\"): \"\\\\r\","
+      ],
+      [
+       "a",
+       "    ord(\"\\\\\"): \"\\\\\\\\\","
+      ],
+      [
+       "a",
+       "    ord(\"'\"): \"\\\\'\","
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "def format_default_value(default: Any) -> str:"
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "c",
+       "    Formats the default value for SQL."
+      ],
+      [
+       "h",
+       "@@ -329,10 +343,7 @@"
+      ],
+      [
+       "c",
+       "    if default is None:"
+      ],
+      [
+       "c",
+       "        return \"NULL\""
+      ],
+      [
+       "c",
+       "    elif isinstance(default, str):"
+      ],
+      [
+       "d",
+       "        # Escape backslashes first, then single quotes, matching how Spark"
+      ],
+      [
+       "d",
+       "        # SQL parses string literals (\\' is an escaped quote; '' is not)."
+      ],
+      [
+       "d",
+       "        escaped = default.replace(\"\\\\\", \"\\\\\\\\\").replace(\"'\", \"\\\\'\")"
+      ],
+      [
+       "d",
+       "        return f\"'{escaped}'\""
+      ],
+      [
+       "a",
+       "        return f\"'{default.translate(_SQL_STRING_ESCAPES)}'\""
+      ]
+     ],
+     "truncated": true,
+     "additions": 15,
+     "deletions": 4
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T14:25:18Z",
+    "updated_at": "2026-12-08T14:25:22Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 203
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Let Databricks evaluate SQL expression parameter defaults",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T14:24:11Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2471,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2471"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/databricks.py",
+     "lines": [
+      [
+       "h",
+       "@@ -794,8 +794,6 @@"
+      ],
+      [
+       "c",
+       "        _logger.info(\"Using databricks connect to execute functions with serverless compute.\")"
+      ],
+      [
+       "c",
+       "        self.set_spark_session()"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        parameters = process_function_parameter_defaults(function_info, parameters)"
+      ],
+      [
+       "d",
+       ""
+      ],
+      [
+       "c",
+       "        sql_command = get_execute_function_sql_command(function_info, parameters)"
+      ],
+      [
+       "c",
+       "        try:"
+      ],
+      [
+       "c",
+       "            result = self.spark.sql(sqlQuery=sql_command.sql_query, args=sql_command.args or None)"
+      ],
+      [
+       "h",
+       "@@ -836,7 +834,7 @@"
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "c",
+       "        _logger.info(\"Using local sandbox to execute functions.\")"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        parameters = process_function_parameter_defaults(function_info, parameters)"
+      ],
+      [
+       "a",
+       "        parameters = _fill_literal_parameter_defaults(function_info, parameters)"
+      ],
+      [
+       "c",
+       "        python_def = get_callable_definition(function_info)"
+      ],
+      [
+       "c",
+       "        succeeded, result = run_in_sandbox_subprocess(python_def, parameters)"
+      ],
+      [
+       "c",
+       "        if not succeeded:"
+      ],
+      [
+       "h",
+       "@@ -919,6 +917,28 @@"
+      ],
+      [
+       "c",
+       "        )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def _fill_literal_parameter_defaults("
+      ],
+      [
+       "a",
+       "    function_info: \"FunctionInfo\", parameters: Dict[str, Any]"
+      ],
+      [
+       "a",
+       ") -> Dict[str, Any]:"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    Fills omitted parameters with their literal defaults for local execution, which runs only"
+      ],
+      [
+       "a",
+       "    the Python body and cannot evaluate a SQL expression default such as current_date()."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    arguments = process_function_parameter_defaults(function_info, parameters)"
+      ]
+     ],
+     "truncated": true,
+     "additions": 23,
+     "deletions": 3
+    },
+    {
+     "path": "ai/integrations/autogen/src/unitycatalog/ai/autogen/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -52,9 +52,14 @@"
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "c",
+       "        Actually call the UC function with the provided parameters, keeping their python values."
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "a",
+       "        parameters = {"
+      ],
+      [
+       "a",
+       "            name: value"
+      ],
+      [
+       "a",
+       "            for name, value in args.model_dump().items()"
+      ],
+      [
+       "a",
+       "            if name in args.model_fields_set"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "c",
+       "        result = self._client.execute_function("
+      ],
+      [
+       "c",
+       "            function_name=self._function_full_name,"
+      ],
+      [
+       "d",
+       "            parameters=args.model_dump(),"
+      ],
+      [
+       "a",
+       "            parameters=parameters,"
+      ],
+      [
+       "c",
+       "        )"
+      ],
+      [
+       "c",
+       "        return result.to_json()"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 6,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T14:25:14Z",
+    "updated_at": "2026-12-08T14:25:19Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 202
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Keep DECIMAL arguments and defaults exact instead of rounding them through float",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T14:23:40Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2470,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2470"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/databricks.py",
+     "lines": [
+      [
+       "h",
+       "@@ -991,10 +991,6 @@"
+      ],
+      [
+       "c",
+       "                    )"
+      ],
+      [
+       "c",
+       "                    arg_clause += interval_str"
+      ],
+      [
+       "c",
+       "                else:"
+      ],
+      [
+       "d",
+       "                    if param_info.type_name == ColumnTypeName.DECIMAL and isinstance("
+      ],
+      [
+       "d",
+       "                        param_value, Decimal"
+      ],
+      [
+       "d",
+       "                    ):"
+      ],
+      [
+       "d",
+       "                        param_value = float(param_value)"
+      ],
+      [
+       "c",
+       "                    arg_clause += f\":{param_info.name}\""
+      ],
+      [
+       "c",
+       "                    params_dict[param_info.name] = param_value"
+      ],
+      [
+       "c",
+       "                args.append(arg_clause)"
+      ],
+      [
+       "h",
+       "@@ -1083,7 +1079,7 @@"
+      ],
+      [
+       "c",
+       "                    if param_info.type_name == ColumnTypeName.DECIMAL and isinstance("
+      ],
+      [
+       "c",
+       "                        param_value, Decimal"
+      ],
+      [
+       "c",
+       "                    ):"
+      ],
+      [
+       "d",
+       "                        param_value = float(param_value)"
+      ],
+      [
+       "a",
+       "                        param_value = format(param_value, \"f\")"
+      ],
+      [
+       "c",
+       "                    arg_clause += f\":{param_info.name}\""
+      ],
+      [
+       "c",
+       "                    output_params.append("
+      ],
+      [
+       "c",
+       "                        StatementParameterListItem("
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 5
+    },
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -431,6 +431,16 @@"
+      ],
+      [
+       "c",
+       "        return _execute_uc_function(function_info, parameters, **kwargs)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def _parse_decimal_default(type_text: Optional[str], default_str: str) -> Optional[decimal.Decimal]:"
+      ],
+      [
+       "a",
+       "    # ast.literal_eval would read a DECIMAL default as a float and round away digits."
+      ],
+      [
+       "a",
+       "    if type_text is None or not type_text.upper().startswith(\"DECIMAL\"):"
+      ],
+      [
+       "a",
+       "        return None"
+      ],
+      [
+       "a",
+       "    try:"
+      ],
+      [
+       "a",
+       "        return decimal.Decimal(default_str)"
+      ],
+      [
+       "a",
+       "    except decimal.InvalidOperation:"
+      ],
+      [
+       "a",
+       "        return None"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "@handle_pydantic_validation_errors"
+      ],
+      [
+       "c",
+       "def process_function_parameter_defaults("
+      ],
+      [
+       "c",
+       "    function_info: \"FunctionInfo\", parameters: Optional[dict[str, Any]] = None"
+      ],
+      [
+       "h",
+       "@@ -476,6 +486,10 @@"
+      ],
+      [
+       "c",
+       "                        defaults[param.name] = bytes.fromhex(hex_str)"
+      ],
+      [
+       "c",
+       "                    except ValueError:"
+      ],
+      [
+       "c",
+       "                        defaults[param.name] = default_str"
+      ],
+      [
+       "a",
+       "                elif ("
+      ],
+      [
+       "a",
+       "                    decimal_default := _parse_decimal_default(param.type_text, default_str)"
+      ],
+      [
+       "a",
+       "                ) is not None:"
+      ],
+      [
+       "a",
+       "                    defaults[param.name] = decimal_default"
+      ],
+      [
+       "c",
+       "                else:"
+      ],
+      [
+       "c",
+       "                    try:"
+      ],
+      [
+       "c",
+       "                        defaults[param.name] = ast.literal_eval(default_str)"
+      ]
+     ],
+     "truncated": false,
+     "additions": 14,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T14:25:04Z",
+    "updated_at": "2026-12-08T14:25:08Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 201
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Declare DEFAULT NULL parameters as nullable in tool schemas",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T14:23:32Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2469,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2469"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/client.py",
+     "lines": [
+      [
+       "h",
+       "@@ -32,7 +32,10 @@"
+      ],
+      [
+       "c",
+       "    generate_wrapped_function_info,"
+      ],
+      [
+       "c",
+       ")"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.execution_utils import ExecutionMode, load_function_from_string"
+      ],
+      [
+       "d",
+       "from unitycatalog.ai.core.utils.function_processing_utils import process_function_parameter_defaults"
+      ],
+      [
+       "a",
+       "from unitycatalog.ai.core.utils.function_processing_utils import ("
+      ],
+      [
+       "a",
+       "    is_null_default,"
+      ],
+      [
+       "a",
+       "    process_function_parameter_defaults,"
+      ],
+      [
+       "a",
+       ")"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.type_utils import ("
+      ],
+      [
+       "c",
+       "    column_type_to_python_type,"
+      ],
+      [
+       "c",
+       "    is_value_of_column_type,"
+      ],
+      [
+       "h",
+       "@@ -1063,7 +1066,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    @override"
+      ],
+      [
+       "c",
+       "    def _validate_param_type(self, value: Any, param_info: FunctionParameterInfo) -> None:"
+      ],
+      [
+       "d",
+       "        if value is None and param_info.parameter_default == \"NULL\":"
+      ],
+      [
+       "a",
+       "        if value is None and is_null_default(param_info.parameter_default):"
+      ],
+      [
+       "c",
+       "            return"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        value_python_type = column_type_to_python_type("
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 2
+    },
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/databricks.py",
+     "lines": [
+      [
+       "h",
+       "@@ -35,6 +35,7 @@"
+      ],
+      [
+       "c",
+       "    extract_function_name,"
+      ],
+      [
+       "c",
+       "    get_function_credentials,"
+      ],
+      [
+       "c",
+       "    get_function_secrets,"
+      ],
+      [
+       "a",
+       "    is_null_default,"
+      ],
+      [
+       "c",
+       "    process_function_parameter_defaults,"
+      ],
+      [
+       "c",
+       ")"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.retry_utils import retry_on_session_expiration"
+      ],
+      [
+       "h",
+       "@@ -628,7 +629,7 @@"
+      ],
+      [
+       "c",
+       "    @override"
+      ],
+      [
+       "c",
+       "    def _validate_param_type(self, value: Any, param_info: \"FunctionParameterInfo\") -> None:"
+      ],
+      [
+       "c",
+       "        value_python_type = column_type_to_python_type(param_info.type_name.value)"
+      ],
+      [
+       "d",
+       "        if value is None and param_info.parameter_default == \"NULL\":"
+      ],
+      [
+       "a",
+       "        if value is None and is_null_default(param_info.parameter_default):"
+      ],
+      [
+       "c",
+       "            return"
+      ],
+      [
+       "c",
+       "        if value_python_type is Variant:"
+      ],
+      [
+       "c",
+       "            Variant.validate(value)"
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 1
+    },
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -210,6 +210,13 @@"
+      ],
+      [
+       "c",
+       "    return tools_dict"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def is_null_default(parameter_default: Optional[str]) -> bool:"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    Returns whether a parameter default is the SQL NULL literal, in any case and with any padding."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    return parameter_default is not None and parameter_default.strip().upper() == \"NULL\""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "def param_info_to_pydantic_type(param_info: Any, strict: bool = False) -> PydanticField:"
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "c",
+       "    Convert Unity Catalog function parameter information to Pydantic type."
+      ],
+      [
+       "h",
+       "@@ -234,8 +241,9 @@"
+      ],
+      [
+       "c",
+       "    description = param_info.comment or \"\""
+      ],
+      [
+       "c",
+       "    if param_info.parameter_default:"
+      ],
+      [
+       "c",
+       "        # Note: DEFAULT is supported for LANGUAGE SQL only."
+      ],
+      [
+       "d",
+       "        if param_info.parameter_default.strip().upper() == \"NULL\":"
+      ],
+      [
+       "a",
+       "        if is_null_default(param_info.parameter_default):"
+      ],
+      [
+       "c",
+       "            default = None"
+      ],
+      [
+       "a",
+       "            pydantic_field_type = Optional[pydantic_field_type]"
+      ]
+     ],
+     "truncated": true,
+     "additions": 9,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T14:25:00Z",
+    "updated_at": "2026-12-08T14:25:04Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 200
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Stop concurrent function calls on one event loop from hanging",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T14:23:26Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2468,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2468"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/base.py",
+     "lines": [
+      [
+       "h",
+       "@@ -40,7 +40,7 @@"
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    def __init__(self, client: Any = None, **kwargs: Any) -> None:  # noqa: ARG002"
+      ],
+      [
+       "d",
+       "        self._lock = threading.Lock()"
+      ],
+      [
+       "a",
+       "        self._lock = threading.RLock()"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    @abstractmethod"
+      ],
+      [
+       "c",
+       "    def create_function(self, *args: Any, **kwargs: Any) -> Any:"
+      ],
+      [
+       "h",
+       "@@ -185,11 +185,11 @@"
+      ],
+      [
+       "c",
+       "        Returns:"
+      ],
+      [
+       "c",
+       "            FunctionExecutionResult: The result of executing the function."
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "d",
+       "        with self._lock:"
+      ],
+      [
+       "d",
+       "            function_info = self.get_function(function_name, **kwargs)"
+      ],
+      [
+       "d",
+       "            parameters = self._prepare_parameters(function_info, parameters or {})"
+      ],
+      [
+       "d",
+       "            self.validate_input_params(function_info.input_params, parameters)"
+      ],
+      [
+       "a",
+       "        function_info = self.get_function(function_name, **kwargs)"
+      ],
+      [
+       "a",
+       "        parameters = self._prepare_parameters(function_info, parameters or {})"
+      ],
+      [
+       "a",
+       "        self.validate_input_params(function_info.input_params, parameters)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "        with self._lock:"
+      ],
+      [
+       "c",
+       "            if kwargs.get(\"enable_retriever_tracing\", False) and has_retriever_signature("
+      ],
+      [
+       "c",
+       "                function_info"
+      ],
+      [
+       "c",
+       "            ):"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 5
+    },
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/client.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1152,8 +1152,7 @@"
+      ],
+      [
+       "c",
+       "            parameters: Optional dictionary of parameters to pass to the function."
+      ],
+      [
+       "c",
+       "            **kwargs: Additional keyword arguments."
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "d",
+       "        with self._lock:"
+      ],
+      [
+       "d",
+       "            function_info = self.get_function(function_name, **kwargs)"
+      ],
+      [
+       "a",
+       "        function_info = await self.get_function_async(function_name, **kwargs)"
+      ],
+      [
+       "c",
+       "        parameters = self._prepare_parameters(function_info, parameters or {})"
+      ],
+      [
+       "c",
+       "        self.validate_input_params(function_info.input_params, parameters)"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T14:24:56Z",
+    "updated_at": "2026-12-08T14:24:59Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 199
+  },
   {
    "kind": "report",
    "repo": "unitycatalog/unitycatalog",
@@ -942,7 +3412,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-07T23:49:20Z",
-    "updated_at": "2026-12-07T23:53:53Z",
+    "updated_at": "2026-12-08T07:45:32Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -2361,7 +4831,7 @@
      "shba24"
     ],
     "last_push": "2026-12-08T01:32:21Z",
-    "updated_at": "2026-12-08T03:14:53Z",
+    "updated_at": "2026-12-08T07:45:21Z",
     "conflicts": false,
     "last_comment": {
      "who": "shba24",
