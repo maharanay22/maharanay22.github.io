@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-08T01:32:26Z",
+ "generated_at": "2026-12-08T04:37:20Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,8 +105,8 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29130,
-   "forks": 6722,
+   "stars": 29134,
+   "forks": 6723,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 24041895,
@@ -134,7 +134,7 @@
     "String regex"
    ],
    "stars": 50800,
-   "forks": 20813,
+   "forks": 20814,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 705077025,
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64688,
-   "forks": 13886,
+   "stars": 64695,
+   "forks": 13887,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 112650166,
@@ -311,7 +311,7 @@
     "Env Vars",
     "CLI"
    ],
-   "stars": 1509,
+   "stars": 1510,
    "forks": 280,
    "package": "pydantic-settings",
    "impact": "Settings read field names correctly when validate_by_alias=False is used with pydantic 2.14.",
@@ -1215,7 +1215,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Re-review of e36ea674. The for/else pinning and the narrowed built-in names docs are fine. Two fixes from the earlier round regress code that works on main, so both should be fixed before merge: 1. A lambda parameter inside a helper annotation is quoted (callable_utils.py:285). A decorator that reads __a…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1225,7 +1225,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
       "text": "[AI Assisted] Blocker. _uses_missing_name collects every ast.Name in the annotation, including names the annotation binds itself (lambda parameters, comprehension targets). In a class-body helper this quotes an annotation that works on main: [code] Stored with helpers [reads_annotations, LambdaHelper]: main returns 2…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1235,7 +1235,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
       "text": "[AI Assisted] Blocker. _bound_names (line 223 on) does not return names bound by a with statement's target, so a with target used after the statement is quoted. Repro in a class body: [code] Stored with helpers [reads_annotations, WithHelper]: main returns 3 on 3.12 and 3.14. This head quotes Result, so the decorator…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1245,7 +1245,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
       "text": "[AI Assisted] Pre-existing, not a regression, so normal rather than blocking. available = set(vars(builtins)) | set(names) treats every builtin as usable, even when the primary body assigns it: [code] On 3.12, head and main both raise UnboundLocalError. On 3.14 both pass. The docs describe the shadowed case as handled…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -1273,12 +1273,12 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-07T16:13:49Z",
-    "updated_at": "2026-12-07T23:29:18Z",
+    "updated_at": "2026-12-08T02:51:13Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 195
   },
@@ -2199,6 +2199,42 @@
      "lines": [
       [
        "h",
+       "@@ -53,7 +53,7 @@"
+      ],
+      [
+       "c",
+       "      - name: Test the container scripts"
+      ],
+      [
+       "c",
+       "        run: |"
+      ],
+      [
+       "c",
+       "          aws_cli=\"$(cd ui-new && docker compose config --format json | jq -r '.services[\"config-init\"].image // empty')\""
+      ],
+      [
+       "d",
+       "          alpine=\"$(sed -n 's/^FROM \\(alpine:[^ ]*\\) AS runtime$/\\1/p' Dockerfile)\""
+      ],
+      [
+       "a",
+       "          alpine=\"$(sed -n 's/^FROM \\(alpine:[^ ]*\\) AS runtime-without-config$/\\1/p' Dockerfile)\""
+      ],
+      [
+       "c",
+       "          : \"${aws_cli:?no config-init image in ui-new/docker-compose.yaml}\""
+      ],
+      [
+       "c",
+       "          : \"${alpine:?no Alpine runtime stage in Dockerfile}\""
+      ],
+      [
+       "c",
+       "          for test in ui-new/docker/unitycatalog/*-test.sh; do"
+      ],
+      [
+       "h",
        "@@ -69,6 +69,7 @@"
       ],
       [
@@ -2231,8 +2267,8 @@
       ]
      ],
      "truncated": false,
-     "additions": 1,
-     "deletions": 0
+     "additions": 2,
+     "deletions": 1
     },
     {
      "path": "Dockerfile",
@@ -2248,42 +2284,6 @@
       [
        "c",
        "ARG HOME=\"/home/unitycatalog\""
-      ],
-      [
-       "a",
-       "ARG USER=\"unitycatalog\""
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "# Build stage, using Amazon Corretto jdk 17 on alpine with arm64 support"
-      ],
-      [
-       "c",
-       "FROM amazoncorretto:17-alpine3.20-jdk@sha256:c045f0537bc890f9e61924f33f35e9667f696b4f372dad4a73861a9396b5d0b5 AS base"
-      ],
-      [
-       "h",
-       "@@ -66,12 +67,13 @@"
-      ],
-      [
-       "c",
-       "tar -cf - -T /tmp/runtime-paths | tar -xf - -C /staging"
-      ],
-      [
-       "c",
-       "EOF"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "d",
-       "# Small runtime image"
       ]
      ],
      "truncated": true,
@@ -2354,12 +2354,14 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
-    "review": "commented",
-    "approved_by": [],
-    "last_push": "2026-12-08T01:29:48Z",
-    "updated_at": "2026-12-08T01:30:26Z",
+    "stage": 4,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "shba24"
+    ],
+    "last_push": "2026-12-08T01:32:21Z",
+    "updated_at": "2026-12-08T03:14:53Z",
     "conflicts": false,
     "last_comment": {
      "who": "shba24",
@@ -2367,8 +2369,8 @@
      "maintainer": true
     },
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Approved by shba24. Waiting to be merged"
    },
    "id": 192
   },
@@ -9974,11 +9976,11 @@
   {
    "kind": "fix",
    "repo": "lance-format/lance",
-   "status": "review",
+   "status": "merged",
    "title": "Resolve update_if target columns on indexed joins",
    "date": "2026-11-20",
    "created_at": "2026-11-20T21:40:57Z",
-   "merged_at": null,
+   "merged_at": "2026-12-08",
    "reported": true,
    "pr": {
     "number": 11332,
@@ -10280,17 +10282,19 @@
       "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
-    "review": "changes requested",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
     "last_push": "2026-12-08T00:25:33Z",
-    "updated_at": "2026-12-08T01:03:19Z",
+    "updated_at": "2026-12-08T01:38:21Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Requested changes are pushed. Waiting for Xuanwo to look again"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 152
   },
