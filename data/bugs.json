@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-08T14:34:30Z",
+ "generated_at": "2026-12-08T15:59:58Z",
  "stages": [
   "reported",
   "fix sent",
@@ -38,34 +38,6 @@
    "period_checked": "2026-12-08"
   },
   {
-   "full": "delta-io/delta-rs",
-   "name": "delta-rs",
-   "url": "https://github.com/delta-io/delta-rs",
-   "about": "Native Rust implementation of Delta Lake with the deltalake Python package, used to read and write Delta tables from pandas, Polars, DuckDB and Arrow without Spark",
-   "icon": "🦀",
-   "category": "lakehouse storage",
-   "tags": [
-    "Rust",
-    "Python",
-    "Data Loss"
-   ],
-   "stars": 3386,
-   "forks": 737,
-   "package": "deltalake",
-   "impact": "Prevents silent data loss and wrong results: VACUUM keeps files still in use, deletion vectors and change data feed return the right rows, timestamps and decimal statistics are read and written correctly, and MERGE and ADD CONSTRAINT no longer duplicate rows or commit over violating data.",
-   "downloads_month": 10557406,
-   "downloads_checked": "2026-12-08",
-   "contributor_rank": 22,
-   "contributor_commits": 23,
-   "contributor_total": 300,
-   "contributors_checked": "2026-12-08",
-   "period_rank": 7,
-   "period_commits": 23,
-   "period_total": 31,
-   "period_since": "2026-07-18",
-   "period_checked": "2026-12-08"
-  },
-  {
    "full": "lance-format/lance",
    "name": "Lance",
    "url": "https://github.com/lance-format/lance",
@@ -94,6 +66,34 @@
    "period_checked": "2026-12-08"
   },
   {
+   "full": "delta-io/delta-rs",
+   "name": "delta-rs",
+   "url": "https://github.com/delta-io/delta-rs",
+   "about": "Native Rust implementation of Delta Lake with the deltalake Python package, used to read and write Delta tables from pandas, Polars, DuckDB and Arrow without Spark",
+   "icon": "🦀",
+   "category": "lakehouse storage",
+   "tags": [
+    "Rust",
+    "Python",
+    "Data Loss"
+   ],
+   "stars": 3386,
+   "forks": 737,
+   "package": "deltalake",
+   "impact": "Prevents silent data loss and wrong results: VACUUM keeps files still in use, deletion vectors and change data feed return the right rows, timestamps and decimal statistics are read and written correctly, and MERGE and ADD CONSTRAINT no longer duplicate rows or commit over violating data.",
+   "downloads_month": 10557406,
+   "downloads_checked": "2026-12-08",
+   "contributor_rank": 22,
+   "contributor_commits": 23,
+   "contributor_total": 300,
+   "contributors_checked": "2026-12-08",
+   "period_rank": 7,
+   "period_commits": 23,
+   "period_total": 31,
+   "period_since": "2026-07-18",
+   "period_checked": "2026-12-08"
+  },
+  {
    "full": "mlflow/mlflow",
    "name": "MLflow",
    "url": "https://github.com/mlflow/mlflow",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29142,
+   "stars": 29143,
    "forks": 6724,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64736,
+   "stars": 64741,
    "forks": 13897,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -329,6 +329,1492 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Reject FixedSizeList<Struct> in the 2.0 writer",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T15:56:01Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 12164,
+    "url": "https://github.com/lance-format/lance/pull/12164"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-encoding/src/array_encoding/strategy.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -132,10 +132,11 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    fn is_primitive_type(data_type: &DataType) -> bool {"
+      ],
+      [
+       "c",
+       "        if let DataType::FixedSizeList(item, _) = data_type {"
+      ],
+      [
+       "d",
+       "            // The 2.0 reader cannot decode a fixed-size list of variable-width items."
+      ],
+      [
+       "a",
+       "            // The 2.0 reader cannot decode a fixed-size list of variable-width or"
+      ],
+      [
+       "a",
+       "            // struct items."
+      ],
+      [
+       "c",
+       "            return match item.data_type() {"
+      ],
+      [
+       "c",
+       "                nested @ DataType::FixedSizeList(..) => Self::is_primitive_type(nested),"
+      ],
+      [
+       "d",
+       "                DataType::Dictionary(..) => false,"
+      ],
+      [
+       "a",
+       "                DataType::Dictionary(..) | DataType::Struct(_) => false,"
+      ],
+      [
+       "c",
+       "                item => !item.is_binary_like(),"
+      ],
+      [
+       "c",
+       "            };"
+      ],
+      [
+       "c",
+       "        }"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 2
+    },
+    {
+     "path": "rust/lance-file/src/writer_tests.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -2663,45 +2663,22 @@"
+      ],
+      [
+       "c",
+       "        writer.finish().await.unwrap();"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    /// Fixed-size-list child slots under null parent rows are not logically"
+      ],
+      [
+       "d",
+       "    /// encoded, while null structs under valid parent rows remain invalid."
+      ],
+      [
+       "d",
+       "    #[rstest]"
+      ],
+      [
+       "d",
+       "    #[case::masked_child_null(true, false, true)]"
+      ],
+      [
+       "d",
+       "    #[case::masked_non_nullable_child_null(true, true, true)]"
+      ],
+      [
+       "d",
+       "    #[case::selected_child_null(false, false, false)]"
+      ],
+      [
+       "a",
+       "    /// The 2.0 reader cannot decode a fixed-size list of structs, so the 2.0"
+      ],
+      [
+       "a",
+       "    /// writer must refuse one instead of writing a file that cannot be read."
+      ],
+      [
+       "c",
+       "    #[tokio::test]"
+      ],
+      [
+       "d",
+       "    async fn test_v2_0_writer_validates_logical_fixed_size_list_structs("
+      ],
+      [
+       "d",
+       "        #[case] mask_child_null: bool,"
+      ],
+      [
+       "d",
+       "        #[case] has_non_nullable_child_null: bool,"
+      ],
+      [
+       "d",
+       "        #[case] should_succeed: bool,"
+      ],
+      [
+       "d",
+       "    ) {"
+      ],
+      [
+       "a",
+       "    async fn test_v2_0_writer_rejects_fixed_size_list_of_structs() {"
+      ],
+      [
+       "c",
+       "        let struct_fields: ArrowFields = vec!["
+      ],
+      [
+       "d",
+       "            ArrowField::new(\"a\", DataType::Int32, !has_non_nullable_child_null),"
+      ],
+      [
+       "a",
+       "            ArrowField::new(\"a\", DataType::Int32, true),"
+      ],
+      [
+       "c",
+       "            ArrowField::new(\"b\", DataType::Int32, true),"
+      ],
+      [
+       "c",
+       "        ]"
+      ],
+      [
+       "c",
+       "        .into();"
+      ],
+      [
+       "d",
+       "        let struct_values = if has_non_nullable_child_null {"
+      ],
+      [
+       "d",
+       "            StructArray::new("
+      ],
+      [
+       "d",
+       "                struct_fields.clone(),"
+      ],
+      [
+       "d",
+       "                vec!["
+      ],
+      [
+       "d",
+       "                    Arc::new(Int32Array::from(vec![None, Some(99), Some(30)])),"
+      ]
+     ],
+     "truncated": true,
+     "additions": 22,
+     "deletions": 45
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "not started",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T04:26:04Z",
+    "updated_at": "2026-12-08T15:56:01Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Waiting for a maintainer to start the tests and review"
+   },
+   "id": 223
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Compute the run end correctly in mask_to_offset_ranges",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T15:55:45Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 12163,
+    "url": "https://github.com/lance-format/lance/pull/12163"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-table/src/rowids.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -698,7 +698,7 @@"
+      ],
+      [
+       "c",
+       "                    for (fragment, run) in ids.iter_runs() {"
+      ],
+      [
+       "c",
+       "                        let frag = u64::from(fragment);"
+      ],
+      [
+       "c",
+       "                        let run_start = (frag << 32) | u64::from(*run.start());"
+      ],
+      [
+       "d",
+       "                        let run_end_excl = (frag << 32) | (u64::from(*run.end()) + 1);"
+      ],
+      [
+       "a",
+       "                        let run_end_excl = (frag << 32) + u64::from(*run.end()) + 1;"
+      ],
+      [
+       "c",
+       "                        let start = run_start - range.start + offset;"
+      ],
+      [
+       "c",
+       "                        let end = run_end_excl - range.start + offset;"
+      ],
+      [
+       "c",
+       "                        match cur.as_mut() {"
+      ],
+      [
+       "h",
+       "@@ -2256,6 +2256,27 @@"
+      ],
+      [
+       "c",
+       "        RowAddrMask::from_allowed(RowAddrTreeMap::from_iter(ids.as_slice()))"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// A run that ends on the last id of an odd 2^32 block must not wrap into"
+      ],
+      [
+       "a",
+       "    /// the block's own start: row id `2 * 2^32 - 1` is followed by `2 * 2^32`."
+      ],
+      [
+       "a",
+       "    #[test]"
+      ],
+      [
+       "a",
+       "    fn test_mask_to_offset_ranges_run_ending_on_block_boundary() {"
+      ],
+      [
+       "a",
+       "        let boundary = 2_u64 << 32;"
+      ],
+      [
+       "a",
+       "        let sequence = RowIdSequence(vec![U64Segment::Range(boundary - 4..boundary + 4)]);"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "        let mask = RowAddrMask::from_block(RowAddrTreeMap::new());"
+      ],
+      [
+       "a",
+       "        assert_eq!(sequence.mask_to_offset_ranges(&mask), vec![0..8]);"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "        let mask = RowAddrMask::from_allowed(RowAddrTreeMap::from_iter(&["
+      ],
+      [
+       "a",
+       "            boundary - 2,"
+      ],
+      [
+       "a",
+       "            boundary - 1,"
+      ],
+      [
+       "a",
+       "            boundary + 1,"
+      ],
+      [
+       "a",
+       "        ]));"
+      ],
+      [
+       "a",
+       "        assert_eq!(sequence.mask_to_offset_ranges(&mask), vec![2..4, 5..6]);"
+      ],
+      [
+       "a",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 22,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T08:52:54Z",
+    "updated_at": "2026-12-08T15:55:50Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 222
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Scope vended AWS and GCS credentials to decoded object keys",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T15:55:30Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 12162,
+    "url": "https://github.com/lance-format/lance/pull/12162"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/credentials/aws.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -216,7 +216,15 @@"
+      ],
+      [
+       "c",
+       "            })?"
+      ],
+      [
+       "c",
+       "            .to_string();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        let prefix = url.path().trim_start_matches('/').to_string();"
+      ],
+      [
+       "a",
+       "        // The URL path is percent-encoded, while the policy names raw object"
+      ],
+      [
+       "a",
+       "        // keys. Decode it the same way lance-io maps a URI to an object path."
+      ],
+      [
+       "a",
+       "        let prefix = object_store::path::Path::from_url_path(url.path())"
+      ],
+      [
+       "a",
+       "            .map_err(|err| {"
+      ],
+      [
+       "a",
+       "                lance_core::Error::from(NamespaceError::InvalidInput {"
+      ],
+      [
+       "a",
+       "                    message: format!(\"S3 URI '{}' has an invalid path: {}\", uri, err),"
+      ],
+      [
+       "a",
+       "                })"
+      ],
+      [
+       "a",
+       "            })?"
+      ],
+      [
+       "a",
+       "            .to_string();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        Ok((bucket, prefix))"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "h",
+       "@@ -677,6 +685,27 @@"
+      ],
+      [
+       "c",
+       "        assert_eq!(prefix, \"\");"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// The policy must name the object keys lance reads, which are the decoded"
+      ],
+      [
+       "a",
+       "    /// URL path: `s3://bucket/my data/t.lance` stores keys under `my data/`."
+      ],
+      [
+       "a",
+       "    #[test]"
+      ],
+      [
+       "a",
+       "    fn test_parse_s3_uri_decodes_the_path() {"
+      ],
+      [
+       "a",
+       "        let (bucket, prefix) ="
+      ],
+      [
+       "a",
+       "            AwsCredentialVendor::parse_s3_uri(\"s3://my-bucket/my data/表/t.lance\")"
+      ],
+      [
+       "a",
+       "                .expect(\"should parse\");"
+      ],
+      [
+       "a",
+       "        assert_eq!(bucket, \"my-bucket\");"
+      ],
+      [
+       "a",
+       "        assert_eq!(prefix, \"my data/表/t.lance\");"
+      ]
+     ],
+     "truncated": true,
+     "additions": 30,
+     "deletions": 1
+    },
+    {
+     "path": "rust/lance-namespace-impls/src/credentials/gcp.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -552,7 +552,16 @@"
+      ],
+      [
+       "c",
+       "            })?"
+      ],
+      [
+       "c",
+       "            .to_string();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        let prefix = url.path().trim_start_matches('/').to_string();"
+      ],
+      [
+       "a",
+       "        // The URL path is percent-encoded, while the access boundary matches"
+      ],
+      [
+       "a",
+       "        // raw object names. Decode it the same way lance-io maps a URI to an"
+      ],
+      [
+       "a",
+       "        // object path."
+      ],
+      [
+       "a",
+       "        let prefix = object_store::path::Path::from_url_path(url.path())"
+      ],
+      [
+       "a",
+       "            .map_err(|err| {"
+      ],
+      [
+       "a",
+       "                lance_core::Error::from(NamespaceError::InvalidInput {"
+      ],
+      [
+       "a",
+       "                    message: format!(\"GCS URI '{}' has an invalid path: {}\", uri, err),"
+      ],
+      [
+       "a",
+       "                })"
+      ],
+      [
+       "a",
+       "            })?"
+      ],
+      [
+       "a",
+       "            .to_string();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        Ok((bucket, prefix))"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "h",
+       "@@ -1186,6 +1195,21 @@"
+      ],
+      [
+       "c",
+       "        assert_eq!(prefix, \"\");"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// The access boundary must match the object names lance reads, which are"
+      ],
+      [
+       "a",
+       "    /// the decoded URL path."
+      ],
+      [
+       "a",
+       "    #[test]"
+      ],
+      [
+       "a",
+       "    fn test_parse_gcs_uri_decodes_the_path() {"
+      ],
+      [
+       "a",
+       "        let (bucket, prefix) ="
+      ],
+      [
+       "a",
+       "            GcpCredentialVendor::parse_gcs_uri(\"gs://my-bucket/my data/表/t.lance\")"
+      ],
+      [
+       "a",
+       "                .expect(\"should parse\");"
+      ],
+      [
+       "a",
+       "        assert_eq!(bucket, \"my-bucket\");"
+      ]
+     ],
+     "truncated": true,
+     "additions": 25,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T06:47:23Z",
+    "updated_at": "2026-12-08T15:55:36Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 221
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Keep the stored manifest path in DynamoDB lookups",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T15:55:15Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 12161,
+    "url": "https://github.com/lance-format/lance/pull/12161"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-table/src/io/commit/dynamodb.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -165,6 +165,19 @@"
+      ],
+      [
+       "c",
+       "    })"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// Read the `path` attribute of a manifest row back into an object store path."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// The writers store `Path::to_string()`, which keeps characters such as `~`"
+      ],
+      [
+       "a",
+       "/// or `[` as they are. `Path::from` would percent-encode them again and name a"
+      ],
+      [
+       "a",
+       "/// different object, so parse the stored string instead."
+      ],
+      [
+       "a",
+       "fn parse_path_attribute(path: &str) -> Result<Path> {"
+      ],
+      [
+       "a",
+       "    Path::parse(path).map_err(|e| {"
+      ],
+      [
+       "a",
+       "        Error::invalid_input(format!("
+      ],
+      [
+       "a",
+       "            \"dynamodb error: could not parse the manifest path {path}, error: {e}\""
+      ],
+      [
+       "a",
+       "        ))"
+      ],
+      [
+       "a",
+       "    })"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "/// The maximum number of write requests `BatchWriteItem` accepts."
+      ],
+      [
+       "c",
+       "const BATCH_WRITE_ITEM_LIMIT: usize = 25;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -429,7 +442,7 @@"
+      ],
+      [
+       "c",
+       "            .as_s()"
+      ],
+      [
+       "c",
+       "            .map_err(|_| Error::invalid_input(format!(\"key {} is not a string\", path!())))?"
+      ],
+      [
+       "c",
+       "            .as_str();"
+      ],
+      [
+       "d",
+       "        let path = Path::from(path);"
+      ],
+      [
+       "a",
+       "        let path = parse_path_attribute(path)?;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        let size = parse_size_attribute(&item)?;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -504,7 +517,7 @@"
+      ]
+     ],
+     "truncated": true,
+     "additions": 15,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T03:30:12Z",
+    "updated_at": "2026-12-08T15:55:19Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 220
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Return the next page token from DirectoryNamespace::list_all_tables",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T15:54:59Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 12160,
+    "url": "https://github.com/lance-format/lance/pull/12160"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/dir/namespace.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1587,8 +1587,11 @@"
+      ],
+      [
+       "c",
+       "        tables = self"
+      ],
+      [
+       "c",
+       "            .filter_declared_tables(tables, request.include_declared.unwrap_or(true))"
+      ],
+      [
+       "c",
+       "            .await?;"
+      ],
+      [
+       "d",
+       "        Self::apply_pagination(&mut tables, request.page_token, request.limit);"
+      ],
+      [
+       "d",
+       "        Ok(ListTablesResponse::new(tables))"
+      ],
+      [
+       "a",
+       "        let next_page_token ="
+      ],
+      [
+       "a",
+       "            Self::apply_pagination(&mut tables, request.page_token, request.limit);"
+      ],
+      [
+       "a",
+       "        let mut response = ListTablesResponse::new(tables);"
+      ],
+      [
+       "a",
+       "        response.page_token = next_page_token;"
+      ],
+      [
+       "a",
+       "        Ok(response)"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    async fn restore_table(&self, request: RestoreTableRequest) -> Result<RestoreTableResponse> {"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T03:04:30Z",
+    "updated_at": "2026-12-08T15:55:03Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 219
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Forward scanner-only options from LanceDataset.to_batches",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T15:54:43Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 12159,
+    "url": "https://github.com/lance-format/lance/pull/12159"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/dataset.py",
+     "lines": [
+      [
+       "h",
+       "@@ -2008,6 +2008,13 @@"
+      ],
+      [
+       "c",
+       "        order_by: Optional[List[ColumnOrdering]] = None,"
+      ],
+      [
+       "c",
+       "        disable_scoring_autoprojection: Optional[bool] = None,"
+      ],
+      [
+       "c",
+       "        ordered_results: Optional[bool] = None,"
+      ],
+      [
+       "a",
+       "        fragments: Optional[Iterable[LanceFragment]] = None,"
+      ],
+      [
+       "a",
+       "        index_segments: Optional[Iterable[Union[str, uuid.UUID]]] = None,"
+      ],
+      [
+       "a",
+       "        fast_search: Optional[bool] = None,"
+      ],
+      [
+       "a",
+       "        include_deleted_rows: Optional[bool] = None,"
+      ],
+      [
+       "a",
+       "        scan_stats_callback: Optional[Callable[[ScanStatistics], None]] = None,"
+      ],
+      [
+       "a",
+       "        row_addr_allowlist: Optional[bytes] = None,"
+      ],
+      [
+       "a",
+       "        row_addr_blocklist: Optional[bytes] = None,"
+      ],
+      [
+       "c",
+       "        **kwargs,"
+      ],
+      [
+       "c",
+       "    ) -> Iterator[pa.RecordBatch]:"
+      ],
+      [
+       "c",
+       "        \"\"\"Read the dataset as materialized record batches."
+      ],
+      [
+       "h",
+       "@@ -2047,6 +2054,13 @@"
+      ],
+      [
+       "c",
+       "            order_by=order_by,"
+      ],
+      [
+       "c",
+       "            disable_scoring_autoprojection=disable_scoring_autoprojection,"
+      ],
+      [
+       "c",
+       "            ordered_results=ordered_results,"
+      ],
+      [
+       "a",
+       "            fragments=fragments,"
+      ],
+      [
+       "a",
+       "            index_segments=index_segments,"
+      ],
+      [
+       "a",
+       "            fast_search=fast_search,"
+      ],
+      [
+       "a",
+       "            include_deleted_rows=include_deleted_rows,"
+      ],
+      [
+       "a",
+       "            scan_stats_callback=scan_stats_callback,"
+      ],
+      [
+       "a",
+       "            row_addr_allowlist=row_addr_allowlist,"
+      ],
+      [
+       "a",
+       "            row_addr_blocklist=row_addr_blocklist,"
+      ],
+      [
+       "c",
+       "        ).to_batches()"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    def sample("
+      ]
+     ],
+     "truncated": false,
+     "additions": 14,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T02:45:34Z",
+    "updated_at": "2026-12-08T15:54:49Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 218
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Support dict columns in the torch LanceDataset",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T15:54:27Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 12158,
+    "url": "https://github.com/lance-format/lance/pull/12158"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/torch/data.py",
+     "lines": [
+      [
+       "h",
+       "@@ -419,6 +419,8 @@"
+      ],
+      [
+       "c",
+       "    def schema(self) -> pa.Schema:"
+      ],
+      [
+       "c",
+       "        if not self.columns:"
+      ],
+      [
+       "c",
+       "            return self.dataset.schema"
+      ],
+      [
+       "a",
+       "        if isinstance(self.columns, dict):"
+      ],
+      [
+       "a",
+       "            return self.dataset.scanner(columns=self.columns).projected_schema"
+      ],
+      [
+       "c",
+       "        fields = [self.dataset.schema.field(col) for col in self.columns]"
+      ],
+      [
+       "c",
+       "        return pa.schema(fields, metadata=self.dataset.schema.metadata)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -453,9 +455,16 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        projected_columns = self.columns or self.dataset.schema.names"
+      ],
+      [
+       "c",
+       "        if self._blob_columns:"
+      ],
+      [
+       "d",
+       "            projected_columns = ["
+      ],
+      [
+       "d",
+       "                c for c in projected_columns if c not in self._blob_columns"
+      ],
+      [
+       "d",
+       "            ]"
+      ],
+      [
+       "a",
+       "            if isinstance(projected_columns, dict):"
+      ],
+      [
+       "a",
+       "                projected_columns = {"
+      ],
+      [
+       "a",
+       "                    name: expr"
+      ],
+      [
+       "a",
+       "                    for name, expr in projected_columns.items()"
+      ],
+      [
+       "a",
+       "                    if name not in self._blob_columns"
+      ],
+      [
+       "a",
+       "                }"
+      ],
+      [
+       "a",
+       "            else:"
+      ],
+      [
+       "a",
+       "                projected_columns = ["
+      ],
+      [
+       "a",
+       "                    c for c in projected_columns if c not in self._blob_columns"
+      ],
+      [
+       "a",
+       "                ]"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        stream: Iterable[pa.RecordBatch]"
+      ],
+      [
+       "c",
+       "        if ("
+      ],
+      [
+       "h",
+       "@@ -502,9 +511,9 @@"
+      ]
+     ],
+     "truncated": true,
+     "additions": 27,
+     "deletions": 12
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T02:43:14Z",
+    "updated_at": "2026-12-08T15:54:31Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 217
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Apply the requested schema to polars DataFrame writes",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T15:54:11Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 12157,
+    "url": "https://github.com/lance-format/lance/pull/12157"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/types.py",
+     "lines": [
+      [
+       "h",
+       "@@ -304,7 +304,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "def _polars_source(data_obj, schema=None) -> _WriteSource:"
+      ],
+      [
+       "d",
+       "    return _coerce_source(data_obj.to_arrow())"
+      ],
+      [
+       "a",
+       "    return _coerce_source(data_obj.to_arrow(), schema)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "def _hugging_face_source(data_obj, schema=None) -> _WriteSource:"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T02:37:16Z",
+    "updated_at": "2026-12-08T15:54:17Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 216
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Honor the indices mapping when writing a Hugging Face Dataset",
+   "date": "2026-12-08",
+   "created_at": "2026-12-08T15:53:55Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 12156,
+    "url": "https://github.com/lance-format/lance/pull/12156"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/types.py",
+     "lines": [
+      [
+       "h",
+       "@@ -311,7 +311,17 @@"
+      ],
+      [
+       "c",
+       "    from .dependencies import datasets as hf_datasets"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    if isinstance(data_obj, hf_datasets.Dataset):"
+      ],
+      [
+       "d",
+       "        return _WriteSource.from_reader(data_obj.data.to_reader())"
+      ],
+      [
+       "a",
+       "        # ``Dataset.data`` is the backing table, which still holds the rows"
+      ],
+      [
+       "a",
+       "        # that ``select``, ``filter``, ``shuffle`` or ``train_test_split``"
+      ],
+      [
+       "a",
+       "        # removed or reordered through an indices mapping. Iterating in Arrow"
+      ],
+      [
+       "a",
+       "        # format applies that mapping."
+      ],
+      [
+       "a",
+       "        def hf_batches():"
+      ],
+      [
+       "a",
+       "            for table in data_obj.with_format(\"arrow\").iter(batch_size=1000):"
+      ],
+      [
+       "a",
+       "                yield from table.to_batches()"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "        return _WriteSource.from_reader("
+      ],
+      [
+       "a",
+       "            pa.RecordBatchReader.from_batches(data_obj.data.schema, hf_batches())"
+      ],
+      [
+       "a",
+       "        )"
+      ],
+      [
+       "c",
+       "    if isinstance(data_obj, hf_datasets.DatasetDict):"
+      ],
+      [
+       "c",
+       "        raise ValueError("
+      ],
+      [
+       "c",
+       "            \"DatasetDict is not yet supported. For now please \""
+      ]
+     ],
+     "truncated": false,
+     "additions": 11,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-08T02:36:22Z",
+    "updated_at": "2026-12-08T15:54:00Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 215
+  },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
@@ -493,7 +1979,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 209
+   "id": 214
   },
   {
    "kind": "fix",
@@ -692,18 +2178,18 @@
    "track": {
     "feedback": [],
     "stage": 3,
-    "checks": "running",
+    "checks": "failing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-08T14:22:48Z",
     "updated_at": "2026-12-08T14:30:46Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
    },
-   "id": 208
+   "id": 213
   },
   {
    "kind": "fix",
@@ -1018,18 +2504,18 @@
    "track": {
     "feedback": [],
     "stage": 3,
-    "checks": "running",
+    "checks": "failing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-08T14:22:46Z",
     "updated_at": "2026-12-08T14:30:40Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
    },
-   "id": 207
+   "id": 212
   },
   {
    "kind": "fix",
@@ -1183,8 +2669,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-08T14:25:09Z",
@@ -1192,10 +2678,10 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 206
+   "id": 211
   },
   {
    "kind": "fix",
@@ -1473,8 +2959,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-08T14:22:47Z",
@@ -1482,10 +2968,10 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 205
+   "id": 210
   },
   {
    "kind": "fix",
@@ -1651,7 +3137,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 204
+   "id": 209
   },
   {
    "kind": "fix",
@@ -1805,8 +3291,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-08T14:25:18Z",
@@ -1814,10 +3300,10 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 203
+   "id": 208
   },
   {
    "kind": "fix",
@@ -2055,7 +3541,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 202
+   "id": 207
   },
   {
    "kind": "fix",
@@ -2289,8 +3775,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-08T14:25:04Z",
@@ -2298,10 +3784,10 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 201
+   "id": 206
   },
   {
    "kind": "fix",
@@ -2592,18 +4078,18 @@
    "track": {
     "feedback": [],
     "stage": 3,
-    "checks": "running",
+    "checks": "failing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-08T14:25:00Z",
     "updated_at": "2026-12-08T14:25:04Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
    },
-   "id": 200
+   "id": 205
   },
   {
    "kind": "fix",
@@ -2797,7 +4283,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 199
+   "id": 204
   },
   {
    "kind": "report",
@@ -2829,7 +4315,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 198
+   "id": 203
   },
   {
    "kind": "fix",
@@ -3059,7 +4545,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 197
+   "id": 202
   },
   {
    "kind": "fix",
@@ -3419,7 +4905,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by yili-db. Waiting to be merged"
    },
-   "id": 196
+   "id": 201
   },
   {
    "kind": "fix",
@@ -3750,7 +5236,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 195
+   "id": 200
   },
   {
    "kind": "fix",
@@ -4108,7 +5594,7 @@
     "waiting_on": "you",
     "next": "yili-db left review comments. Reply or update the PR"
    },
-   "id": 194
+   "id": 199
   },
   {
    "kind": "fix",
@@ -4465,7 +5951,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 193
+   "id": 198
   },
   {
    "kind": "fix",
@@ -4842,7 +6328,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by shba24. Waiting to be merged"
    },
-   "id": 192
+   "id": 197
   },
   {
    "kind": "fix",
@@ -4943,7 +6429,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 191
+   "id": 196
   },
   {
    "kind": "fix",
@@ -5323,7 +6809,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 190
+   "id": 195
   },
   {
    "kind": "fix",
@@ -5542,7 +7028,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 189
+   "id": 194
   },
   {
    "kind": "report",
@@ -5585,7 +7071,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 188
+   "id": 193
   },
   {
    "kind": "report",
@@ -5631,7 +7117,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 187
+   "id": 192
   },
   {
    "kind": "fix",
@@ -5735,7 +7221,7 @@
     "waiting_on": "maintainers",
     "next": "A bot closed the PR until maintainers label the issue `ready`. It gets reopened once they do"
    },
-   "id": 186
+   "id": 191
   },
   {
    "kind": "fix",
@@ -5934,7 +7420,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 185
+   "id": 190
   },
   {
    "kind": "fix",
@@ -6308,7 +7794,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 184
+   "id": 189
   },
   {
    "kind": "fix",
@@ -6673,7 +8159,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 183
+   "id": 188
   },
   {
    "kind": "fix",
@@ -6902,7 +8388,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 182
+   "id": 187
   },
   {
    "kind": "fix",
@@ -7171,7 +8657,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 181
+   "id": 186
   },
   {
    "kind": "fix",
@@ -7537,7 +9023,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 180
+   "id": 185
   },
   {
    "kind": "fix",
@@ -7587,7 +9073,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 179
+   "id": 184
   },
   {
    "kind": "fix",
@@ -7952,7 +9438,7 @@
     "waiting_on": "you",
     "next": "The branch conflicts with main. Rebase it"
    },
-   "id": 178
+   "id": 183
   },
   {
    "kind": "report",
@@ -7984,7 +9470,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 177
+   "id": 182
   },
   {
    "kind": "report",
@@ -8016,7 +9502,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 176
+   "id": 181
   },
   {
    "kind": "report",
@@ -8048,7 +9534,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 175
+   "id": 180
   },
   {
    "kind": "report",
@@ -8101,7 +9587,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 174
+   "id": 179
   },
   {
    "kind": "report",
@@ -8133,7 +9619,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 173
+   "id": 178
   },
   {
    "kind": "report",
@@ -8165,7 +9651,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 172
+   "id": 177
   },
   {
    "kind": "fix",
@@ -8524,7 +10010,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 171
+   "id": 176
   },
   {
    "kind": "fix",
@@ -8837,7 +10323,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 170
+   "id": 175
   },
   {
    "kind": "fix",
@@ -9066,7 +10552,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 169
+   "id": 174
   },
   {
    "kind": "fix",
@@ -9285,7 +10771,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 168
+   "id": 173
   },
   {
    "kind": "fix",
@@ -9516,7 +11002,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 167
+   "id": 172
   },
   {
    "kind": "fix",
@@ -9738,7 +11224,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 166
+   "id": 171
   },
   {
    "kind": "fix",
@@ -9909,7 +11395,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 165
+   "id": 170
   },
   {
    "kind": "fix",
@@ -10274,7 +11760,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 164
+   "id": 169
   },
   {
    "kind": "fix",
@@ -10503,7 +11989,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 163
+   "id": 168
   },
   {
    "kind": "fix",
@@ -10673,7 +12159,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 162
+   "id": 167
   },
   {
    "kind": "fix",
@@ -10940,7 +12426,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 161
+   "id": 166
   },
   {
    "kind": "fix",
@@ -11163,7 +12649,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 160
+   "id": 165
   },
   {
    "kind": "fix",
@@ -11518,7 +13004,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 159
+   "id": 164
   },
   {
    "kind": "fix",
@@ -11792,7 +13278,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 158
+   "id": 163
   },
   {
    "kind": "fix",
@@ -11927,7 +13413,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 157
+   "id": 162
   },
   {
    "kind": "fix",
@@ -12146,7 +13632,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 156
+   "id": 161
   },
   {
    "kind": "report",
@@ -12178,7 +13664,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 155
+   "id": 160
   },
   {
    "kind": "fix",
@@ -12260,7 +13746,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. A maintainer's approval is required before it can merge"
    },
-   "id": 154
+   "id": 159
   },
   {
    "kind": "fix",
@@ -12441,7 +13927,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. A maintainer's approval is required before it can merge"
    },
-   "id": 153
+   "id": 158
   },
   {
    "kind": "fix",
@@ -12766,7 +14252,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 152
+   "id": 157
   },
   {
    "kind": "fix",
@@ -13125,7 +14611,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 151
+   "id": 156
   },
   {
    "kind": "fix",
@@ -13440,7 +14926,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 150
+   "id": 155
   },
   {
    "kind": "fix",
@@ -13744,7 +15230,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 149
+   "id": 154
   },
   {
    "kind": "fix",
@@ -14051,7 +15537,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 148
+   "id": 153
   },
   {
    "kind": "fix",
@@ -14358,7 +15844,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 147
+   "id": 152
   },
   {
    "kind": "fix",
@@ -14408,7 +15894,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 146
+   "id": 151
   },
   {
    "kind": "fix",
@@ -14714,7 +16200,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 145
+   "id": 150
   },
   {
    "kind": "fix",
@@ -15087,7 +16573,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 144
+   "id": 149
   },
   {
    "kind": "fix",
@@ -15316,7 +16802,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 143
+   "id": 148
   },
   {
    "kind": "fix",
@@ -15526,7 +17012,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 142
+   "id": 147
   },
   {
    "kind": "fix",
@@ -15725,7 +17211,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 141
+   "id": 146
   },
   {
    "kind": "fix",
@@ -15884,7 +17370,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 140
+   "id": 145
   },
   {
    "kind": "fix",
@@ -16083,7 +17569,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 139
+   "id": 144
   },
   {
    "kind": "fix",
@@ -16312,7 +17798,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 138
+   "id": 143
   },
   {
    "kind": "fix",
@@ -16649,7 +18135,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 137
+   "id": 142
   },
   {
    "kind": "report",
@@ -16681,7 +18167,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 136
+   "id": 141
   },
   {
    "kind": "fix",
@@ -17046,7 +18532,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 135
+   "id": 140
   },
   {
    "kind": "fix",
@@ -17367,7 +18853,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 134
+   "id": 139
   },
   {
    "kind": "fix",
@@ -17604,7 +19090,244 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 133
+   "id": 138
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "merged",
+   "title": "Gemini tools send integer arguments as floats",
+   "date": "2026-11-19",
+   "created_at": "2026-11-19T23:01:10Z",
+   "merged_at": "2026-11-22",
+   "reported": true,
+   "pr": {
+    "number": 2310,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2310"
+   },
+   "issue": {
+    "number": 2308,
+    "url": "https://github.com/unitycatalog/unitycatalog/issues/2308"
+   },
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/integrations/gemini/src/unitycatalog/ai/gemini/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1,6 +1,7 @@"
+      ],
+      [
+       "a",
+       "import json"
+      ],
+      [
+       "c",
+       "import logging"
+      ],
+      [
+       "c",
+       "from collections.abc import Mapping, Sequence"
+      ],
+      [
+       "d",
+       "from typing import Any, Callable, Dict, List, Optional"
+      ],
+      [
+       "a",
+       "from typing import Any, Callable, Dict, List, Optional, Union"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "from google.generativeai.types import CallableFunctionDeclaration, content_types"
+      ],
+      [
+       "c",
+       "from pydantic import BaseModel, ConfigDict, Field, model_validator"
+      ],
+      [
+       "h",
+       "@@ -16,6 +17,7 @@"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.pydantic_utils import ("
+      ],
+      [
+       "c",
+       "    PydanticFunctionInputParams,"
+      ],
+      [
+       "c",
+       ")"
+      ],
+      [
+       "a",
+       "from unitycatalog.ai.core.utils.type_utils import UC_TYPE_JSON_MAPPING"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.validation_utils import mlflow_tracing_enabled"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "_logger = logging.getLogger(__name__)"
+      ],
+      [
+       "h",
+       "@@ -36,6 +38,53 @@"
+      ],
+      [
+       "c",
+       "    return str(value)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "# Built from the mapping the function clients validate arguments against, so both agree on which"
+      ],
+      [
+       "a",
+       "# types need an int."
+      ],
+      [
+       "a",
+       "_INTEGER_TYPE_NAMES = frozenset("
+      ],
+      [
+       "a",
+       "    name for name, python_type in UC_TYPE_JSON_MAPPING.items() if python_type is int"
+      ],
+      [
+       "a",
+       ")"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "# A double holds every integer below 2**53 exactly. A float of 2**53 or more may be a rounded"
+      ],
+      [
+       "a",
+       "# integer, such as 2**53 + 1 arriving as 2**53."
+      ],
+      [
+       "a",
+       "_EXACT_FLOAT_INTEGER_LIMIT = 2**53"
+      ]
+     ],
+     "truncated": true,
+     "additions": 60,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "shba24",
+      "at": "2026-11-21T18:42:26Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2310#discussion_r4654346903",
+      "maintainer": true,
+      "path": "ai/integrations/gemini/src/unitycatalog/ai/gemini/toolkit.py",
+      "text": "**Nit (not a blocker):** Docstring overstates what the client validates for nested values The docstring says any other value is returned as it is, so the function client still validates it. The client maps STRUCT to `dict` and checks only the top-level type, so a fractional value nested in a STRUCT is not checked. The…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "shba24",
+      "at": "2026-11-21T18:42:25Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2310#discussion_r4654346765",
+      "maintainer": true,
+      "path": "ai/integrations/gemini/tests/test_gemini_toolkit.py",
+      "text": "**Blocker:** Integer argument test has no value above 2**53 The cases in `test_function_call_sends_integer_arguments_as_int` use only small values such as 1 to 9 and 4.5. Nothing exercises the range where a protobuf double can no longer hold the integer exactly. A case there would settle whether the conversion in `_re…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "shba24",
+      "at": "2026-11-21T18:42:24Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2310#discussion_r4654346691",
+      "maintainer": true,
+      "path": "ai/integrations/gemini/src/unitycatalog/ai/gemini/toolkit.py",
+      "text": "**Blocker:** Large LONG arguments may be rounded by protobuf and then converted to a different int The protobuf Struct stores numbers as `double number_value = 2;`, so an integer above 2**53 can already be rounded when the function call arrives. The new code then turns any integral float into an int with no range chec…",
+      "answered": true
+     },
+     {
+      "kind": "comment",
+      "who": "yili-db",
+      "at": "2026-11-20T21:27:42Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2310#issuecomment-7051037543",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] I merged main and resolved the `ai/CHANGELOG.md` conflict to save a round; no code changes.",
+      "answered": true
+     },
+     {
+      "kind": "comment",
+      "who": "yili-db",
+      "at": "2026-11-20T21:17:46Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2310#issuecomment-7050848462",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] This PR is dirty again after main moved: the only conflict is in ai/CHANGELOG.md, at the Bug Fixes entries. Could you merge or rebase main into the branch so the Gemini entry sits after the current Bug Fixes items?",
+      "answered": true
+     },
+     {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-11-20T21:12:44Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2310#pullrequestreview-5999479524",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Approving at 640f633d. The earlier items are addressed: the missing-name fix (verified by repro for a `type_json` with no name and one with a different name), the range behavior is documented, the type list and restore tests are in, and the CHANGELOG entry now matches the behavior for top-level and neste…",
+      "answered": true
+     }
+    ],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "shba24",
+     "yili-db"
+    ],
+    "last_push": "2026-11-21T19:45:34Z",
+    "updated_at": "2026-11-22T10:49:55Z",
+    "conflicts": false,
+    "last_comment": {
+     "who": "yili-db",
+     "at": "2026-11-20T21:27:42Z",
+     "maintainer": true
+    },
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 137
   },
   {
    "kind": "fix",
@@ -17823,7 +19546,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 132
+   "id": 136
   },
   {
    "kind": "fix",
@@ -18138,7 +19861,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 131
+   "id": 135
   },
   {
    "kind": "fix",
@@ -18317,7 +20040,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 130
+   "id": 134
   },
   {
    "kind": "fix",
@@ -18613,7 +20336,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 129
+   "id": 133
   },
   {
    "kind": "fix",
@@ -18917,7 +20640,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 128
+   "id": 132
   },
   {
    "kind": "fix",
@@ -19085,7 +20808,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 127
+   "id": 131
   },
   {
    "kind": "fix",
@@ -19389,7 +21112,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 126
+   "id": 130
   },
   {
    "kind": "fix",
@@ -19685,7 +21408,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 125
+   "id": 129
   },
   {
    "kind": "fix",
@@ -19853,7 +21576,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 124
+   "id": 128
   },
   {
    "kind": "report",
@@ -19885,7 +21608,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 123
+   "id": 127
   },
   {
    "kind": "fix",
@@ -19935,7 +21658,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 122
+   "id": 126
   },
   {
    "kind": "fix",
@@ -20098,7 +21821,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 121
+   "id": 125
   },
   {
    "kind": "fix",
@@ -20317,7 +22040,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 120
+   "id": 124
   },
   {
    "kind": "fix",
@@ -20580,7 +22303,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 119
+   "id": 123
   },
   {
    "kind": "fix",
@@ -20630,7 +22353,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 118
+   "id": 122
   },
   {
    "kind": "fix",
@@ -20938,7 +22661,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 117
+   "id": 121
   },
   {
    "kind": "fix",
@@ -21303,7 +23026,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 116
+   "id": 120
   },
   {
    "kind": "fix",
@@ -21522,7 +23245,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 115
+   "id": 119
   },
   {
    "kind": "fix",
@@ -21750,7 +23473,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 114
+   "id": 118
   },
   {
    "kind": "fix",
@@ -21908,7 +23631,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 113
+   "id": 117
   },
   {
    "kind": "fix",
@@ -22272,7 +23995,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 112
+   "id": 116
   },
   {
    "kind": "fix",
@@ -22645,7 +24368,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 111
+   "id": 115
   },
   {
    "kind": "fix",
@@ -22873,7 +24596,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 110
+   "id": 114
   },
   {
    "kind": "fix",
@@ -23121,7 +24844,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 109
+   "id": 113
   },
   {
    "kind": "fix",
@@ -23486,7 +25209,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 108
+   "id": 112
   },
   {
    "kind": "fix",
@@ -23660,7 +25383,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 107
+   "id": 111
   },
   {
    "kind": "fix",
@@ -23709,7 +25432,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 106
+   "id": 110
   },
   {
    "kind": "fix",
@@ -23945,7 +25668,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 105
+   "id": 109
   },
   {
    "kind": "fix",
@@ -24112,7 +25835,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 104
+   "id": 108
   },
   {
    "kind": "fix",
@@ -24383,7 +26106,278 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 103
+   "id": 107
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Accept timezone-aware asof timestamps",
+   "date": "2026-11-14",
+   "created_at": "2026-11-14T14:20:00Z",
+   "merged_at": "2026-11-18",
+   "reported": true,
+   "pr": {
+    "number": 11082,
+    "url": "https://github.com/lance-format/lance/pull/11082"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium"
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/__init__.py",
+     "lines": [
+      [
+       "h",
+       "@@ -336,8 +336,19 @@"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       "    if version is None and asof is not None:"
+      ],
+      [
+       "c",
+       "        ts_cutoff = sanitize_ts(asof)"
+      ],
+      [
+       "a",
+       "        # A tzinfo whose utcoffset() is None does not make the cutoff aware:"
+      ],
+      [
+       "a",
+       "        # Python still compares such datetimes as naive local times."
+      ],
+      [
+       "a",
+       "        is_aware = ts_cutoff.utcoffset() is not None"
+      ],
+      [
+       "c",
+       "        ver_cutoff = max("
+      ],
+      [
+       "d",
+       "            [v[\"version\"] for v in ds.versions() if v[\"timestamp\"] < ts_cutoff],"
+      ],
+      [
+       "a",
+       "            ["
+      ],
+      [
+       "a",
+       "                v[\"version\"]"
+      ],
+      [
+       "a",
+       "                for v in ds.versions()"
+      ],
+      [
+       "a",
+       "                # Version timestamps are naive local times. An aware cutoff is"
+      ],
+      [
+       "a",
+       "                # compared as an instant, which their fold keeps exact even in a"
+      ],
+      [
+       "a",
+       "                # repeated local hour."
+      ],
+      [
+       "a",
+       "                if (v[\"timestamp\"].astimezone() if is_aware else v[\"timestamp\"])"
+      ],
+      [
+       "a",
+       "                < ts_cutoff"
+      ],
+      [
+       "a",
+       "            ],"
+      ],
+      [
+       "c",
+       "            default=None,"
+      ],
+      [
+       "c",
+       "        )"
+      ],
+      [
+       "c",
+       "        if ver_cutoff is None:"
+      ]
+     ],
+     "truncated": false,
+     "additions": 12,
+     "deletions": 1
+    },
+    {
+     "path": "python/python/lance/_dataset/refs.py",
+     "lines": [
+      [
+       "h",
+       "@@ -5,7 +5,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "from __future__ import annotations"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "from datetime import datetime, timedelta"
+      ],
+      [
+       "a",
+       "from datetime import datetime"
+      ],
+      [
+       "c",
+       "from typing import TYPE_CHECKING, Dict, List, Optional, Tuple, TypedDict"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "if TYPE_CHECKING:"
+      ],
+      [
+       "h",
+       "@@ -46,8 +46,10 @@"
+      ],
+      [
+       "c",
+       "    # separate Version object is implemented, expose the precise timestamp"
+      ],
+      [
+       "c",
+       "    # (ns) to python."
+      ],
+      [
+       "c",
+       "    ts_nanos = version[\"timestamp\"]"
+      ],
+      [
+       "d",
+       "    version[\"timestamp\"] = datetime.fromtimestamp(ts_nanos // 1e9) + timedelta("
+      ],
+      [
+       "d",
+       "        microseconds=(ts_nanos % 1e9) // 1e3"
+      ],
+      [
+       "a",
+       "    # replace() keeps the fold that marks the second pass through a repeated"
+      ],
+      [
+       "a",
+       "    # local hour, which adding a timedelta would reset."
+      ],
+      [
+       "a",
+       "    version[\"timestamp\"] = datetime.fromtimestamp(ts_nanos // 1_000_000_000).replace("
+      ],
+      [
+       "a",
+       "        microsecond=ts_nanos % 1_000_000_000 // 1_000"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       "    return version"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 3
+    },
+    {
+     "path": "python/python/lance/util.py",
+     "lines": [
+      [
+       "h",
+       "@@ -58,7 +58,7 @@"
+      ],
+      [
+       "c",
+       "        if ts is pd.NaT:"
+      ],
+      [
+       "c",
+       "            raise ValueError(\"NaT is not a valid version timestamp\")"
+      ],
+      [
+       "c",
+       "        if isinstance(ts, pd.Timestamp):"
+      ],
+      [
+       "d",
+       "            return ts.to_pydatetime()"
+      ],
+      [
+       "a",
+       "            ts = ts.to_pydatetime()"
+      ],
+      [
+       "c",
+       "    if isinstance(ts, datetime):"
+      ],
+      [
+       "c",
+       "        return ts"
+      ],
+      [
+       "c",
+       "    raise TypeError(f\"Unrecognized version timestamp {ts} of type {type(ts)}\")"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-11-18T14:59:29Z",
+    "updated_at": "2026-11-18T15:40:22Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 106
   },
   {
    "kind": "fix",
@@ -24550,7 +26544,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 102
+   "id": 105
   },
   {
    "kind": "fix",
@@ -24717,7 +26711,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 101
+   "id": 104
   },
   {
    "kind": "fix",
@@ -25012,7 +27006,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 100
+   "id": 103
   },
   {
    "kind": "fix",
@@ -25329,7 +27323,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. A maintainer's approval is required before it can merge"
    },
-   "id": 99
+   "id": 102
   },
   {
    "kind": "fix",
@@ -25516,7 +27510,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. A maintainer's approval is required before it can merge"
    },
-   "id": 98
+   "id": 101
   },
   {
    "kind": "fix",
@@ -25598,7 +27592,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. A maintainer's approval is required before it can merge"
    },
-   "id": 97
+   "id": 100
   },
   {
    "kind": "fix",
@@ -25975,7 +27969,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 96
+   "id": 99
   },
   {
    "kind": "fix",
@@ -26340,7 +28334,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 95
+   "id": 98
   },
   {
    "kind": "fix",
@@ -26567,7 +28561,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 94
+   "id": 97
   },
   {
    "kind": "fix",
@@ -26924,7 +28918,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 93
+   "id": 96
   },
   {
    "kind": "fix",
@@ -27281,7 +29275,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 92
+   "id": 95
   },
   {
    "kind": "fix",
@@ -27638,7 +29632,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 91
+   "id": 94
   },
   {
    "kind": "fix",
@@ -27978,7 +29972,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review. Shahzeb-DataEngineer approved it as a community reviewer"
    },
-   "id": 90
+   "id": 93
   },
   {
    "kind": "fix",
@@ -28331,7 +30325,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 89
+   "id": 92
   },
   {
    "kind": "fix",
@@ -28694,7 +30688,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 88
+   "id": 91
   },
   {
    "kind": "fix",
@@ -29048,7 +31042,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 87
+   "id": 90
   },
   {
    "kind": "fix",
@@ -29416,7 +31410,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 86
+   "id": 89
   },
   {
    "kind": "fix",
@@ -29781,7 +31775,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 85
+   "id": 88
   },
   {
    "kind": "report",
@@ -29813,7 +31807,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 84
+   "id": 87
   },
   {
    "kind": "fix",
@@ -30042,7 +32036,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 83
+   "id": 86
   },
   {
    "kind": "fix",
@@ -30341,7 +32335,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 82
+   "id": 85
   },
   {
    "kind": "report",
@@ -30373,7 +32367,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 81
+   "id": 84
   },
   {
    "kind": "report",
@@ -30405,7 +32399,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 80
+   "id": 83
   },
   {
    "kind": "fix",
@@ -30831,7 +32825,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 79
+   "id": 82
   },
   {
    "kind": "fix",
@@ -31060,7 +33054,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 78
+   "id": 81
   },
   {
    "kind": "fix",
@@ -31418,7 +33412,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 77
+   "id": 80
   },
   {
    "kind": "fix",
@@ -31597,7 +33591,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 76
+   "id": 79
   },
   {
    "kind": "fix",
@@ -31687,7 +33681,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 75
+   "id": 78
   },
   {
    "kind": "fix",
@@ -31780,7 +33774,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 74
+   "id": 77
   },
   {
    "kind": "report",
@@ -31815,7 +33809,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 73
+   "id": 76
   },
   {
    "kind": "fix",
@@ -32109,7 +34103,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 72
+   "id": 75
   },
   {
    "kind": "fix",
@@ -32482,7 +34476,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 71
+   "id": 74
   },
   {
    "kind": "fix",
@@ -32646,7 +34640,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 70
+   "id": 73
   },
   {
    "kind": "fix",
@@ -32935,7 +34929,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 69
+   "id": 72
   },
   {
    "kind": "fix",
@@ -33295,7 +35289,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 68
+   "id": 71
   },
   {
    "kind": "fix",
@@ -33481,7 +35475,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 67
+   "id": 70
   },
   {
    "kind": "fix",
@@ -33652,7 +35646,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 66
+   "id": 69
   },
   {
    "kind": "fix",
@@ -33838,7 +35832,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 65
+   "id": 68
   },
   {
    "kind": "fix",
@@ -34064,7 +36058,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 64
+   "id": 67
   },
   {
    "kind": "fix",
@@ -34406,7 +36400,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 63
+   "id": 66
   },
   {
    "kind": "fix",
@@ -34526,7 +36520,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 62
+   "id": 65
   },
   {
    "kind": "fix",
@@ -34836,7 +36830,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 61
+   "id": 64
   },
   {
    "kind": "fix",
@@ -35160,7 +37154,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 60
+   "id": 63
   },
   {
    "kind": "fix",
@@ -35372,7 +37366,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 59
+   "id": 62
   },
   {
    "kind": "report",
@@ -35407,7 +37401,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 58
+   "id": 61
   },
   {
    "kind": "fix",
@@ -35775,7 +37769,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 57
+   "id": 60
   },
   {
    "kind": "fix",
@@ -35890,7 +37884,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 56
+   "id": 59
   },
   {
    "kind": "fix",
@@ -36061,7 +38055,178 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 55
+   "id": 58
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "merged",
+   "title": "create_python_function rejects PEP 604 optional hints like `str | None`",
+   "date": "2026-10-18",
+   "created_at": "2026-10-18T17:53:43Z",
+   "merged_at": "2026-10-19",
+   "reported": true,
+   "pr": {
+    "number": 2011,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2011"
+   },
+   "issue": {
+    "number": 2004,
+    "url": "https://github.com/unitycatalog/unitycatalog/issues/2004"
+   },
+   "proof": "A function typed `str | None` was rejected with \"type str | None is not supported\" while Optional[str] worked; both now produce the same SQL",
+   "impact": {
+    "level": "medium",
+    "why": "Functions with optional type hints like str | None could not be created"
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -4,6 +4,7 @@"
+      ],
+      [
+       "c",
+       "import warnings"
+      ],
+      [
+       "c",
+       "from dataclasses import dataclass"
+      ],
+      [
+       "c",
+       "from textwrap import dedent, fill, indent"
+      ],
+      [
+       "a",
+       "from types import UnionType"
+      ],
+      [
+       "c",
+       "from typing import ("
+      ],
+      [
+       "c",
+       "    Any,"
+      ],
+      [
+       "c",
+       "    Callable,"
+      ],
+      [
+       "h",
+       "@@ -211,8 +212,8 @@"
+      ],
+      [
+       "c",
+       "    Returns:"
+      ],
+      [
+       "c",
+       "        The corresponding SQL type."
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "d",
+       "    if hasattr(hint, \"__origin__\") and hint.__origin__ is Union:"
+      ],
+      [
+       "d",
+       "        non_none_types = [t for t in hint.__args__ if t is not type(None)]"
+      ],
+      [
+       "a",
+       "    if get_origin(hint) in (Union, UnionType):"
+      ],
+      [
+       "a",
+       "        non_none_types = [t for t in get_args(hint) if t is not type(None)]"
+      ],
+      [
+       "c",
+       "        if len(non_none_types) == 1:"
+      ],
+      [
+       "c",
+       "            return python_type_to_sql_type(non_none_types[0])"
+      ],
+      [
+       "c",
+       "        else:"
+      ],
+      [
+       "h",
+       "@@ -333,14 +334,14 @@"
+      ],
+      [
+       "c",
+       "    args = get_args(type_hint)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    if default is None:"
+      ],
+      [
+       "d",
+       "        if origin is Union and type(None) in args:"
+      ],
+      [
+       "a",
+       "        if origin in (Union, UnionType) and type(None) in args:"
+      ],
+      [
+       "c",
+       "            return True"
+      ],
+      [
+       "c",
+       "        elif type_hint is type(None):"
+      ],
+      [
+       "c",
+       "            return True"
+      ],
+      [
+       "c",
+       "        else:"
+      ],
+      [
+       "c",
+       "            return False"
+      ]
+     ],
+     "truncated": true,
+     "additions": 6,
+     "deletions": 5
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
+    "last_push": "2026-10-17T00:35:23Z",
+    "updated_at": "2026-10-19T19:56:28Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 57
   },
   {
    "kind": "fix",
@@ -36230,7 +38395,176 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 54
+   "id": 56
+  },
+  {
+   "kind": "fix",
+   "repo": "delta-io/delta-rs",
+   "status": "review",
+   "title": "Lite vacuum never deletes the deletion vector files of expired tombstones",
+   "date": "2026-10-17",
+   "created_at": "2026-10-17T01:38:22Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 4899,
+    "url": "https://github.com/delta-io/delta-rs/pull/4899"
+   },
+   "issue": {
+    "number": 4898,
+    "url": "https://github.com/delta-io/delta-rs/issues/4898"
+   },
+   "proof": "Lite vacuum deleted the data file but left its deletion_vector_*.bin behind forever and listed the file twice; with the fix both files are deleted once, matching Spark VACUUM LITE",
+   "impact": {
+    "level": "medium",
+    "why": "Lite vacuum never deleted expired deletion vector files"
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "crates/core/src/operations/vacuum.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -390,7 +390,7 @@"
+      ],
+      [
+       "c",
+       "        let mut file_count = 0;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        let tombstone_retention_timestamp = now_millis - retention_period.num_milliseconds();"
+      ],
+      [
+       "d",
+       "        let (expired_tombstones, tombstone_path_sets) ="
+      ],
+      [
+       "a",
+       "        let (expired_files, tombstone_path_sets) ="
+      ],
+      [
+       "c",
+       "            collect_tombstones(snapshot, tombstone_retention_timestamp, &self.log_store).await?;"
+      ],
+      [
+       "c",
+       "        let valid_files = collect_active_paths(snapshot, self.log_store.as_ref()).await?;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -400,14 +400,13 @@"
+      ],
+      [
+       "c",
+       "        let mut file_sizes = vec![];"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        // VacuumMode::Lite file set"
+      ],
+      [
+       "d",
+       "        // Expired tombstones are deleted unless the file is still in use or kept for time travel"
+      ],
+      [
+       "d",
+       "        for tombs in expired_tombstones.iter() {"
+      ],
+      [
+       "d",
+       "            let path = tombstone_object_store_path(tombs);"
+      ],
+      [
+       "a",
+       "        // Files of expired tombstones are deleted unless still in use or kept for time travel"
+      ],
+      [
+       "a",
+       "        for (path, size) in expired_files {"
+      ],
+      [
+       "c",
+       "            if !tombstone_path_sets.retained_paths.contains(&path)"
+      ],
+      [
+       "c",
+       "                && ok_to_delete(&path, &valid_files, &keep_files, partition_columns)?"
+      ],
+      [
+       "c",
+       "            {"
+      ],
+      [
+       "c",
+       "                files_to_delete.push(path);"
+      ],
+      [
+       "d",
+       "                file_sizes.push(tombs.size().unwrap_or(0));"
+      ],
+      [
+       "a",
+       "                file_sizes.push(size);"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -966,34 +965,37 @@"
+      ],
+      [
+       "c",
+       "        })"
+      ],
+      [
+       "c",
+       "}"
+      ]
+     ],
+     "truncated": true,
+     "additions": 70,
+     "deletions": 29
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-11-27T19:55:47Z",
+    "updated_at": "2026-11-27T19:56:07Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 55
   },
   {
    "kind": "fix",
@@ -36574,7 +38908,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 53
+   "id": 54
   },
   {
    "kind": "fix",
@@ -36740,7 +39074,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 52
+   "id": 53
   },
   {
    "kind": "fix",
@@ -36906,7 +39240,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 51
+   "id": 52
   },
   {
    "kind": "fix",
@@ -37072,7 +39406,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 50
+   "id": 51
   },
   {
    "kind": "fix",
@@ -37238,7 +39572,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 49
+   "id": 50
   },
   {
    "kind": "fix",
@@ -37364,7 +39698,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 48
+   "id": 49
   },
   {
    "kind": "fix",
@@ -37684,7 +40018,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 47
+   "id": 48
   },
   {
    "kind": "fix",
@@ -38004,7 +40338,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review. Shahzeb-DataEngineer approved it as a community reviewer"
    },
-   "id": 46
+   "id": 47
   },
   {
    "kind": "fix",
@@ -38306,7 +40640,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 45
+   "id": 46
   },
   {
    "kind": "fix",
@@ -38538,7 +40872,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 44
+   "id": 45
   },
   {
    "kind": "fix",
@@ -38837,7 +41171,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 43
+   "id": 44
   },
   {
    "kind": "fix",
@@ -38874,7 +41208,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 42
+   "id": 43
   },
   {
    "kind": "fix",
@@ -39128,7 +41462,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 41
+   "id": 42
   },
   {
    "kind": "fix",
@@ -39394,7 +41728,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 40
+   "id": 41
   },
   {
    "kind": "fix",
@@ -39730,7 +42064,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 39
+   "id": 40
   },
   {
    "kind": "fix",
@@ -40048,7 +42382,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 38
+   "id": 39
   },
   {
    "kind": "fix",
@@ -40219,7 +42553,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 37
+   "id": 38
   },
   {
    "kind": "fix",
@@ -40431,7 +42765,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 36
+   "id": 37
   },
   {
    "kind": "fix",
@@ -40730,7 +43064,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 35
+   "id": 36
   },
   {
    "kind": "fix",
@@ -40966,7 +43300,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 34
+   "id": 35
   },
   {
    "kind": "fix",
@@ -41057,7 +43391,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 33
+   "id": 34
   },
   {
    "kind": "fix",
@@ -41138,7 +43472,7 @@
     "waiting_on": "maintainers",
     "next": "Waiting for a maintainer to start the tests and review"
    },
-   "id": 32
+   "id": 33
   },
   {
    "kind": "fix",
@@ -41307,7 +43641,7 @@
     "waiting_on": "maintainers",
     "next": "Waiting for a maintainer to start the tests and review"
    },
-   "id": 31
+   "id": 32
   },
   {
    "kind": "fix",
@@ -41476,7 +43810,7 @@
     "waiting_on": "maintainers",
     "next": "Waiting for a maintainer to start the tests and review"
    },
-   "id": 30
+   "id": 31
   },
   {
    "kind": "fix",
@@ -41786,7 +44120,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 29
+   "id": 30
   },
   {
    "kind": "fix",
@@ -41928,7 +44262,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 28
+   "id": 29
   },
   {
    "kind": "fix",
@@ -42227,7 +44561,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 27
+   "id": 28
   },
   {
    "kind": "fix",
@@ -42396,7 +44730,7 @@
     "waiting_on": "maintainers",
     "next": "Waiting for a maintainer to start the tests and review"
    },
-   "id": 26
+   "id": 27
   },
   {
    "kind": "fix",
@@ -42769,7 +45103,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 25
+   "id": 26
   },
   {
    "kind": "fix",
@@ -42974,7 +45308,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 24
+   "id": 25
   },
   {
    "kind": "fix",
@@ -43304,7 +45638,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 23
+   "id": 24
   },
   {
    "kind": "fix",
@@ -43473,7 +45807,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 22
+   "id": 23
   },
   {
    "kind": "fix",
@@ -43780,7 +46114,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 21
+   "id": 22
   },
   {
    "kind": "fix",
@@ -44077,7 +46411,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 20
+   "id": 21
   },
   {
    "kind": "fix",
@@ -44406,7 +46740,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 19
+   "id": 20
   },
   {
    "kind": "fix",
@@ -44577,7 +46911,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 18
+   "id": 19
   },
   {
    "kind": "fix",
@@ -44746,7 +47080,7 @@
     "waiting_on": "maintainers",
     "next": "Waiting for a maintainer to start the tests and review"
    },
-   "id": 17
+   "id": 18
   },
   {
    "kind": "fix",
@@ -44920,7 +47254,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by vuanhphung. Waiting to be merged"
    },
-   "id": 16
+   "id": 17
   },
   {
    "kind": "fix",
@@ -45088,7 +47422,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by vuanhphung. Waiting to be merged"
    },
-   "id": 15
+   "id": 16
   },
   {
    "kind": "fix",
@@ -45238,7 +47572,7 @@
     "waiting_on": "maintainers",
     "next": "Waiting for a maintainer to start the tests and review"
    },
-   "id": 14
+   "id": 15
   },
   {
    "kind": "fix",
@@ -45556,7 +47890,7 @@
     "waiting_on": "maintainers",
     "next": "Waiting for a maintainer to start the tests and review"
    },
-   "id": 13
+   "id": 14
   },
   {
    "kind": "fix",
@@ -45915,6 +48249,299 @@
     ],
     "last_push": "2026-10-19T18:14:15Z",
     "updated_at": "2026-10-20T18:28:10Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 13
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "merged",
+   "title": "Accept previous tool call rounds as history in Anthropic and LiteLLM generate_tool_call_messages",
+   "date": "2026-10-08",
+   "created_at": "2026-10-08T21:11:16Z",
+   "merged_at": "2026-10-19",
+   "reported": true,
+   "pr": {
+    "number": 1966,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/1966"
+   },
+   "issue": null,
+   "proof": "Two-round regression tests fail on main with \"Invalid conversation history format\" and pass with the fix, on Anthropic SDK 0.84.0 and 0.34.2",
+   "impact": {
+    "level": "medium",
+    "why": "Multi-round tool call history was rejected for Anthropic and LiteLLM"
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/integrations/anthropic/src/unitycatalog/ai/anthropic/utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -3,7 +3,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "from pydantic import BaseModel, Field, ValidationError"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "from anthropic.types import ContentBlock, Message, MessageParam, ToolUseBlock"
+      ],
+      [
+       "a",
+       "from anthropic.types import ContentBlock, Message, ToolUseBlock"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.base import BaseFunctionClient"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.client_utils import validate_or_set_default_client"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.function_processing_utils import construct_original_function_name"
+      ],
+      [
+       "h",
+       "@@ -16,7 +16,8 @@"
+      ],
+      [
+       "c",
+       "    role: str = Field("
+      ],
+      [
+       "c",
+       "        ..., description=\"The role of the message sender, e.g., 'user' or 'assistant'.\""
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "d",
+       "    content: Union[str, List[MessageParam], List[ContentBlock]] = Field("
+      ],
+      [
+       "a",
+       "    # Dict blocks (e.g. `tool_result` blocks from a previous tool call round) pass through unchanged"
+      ],
+      [
+       "a",
+       "    content: Union[str, List[Union[Dict[str, Any], ContentBlock]]] = Field("
+      ],
+      [
+       "c",
+       "        ...,"
+      ],
+      [
+       "c",
+       "        description=\"The content of the message, whether from an original user question or an assistant response.\","
+      ],
+      [
+       "c",
+       "    )"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 2
+    },
+    {
+     "path": "ai/integrations/litellm/src/unitycatalog/ai/litellm/utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1,7 +1,7 @@"
+      ],
+      [
+       "c",
+       "import json"
+      ],
+      [
+       "c",
+       "from typing import Any, Optional, Union"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "from pydantic import BaseModel, Field, ValidationError"
+      ],
+      [
+       "a",
+       "from pydantic import BaseModel, ConfigDict, Field, ValidationError"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "from litellm.types.utils import ChatCompletionMessageToolCall, Choices, Message"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.client import BaseFunctionClient"
+      ],
+      [
+       "h",
+       "@@ -12,19 +12,20 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "class ConversationMessage(BaseModel):"
+      ],
+      [
+       "a",
+       "    # Keep fields such as `tool_calls`, `tool_call_id` and `name` so the history can be sent back as-is"
+      ],
+      [
+       "a",
+       "    model_config = ConfigDict(extra=\"allow\")"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "    role: str = Field("
+      ],
+      [
+       "c",
+       "        ..., description=\"The role of the message sender, e.g., 'user' or 'assistant'.\""
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "d",
+       "    content: str = Field("
+      ],
+      [
+       "a",
+       "    content: Optional[Union[str, list[Any]]] = Field("
+      ],
+      [
+       "c",
+       "        ...,"
+      ],
+      [
+       "d",
+       "        description=\"The content of the message, e.g. original user question or an assistant response.\","
+      ],
+      [
+       "a",
+       "        description=\"The content of the message, e.g. original user question or an assistant response. \""
+      ],
+      [
+       "a",
+       "        \"It is None for an assistant message that only requests tool calls.\","
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    def to_dict(self) -> dict[str, Any]:"
+      ],
+      [
+       "d",
+       "        return {"
+      ],
+      [
+       "d",
+       "            \"role\": self.role,"
+      ]
+     ],
+     "truncated": true,
+     "additions": 8,
+     "deletions": 7
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-10-18T09:35:30Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/1966#discussion_r4306529445",
+      "maintainer": true,
+      "path": "ai/integrations/litellm/src/unitycatalog/ai/litellm/utils.py",
+      "text": "With `extra=\"allow\"` and `content` defaulting to `None`, only `role` is required now. So `{\"role\": \"user\", \"contnet\": \"hi\"}` validates: the typo becomes an extra field, `content` is `None`, and the UC functions run before the provider rejects the request. Can we keep the field required but nullable (`Field(..., ...)`)…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-10-18T09:35:30Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/1966#discussion_r4306529448",
+      "maintainer": true,
+      "path": "ai/integrations/litellm/tests/test_litellm_utils.py",
+      "text": "Neither test file (here or Anthropic) has a case asserting `ValueError(\"Invalid conversation history format\")`. This PR loosens validation in both integrations (`Dict[str, Any]` blocks, `extra=\"allow\"`), so nothing would fail if it ended up accepting everything. Can you add a negative test per integration? For example…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-10-18T09:35:30Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/1966#discussion_r4306529449",
+      "maintainer": true,
+      "path": "ai/integrations/anthropic/tests/test_anthropic_utils.py",
+      "text": "The history here is all dicts, so the `ContentBlock` side of the union isn't tested. That's the path where an object gets converted to a dict. Can you add a `TextBlock(...)` object to the history and check it comes back as a dict?",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-10-18T09:35:30Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/1966#discussion_r4306529450",
+      "maintainer": true,
+      "path": "ai/integrations/litellm/src/unitycatalog/ai/litellm/utils.py",
+      "text": "nit: The new comment says history \"can be sent back as-is\", but `to_dict()` still returns only `role` and `content`, so it drops the fields this PR keeps. Nothing in `ai/` calls it. Can it just `return self.model_dump()` so the two can't disagree?",
+      "answered": true
+     }
+    ],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
+    "last_push": "2026-10-18T14:42:52Z",
+    "updated_at": "2026-10-19T19:51:47Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
