@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-08T19:17:01Z",
+ "generated_at": "2026-12-08T20:31:30Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,8 +105,8 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29146,
-   "forks": 6726,
+   "stars": 29148,
+   "forks": 6727,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 24041895,
@@ -133,7 +133,7 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50805,
+   "stars": 50806,
    "forks": 20817,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64753,
-   "forks": 13902,
+   "stars": 64756,
+   "forks": 13905,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 112650166,
@@ -2949,11 +2949,11 @@
   {
    "kind": "fix",
    "repo": "lance-format/lance",
-   "status": "review",
+   "status": "merged",
    "title": "Scope vended AWS and GCS credentials to decoded object keys",
    "date": "2026-12-08",
    "created_at": "2026-12-08T15:55:30Z",
-   "merged_at": null,
+   "merged_at": "2026-12-08",
    "reported": true,
    "pr": {
     "number": 12162,
@@ -3040,11 +3040,47 @@
       ],
       [
        "h",
-       "@@ -677,6 +685,27 @@"
+       "@@ -228,6 +236,9 @@"
       ],
       [
        "c",
-       "        assert_eq!(prefix, \"\");"
+       "    /// - `Write`: Full read and write access (no delete)"
+      ],
+      [
+       "c",
+       "    /// - `Admin`: Full read, write, and delete access"
+      ],
+      [
+       "c",
+       "    fn build_policy(bucket: &str, prefix: &str, permission: VendedPermission) -> String {"
+      ],
+      [
+       "a",
+       "        // An object key may contain `*`, `?` or `$`, which are wildcards or start"
+      ],
+      [
+       "a",
+       "        // a policy variable in IAM, so the credentials could reach other keys."
+      ],
+      [
+       "a",
+       "        let prefix = escape_policy_literal(prefix);"
+      ],
+      [
+       "c",
+       "        let prefix_trimmed = prefix.trim_end_matches('/');"
+      ],
+      [
+       "c",
+       "        let base_path = if prefix.is_empty() {"
+      ],
+      [
+       "c",
+       "            format!(\"arn:aws:s3:::{}/*\", bucket)"
+      ],
+      [
+       "h",
+       "@@ -655,6 +666,24 @@"
       ],
       [
        "c",
@@ -3052,47 +3088,11 @@
       ],
       [
        "c",
-       ""
-      ],
-      [
-       "a",
-       "    /// The policy must name the object keys lance reads, which are the decoded"
-      ],
-      [
-       "a",
-       "    /// URL path: `s3://bucket/my data/t.lance` stores keys under `my data/`."
-      ],
-      [
-       "a",
-       "    #[test]"
-      ],
-      [
-       "a",
-       "    fn test_parse_s3_uri_decodes_the_path() {"
-      ],
-      [
-       "a",
-       "        let (bucket, prefix) ="
-      ],
-      [
-       "a",
-       "            AwsCredentialVendor::parse_s3_uri(\"s3://my-bucket/my data/表/t.lance\")"
-      ],
-      [
-       "a",
-       "                .expect(\"should parse\");"
-      ],
-      [
-       "a",
-       "        assert_eq!(bucket, \"my-bucket\");"
-      ],
-      [
-       "a",
-       "        assert_eq!(prefix, \"my data/表/t.lance\");"
+       "}"
       ]
      ],
      "truncated": true,
-     "additions": 30,
+     "additions": 78,
      "deletions": 1
     },
     {
@@ -3172,55 +3172,55 @@
       ],
       [
        "h",
-       "@@ -1186,6 +1195,21 @@"
+       "@@ -638,6 +647,9 @@"
       ],
       [
        "c",
-       "        assert_eq!(prefix, \"\");"
+       "        let condition = if prefix.is_empty() {"
       ],
       [
        "c",
-       "    }"
+       "            None"
       ],
       [
        "c",
-       ""
+       "        } else {"
       ],
       [
        "a",
-       "    /// The access boundary must match the object names lance reads, which are"
+       "            // The prefix goes into CEL string literals, where a `'` or `\\` in an"
       ],
       [
        "a",
-       "    /// the decoded URL path."
+       "            // object name would change the expression."
       ],
       [
        "a",
-       "    #[test]"
+       "            let prefix = escape_cel_string(prefix);"
       ],
       [
-       "a",
-       "    fn test_parse_gcs_uri_decodes_the_path() {"
+       "c",
+       "            let prefix_trimmed = prefix.trim_end_matches('/');"
       ],
       [
-       "a",
-       "        let (bucket, prefix) ="
+       "c",
+       "            let list_prefix_attr ="
       ],
       [
-       "a",
-       "            GcpCredentialVendor::parse_gcs_uri(\"gs://my-bucket/my data/表/t.lance\")"
+       "c",
+       "                \"api.getAttribute('storage.googleapis.com/objectListPrefix', '')\";"
       ],
       [
-       "a",
-       "                .expect(\"should parse\");"
+       "h",
+       "@@ -1132,6 +1144,21 @@"
       ],
       [
-       "a",
-       "        assert_eq!(bucket, \"my-bucket\");"
+       "c",
+       "    Ok(token_response.access_token)"
       ]
      ],
      "truncated": true,
-     "additions": 25,
+     "additions": 66,
      "deletions": 1
     }
    ],
@@ -3234,20 +3234,22 @@
       "maintainer": true,
       "path": null,
       "text": "*[AI-assisted review]* Decoding fixes the object key for ordinary paths. The decoded prefix also goes into the AWS and GCS authorization policies, where some valid key characters have special meaning. As written, the resulting credentials can grant access beyond the selected table. Before merge, the generated policy n…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "failing",
-    "review": "commented",
-    "approved_by": [],
-    "last_push": "2026-12-08T06:47:23Z",
-    "updated_at": "2026-12-08T16:40:48Z",
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-08T19:27:38Z",
+    "updated_at": "2026-12-08T19:56:57Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 216
   },
@@ -3835,17 +3837,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
-    "review": "waiting",
+    "stage": 4,
+    "checks": "passing",
+    "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-08T19:13:54Z",
-    "updated_at": "2026-12-08T19:14:11Z",
+    "updated_at": "2026-12-08T20:12:33Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 212
   },
@@ -4921,11 +4923,11 @@
     "approved_by": [],
     "last_push": "2026-12-08T14:25:09Z",
     "updated_at": "2026-12-08T14:25:13Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 206
   },
@@ -5377,11 +5379,11 @@
     "approved_by": [],
     "last_push": "2026-12-08T14:25:22Z",
     "updated_at": "2026-12-08T14:25:25Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 204
   },
@@ -5543,11 +5545,11 @@
     "approved_by": [],
     "last_push": "2026-12-08T14:25:18Z",
     "updated_at": "2026-12-08T14:25:22Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 203
   },
@@ -5781,11 +5783,11 @@
     "approved_by": [],
     "last_push": "2026-12-08T14:25:14Z",
     "updated_at": "2026-12-08T14:25:19Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 202
   },
@@ -6027,11 +6029,11 @@
     "approved_by": [],
     "last_push": "2026-12-08T14:25:04Z",
     "updated_at": "2026-12-08T14:25:08Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 201
   },
@@ -6329,11 +6331,11 @@
     "approved_by": [],
     "last_push": "2026-12-08T14:25:00Z",
     "updated_at": "2026-12-08T14:25:04Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "Some tests failed. Check the logs"
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 200
   },
@@ -6523,11 +6525,11 @@
     "approved_by": [],
     "last_push": "2026-12-08T14:24:56Z",
     "updated_at": "2026-12-08T14:24:59Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 199
   },
@@ -6796,11 +6798,11 @@
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Tool calls fail after a UnitycatalogFunctionClient function returns a DATE, TIMESTAMP, DECIMAL, BINARY or INTERVAL value",
    "date": "2026-12-04",
    "created_at": "2026-12-04T03:03:51Z",
-   "merged_at": null,
+   "merged_at": "2026-12-08",
    "reported": true,
    "pr": {
     "number": 2451,
@@ -7137,19 +7139,19 @@
       "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
     "review": "approved",
     "approved_by": [
      "yili-db"
     ],
     "last_push": "2026-12-07T23:49:20Z",
-    "updated_at": "2026-12-08T07:45:32Z",
+    "updated_at": "2026-12-08T19:28:46Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Approved by yili-db. Waiting to be merged"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 196
   },
@@ -7251,7 +7253,7 @@
       ],
       [
        "h",
-       "@@ -214,13 +217,171 @@"
+       "@@ -214,13 +217,222 @@"
       ],
       [
        "c",
@@ -7283,23 +7285,23 @@
       ],
       [
        "a",
-       "def _bound_names(statement: ast.stmt) -> set[str]:"
+       "# Expressions with a scope of their own, whose names are not bound in the scope around them."
       ],
       [
        "a",
-       "    \"\"\""
+       "_EXPRESSION_SCOPES = (ast.Lambda, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)"
       ],
       [
        "a",
-       "    Returns the names that `statement` binds in the scope it runs in. A statement that binds"
+       ""
       ],
       [
        "a",
-       "    names only on some paths, such as `if` or `for`, returns none, so that an annotation using"
+       ""
       ]
      ],
      "truncated": true,
-     "additions": 219,
+     "additions": 274,
      "deletions": 11
     },
     {
@@ -7470,17 +7472,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-07T16:13:49Z",
-    "updated_at": "2026-12-08T02:51:13Z",
-    "conflicts": false,
+    "last_push": "2026-12-08T02:11:38Z",
+    "updated_at": "2026-12-08T19:18:02Z",
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 195
   },
@@ -7834,7 +7836,7 @@
     ],
     "last_push": "2026-12-07T20:02:39Z",
     "updated_at": "2026-12-07T22:56:08Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
