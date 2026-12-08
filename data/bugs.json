@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-08T00:51:20Z",
+ "generated_at": "2026-12-08T01:32:26Z",
  "stages": [
   "reported",
   "fix sent",
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64687,
-   "forks": 13885,
+   "stars": 64688,
+   "forks": 13886,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 112650166,
@@ -935,8 +935,8 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "approved",
     "approved_by": [
      "yili-db"
@@ -2111,7 +2111,7 @@
       ],
       [
        "h",
-       "@@ -578,6 +581,82 @@"
+       "@@ -582,6 +585,93 @@"
       ],
       [
        "c",
@@ -2191,7 +2191,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 79,
+     "additions": 90,
      "deletions": 0
     },
     {
@@ -2235,15 +2235,23 @@
      "deletions": 0
     },
     {
-     "path": "compose.yaml",
+     "path": "Dockerfile",
      "lines": [
       [
        "h",
-       "@@ -3,17 +3,41 @@"
+       "@@ -1,5 +1,6 @@"
       ],
       [
        "c",
-       "services:"
+       "# syntax=docker.io/docker/dockerfile:1.7-labs@sha256:b99fecfe00268a8b556fad7d9c37ee25d716ae08a5d7320e6d51c4dd83246894"
+      ],
+      [
+       "c",
+       "ARG HOME=\"/home/unitycatalog\""
+      ],
+      [
+       "a",
+       "ARG USER=\"unitycatalog\""
       ],
       [
        "c",
@@ -2251,56 +2259,58 @@
       ],
       [
        "c",
-       "  server:"
+       "# Build stage, using Amazon Corretto jdk 17 on alpine with arm64 support"
+      ],
+      [
+       "c",
+       "FROM amazoncorretto:17-alpine3.20-jdk@sha256:c045f0537bc890f9e61924f33f35e9667f696b4f372dad4a73861a9396b5d0b5 AS base"
+      ],
+      [
+       "h",
+       "@@ -66,12 +67,13 @@"
+      ],
+      [
+       "c",
+       "tar -cf - -T /tmp/runtime-paths | tar -xf - -C /staging"
+      ],
+      [
+       "c",
+       "EOF"
+      ],
+      [
+       "c",
+       ""
       ],
       [
        "d",
-       "    image: unitycatalog/unitycatalog:latest"
-      ],
-      [
-       "a",
-       "    # Built from this checkout on every `up`, so the server matches the configuration files mounted below"
-      ],
-      [
-       "a",
-       "    # even when another checkout built the same tag."
-      ],
-      [
-       "a",
-       "    image: unitycatalog-local"
-      ],
-      [
-       "a",
-       "    pull_policy: build"
-      ],
-      [
-       "a",
-       "    build:"
-      ],
-      [
-       "a",
-       "      context: ."
-      ],
-      [
-       "a",
-       "      dockerfile: Dockerfile"
+       "# Small runtime image"
       ]
      ],
      "truncated": true,
-     "additions": 31,
-     "deletions": 5
+     "additions": 20,
+     "deletions": 8
     }
    ],
    "track": {
     "feedback": [
      {
-      "kind": "review commented",
-      "who": "yili-db",
-      "at": "2026-12-07T23:03:20Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#pullrequestreview-6231161071",
+      "kind": "inline comment",
+      "who": "shba24",
+      "at": "2026-12-08T01:14:06Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4834491945",
+      "maintainer": true,
+      "path": "compose.yaml",
+      "text": "**Blocker, low probability:** Configured secrets are retained in the image The build copies the checkout's properties files into the image. **Sharing the image also shares any supported legacy secrets in those files.** <details> <summary>Details</summary> **For example:** A user with `s3.secretKey.0` in `etc/conf/serv…",
+      "answered": true
+     },
+     {
+      "kind": "comment",
+      "who": "shba24",
+      "at": "2026-12-08T01:03:23Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#issuecomment-7501403846",
       "maintainer": true,
       "path": null,
-      "text": "[AI Assisted] Re-checked at 2e4b9eab. We agree with shba24's two blockers: the build context puts the checkout's generated signing key and logs into the image, and nothing in CI runs the root compose file or the documented command sequences. We also think item N1 below should be fixed before merge. What is in this rev…",
+      "text": "Thanks for listing the three commits and tying each one to the findings. On the points you made about the root compose.yaml fixes: I checked the head. `.dockerignore` now excludes `etc/conf/certs.json`, the `*.txt`, `*.der` and `*.pem` files under `etc/conf`, and `etc/logs/`. Both services use `pull_policy: build`, an…",
       "answered": true
      },
      {
@@ -2342,26 +2352,20 @@
       "path": "docs/docker_compose.md",
       "text": "**Nit, medium probability:** An unreadable `server.properties` starts the server on defaults instead of failing `ServerProperties.readPropertiesFromFile` catches the `IOException` (including `AccessDeniedException`), logs it and carries on with the defaults. Only `hibernate.properties` rethrows and stops startup. <det…",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "shba24",
-      "at": "2026-12-07T22:53:57Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2443#discussion_r4833258260",
-      "maintainer": true,
-      "path": "compose.yaml",
-      "text": "**Blocker, high probability:** A wrong volume target in `compose.yaml` would again lose catalogs on recreate without any check failing The `unitycatalog_db` and `unitycatalog_data` targets are what keep a user's catalogs across `docker compose down`/`up`. No CI job validates or runs the root `compose.yaml`, so the ear…",
-      "answered": true
      }
     ],
     "stage": 3,
     "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-08T00:05:27Z",
-    "updated_at": "2026-12-08T00:12:52Z",
+    "last_push": "2026-12-08T01:29:48Z",
+    "updated_at": "2026-12-08T01:30:26Z",
     "conflicts": false,
-    "last_comment": null,
+    "last_comment": {
+     "who": "shba24",
+     "at": "2026-12-08T01:03:23Z",
+     "maintainer": true
+    },
     "state": "waiting",
     "waiting_on": "nobody",
     "next": "Tests are running"
@@ -2472,11 +2476,11 @@
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Follow up on the create-users review",
    "date": "2026-12-03",
    "created_at": "2026-12-03T04:07:40Z",
-   "merged_at": null,
+   "merged_at": "2026-12-08",
    "reported": true,
    "pr": {
     "number": 2434,
@@ -2773,7 +2777,7 @@
       "maintainer": true,
       "path": null,
       "text": "Thanks for updating the Testing section and making the test methods package-private. I checked the head and all three methods in `Scim2UserServiceTest` no longer have `public`, so I'm happy with this.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "comment",
@@ -2783,7 +2787,7 @@
       "maintainer": true,
       "path": null,
       "text": "Thanks for pushing the change: at this head `USERS` is 110, so listing and filtering cross the 100-row batch, and the new paging and mixed-case/unknown-email checks cover what was asked. Nothing more from me here.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review approved",
@@ -2826,7 +2830,7 @@
       "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
     "review": "approved",
     "approved_by": [
@@ -2836,16 +2840,16 @@
      "tdas"
     ],
     "last_push": "2026-12-07T20:11:10Z",
-    "updated_at": "2026-12-08T00:13:15Z",
+    "updated_at": "2026-12-08T01:07:18Z",
     "conflicts": false,
     "last_comment": {
      "who": "shba24",
      "at": "2026-12-07T22:21:35Z",
      "maintainer": true
     },
-    "state": "action",
-    "waiting_on": "you",
-    "next": "shba24 commented. Reply or update the PR"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 190
   },
@@ -5470,11 +5474,11 @@
     ],
     "last_push": "2026-12-07T21:35:58Z",
     "updated_at": "2026-12-07T23:45:44Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Approved by yili-db. Waiting to be merged"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 178
   },
@@ -10276,12 +10280,12 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "changes requested",
     "approved_by": [],
     "last_push": "2026-12-08T00:25:33Z",
-    "updated_at": "2026-12-08T00:49:16Z",
+    "updated_at": "2026-12-08T01:03:19Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
