@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-09T00:38:03Z",
+ "generated_at": "2026-12-09T00:45:04Z",
  "stages": [
   "reported",
   "fix sent",
@@ -171,7 +171,7 @@
     "Databricks",
     "Connectors"
    ],
-   "stars": 28,
+   "stars": 29,
    "forks": 12,
    "package": null,
    "impact": "In review: PostgreSQL, SQL Server and Databricks connector fixes for exact integers with NULLs, connection-string escaping and native queries.",
@@ -4091,7 +4091,59 @@
      "lines": [
       [
        "h",
-       "@@ -862,66 +862,93 @@"
+       "@@ -845,10 +845,8 @@"
+      ],
+      [
+       "c",
+       "      columnInfo.setTypeScale(0);"
+      ],
+      [
+       "c",
+       "      return params == null ? \"\" : formatGeoParams(typeText, params);"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "d",
+       "    if (params == null) {"
+      ],
+      [
+       "d",
+       "      columnInfo.setTypePrecision(0);"
+      ],
+      [
+       "d",
+       "      columnInfo.setTypeScale(0);"
+      ],
+      [
+       "d",
+       "    }"
+      ],
+      [
+       "a",
+       "    columnInfo.setTypePrecision(0);"
+      ],
+      [
+       "a",
+       "    columnInfo.setTypeScale(0);"
+      ],
+      [
+       "c",
+       "    return \"\";"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -862,66 +860,100 @@"
       ],
       [
        "c",
@@ -4156,63 +4208,11 @@
       [
        "d",
        "   * INT"
-      ],
-      [
-       "a",
-       "   * INT. Every comma separated definition must be exactly one column name and one type, otherwise"
-      ],
-      [
-       "a",
-       "   * the whole string is rejected."
-      ],
-      [
-       "c",
-       "   *"
-      ],
-      [
-       "c",
-       "   * @param columnsString"
-      ],
-      [
-       "c",
-       "   * @return"
-      ],
-      [
-       "c",
-       "   */"
-      ],
-      [
-       "c",
-       "  public static List<ColumnInfo> parseColumns(String columnsString) {"
-      ],
-      [
-       "a",
-       "    List<String> specs = splitColumnSpecs(columnsString);"
-      ],
-      [
-       "c",
-       "    List<ColumnInfo> columns = new ArrayList<>();"
-      ],
-      [
-       "d",
-       "    Matcher matcher = COLUMN_PATTERN.matcher(columnsString);"
-      ],
-      [
-       "d",
-       "    Matcher unparsedParams = UNPARSED_PARAMS.matcher(columnsString);"
-      ],
-      [
-       "d",
-       "    int position = 0;"
-      ],
-      [
-       "d",
-       ""
       ]
      ],
      "truncated": true,
-     "additions": 82,
-     "deletions": 61
+     "additions": 91,
+     "deletions": 65
     }
    ],
    "track": {
@@ -4225,7 +4225,7 @@
       "maintainer": true,
       "path": null,
       "text": "nice cleanup on the column parser. i left a few comments on silently dropped type parameters, the `function create` doc, and the error message when trailing clauses follow `DECIMAL`/geo types.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -4235,7 +4235,7 @@
       "maintainer": true,
       "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/CliUtils.java",
       "text": "looks like `matcher.group(3)` still accepts parentheses on any type, so something like `DOUBLE(10,2)` or `id INT(name STRING, age INT)` silently drops the parameters instead of failing. should we reject `params != null` for types other than `DECIMAL` and geo types, and move `INT (5)` / `INT()` out of `testParseColumns…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -4245,7 +4245,7 @@
       "maintainer": true,
       "path": "docs/usage/cli.md",
       "text": "to my understanding `PythonInvoker` only supports `INT`, `DOUBLE`, and `STRING` for `function call`, and `python_engine.py` builds python identifiers directly so names like `first-name` would fail there. should we clarify that here instead of saying it follows all the same rules as `table create`? [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -4255,20 +4255,20 @@
       "maintainer": true,
       "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/CliUtils.java",
       "text": "if someone passes `amount DECIMAL(10,2) NOT NULL` or `loc GEOMETRY(OGC:CRS84) NOT NULL`, `!matcher.matches()` falls through to `COLUMN_HEAD_PATTERN` and reports malformed `DECIMAL`/`GEOMETRY` parameters even though the parameters are valid and it's the trailing clause that failed. could we report the grammar error whe…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-08T14:22:45Z",
-    "updated_at": "2026-12-09T00:22:39Z",
+    "last_push": "2026-12-09T00:42:33Z",
+    "updated_at": "2026-12-09T00:42:48Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "timothyw553 left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 209
   },
