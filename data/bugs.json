@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-10T03:15:02Z",
+ "generated_at": "2026-12-10T03:24:57Z",
  "stages": [
   "reported",
   "fix sent",
@@ -25,17 +25,17 @@
    "forks": 711,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
-   "downloads_month": 636049,
-   "downloads_checked": "2026-12-09",
+   "downloads_month": 651121,
+   "downloads_checked": "2026-12-10",
    "contributor_rank": 2,
    "contributor_commits": 102,
    "contributor_total": 149,
    "contributors_checked": "2026-12-10",
    "period_rank": 1,
-   "period_commits": 97,
-   "period_total": 37,
+   "period_commits": 102,
+   "period_total": 34,
    "period_since": "2026-07-18",
-   "period_checked": "2026-12-09"
+   "period_checked": "2026-12-10"
   },
   {
    "full": "lance-format/lance",
@@ -63,7 +63,7 @@
    "period_commits": 36,
    "period_total": 77,
    "period_since": "2026-07-18",
-   "period_checked": "2026-12-09"
+   "period_checked": "2026-12-10"
   },
   {
    "full": "delta-io/delta-rs",
@@ -81,17 +81,17 @@
    "forks": 738,
    "package": "deltalake",
    "impact": "Prevents silent data loss and wrong results: VACUUM keeps files still in use, deletion vectors and change data feed return the right rows, timestamps and decimal statistics are read and written correctly, and MERGE and ADD CONSTRAINT no longer duplicate rows or commit over violating data.",
-   "downloads_month": 10743395,
-   "downloads_checked": "2026-12-09",
+   "downloads_month": 11065089,
+   "downloads_checked": "2026-12-10",
    "contributor_rank": 22,
    "contributor_commits": 23,
    "contributor_total": 300,
    "contributors_checked": "2026-12-10",
    "period_rank": 7,
    "period_commits": 23,
-   "period_total": 31,
+   "period_total": 33,
    "period_since": "2026-07-18",
-   "period_checked": "2026-12-09"
+   "period_checked": "2026-12-10"
   },
   {
    "full": "mlflow/mlflow",
@@ -109,8 +109,8 @@
    "forks": 6731,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
-   "downloads_month": 24360867,
-   "downloads_checked": "2026-12-09",
+   "downloads_month": 24655233,
+   "downloads_checked": "2026-12-10",
    "contributor_rank": 127,
    "contributor_commits": 5,
    "contributor_total": 300,
@@ -137,8 +137,8 @@
    "forks": 20825,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
-   "downloads_month": 714153912,
-   "downloads_checked": "2026-12-09",
+   "downloads_month": 726463476,
+   "downloads_checked": "2026-12-10",
    "contributor_rank": null,
    "contributor_commits": null,
    "contributor_total": 300,
@@ -231,8 +231,8 @@
    "forks": 165,
    "package": "databricks-sql-connector",
    "impact": "In review: NaN kept distinct from NULL, no ZeroDivisionError on fast CloudFetch downloads, and faster row iteration.",
-   "downloads_month": 37027737,
-   "downloads_checked": "2026-12-09",
+   "downloads_month": 37617534,
+   "downloads_checked": "2026-12-10",
    "contributor_rank": null,
    "contributor_commits": null,
    "contributor_total": 66,
@@ -259,8 +259,8 @@
    "forks": 233,
    "package": "dbt-databricks",
    "impact": "In review: correct column order for replace_where and microbatch below DBR 18.0, quoted struct field names, and escaped backslashes in comments.",
-   "downloads_month": 4156556,
-   "downloads_checked": "2026-12-09",
+   "downloads_month": 4167367,
+   "downloads_checked": "2026-12-10",
    "contributor_rank": null,
    "contributor_commits": null,
    "contributor_total": 107,
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64869,
-   "forks": 13944,
+   "stars": 64871,
+   "forks": 13943,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 117650608,
@@ -4298,7 +4298,7 @@
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
    "status": "review",
-   "title": "Keep server-derived properties of managed Delta tables on a commit with metadata",
+   "title": "Reject a legacy commit whose metadata properties object has no map",
    "date": "2026-12-08",
    "created_at": "2026-12-08T14:30:45Z",
    "merged_at": null,
@@ -4320,172 +4320,56 @@
      "lines": [
       [
        "h",
-       "@@ -21,6 +21,7 @@"
+       "@@ -1413,8 +1413,9 @@"
       ],
       [
        "c",
-       "import io.unitycatalog.server.persist.utils.FileOperations;"
+       "              ErrorCode.INVALID_ARGUMENT,"
       ],
       [
        "c",
-       "import io.unitycatalog.server.persist.utils.RepositoryUtils;"
+       "              \"At least one of description, properties, or schema must be set in commit.metadata\");"
       ],
       [
        "c",
-       "import io.unitycatalog.server.persist.utils.TransactionManager;"
-      ],
-      [
-       "a",
-       "import io.unitycatalog.server.service.delta.DeltaConsts.TableProperties;"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.service.delta.DeltaUniformUtils;"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.service.delta.UcManagedDeltaContract;"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.utils.Constants;"
-      ],
-      [
-       "h",
-       "@@ -1296,7 +1297,8 @@"
-      ],
-      [
-       "c",
-       "    boolean hasUpdates = false;"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "    if (commit.getMetadata() != null) {"
+       "        }"
       ],
       [
        "d",
-       "      updateTableMetadata(session, tableId, tableInfoDAO, commit.getMetadata());"
-      ],
-      [
-       "a",
-       "      updateTableMetadata("
-      ],
-      [
-       "a",
-       "          session, tableId, tableInfoDAO, commit.getMetadata(), commit.getCommitInfo());"
-      ],
-      [
-       "c",
-       "      hasUpdates = true;"
-      ],
-      [
-       "c",
-       "    }"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "h",
-       "@@ -1318,8 +1320,13 @@"
-      ],
-      [
-       "c",
-       "   * metadata provided in a commit. This method handles:"
-      ],
-      [
-       "c",
-       "   *"
-      ],
-      [
-       "c",
-       "   * <ul>"
+       "        if (propertiesOpt.isPresent()) {"
       ],
       [
        "d",
-       "   *   <li>Properties: Replaces all existing properties with new ones, and clears the UniForm"
-      ],
-      [
-       "d",
-       "   *       metadata when the new properties no longer enable UniForm-Iceberg"
+       "          UcManagedDeltaContract.validateTableIdProperty(propertiesOpt.get(), commit.getTableId());"
       ],
       [
        "a",
-       "   *   <li>Properties: Replaces all existing properties with new ones, except the synthetic keys the"
+       "        if (metadata.getProperties() != null) {"
       ],
       [
        "a",
-       "   *       server derives from the protocol, domain metadata and commit bookkeeping (see {@link"
+       "          UcManagedDeltaContract.validateTableIdProperty("
       ],
       [
        "a",
-       "   *       UcManagedDeltaContract#isSyntheticPropertyKey}), which are kept unless the request sets"
-      ],
-      [
-       "a",
-       "   *       them. Clears the UniForm metadata when the new properties no longer enable"
-      ],
-      [
-       "a",
-       "   *       UniForm-Iceberg"
-      ],
-      [
-       "a",
-       "   *   <li>Bookkeeping: Advances {@code delta.lastUpdateVersion} and {@code"
-      ]
-     ],
-     "truncated": true,
-     "additions": 35,
-     "deletions": 13
-    },
-    {
-     "path": "server/src/main/java/io/unitycatalog/server/service/delta/UcManagedDeltaContract.java",
-     "lines": [
-      [
-       "h",
-       "@@ -97,7 +97,7 @@"
+       "              metadata.getProperties().getProperties(), commit.getTableId());"
       ],
       [
        "c",
-       "   * True for a key in {@link #SYNTHETIC_PROPERTY_KEYS} or any {@code delta.feature.<name>} key,"
+       "        }"
       ],
       [
        "c",
-       "   * whatever the feature name. Protocol and feature changes go through {@code set-protocol}."
+       "      }"
       ],
       [
        "c",
-       "   */"
-      ],
-      [
-       "d",
-       "  static boolean isSyntheticPropertyKey(String key) {"
-      ],
-      [
-       "a",
-       "  public static boolean isSyntheticPropertyKey(String key) {"
-      ],
-      [
-       "c",
-       "    return key != null"
-      ],
-      [
-       "c",
-       "        && (SYNTHETIC_PROPERTY_KEYS.contains(key)"
-      ],
-      [
-       "c",
-       "            || key.startsWith(TableProperties.FEATURE_PREFIX));"
+       "    } else {"
       ]
      ],
      "truncated": false,
-     "additions": 1,
-     "deletions": 1
+     "additions": 3,
+     "deletions": 2
     }
    ],
    "track": {
@@ -4498,7 +4382,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks for tracking this down. I traced it end to end with Delta 4.4.1 on the legacy commit path (`deltaRestApi.enabled=false`): - At create, Delta sends UC the full catalog view through `UpdateCatalog.updatedProperties(snapshot)`: the configuration, plus `delta.feature.*` and the min reader/writer versi…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -4508,7 +4392,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/DeltaCommitRepository.java",
       "text": "[AI Assisted] Generated clients can't send an inner null: the Java client drops null fields, so null and empty both arrive as an empty map, which was already a 400. So this only guards hand-written requests. On main such a request deleted every stored property, including `io.unitycatalog.tableId`, so the check is wort…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -4531,17 +4415,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "changes requested",
     "approved_by": [],
-    "last_push": "2026-12-09T00:35:31Z",
-    "updated_at": "2026-12-09T23:24:26Z",
+    "last_push": "2026-12-10T03:07:59Z",
+    "updated_at": "2026-12-10T03:22:25Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db asked for changes. Update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Requested changes are pushed. Waiting for yili-db to look again"
    },
    "id": 208
   },
@@ -4549,7 +4433,7 @@
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
    "status": "review",
-   "title": "Reject overlapping table and volume storage when authorization is disabled",
+   "title": "Recheck table and volume storage overlap under the storage lock",
    "date": "2026-12-08",
    "created_at": "2026-12-08T14:30:39Z",
    "merged_at": null,
@@ -4878,16 +4762,6 @@
       "answered": true
      },
      {
-      "kind": "review commented",
-      "who": "yili-db",
-      "at": "2026-12-09T19:05:49Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2476#pullrequestreview-6267328398",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] Thanks for this. As we read it, the main value of this PR is closing a create-time race when authorization is on. The authorization layer checks a new external table or volume location for overlap (`#no_overlap_with_data_securable`, resolved by `KeyMapper`) before the create transaction starts, so two co…",
-      "answered": true
-     },
-     {
       "kind": "inline comment",
       "who": "yili-db",
       "at": "2026-12-09T19:05:49Z",
@@ -4916,6 +4790,16 @@
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
       "text": "[AI Assisted] Nit: the message shows the API value, for example \"an existing registered_model\". Also, `CatalogRepository` runs the new check before `validateNotOverlapWithRegisteredTables` and `SchemaRepository` after it, so a caller who breaks both rules gets a different error in each. Could they use the same order?",
       "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-09T00:16:30Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2476#discussion_r4849735471",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/StagingTableRepository.java",
+      "text": "to my understanding, this runs before the duplicate table check in `finalizeIcebergTableCreation`, so a repeated external iceberg create or staged-create commit now fails with 400 `INVALID_ARGUMENT` instead of 409 `AlreadyExistsException` / `CommitFailedException`. could we check `ucTableExists` first in `IcebergRestC…",
+      "answered": true
      }
     ],
     "stage": 3,
@@ -4923,7 +4807,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-10T03:11:59Z",
-    "updated_at": "2026-12-10T03:12:01Z",
+    "updated_at": "2026-12-10T03:18:52Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -8761,7 +8645,7 @@
      "lines": [
       [
        "h",
-       "@@ -1,3 +1,12 @@"
+       "@@ -1,3 +1,14 @@"
       ],
       [
        "c",
@@ -8789,11 +8673,19 @@
       ],
       [
        "a",
-       "etc/conf/private_key.der*"
+       "etc/conf/private_key.der"
       ],
       [
        "a",
-       "etc/conf/public_key.der*"
+       "etc/conf/private_key.der*.der"
+      ],
+      [
+       "a",
+       "etc/conf/public_key.der"
+      ],
+      [
+       "a",
+       "etc/conf/public_key.der*.der"
       ],
       [
        "a",
@@ -8813,7 +8705,7 @@
       ]
      ],
      "truncated": false,
-     "additions": 9,
+     "additions": 11,
      "deletions": 0
     },
     {
@@ -8861,7 +8753,7 @@
       ],
       [
        "h",
-       "@@ -582,6 +585,105 @@"
+       "@@ -582,6 +585,109 @@"
       ],
       [
        "c",
@@ -8941,7 +8833,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 102,
+     "additions": 106,
      "deletions": 0
     },
     {
@@ -9006,17 +8898,9 @@
       [
        "c",
        ""
-      ],
-      [
-       "c",
-       "  java-fmt:"
-      ],
-      [
-       "c",
-       "    runs-on: ubuntu-latest"
       ]
      ],
-     "truncated": false,
+     "truncated": true,
      "additions": 2,
      "deletions": 1
     }
@@ -9031,7 +8915,7 @@
       "maintainer": true,
       "path": ".github/workflows/helm-chart-tests.yml",
       "text": "**Nit, medium probability:** CI would not notice if a configured `private_key.pem` stopped reaching the default image The check that a configured key is kept uses `configured_key.pem`. The name operators actually use is `private_key.pem`: the server's error message, `docs/server/helm.md` and this PR's own docs paragra…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -9041,7 +8925,7 @@
       "maintainer": true,
       "path": ".github/workflows/helm-chart-tests.yml",
       "text": "**Blocker, low probability:** A leftover temp copy of the private key could reach the default image with CI still green The trailing `*` in `etc/conf/private_key.der*` is there for the temp files the server writes the key through, named `private_key.der<random>.der`. The new check only creates `etc/conf/private_key.de…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -9051,7 +8935,7 @@
       "maintainer": true,
       "path": ".dockerignore",
       "text": "**Blocker, low probability:** A versioned signing key disappears from the image The prefix wildcard also matches operator-provided filenames, not just generated temporary keys. **The rebuilt server cannot start** when its configured key has such a name. <details> <summary>Details</summary> **For example:** If an opera…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "comment",
@@ -9084,23 +8968,23 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "approved",
     "approved_by": [
      "yili-db"
     ],
-    "last_push": "2026-12-09T02:26:53Z",
-    "updated_at": "2026-12-09T23:46:27Z",
+    "last_push": "2026-12-10T03:22:47Z",
+    "updated_at": "2026-12-10T03:22:52Z",
     "conflicts": false,
     "last_comment": {
      "who": "shba24",
      "at": "2026-12-09T02:22:27Z",
      "maintainer": true
     },
-    "state": "action",
-    "waiting_on": "you",
-    "next": "shba24 left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by yili-db. Waiting to be merged"
    },
    "id": 192
   },
