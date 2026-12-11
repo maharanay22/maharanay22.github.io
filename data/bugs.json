@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-11T01:57:42Z",
+ "generated_at": "2026-12-11T02:07:49Z",
  "stages": [
   "reported",
   "fix sent",
@@ -213,7 +213,7 @@
    "period_commits": null,
    "period_total": 57,
    "period_since": "2026-07-18",
-   "period_checked": "2026-12-10"
+   "period_checked": "2026-12-11"
   },
   {
    "full": "databricks/databricks-sql-python",
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64925,
-   "forks": 13972,
+   "stars": 64926,
+   "forks": 13973,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 117650608,
@@ -520,19 +520,63 @@
      "lines": [
       [
        "h",
-       "@@ -10434,4 +10434,72 @@"
+       "@@ -63,6 +63,9 @@"
       ],
       [
        "c",
-       "        assert_eq!(blocking_tag_1.as_deref(), Some(\"v1\"));"
+       "pub(crate) mod single_get;"
       ],
       [
        "c",
-       "        assert_eq!(blocking_tag_2.as_deref(), Some(\"v2\"));"
+       "pub(crate) mod structural;"
       ],
       [
        "c",
-       "    }"
+       ""
+      ],
+      [
+       "a",
+       "#[cfg(test)]"
+      ],
+      [
+       "a",
+       "mod blocking_list_tests;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "pub use read_estimate::{ReadEstimate, ReadEstimates};"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "/// Default chunk size for reading large pages (8MiB)"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance-file/src/reader/blocking_list_tests.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -0,0 +1,86 @@"
+      ],
+      [
+       "a",
+       "// SPDX-License-Identifier: Apache-2.0"
+      ],
+      [
+       "a",
+       "// SPDX-FileCopyrightText: Copyright The Lance Authors"
       ],
       [
        "a",
@@ -540,107 +584,71 @@
       ],
       [
        "a",
-       "    /// A 2.0 list column whose items span several pages schedules every list"
+       "use std::sync::Arc;"
       ],
       [
        "a",
-       "    /// row up front, so the blocking reader must still wait for the item pages"
+       ""
       ],
       [
        "a",
-       "    /// behind each later batch."
+       "use arrow_array::{ArrayRef, Int32Array, ListArray, RecordBatch, RecordBatchIterator, StringArray};"
       ],
       [
        "a",
-       "    #[rstest]"
+       "use arrow_buffer::OffsetBuffer;"
       ],
       [
        "a",
-       "    #[tokio::test]"
+       "use arrow_schema::Field;"
       ],
       [
        "a",
-       "    async fn test_blocking_read_v2_0_list_items_across_pages("
+       "use arrow_select::concat::concat_batches;"
       ],
       [
        "a",
-       "        #[values(1, 7, 100)] batch_size: u32,"
+       "use lance_core::ArrowResult;"
       ],
       [
        "a",
-       "        #[values(false, true)] strings: bool,"
+       "use lance_encoding::decoder::{DecoderPlugins, FilterExpression};"
       ],
       [
        "a",
-       "    ) {"
+       "use lance_io::ReadBatchParams;"
       ],
       [
        "a",
-       "        let batches: Vec<RecordBatch> = (0..10)"
+       "use rstest::rstest;"
       ],
       [
        "a",
-       "            .map(|b| {"
+       ""
       ],
       [
        "a",
-       "                let lengths: Vec<usize> = (0..100).map(|i| (i * 7 + b) % 5).collect();"
+       "use crate::reader::FileReaderOptions;"
       ],
       [
        "a",
-       "                let num_items = lengths.iter().sum::<usize>();"
+       "use crate::testing::{FsFixture, open_lance_file, write_lance_file};"
       ],
       [
        "a",
-       "                let items: ArrayRef = if strings {"
+       "use crate::version::ConcreteFileVersion;"
       ],
       [
        "a",
-       "                    Arc::new(StringArray::from_iter_values("
+       "use crate::writer::FileWriterOptions;"
       ],
       [
        "a",
-       "                        (0..num_items).map(|i| format!(\"value-{b}-{i}\")),"
-      ],
-      [
-       "a",
-       "                    ))"
-      ],
-      [
-       "a",
-       "                } else {"
-      ],
-      [
-       "a",
-       "                    Arc::new(Int32Array::from_iter_values(0..num_items as i32))"
-      ],
-      [
-       "a",
-       "                };"
-      ],
-      [
-       "a",
-       "                let list = ListArray::new("
-      ],
-      [
-       "a",
-       "                    Arc::new(Field::new(\"item\", items.data_type().clone(), true)),"
-      ],
-      [
-       "a",
-       "                    OffsetBuffer::<i32>::from_lengths(lengths),"
-      ],
-      [
-       "a",
-       "                    items,"
-      ],
-      [
-       "a",
-       "                    None,"
+       ""
       ]
      ],
      "truncated": true,
-     "additions": 68,
+     "additions": 86,
      "deletions": 0
     }
    ],
@@ -654,31 +662,31 @@
       "maintainer": true,
       "path": "rust/lance-file/src/reader.rs",
       "text": "[AI-assisted review] All six blocking-reader regression cases pass. Adding them here takes `reader.rs` from 398 KB to 401 KB on the CI test merge, above the 400 KB limit. Could you move this regression test to a separate test module so the size check passes? [CI log](https://github.com/lance-format/lance/actions/runs/…",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-09T05:03:43Z",
-    "updated_at": "2026-12-10T04:48:53Z",
+    "last_push": "2026-12-11T01:55:47Z",
+    "updated_at": "2026-12-11T02:05:25Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 244
   },
   {
    "kind": "fix",
    "repo": "lance-format/lance",
-   "status": "review",
+   "status": "merged",
    "title": "Ignore the packed key on non-struct fields when mapping columns",
    "date": "2026-12-10",
    "created_at": "2026-12-10T03:59:46Z",
-   "merged_at": null,
+   "merged_at": "2026-12-11",
    "reported": true,
    "pr": {
     "number": 12287,
@@ -978,17 +986,19 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
-    "review": "commented",
-    "approved_by": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
     "last_push": "2026-12-11T01:41:30Z",
-    "updated_at": "2026-12-11T01:48:33Z",
+    "updated_at": "2026-12-11T02:04:27Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
+    "state": "done",
     "waiting_on": "nobody",
-    "next": "Tests are running"
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 243
   },
@@ -1190,7 +1200,7 @@
       ],
       [
        "a",
-       "use lance::dataset::rowids::get_row_id_index;"
+       "use lance::dataset::rowids::load_row_id_sequence;"
       ],
       [
        "c",
@@ -1250,7 +1260,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 52,
+     "additions": 62,
      "deletions": 3
     }
    ],
@@ -1264,20 +1274,20 @@
       "maintainer": true,
       "path": "python/src/indices.rs",
       "text": "*(AI-assisted review, based on static reasoning)* With stable row IDs, one matching row is insufficient to mark the current fragment as fully indexed. If vectors are shuffled, a new vector is appended, and the two small fragments are compacted together before the index is loaded, the resulting fragment contains both s…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-09T04:52:13Z",
-    "updated_at": "2026-12-10T04:46:31Z",
+    "last_push": "2026-12-11T01:42:25Z",
+    "updated_at": "2026-12-11T02:00:56Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 241
   },
@@ -2890,17 +2900,19 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
-    "review": "waiting",
-    "approved_by": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
     "last_push": "2026-12-11T01:30:20Z",
-    "updated_at": "2026-12-11T01:39:04Z",
+    "updated_at": "2026-12-11T02:04:39Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Approved by Xuanwo. Waiting to be merged"
    },
    "id": 232
   },
@@ -7236,7 +7248,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-10T03:07:59Z",
-    "updated_at": "2026-12-11T01:51:13Z",
+    "updated_at": "2026-12-11T01:56:45Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -14836,7 +14848,71 @@
      "lines": [
       [
        "h",
-       "@@ -82,6 +82,11 @@"
+       "@@ -15,6 +15,7 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.persist.utils.ExternalLocationUtils;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.persist.utils.PagedListingHelper;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.persist.utils.RepositoryUtils;"
+      ],
+      [
+       "a",
+       "import io.unitycatalog.server.persist.utils.StorageLocationValidator;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.persist.utils.TransactionManager;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.utils.Constants;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.utils.IdentityUtils;"
+      ],
+      [
+       "h",
+       "@@ -62,6 +63,7 @@"
+      ],
+      [
+       "c",
+       "    NormalizedURL storageRoot = NormalizedURL.from(createCatalog.getStorageRoot());"
+      ],
+      [
+       "c",
+       "    if (storageRoot != null) {"
+      ],
+      [
+       "c",
+       "      // storageRoot, if set, is already authorized as a valid external location by CatalogService."
+      ],
+      [
+       "a",
+       "      StorageLocationValidator.validateNamesBucket(storageRoot);"
+      ],
+      [
+       "c",
+       "      ExternalLocationUtils.validateNotSameOrUnderManagedStoragePrefix(storageRoot);"
+      ],
+      [
+       "c",
+       "      NormalizedURL storageLocation ="
+      ],
+      [
+       "c",
+       "          ExternalLocationUtils.getManagedLocationForCatalog(storageRoot, catalogId);"
+      ],
+      [
+       "h",
+       "@@ -82,6 +84,11 @@"
       ],
       [
        "c",
@@ -14884,7 +14960,7 @@
       ]
      ],
      "truncated": false,
-     "additions": 5,
+     "additions": 7,
      "deletions": 0
     },
     {
@@ -14897,70 +14973,6 @@
       [
        "c",
        "import io.unitycatalog.server.persist.utils.PagedListingHelper;"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.persist.utils.RepositoryUtils;"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.persist.utils.TransactionManager;"
-      ],
-      [
-       "a",
-       "import io.unitycatalog.server.utils.Constants;"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.utils.IdentityUtils;"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.utils.NormalizedURL;"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.utils.ValidationUtils;"
-      ],
-      [
-       "h",
-       "@@ -66,6 +67,14 @@"
-      ],
-      [
-       "c",
-       "    return credentialDAO;"
-      ],
-      [
-       "c",
-       "  }"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "a",
-       "  /** Checks that an external location URL fits its column and the cloud limits of its storage. */"
-      ],
-      [
-       "a",
-       "  private void validateUrlLimits(String url, Optional<CredentialDAO> credentialDAO) {"
-      ],
-      [
-       "a",
-       "    repositories"
-      ],
-      [
-       "a",
-       "        .getStorageLocationValidator()"
-      ],
-      [
-       "a",
-       "        .validateExternalLocationUrl("
-      ],
-      [
-       "a",
-       "            NormalizedURL.from(url), Constants.MAX_EXTERNAL_LOCATION_URL_LENGTH, credentialDAO);"
       ]
      ],
      "truncated": true,
@@ -14978,7 +14990,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks for the work on this round. The CI failure on this head is `SdkManagedLocationTest.testMalformedCloudStorageRootsAreRejected`, which expects 400 for opaque and bucketless roots and gets 500. Two inline notes cover the cause and the registration gap. Approval follow-ups still open, none blocking th…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -14988,7 +15000,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/CatalogRepository.java",
       "text": "[AI Assisted] This is the failing line in CI. An opaque root such as `s3:a/b` or `gs:a/b`, or a bucketless `s3://`, now reaches `toUri()` in the merged main code before the validator runs. `ExternalLocationUtils.validateNotSameOrUnderManagedStoragePrefix` (called here at line 65 of `CatalogRepository`) parses the root…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "comment",
@@ -15032,20 +15044,20 @@
      }
     ],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-10T04:00:50Z",
-    "updated_at": "2026-12-10T20:57:05Z",
+    "last_push": "2026-12-11T02:01:48Z",
+    "updated_at": "2026-12-11T02:05:29Z",
     "conflicts": false,
     "last_comment": {
      "who": "yili-db",
      "at": "2026-12-10T01:07:03Z",
      "maintainer": true
     },
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 178
   },
