@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-11T15:30:50Z",
+ "generated_at": "2026-12-11T15:50:43Z",
  "stages": [
   "reported",
   "fix sent",
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64978,
+   "stars": 64979,
    "forks": 13987,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -477,7 +477,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-11T02:12:43Z",
-    "updated_at": "2026-12-11T07:49:57Z",
+    "updated_at": "2026-12-11T15:30:47Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -8038,7 +8038,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-11T15:27:39Z",
-    "updated_at": "2026-12-11T15:27:52Z",
+    "updated_at": "2026-12-11T15:29:37Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -8265,11 +8265,39 @@
      "lines": [
       [
        "h",
-       "@@ -276,10 +276,21 @@"
+       "@@ -271,15 +271,27 @@"
       ],
       [
        "c",
+       "  override def tableExists(ident: Identifier): Boolean = {"
+      ],
+      [
+       "c",
+       "    if (ident.namespace().isEmpty) {"
+      ],
+      [
+       "c",
+       "      false"
+      ],
+      [
+       "d",
+       "    } else if (isDeltaOrIcebergPath(ident) || ident.namespace().length != 1) {"
+      ],
+      [
+       "d",
+       "      delegate.tableExists(ident)"
+      ],
+      [
+       "d",
        "    } else if (!UCSingleCatalog.isAddressableTableName(ident)) {"
+      ],
+      [
+       "a",
+       "    } else if (!isDeltaOrIcebergPath(ident) && ident.namespace().length == 1 &&"
+      ],
+      [
+       "a",
+       "        !UCSingleCatalog.isAddressableTableName(ident)) {"
       ],
       [
        "c",
@@ -8289,48 +8317,20 @@
       ],
       [
        "a",
-       "      // reports view rows, so recheck them the way `UCProxy.loadTable` does."
+       "      // reports view rows, so recheck them the way `UCProxy.loadTable` does. This covers a schema"
       ],
       [
        "a",
-       "      delegate.tableExists(ident) && !(deltaRestApiEnabled && isHiddenViewLike(ident))"
-      ],
-      [
-       "c",
-       "    }"
-      ],
-      [
-       "c",
-       "  }"
-      ],
-      [
-       "c",
-       ""
+       "      // named `delta` or `iceberg` too. A real path or nested name is not addressable, so"
       ],
       [
        "a",
-       "  /**"
-      ],
-      [
-       "a",
-       "   * True for a view-like row that the table surface does not load as a table on this Spark"
-      ],
-      [
-       "a",
-       "   * version. `tableExists` must be false for it: Spark's `DROP TABLE` otherwise calls `dropTable`,"
-      ],
-      [
-       "a",
-       "   * which returns false for such rows, and reports success without dropping anything instead of"
-      ],
-      [
-       "a",
-       "   * raising `WRONG_COMMAND_FOR_OBJECT_TYPE` or \"table not found\"."
+       "      // `getUCTableLike` skips the call for it."
       ]
      ],
      "truncated": true,
-     "additions": 16,
-     "deletions": 8
+     "additions": 20,
+     "deletions": 11
     }
    ],
    "track": {
@@ -8343,7 +8343,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks for the quick turnaround; all three points are addressed, and against a real server `DROP TABLE` on a view now raises `WRONG_COMMAND_FOR_OBJECT_TYPE` on 4.0, 4.1 and 4.2 with the default Delta REST API on. One remaining gap inline: views in a schema named `delta` or `iceberg` still skip the new `t…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -8353,7 +8353,7 @@
       "maintainer": true,
       "path": "connectors/spark/src/main/scala/io/unitycatalog/spark/UCSingleCatalog.scala",
       "text": "[AI Assisted] The recheck only covers this last branch. The `isDeltaOrIcebergPath(ident) || ident.namespace().length != 1` branch above matches any single-level namespace named `delta` or `iceberg`, including an ordinary UC schema with that name, and still returns `delegate.tableExists(ident)` unchecked. On Spark 4.2…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -8363,7 +8363,7 @@
       "maintainer": true,
       "path": "connectors/spark/src/test/scala-shims/spark-4.0-4.1/io/unitycatalog/spark/UCViewReadOnlySuite.java",
       "text": "[AI Assisted] nit: `setCatalogField` and this mock-delegate `UCSingleCatalog` setup now exist in both `UCViewReadOnlySuite` and `UCViewProxySuite`; consider moving them into `UCProxyTestFixture` (for example a `catalogWithDelegate(delegate, proxy, deltaRestApiEnabled)` helper) so both suites share one copy.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -8396,17 +8396,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-11T02:16:22Z",
-    "updated_at": "2026-12-11T07:54:39Z",
+    "last_push": "2026-12-11T15:48:05Z",
+    "updated_at": "2026-12-11T15:48:19Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 205
   },
@@ -9453,7 +9453,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
       "text": "[AI Assisted] nit (optional): this is only used inside the module, so `_DECIMAL_KEY` would keep it out of the module's public names.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -9503,12 +9503,12 @@
      "yili-db"
     ],
     "last_push": "2026-12-11T02:17:05Z",
-    "updated_at": "2026-12-11T07:28:43Z",
+    "updated_at": "2026-12-11T15:36:18Z",
     "conflicts": true,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 201
   },
