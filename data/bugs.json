@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-11T02:16:58Z",
+ "generated_at": "2026-12-11T03:26:28Z",
  "stages": [
   "reported",
   "fix sent",
@@ -49,7 +49,7 @@
     "Python",
     "AI data"
    ],
-   "stars": 7436,
+   "stars": 7437,
    "forks": 990,
    "package": "pylance",
    "impact": null,
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29183,
+   "stars": 29185,
    "forks": 6732,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 64926,
+   "stars": 64932,
    "forks": 13973,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -503,11 +503,11 @@
   {
    "kind": "fix",
    "repo": "lance-format/lance",
-   "status": "review",
+   "status": "merged",
    "title": "Wait for list items on every batch in the blocking 2.0 decoder",
    "date": "2026-12-10",
    "created_at": "2026-12-10T03:59:52Z",
-   "merged_at": null,
+   "merged_at": "2026-12-11",
    "reported": true,
    "pr": {
     "number": 12288,
@@ -799,17 +799,19 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
-    "review": "commented",
-    "approved_by": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
     "last_push": "2026-12-11T01:55:47Z",
-    "updated_at": "2026-12-11T02:05:25Z",
+    "updated_at": "2026-12-11T02:34:00Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
+    "state": "done",
     "waiting_on": "nobody",
-    "next": "Tests are running"
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 244
   },
@@ -1350,7 +1352,7 @@
       ],
       [
        "h",
-       "@@ -19,6 +22,7 @@"
+       "@@ -19,9 +22,12 @@"
       ],
       [
        "c",
@@ -1369,6 +1371,10 @@
        "use lance_core::ROW_ID;"
       ],
       [
+       "a",
+       "use lance_core::datatypes::Schema;"
+      ],
+      [
        "c",
        "use lance_index::progress::NoopIndexBuildProgress;"
       ],
@@ -1381,20 +1387,16 @@
        "use lance_index::vector::ivf::shuffler::{IvfShuffler, shuffle_vectors};"
       ],
       [
-       "h",
-       "@@ -38,6 +42,7 @@"
+       "a",
+       "use lance_index::vector::utils::is_finite;"
       ],
       [
        "c",
-       "    types::{PyList, PyModule},"
-      ],
-      [
-       "c",
-       "    wrap_pyfunction,"
+       "use lance_index::vector::{"
       ]
      ],
      "truncated": true,
-     "additions": 62,
+     "additions": 90,
      "deletions": 3
     }
    ],
@@ -1415,8 +1417,8 @@
     "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-11T01:42:25Z",
-    "updated_at": "2026-12-11T02:00:56Z",
+    "last_push": "2026-12-11T03:24:00Z",
+    "updated_at": "2026-12-11T03:24:07Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -3260,7 +3262,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-10T03:43:52Z",
-    "updated_at": "2026-12-10T22:18:33Z",
+    "updated_at": "2026-12-11T02:18:00Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -8013,7 +8015,7 @@
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
    "status": "review",
-   "title": "Fail DROP TABLE on a view on Spark 4.0 and 4.1 instead of reporting success",
+   "title": "Fail DROP TABLE on a view instead of reporting success",
    "date": "2026-12-08",
    "created_at": "2026-12-08T14:24:27Z",
    "merged_at": null,
@@ -8035,7 +8037,39 @@
      "lines": [
       [
        "h",
-       "@@ -25,6 +25,19 @@"
+       "@@ -3,6 +3,7 @@"
+      ],
+      [
+       "c",
+       "import scala.collection.JavaConverters._"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "import io.unitycatalog.client.model.{TableInfo => UCTableInfo, TableType}"
+      ],
+      [
+       "a",
+       "import org.apache.spark.sql.AnalysisException"
+      ],
+      [
+       "c",
+       "import org.apache.spark.sql.catalyst.TableIdentifier"
+      ],
+      [
+       "c",
+       "import org.apache.spark.sql.catalyst.analysis.{NoSuchTableException, SchemaCompensation}"
+      ],
+      [
+       "c",
+       "import org.apache.spark.sql.catalyst.catalog.{CatalogStorageFormat, CatalogTable, CatalogTableType}"
+      ],
+      [
+       "h",
+       "@@ -25,6 +26,24 @@"
       ],
       [
        "c",
@@ -8055,19 +8089,19 @@
       ],
       [
        "a",
-       "  // what `dropTable` returns. Returning false would report a drop that did not happen, so refuse."
+       "  // what `dropTable` returns. Returning false would report a drop that did not happen, so raise the"
       ],
       [
        "a",
-       "  // Other view kinds do not load (`tableExists` is false), so `DROP TABLE` already reports them as"
+       "  // error Spark's own catalogs raise for `DROP TABLE` on a view. Other view kinds do not load"
       ],
       [
        "a",
-       "  // not found."
+       "  // (`tableExists` is false), so `DROP TABLE` already reports them as not found."
       ],
       [
        "a",
-       "  protected[spark] def dropViewLikeFromTableSurface(t: UCTableInfo, ident: Identifier): Boolean ="
+       "  protected[spark] def dropViewLikeFromTableSurface(t: UCTableInfo): Boolean ="
       ],
       [
        "a",
@@ -8075,15 +8109,35 @@
       ],
       [
        "a",
-       "      throw new UnsupportedOperationException("
+       "      throw new AnalysisException("
       ],
       [
        "a",
-       "        s\"Cannot drop view ${t.getCatalogName}.${t.getSchemaName}.${t.getName}: dropping a view \" +"
+       "        \"WRONG_COMMAND_FOR_OBJECT_TYPE\","
       ],
       [
        "a",
-       "          \"is not supported on Spark 4.0 and 4.1\")"
+       "        Map("
+      ],
+      [
+       "a",
+       "          \"operation\" -> \"DROP TABLE\","
+      ],
+      [
+       "a",
+       "          \"requiredType\" -> \"TABLE\","
+      ],
+      [
+       "a",
+       "          \"objectName\" -> s\"${t.getCatalogName}.${t.getSchemaName}.${t.getName}\","
+      ],
+      [
+       "a",
+       "          \"foundType\" -> \"VIEW\","
+      ],
+      [
+       "a",
+       "          \"alternative\" -> \"DROP VIEW on Spark 4.2 or later\"))"
       ],
       [
        "a",
@@ -8100,22 +8154,10 @@
       [
        "a",
        ""
-      ],
-      [
-       "c",
-       "  // A UC view has no storage or data source format; Spark resolves it from its SQL text. Returning"
-      ],
-      [
-       "c",
-       "  // a VIEW `CatalogTable` routes resolution through Spark's relation resolver, which parses"
-      ],
-      [
-       "c",
-       "  // `viewText` against the view's default catalog/namespace."
       ]
      ],
-     "truncated": false,
-     "additions": 13,
+     "truncated": true,
+     "additions": 19,
      "deletions": 0
     },
     {
@@ -8155,7 +8197,7 @@
       ],
       [
        "a",
-       "  protected[spark] def dropViewLikeFromTableSurface(t: UCTableInfo, ident: Identifier): Boolean ="
+       "  protected[spark] def dropViewLikeFromTableSurface(t: UCTableInfo): Boolean ="
       ],
       [
        "a",
@@ -8187,100 +8229,72 @@
      "lines": [
       [
        "h",
-       "@@ -1448,18 +1448,15 @@"
+       "@@ -276,10 +276,21 @@"
+      ],
+      [
+       "c",
+       "    } else if (!UCSingleCatalog.isAddressableTableName(ident)) {"
+      ],
+      [
+       "c",
+       "      false"
+      ],
+      [
+       "c",
+       "    } else {"
+      ],
+      [
+       "d",
+       "      delegate.tableExists(ident)"
+      ],
+      [
+       "a",
+       "      // With the Delta REST API on, `DeltaCatalog.tableExists` asks Delta's UC client, which also"
+      ],
+      [
+       "a",
+       "      // reports view rows, so recheck them the way `UCProxy.loadTable` does."
+      ],
+      [
+       "a",
+       "      delegate.tableExists(ident) && !(deltaRestApiEnabled && isHiddenViewLike(ident))"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "  }"
       ],
       [
        "c",
        ""
       ],
       [
-       "c",
-       "  override def dropTable(ident: Identifier): Boolean = {"
-      ],
-      [
-       "c",
-       "    // Spark's `DROP TABLE` always lands in `TableCatalog.dropTable`, regardless of what kind"
-      ],
-      [
-       "d",
-       "    // of object actually sits at `ident`. `RelationCatalog` puts tables and views in a"
-      ],
-      [
-       "d",
-       "    // shared identifier namespace, and the spec requires `dropTable` to passive-filter"
-      ],
-      [
-       "d",
-       "    // view-like rows -- a `DROP TABLE <view>` must look like \"nothing here\" and return false"
-      ],
-      [
-       "d",
-       "    // rather than delete the view. (`dropView` is symmetric: returns false for a table.)"
-      ],
-      [
-       "d",
-       "    // We resolve the kind via UC `getTable` first so a view-like row never reaches"
-      ],
-      [
-       "d",
-       "    // `tablesApi.deleteTable`."
+       "a",
+       "  /**"
       ],
       [
        "a",
-       "    // of object actually sits at `ident`. We resolve the kind via UC `getTable` first so a"
+       "   * True for a view-like row that the table surface does not load as a table on this Spark"
       ],
       [
        "a",
-       "    // view-like row never reaches `tablesApi.deleteTable`; the version-specific hook decides"
+       "   * version. `tableExists` must be false for it: Spark's `DROP TABLE` otherwise calls `dropTable`,"
       ],
       [
        "a",
-       "    // whether such a row is passively filtered (returns false) or rejected."
-      ],
-      [
-       "c",
-       "    val t = getUCTableLike(ident) match {"
-      ],
-      [
-       "c",
-       "      case Some(t) => t"
-      ],
-      [
-       "c",
-       "      case None => return false"
-      ],
-      [
-       "c",
-       "    }"
-      ],
-      [
-       "c",
-       "    if (UCViewTypes.isViewLikeTableType(t.getTableType)) {"
-      ],
-      [
-       "d",
-       "      return false"
+       "   * which returns false for such rows, and reports success without dropping anything instead of"
       ],
       [
        "a",
-       "      return dropViewLikeFromTableSurface(t, ident)"
-      ],
-      [
-       "c",
-       "    }"
-      ],
-      [
-       "c",
-       "    // `deleteTable` returns the (empty) response body, not an HTTP status; a real failure throws"
-      ],
-      [
-       "c",
-       "    // ApiException. Issue the delete for its side effect and report success."
+       "   * raising `WRONG_COMMAND_FOR_OBJECT_TYPE` or \"table not found\"."
       ]
      ],
-     "truncated": false,
-     "additions": 4,
-     "deletions": 7
+     "truncated": true,
+     "additions": 16,
+     "deletions": 8
     }
    ],
    "track": {
@@ -8293,7 +8307,7 @@
       "maintainer": true,
       "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCProxyViewSupport.scala",
       "text": "[AI Assisted] On Spark 4.2 this only holds when `tableExists` is false for the view. With the default `deltaRestApi.enabled=true`, `DeltaCatalog.tableExists` goes through Delta's UC client, which returns true for a view row. `DropTableExec` then calls `dropTable` and ignores the `false`, so `DROP TABLE` and `DROP TABL…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -8303,7 +8317,7 @@
       "maintainer": true,
       "path": "connectors/spark/src/main/scala-shims/spark-4.0-4.1/io/unitycatalog/spark/UCProxyViewSupport.scala",
       "text": "[AI Assisted] For `DROP TABLE` on a view, Spark's own session catalog on 4.0/4.1 raises `AnalysisException` `[WRONG_COMMAND_FOR_OBJECT_TYPE]` (SQLSTATE 42809), and 4.2 raises the same error for this connector. Raising the same error class here would let callers handle \"this is a view\" the same way on every version, in…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -8313,7 +8327,7 @@
       "maintainer": true,
       "path": "connectors/spark/src/main/scala-shims/spark-4.0-4.1/io/unitycatalog/spark/UCProxyViewSupport.scala",
       "text": "[AI Assisted] nit: neither shim uses `ident`; consider dropping it from `dropViewLikeFromTableSurface`, like `hideFromTableListing`.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -8323,20 +8337,20 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks, this fixes a real silent no-op on 4.0/4.1, and the SQL-level test reproduces it (both new tests fail on main). Two points inline: 4.2 in its default config (Delta REST API on) still reports `DROP TABLE <view>` as successful without dropping, so the description's claim about 4.2 only holds with th…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-08T14:22:47Z",
-    "updated_at": "2026-12-10T20:54:45Z",
+    "last_push": "2026-12-11T02:16:22Z",
+    "updated_at": "2026-12-11T03:04:45Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 205
   },
@@ -9347,7 +9361,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 19,
+     "additions": 27,
      "deletions": 3
     },
     {
@@ -9373,7 +9387,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
       "text": "[AI Assisted] A function whose result happens to contain `{\"__unitycatalog_decimal__\": ...}` now hits the decoder. With a value like `\"abc\"` or `None`, `execute_function` raises a raw `InvalidOperation` or `TypeError`, because `_read_result` only catches `ValueError`, `OSError` and `RecursionError`, and `InvalidOperat…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -9383,7 +9397,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
       "text": "[AI Assisted] nit: `json.dumps` never calls `default` for dict keys, so a `local` function that uses an omitted `DECIMAL` argument as a dict key now fails with `keys must be str, int, float, bool or None`, where main returned `{'0.1': 'v'}`. Explicit `Decimal` keys already failed, so a CHANGELOG mention is enough unle…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -9393,7 +9407,7 @@
       "maintainer": true,
       "path": "ai/core/tests/core/test_utils.py",
       "text": "[AI Assisted] nit: can `test_process_function_parameter_defaults_keeps_decimal_exact` build its `FunctionInfo` with `decimal_default_function_info`, given `type_name` and `type_text` parameters, so it isn't written twice?",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -9403,16 +9417,6 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks, this addresses every earlier comment: `local` results come back as `Decimal`, non-finite defaults are rejected as before, the serverless CAST keeps over-precision `Decimal` values working, and the tests account for #2468 and #2471. Two small things left: the result decoder should leave a dict it…",
-      "answered": false
-     },
-     {
-      "kind": "review commented",
-      "who": "yili-db",
-      "at": "2026-12-09T23:35:25Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2470#pullrequestreview-6271195675",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] Thanks, the exact digits now hold on the OSS, serverless, warehouse and local paths, and the new tests fail on main as they should. Two things before merge: `local` mode can no longer return a `Decimal` from an omitted argument, and NaN and Infinity defaults now get past the finite check. Both are alread…",
       "answered": true
      },
      {
@@ -9424,19 +9428,29 @@
       "path": "ai/core/tests/core/oss/test_oss_client.py",
       "text": "[AI Assisted] Heads-up for whichever of this PR and #2468 merges second: #2468 makes `execute_function_async` fetch the function with `get_function_async`, so patching `get_function` no longer covers the async call. On a local merge with #2468 this test fails with a connection refused to `localhost:8080` (and it would…",
       "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-09T23:35:25Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2470#discussion_r4865305389",
+      "maintainer": true,
+      "path": "ai/core/tests/core/databricks/test_databricks_unit_tests.py",
+      "text": "[AI Assisted] Heads-up: #2471 stops filling defaults on serverless and lets Databricks evaluate them, so on a merge with it the three `use_default=True` cases fail. Whichever PR merges second should drop that case (or assert that `amount` is not sent), and the CHANGELOG sentence about serverless defaults should go too.",
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-10T03:13:09Z",
-    "updated_at": "2026-12-10T19:56:33Z",
-    "conflicts": true,
+    "last_push": "2026-12-11T02:17:05Z",
+    "updated_at": "2026-12-11T02:24:54Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 201
   },
@@ -11069,7 +11083,7 @@
       ],
       [
        "h",
-       "@@ -1086,7 +1089,7 @@"
+       "@@ -1089,7 +1092,7 @@"
       ],
       [
        "c",
@@ -11105,7 +11119,7 @@
       ],
       [
        "h",
-       "@@ -1323,7 +1326,43 @@"
+       "@@ -1325,7 +1328,45 @@"
       ],
       [
        "c",
@@ -11141,7 +11155,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 140,
+     "additions": 146,
      "deletions": 9
     },
     {
@@ -11217,7 +11231,7 @@
       ],
       [
        "a",
-       "                PlainSerializer(_encode_bytes, when_used=\"json\"),"
+       "                PlainSerializer(_encode_bytes, return_type=str, when_used=\"json\"),"
       ],
       [
        "a",
@@ -11237,7 +11251,7 @@
       ],
       [
        "h",
-       "@@ -228,8 +234,6 @@"
+       "@@ -235,8 +241,6 @@"
       ],
       [
        "c",
@@ -11269,7 +11283,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 23,
+     "additions": 24,
      "deletions": 9
     }
    ],
@@ -11283,7 +11297,7 @@
       "maintainer": true,
       "path": null,
       "text": "Please resolve the conflicts.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review approved",
@@ -11313,7 +11327,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/client.py",
       "text": "[AI Assisted] Non-blocking: an empty string, or SQL-form text such as `array<date>`, still counts as a complete type. So a map whose `valueType` is `\"\"` is treated as fully described, and its values pass through as an unknown type. A possible guard: [code] This does not change `decimal(10,2)` or other parameterized sc…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -11323,7 +11337,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/client.py",
       "text": "[AI Assisted] Non-blocking: FLOAT and DOUBLE keys accept surrounding spaces and underscores. `float(\" 1.5 \")` gives `1.5`, and `float(\"1_0\")` gives `10.0`, so `{\" 1.5 \": 1}` is accepted. Either reject these with a numeric regex, or say in the changelog that only integer keys are strict.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -11333,27 +11347,27 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
       "text": "[AI Assisted] Non-blocking: `PlainSerializer` has no `return_type`, so the serialization-mode JSON schema shows a BINARY field as `{}`. Adding `return_type=str` gives `\"type\": \"string\"`. I checked on this head that the serialized output does not change. [code]",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "approved",
     "approved_by": [
      "timothyw553",
      "yili-db"
     ],
-    "last_push": "2026-12-07T20:02:39Z",
-    "updated_at": "2026-12-10T01:04:35Z",
-    "conflicts": true,
+    "last_push": "2026-12-11T02:39:11Z",
+    "updated_at": "2026-12-11T03:10:40Z",
+    "conflicts": false,
     "last_comment": {
      "who": "yili-db",
      "at": "2026-12-10T01:04:35Z",
      "maintainer": true
     },
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by timothyw553, yili-db. Waiting to be merged"
    },
    "id": 194
   },
@@ -15182,16 +15196,16 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-11T02:01:48Z",
-    "updated_at": "2026-12-11T02:06:53Z",
+    "updated_at": "2026-12-11T03:05:10Z",
     "conflicts": false,
     "last_comment": {
      "who": "yili-db",
      "at": "2026-12-10T01:07:03Z",
      "maintainer": true
     },
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Some tests failed. Check the logs"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "A test job failed for a reason outside this change. Waiting for a maintainer to re-run it"
    },
    "id": 178
   },
