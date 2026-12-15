@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-15T08:36:11Z",
+ "generated_at": "2026-12-15T19:39:59Z",
  "stages": [
   "reported",
   "fix sent",
@@ -21,7 +21,7 @@
     "Tool Calling",
     "Windows"
    ],
-   "stars": 3607,
+   "stars": 3608,
    "forks": 712,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
@@ -49,8 +49,8 @@
     "Python",
     "AI data"
    ],
-   "stars": 7454,
-   "forks": 1002,
+   "stars": 7457,
+   "forks": 1005,
    "package": "pylance",
    "impact": null,
    "downloads_month": 3321437,
@@ -59,11 +59,11 @@
    "contributor_commits": 55,
    "contributor_total": 300,
    "contributors_checked": "2026-12-15",
-   "period_rank": 16,
-   "period_commits": 48,
-   "period_total": 77,
+   "period_rank": 12,
+   "period_commits": 59,
+   "period_total": 78,
    "period_since": "2026-07-18",
-   "period_checked": "2026-12-14"
+   "period_checked": "2026-12-15"
   },
   {
    "full": "delta-io/delta-rs",
@@ -77,7 +77,7 @@
     "Python",
     "Data Loss"
    ],
-   "stars": 3395,
+   "stars": 3396,
    "forks": 742,
    "package": "deltalake",
    "impact": "Prevents silent data loss and wrong results: VACUUM keeps files still in use, deletion vectors and change data feed return the right rows, timestamps and decimal statistics are read and written correctly, and MERGE and ADD CONSTRAINT no longer duplicate rows or commit over violating data.",
@@ -105,8 +105,8 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29233,
-   "forks": 6743,
+   "stars": 29239,
+   "forks": 6748,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 23919738,
@@ -133,8 +133,8 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50781,
-   "forks": 20853,
+   "stars": 50785,
+   "forks": 20859,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 734290758,
@@ -199,7 +199,7 @@
     "Scala",
     "Lakehouse"
    ],
-   "stars": 9103,
+   "stars": 9104,
    "forks": 2237,
    "package": "delta-spark",
    "impact": "In review: replaceWhere and generated columns with BETWEEN, case-insensitive CLUSTER BY, and Python clone returning a DeltaTable.",
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65054,
-   "forks": 14095,
+   "stars": 65086,
+   "forks": 14112,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 122175268,
@@ -312,7 +312,7 @@
     "CLI"
    ],
    "stars": 1513,
-   "forks": 290,
+   "forks": 292,
    "package": "pydantic-settings",
    "impact": "Settings read field names correctly when validate_by_alias=False is used with pydantic 2.14.",
    "downloads_month": 563655458,
@@ -329,6 +329,3062 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Keep one validity layer for all-null vector dictionary items",
+   "date": "2026-12-15",
+   "created_at": "2026-12-15T19:37:05Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 12731,
+    "url": "https://github.com/lance-format/lance/pull/12731"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-encoding/src/encodings/physical/value.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -489,6 +489,7 @@"
+      ],
+      [
+       "c",
+       "        loop {"
+      ],
+      [
+       "c",
+       "            cum_dim *= current.dimension;"
+      ],
+      [
+       "c",
+       "            let mut child = *current.child;"
+      ],
+      [
+       "a",
+       "            let layer_has_validity = matches!(child, DataBlock::Nullable(_));"
+      ],
+      [
+       "c",
+       "            if let DataBlock::Nullable(nullable) = child {"
+      ],
+      [
+       "c",
+       "                // Each item will need this many bytes of validity prepended to it"
+      ],
+      [
+       "c",
+       "                bytes_per_row += cum_dim.div_ceil(8) as usize;"
+      ],
+      [
+       "h",
+       "@@ -514,16 +515,21 @@"
+      ],
+      [
+       "c",
+       "                    // All inner values are null.  Add all-zero validity bits so that"
+      ],
+      [
+       "c",
+       "                    // bytes_per_row > 0 and the FullZip layout doesn't write bits_per_value=0,"
+      ],
+      [
+       "c",
+       "                    // which would crash the reader when there are also no ctrl-word bytes."
+      ],
+      [
+       "d",
+       "                    bytes_per_row += cum_dim.div_ceil(8) as usize;"
+      ],
+      [
+       "d",
+       "                    validity_iters.push(PerValueFslValidityIter {"
+      ],
+      [
+       "d",
+       "                        buffer: LanceBuffer::from(vec!["
+      ],
+      [
+       "d",
+       "                            0u8;"
+      ],
+      [
+       "d",
+       "                            cum_dim.div_ceil(8) as usize"
+      ],
+      [
+       "d",
+       "                                * num_values as usize"
+      ],
+      [
+       "d",
+       "                        ]),"
+      ],
+      [
+       "d",
+       "                        bits_per_row: cum_dim as usize,"
+      ],
+      [
+       "d",
+       "                        offset: 0,"
+      ],
+      [
+       "d",
+       "                    });"
+      ],
+      [
+       "a",
+       "                    // A nullable wrapper (as produced when decoding zipped rows) already"
+      ],
+      [
+       "a",
+       "                    // supplied this layer's validity, and `fsl_to_encoding` describes a"
+      ],
+      [
+       "a",
+       "                    // single validity layer either way."
+      ],
+      [
+       "a",
+       "                    if !layer_has_validity {"
+      ],
+      [
+       "a",
+       "                        bytes_per_row += cum_dim.div_ceil(8) as usize;"
+      ],
+      [
+       "a",
+       "                        validity_iters.push(PerValueFslValidityIter {"
+      ],
+      [
+       "a",
+       "                            buffer: LanceBuffer::from(vec!["
+      ],
+      [
+       "a",
+       "                                0u8;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 69,
+     "deletions": 12
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-15T02:04:51Z",
+    "updated_at": "2026-12-15T19:37:10Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 271
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Keep plain binary pages for large strings asking for FSST in 2.0",
+   "date": "2026-12-15",
+   "created_at": "2026-12-15T19:36:40Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 12730,
+    "url": "https://github.com/lance-format/lance/pull/12730"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-encoding/src/array_encoding/strategy.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -667,6 +667,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    fn default_binary_encoder("
+      ],
+      [
+       "c",
+       "        arrays: &[ArrayRef],"
+      ],
+      [
+       "a",
+       "        data_type: &DataType,"
+      ],
+      [
+       "c",
+       "        field_meta: Option<&HashMap<String, String>>,"
+      ],
+      [
+       "c",
+       "        data_size: u64,"
+      ],
+      [
+       "c",
+       "    ) -> Result<Box<dyn ArrayEncoder>> {"
+      ],
+      [
+       "h",
+       "@@ -675,6 +676,11 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        if let Some(compression) = field_meta.and_then(Self::get_field_compression) {"
+      ],
+      [
+       "c",
+       "            if compression.scheme() == CompressionScheme::Fsst {"
+      ],
+      [
+       "a",
+       "                // The 2.0 FSST encoding only stores 32-bit offsets, so large"
+      ],
+      [
+       "a",
+       "                // strings and binaries keep the plain binary encoding."
+      ],
+      [
+       "a",
+       "                if matches!(data_type, DataType::LargeUtf8 | DataType::LargeBinary) {"
+      ],
+      [
+       "a",
+       "                    return Ok(Box::new(BinaryEncoder::try_new(bin_indices_encoder, None)?));"
+      ],
+      [
+       "a",
+       "                }"
+      ],
+      [
+       "c",
+       "                // User requested FSST"
+      ],
+      [
+       "c",
+       "                let raw_encoder = Box::new(BinaryEncoder::try_new(bin_indices_encoder, None)?);"
+      ],
+      [
+       "c",
+       "                Ok(Box::new(FsstArrayEncoder::new(raw_encoder)))"
+      ],
+      [
+       "h",
+       "@@ -747,7 +753,7 @@"
+      ],
+      [
+       "c",
+       "                        dict_items_encoder,"
+      ],
+      [
+       "c",
+       "                    )))"
+      ],
+      [
+       "c",
+       "                } else {"
+      ],
+      [
+       "d",
+       "                    Self::default_binary_encoder(arrays, field_meta, data_size)"
+      ],
+      [
+       "a",
+       "                    Self::default_binary_encoder(arrays, data_type, field_meta, data_size)"
+      ],
+      [
+       "c",
+       "                }"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "c",
+       "            DataType::Struct(fields) => {"
+      ],
+      [
+       "h",
+       "@@ -930,7 +936,8 @@"
+      ]
+     ],
+     "truncated": true,
+     "additions": 20,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-14T23:51:23Z",
+    "updated_at": "2026-12-15T19:36:44Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 270
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Keep parameter defaults in get_function_as_callable and get_function_source",
+   "date": "2026-12-15",
+   "created_at": "2026-12-15T18:30:20Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2546,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2546"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/databricks.py",
+     "lines": [
+      [
+       "h",
+       "@@ -35,6 +35,7 @@"
+      ],
+      [
+       "c",
+       "    extract_function_name,"
+      ],
+      [
+       "c",
+       "    get_function_credentials,"
+      ],
+      [
+       "c",
+       "    get_function_secrets,"
+      ],
+      [
+       "a",
+       "    is_literal_default,"
+      ],
+      [
+       "c",
+       "    is_null_default,"
+      ],
+      [
+       "c",
+       "    process_function_parameter_defaults,"
+      ],
+      [
+       "c",
+       ")"
+      ],
+      [
+       "h",
+       "@@ -930,8 +931,7 @@"
+      ],
+      [
+       "c",
+       "        if param.name in parameters or param.parameter_default is None:"
+      ],
+      [
+       "c",
+       "            continue"
+      ],
+      [
+       "c",
+       "        default = param.parameter_default.strip()"
+      ],
+      [
+       "d",
+       "        # An unparsable default comes back as its own source text."
+      ],
+      [
+       "d",
+       "        if arguments[param.name] == default:"
+      ],
+      [
+       "a",
+       "        if not is_literal_default(default, arguments[param.name]):"
+      ],
+      [
+       "c",
+       "            raise ValueError("
+      ],
+      [
+       "c",
+       "                f\"Parameter '{param.name}' of function {function_info.full_name} was omitted and \""
+      ],
+      [
+       "c",
+       "                f\"its default `{default}` is not a literal value, so local execution cannot \""
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 2
+    },
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -3,6 +3,7 @@"
+      ],
+      [
+       "c",
+       "import functools"
+      ],
+      [
+       "c",
+       "import inspect"
+      ],
+      [
+       "c",
+       "import json"
+      ],
+      [
+       "a",
+       "import math"
+      ],
+      [
+       "c",
+       "import re"
+      ],
+      [
+       "c",
+       "import warnings"
+      ],
+      [
+       "c",
+       "from dataclasses import dataclass"
+      ],
+      [
+       "h",
+       "@@ -34,6 +35,7 @@"
+      ],
+      [
+       "c",
+       "    convert_timedelta_to_interval_str,"
+      ],
+      [
+       "c",
+       "    python_type_to_sql_type,"
+      ],
+      [
+       "c",
+       ")"
+      ],
+      [
+       "a",
+       "from unitycatalog.ai.core.utils.validation_utils import parse_iso_datetime"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "FORBIDDEN_PARAMS = [\"self\", \"cls\"]"
+      ],
+      [
+       "c",
+       "WRAPPED_INDENT = \" \" * 6"
+      ],
+      [
+       "h",
+       "@@ -1337,6 +1339,46 @@"
+      ],
+      [
+       "c",
+       "    return \"\\n\\n\".join(groups) + \"\\n\" if groups else \"\""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def _signature_defaults("
+      ],
+      [
+       "a",
+       "    function_info: \"FunctionInfo\", params: list[Any], param_types: list[str]"
+      ],
+      [
+       "a",
+       ") -> list[Optional[str]]:"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    Returns the Python source of each parameter's default, or None where the signature gets no"
+      ],
+      [
+       "a",
+       "    default. A default that is a SQL expression, such as current_date(), has no Python value, so"
+      ],
+      [
+       "a",
+       "    that parameter and every parameter before it get no default, which keeps the signature valid."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    from unitycatalog.ai.core.utils.function_processing_utils import ("
+      ],
+      [
+       "a",
+       "        is_literal_default,"
+      ]
+     ],
+     "truncated": true,
+     "additions": 49,
+     "deletions": 7
+    },
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -589,6 +589,15 @@"
+      ],
+      [
+       "c",
+       "    return defaults | parameters"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def is_literal_default(parameter_default: str, value: Any) -> bool:"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    Returns whether process_function_parameter_defaults parsed a parameter default into the"
+      ],
+      [
+       "a",
+       "    Python value given. A default it cannot parse, such as current_date(), comes back as its"
+      ],
+      [
+       "a",
+       "    own source text."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    return value != parameter_default.strip()"
+      ],
+      [
+       "a",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 9,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-15T18:30:52Z",
+    "updated_at": "2026-12-15T18:57:22Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 269
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Send only the arguments the model passed from LangChain and CrewAI tools",
+   "date": "2026-12-15",
+   "created_at": "2026-12-15T18:30:15Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2545,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2545"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/integrations/crewai/src/unitycatalog/ai/crewai/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -24,6 +24,12 @@"
+      ],
+      [
+       "c",
+       "_logger = logging.getLogger(__name__)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "# CrewAI dumps every field, so omitted arguments would get their stored default text."
+      ],
+      [
+       "a",
+       "def _dump_passed_arguments(self: BaseModel, **kwargs: Any) -> Dict[str, Any]:"
+      ],
+      [
+       "a",
+       "    dumped = BaseModel.model_dump(self, **kwargs)"
+      ],
+      [
+       "a",
+       "    return {name: value for name, value in dumped.items() if name in self.model_fields_set}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "class UnityCatalogTool(CrewAIBaseTool):"
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "c",
+       "    A tool class that integrates Unity Catalog functions into a tool structure."
+      ],
+      [
+       "h",
+       "@@ -172,14 +178,11 @@"
+      ],
+      [
+       "c",
+       "            return result.to_json()"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        generated_model = generate_function_input_params_schema(function_info).pydantic_model"
+      ],
+      [
+       "d",
+       ""
+      ],
+      [
+       "d",
+       "        if generated_model == BaseModel:"
+      ],
+      [
+       "d",
+       "            # NB: Pydantic BaseModel.schema(), which is used by CrewAI, requires a subclass"
+      ],
+      [
+       "d",
+       "            # of BaseClass. When function_info.input_params is None, we return a BaseModel as the"
+      ],
+      [
+       "d",
+       "            # pydantic_model"
+      ],
+      [
+       "d",
+       "            class _BaseModelWrapper(generated_model): ..."
+      ],
+      [
+       "d",
+       ""
+      ],
+      [
+       "d",
+       "            generated_model = _BaseModelWrapper"
+      ],
+      [
+       "a",
+       "        args_schema = type("
+      ],
+      [
+       "a",
+       "            generated_model.__name__,"
+      ],
+      [
+       "a",
+       "            (generated_model,),"
+      ],
+      [
+       "a",
+       "            {\"model_dump\": _dump_passed_arguments},"
+      ],
+      [
+       "a",
+       "        )"
+      ]
+     ],
+     "truncated": true,
+     "additions": 12,
+     "deletions": 9
+    },
+    {
+     "path": "ai/integrations/langchain/src/unitycatalog/ai/langchain/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1,5 +1,5 @@"
+      ],
+      [
+       "c",
+       "import logging"
+      ],
+      [
+       "d",
+       "from typing import Any, Dict, List, Optional"
+      ],
+      [
+       "a",
+       "from typing import Any, Dict, List, Optional, Union"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "from langchain_core.runnables.config import run_in_executor"
+      ],
+      [
+       "c",
+       "from langchain_core.tools import StructuredTool"
+      ],
+      [
+       "h",
+       "@@ -41,6 +41,15 @@"
+      ],
+      [
+       "c",
+       "        # context to the worker thread."
+      ],
+      [
+       "c",
+       "        return await run_in_executor(None, self._run, *args, **kwargs)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    # Schema defaults are the stored default text, so only passed arguments are forwarded."
+      ],
+      [
+       "a",
+       "    def _parse_input("
+      ],
+      [
+       "a",
+       "        self, tool_input: Union[str, Dict[str, Any]], tool_call_id: Optional[str]"
+      ],
+      [
+       "a",
+       "    ) -> Union[str, Dict[str, Any]]:"
+      ],
+      [
+       "a",
+       "        parsed = super()._parse_input(tool_input, tool_call_id)"
+      ],
+      [
+       "a",
+       "        if isinstance(tool_input, str):"
+      ],
+      [
+       "a",
+       "            return parsed"
+      ],
+      [
+       "a",
+       "        return {name: value for name, value in parsed.items() if name in tool_input}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "class UCFunctionToolkit(BaseModel):"
+      ],
+      [
+       "c",
+       "    function_names: List[str] = Field("
+      ]
+     ],
+     "truncated": false,
+     "additions": 10,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-15T19:37:09Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2545#pullrequestreview-6358742099",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks, this fixes a real problem on both frameworks: omitted arguments were sent as the stored default text. I checked that explicit nulls are still sent and that missing required arguments still fail. Two non-blocking test nits and an optional follow-up below. #2543 changes the same `args_schema` block…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-15T19:37:09Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2545#discussion_r4935590439",
+      "maintainer": true,
+      "path": "ai/integrations/langchain/tests/test_langchain_toolkit.py",
+      "text": "[AI Assisted] Nit, non-blocking: these cases cover arguments the model leaves out, but not one it passes as `null`, which is the case this filter has to keep apart from an omitted one. Could you add `{\"q\": \"hello\", \"x\": None}` for the `NULL` default, here and in the CrewAI suite (`test_crewai_toolkit.py` line 414), an…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-15T19:37:09Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2545#discussion_r4935590455",
+      "maintainer": true,
+      "path": "ai/integrations/langchain/tests/test_langchain_toolkit.py",
+      "text": "[AI Assisted] Nit, non-blocking: this passes even though string input sends no arguments: `tool.invoke(\"hello\")` reaches the client with `parameters={}`, on main and with this change. Could the test assert on `call_args.kwargs[\"parameters\"]`, or be renamed to say it only checks that the call does not fail? The string-…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-15T19:37:09Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2545#discussion_r4935590465",
+      "maintainer": true,
+      "path": "ai/integrations/crewai/src/unitycatalog/ai/crewai/toolkit.py",
+      "text": "[AI Assisted] Optional follow-up, not for this PR: `_dump_passed_arguments` is the same filter as the one in AutoGen's `UCFunctionTool.run`. A small helper in core would keep the \"send only what the model passed\" rule in one place.",
+      "answered": false
+     }
+    ],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-15T18:30:49Z",
+    "updated_at": "2026-12-15T18:57:20Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
+   },
+   "id": 268
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Build tools for functions with VARIANT parameters",
+   "date": "2026-12-15",
+   "created_at": "2026-12-15T18:30:10Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2544,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2544"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/types.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1,6 +1,9 @@"
+      ],
+      [
+       "c",
+       "import json"
+      ],
+      [
+       "c",
+       "from typing import Any"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "from pydantic import GetCoreSchemaHandler"
+      ],
+      [
+       "a",
+       "from pydantic_core import core_schema"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "class Variant:"
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "h",
+       "@@ -28,6 +31,19 @@"
+      ],
+      [
+       "c",
+       "        else:"
+      ],
+      [
+       "c",
+       "            raise ValueError(f\"Unsupported type for VARIANT: {type(value)}\")"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    @classmethod"
+      ],
+      [
+       "a",
+       "    def __get_pydantic_core_schema__("
+      ],
+      [
+       "a",
+       "        cls, source_type: Any, handler: GetCoreSchemaHandler"
+      ],
+      [
+       "a",
+       "    ) -> core_schema.CoreSchema:"
+      ],
+      [
+       "a",
+       "        return core_schema.no_info_after_validator_function("
+      ],
+      [
+       "a",
+       "            cls._validated, core_schema.any_schema()"
+      ],
+      [
+       "a",
+       "        )"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    @classmethod"
+      ],
+      [
+       "a",
+       "    def _validated(cls, value: Any) -> Any:"
+      ],
+      [
+       "a",
+       "        cls.validate(value)"
+      ],
+      [
+       "a",
+       "        return value"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "    @classmethod"
+      ],
+      [
+       "c",
+       "    def to_serializable(cls, value: Any) -> Any:"
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ]
+     ],
+     "truncated": false,
+     "additions": 16,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-15T18:30:45Z",
+    "updated_at": "2026-12-15T18:57:19Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 267
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Ignore the security_context argument CrewAI adds to tool calls",
+   "date": "2026-12-15",
+   "created_at": "2026-12-15T18:30:04Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2543,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2543"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/integrations/crewai/src/unitycatalog/ai/crewai/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -2,7 +2,7 @@"
+      ],
+      [
+       "c",
+       "import logging"
+      ],
+      [
+       "c",
+       "from typing import Any, Callable, Dict, List, Optional"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "from pydantic import BaseModel, ConfigDict, Field, model_validator"
+      ],
+      [
+       "a",
+       "from pydantic import BaseModel, ConfigDict, Field, create_model, model_validator"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.base import BaseFunctionClient"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.client_utils import validate_or_set_default_client"
+      ],
+      [
+       "h",
+       "@@ -24,6 +24,13 @@"
+      ],
+      [
+       "c",
+       "_logger = logging.getLogger(__name__)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def _drop_crewai_security_context(cls: type[BaseModel], data: Any) -> Any:"
+      ],
+      [
+       "a",
+       "    # CrewAI's ToolUsage adds this argument to tool calls that it runs, such as ReAct agent calls."
+      ],
+      [
+       "a",
+       "    if isinstance(data, dict) and \"security_context\" not in cls.model_fields:"
+      ],
+      [
+       "a",
+       "        return {key: value for key, value in data.items() if key != \"security_context\"}"
+      ],
+      [
+       "a",
+       "    return data"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "class UnityCatalogTool(CrewAIBaseTool):"
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "c",
+       "    A tool class that integrates Unity Catalog functions into a tool structure."
+      ],
+      [
+       "h",
+       "@@ -172,14 +179,16 @@"
+      ],
+      [
+       "c",
+       "            return result.to_json()"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        generated_model = generate_function_input_params_schema(function_info).pydantic_model"
+      ],
+      [
+       "d",
+       ""
+      ],
+      [
+       "d",
+       "        if generated_model == BaseModel:"
+      ],
+      [
+       "d",
+       "            # NB: Pydantic BaseModel.schema(), which is used by CrewAI, requires a subclass"
+      ]
+     ],
+     "truncated": true,
+     "additions": 19,
+     "deletions": 10
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-15T19:32:20Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2543#pullrequestreview-6358658268",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks, this is the right scope: only the key CrewAI adds is dropped, a real `security_context` parameter is kept, and other unknown arguments are still rejected. I checked the fix with CrewAI 0.114.0, 1.8.1 and 1.10.1a1. One small change to the validator name, and two test nits. #2545 changes the same `…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-15T19:32:20Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2543#discussion_r4935520108",
+      "maintainer": true,
+      "path": "ai/integrations/crewai/src/unitycatalog/ai/crewai/toolkit.py",
+      "text": "[AI Assisted] The validator is stored on the subclass under the name `drop_crewai_security_context`, so it shadows a function parameter with that name. For a function with a required `drop_crewai_security_context` parameter, the args schema no longer lists it as required, and a call that leaves it out validates instea…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-15T19:32:20Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2543#discussion_r4935520134",
+      "maintainer": true,
+      "path": "ai/integrations/crewai/tests/test_crewai_toolkit.py",
+      "text": "[AI Assisted] Nit: `pyproject.toml` allows `crewai>=0.67.1`, but `convert_tools_to_openai_schema` only exists from CrewAI 1.9.0, so with 1.8.1 or 0.114.0 the whole module fails to import and none of its tests run. With 1.9.0, `test_native_tool_call_rejects_unknown_argument` fails with `DID NOT RAISE`, because `BaseToo…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-15T19:32:20Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2543#discussion_r4935520150",
+      "maintainer": true,
+      "path": "ai/integrations/crewai/tests/test_crewai_toolkit.py",
+      "text": "[AI Assisted] Nit: could this call also pass `security_context={}`? Then the test shows that dropping `security_context` does not let other unknown arguments through: the only error should still be `extra_forbidden` for `c`. The `ToolUsage` test cannot show that, because `ToolUsage` drops arguments that are not in the…",
+      "answered": false
+     }
+    ],
+    "stage": 4,
+    "checks": "passing",
+    "review": "commented",
+    "approved_by": [],
+    "last_push": "2026-12-15T18:30:41Z",
+    "updated_at": "2026-12-15T19:32:20Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
+   },
+   "id": 266
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Turn off OpenAI strict mode for OpenAI and LiteLLM tools with MAP parameters",
+   "date": "2026-12-15",
+   "created_at": "2026-12-15T18:29:58Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2542,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2542"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -88,10 +88,9 @@"
+      ],
+      [
+       "c",
+       "            key_type = uc_type_json[\"keyType\"]"
+      ],
+      [
+       "c",
+       "            if key_type != \"string\":"
+      ],
+      [
+       "c",
+       "                raise TypeError(f\"Only support STRING key type for MAP but got {key_type}.\")"
+      ],
+      [
+       "d",
+       "            value_pydantic_type = uc_type_json_to_pydantic_type("
+      ],
+      [
+       "d",
+       "                uc_type_json[\"valueType\"], strict=strict"
+      ],
+      [
+       "d",
+       "            )"
+      ],
+      [
+       "d",
+       "            strict = strict and value_pydantic_type.strict"
+      ],
+      [
+       "a",
+       "            value_pydantic_type = uc_type_json_to_pydantic_type(uc_type_json[\"valueType\"])"
+      ],
+      [
+       "a",
+       "            # OpenAI strict mode needs additionalProperties false, which rules out free-form keys."
+      ],
+      [
+       "a",
+       "            strict = False"
+      ],
+      [
+       "c",
+       "            value_type = value_pydantic_type.pydantic_type"
+      ],
+      [
+       "c",
+       "            if uc_type_json[\"valueContainsNull\"]:"
+      ],
+      [
+       "c",
+       "                value_type = Optional[value_type]"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 4
+    },
+    {
+     "path": "ai/integrations/litellm/src/unitycatalog/ai/litellm/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -92,7 +92,10 @@"
+      ],
+      [
+       "c",
+       "        else:"
+      ],
+      [
+       "c",
+       "            raise ValueError(\"Either function_name or function_info should be provided.\")"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        generated_model = generate_function_input_params_schema(function_info).pydantic_model"
+      ],
+      [
+       "a",
+       "        function_input_params_schema = generate_function_input_params_schema("
+      ],
+      [
+       "a",
+       "            function_info, strict=True"
+      ],
+      [
+       "a",
+       "        )"
+      ],
+      [
+       "a",
+       "        generated_model = function_input_params_schema.pydantic_model"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        if generated_model == BaseModel:"
+      ],
+      [
+       "c",
+       "            # NB: Pydantic BaseModel.schema(), which is used by LiteLLM, requires a subclass"
+      ],
+      [
+       "h",
+       "@@ -107,6 +110,7 @@"
+      ],
+      [
+       "c",
+       "            name=get_tool_name(function_name),"
+      ],
+      [
+       "c",
+       "            description=function_info.comment or \"\","
+      ],
+      [
+       "c",
+       "        )"
+      ],
+      [
+       "a",
+       "        tool[\"function\"][\"strict\"] = function_input_params_schema.strict"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        return dict("
+      ],
+      [
+       "c",
+       "            name=get_tool_name(function_name),"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-15T18:30:37Z",
+    "updated_at": "2026-12-15T18:57:16Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 265
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Escape backslashes and triple quotes in docstrings built by get_function_source",
+   "date": "2026-12-15",
+   "created_at": "2026-12-15T18:29:53Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2541,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2541"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1253,7 +1253,8 @@"
+      ],
+      [
+       "c",
+       "        return \"\""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    indented_doc = \"\\n\".join(PRIMARY_INDENT + line for line in doc_lines)"
+      ],
+      [
+       "d",
+       "    return f'    \"\"\"\\n{indented_doc}\\n    \"\"\"\\n'"
+      ],
+      [
+       "a",
+       "    escaped_doc = indented_doc.replace(\"\\\\\", \"\\\\\\\\\").replace('\"\"\"', '\\\\\"\\\\\"\\\\\"')"
+      ],
+      [
+       "a",
+       "    return f'    \"\"\"\\n{escaped_doc}\\n    \"\"\"\\n'"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "def _parse_routine_definition(routine_definition: str) -> str:"
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-15T18:30:31Z",
+    "updated_at": "2026-12-15T18:57:14Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 264
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Let explicit storage options win over environment defaults",
+   "date": "2026-12-15",
+   "created_at": "2026-12-15T18:25:42Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 12725,
+    "url": "https://github.com/lance-format/lance/pull/12725"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-io/src/object_store.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -3577,22 +3577,37 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    /// Create a new instance of [`StorageOptions`]"
+      ],
+      [
+       "a",
+       "    ///"
+      ],
+      [
+       "a",
+       "    /// Environment variables supply `allow_http`, `client_max_retries` and"
+      ],
+      [
+       "a",
+       "    /// `client_retry_timeout` only when the caller has not set them, in any case"
+      ],
+      [
+       "a",
+       "    /// or spelling the readers accept."
+      ],
+      [
+       "c",
+       "    pub fn new(options: HashMap<String, String>) -> Self {"
+      ],
+      [
+       "c",
+       "        let mut options = options;"
+      ],
+      [
+       "d",
+       "        if let Ok(value) = std::env::var(\"AZURE_STORAGE_ALLOW_HTTP\") {"
+      ],
+      [
+       "d",
+       "            options.insert(\"allow_http\".into(), value);"
+      ],
+      [
+       "d",
+       "        }"
+      ],
+      [
+       "d",
+       "        if let Ok(value) = std::env::var(\"AZURE_STORAGE_USE_HTTP\") {"
+      ],
+      [
+       "d",
+       "            options.insert(\"allow_http\".into(), value);"
+      ],
+      [
+       "d",
+       "        }"
+      ],
+      [
+       "d",
+       "        if let Ok(value) = std::env::var(\"AWS_ALLOW_HTTP\") {"
+      ],
+      [
+       "d",
+       "            options.insert(\"allow_http\".into(), value);"
+      ],
+      [
+       "d",
+       "        }"
+      ],
+      [
+       "d",
+       "        if let Ok(value) = std::env::var(\"OBJECT_STORE_CLIENT_MAX_RETRIES\") {"
+      ],
+      [
+       "d",
+       "            options.insert(\"client_max_retries\".into(), value);"
+      ],
+      [
+       "a",
+       "        if !options"
+      ],
+      [
+       "a",
+       "            .keys()"
+      ],
+      [
+       "a",
+       "            .any(|key| key.to_ascii_lowercase().contains(\"allow_http\"))"
+      ],
+      [
+       "a",
+       "        {"
+      ],
+      [
+       "a",
+       "            // AWS_ALLOW_HTTP wins over the Azure variables, as before."
+      ],
+      [
+       "a",
+       "            let env_value = ["
+      ],
+      [
+       "a",
+       "                \"AWS_ALLOW_HTTP\","
+      ],
+      [
+       "a",
+       "                \"AZURE_STORAGE_USE_HTTP\","
+      ],
+      [
+       "a",
+       "                \"AZURE_STORAGE_ALLOW_HTTP\","
+      ]
+     ],
+     "truncated": true,
+     "additions": 71,
+     "deletions": 13
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-15T18:38:30Z",
+      "url": "https://github.com/lance-format/lance/pull/12725#discussion_r4934775351",
+      "maintainer": true,
+      "path": "rust/lance-io/src/object_store.rs",
+      "text": "[AI-assisted review] `#[serial(object_store_client_env)]` has no other participants, so it cannot protect parallel readers of the process environment from unsafe `set_var` and `remove_var` calls on Unix. Please use the existing [subprocess pattern](https://github.com/lance-format/lance/blob/38d97d1a24fe0685e9a37def83e…",
+      "answered": false
+     }
+    ],
+    "stage": 4,
+    "checks": "passing",
+    "review": "commented",
+    "approved_by": [],
+    "last_push": "2026-12-14T23:51:23Z",
+    "updated_at": "2026-12-15T18:38:30Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Xuanwo left review comments. Reply or update the PR"
+   },
+   "id": 263
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Stop doubling the path prefix in OpenDAL GCS and Azure stores",
+   "date": "2026-12-15",
+   "created_at": "2026-12-15T18:25:11Z",
+   "merged_at": "2026-12-15",
+   "reported": true,
+   "pr": {
+    "number": 12724,
+    "url": "https://github.com/lance-format/lance/pull/12724"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-io/src/object_store/providers/azure.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -103,9 +103,11 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "                config_map.insert(\"container\".to_string(), container);"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "                // Object paths already start with the URL path, so it must not"
+      ],
+      [
+       "a",
+       "                // also be the OpenDAL root."
+      ],
+      [
+       "c",
+       "                let prefix = base_path.path().trim_start_matches('/');"
+      ],
+      [
+       "c",
+       "                if !prefix.is_empty() {"
+      ],
+      [
+       "d",
+       "                    config_map.insert(\"root\".to_string(), format!(\"/{}\", prefix));"
+      ],
+      [
+       "a",
+       "                    config_map.insert(\"root\".to_string(), \"/\".to_string());"
+      ],
+      [
+       "c",
+       "                }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "                Operator::from_iter::<Azblob>(config_map).map_err(|e| {"
+      ],
+      [
+       "h",
+       "@@ -133,7 +135,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "                let root_path = base_path.path().trim_start_matches('/');"
+      ],
+      [
+       "c",
+       "                if !root_path.is_empty() {"
+      ],
+      [
+       "d",
+       "                    config_map.insert(\"root\".to_string(), format!(\"/{}\", root_path));"
+      ],
+      [
+       "a",
+       "                    config_map.insert(\"root\".to_string(), \"/\".to_string());"
+      ],
+      [
+       "c",
+       "                }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "                Operator::from_iter::<Azdls>(config_map).map_err(|e| {"
+      ],
+      [
+       "h",
+       "@@ -416,6 +418,44 @@"
+      ],
+      [
+       "c",
+       "    use crate::object_store::{ObjectStoreParams, ObjectStoreRegistry, StorageOptionsAccessor};"
+      ],
+      [
+       "c",
+       "    use std::collections::HashMap;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    #[tokio::test]"
+      ],
+      [
+       "a",
+       "    async fn test_opendal_azure_uses_dataset_path_once() {"
+      ],
+      [
+       "a",
+       "        let server = wiremock::MockServer::start().await;"
+      ],
+      [
+       "a",
+       "        wiremock::Mock::given(wiremock::matchers::any())"
+      ]
+     ],
+     "truncated": true,
+     "additions": 42,
+     "deletions": 2
+    },
+    {
+     "path": "rust/lance-io/src/object_store/providers/gcp.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -231,8 +231,10 @@"
+      ],
+      [
+       "c",
+       "        // Set required OpenDAL configuration"
+      ],
+      [
+       "c",
+       "        config_map.insert(\"bucket\".to_string(), bucket);"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "        // Object paths already start with the URL path, so it must not also be"
+      ],
+      [
+       "a",
+       "        // the OpenDAL root."
+      ],
+      [
+       "c",
+       "        if !prefix.is_empty() {"
+      ],
+      [
+       "d",
+       "            config_map.insert(\"root\".to_string(), format!(\"/{}\", prefix));"
+      ],
+      [
+       "a",
+       "            config_map.insert(\"root\".to_string(), \"/\".to_string());"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        let operator = Operator::from_iter::<Gcs>(config_map)"
+      ],
+      [
+       "h",
+       "@@ -544,6 +546,48 @@"
+      ],
+      [
+       "c",
+       "        assert_eq!(result.e_tag.as_deref(), Some(\"\\\"v2\\\"\"));"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    #[tokio::test]"
+      ],
+      [
+       "a",
+       "    async fn test_opendal_gcs_uses_dataset_path_once() {"
+      ],
+      [
+       "a",
+       "        let server = MockServer::start().await;"
+      ],
+      [
+       "a",
+       "        Mock::given(wiremock::matchers::any())"
+      ],
+      [
+       "a",
+       "            .respond_with(ResponseTemplate::new(404))"
+      ],
+      [
+       "a",
+       "            .mount(&server)"
+      ],
+      [
+       "a",
+       "            .await;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "        let options = HashMap::from(["
+      ],
+      [
+       "a",
+       "            (\"use_opendal\".into(), \"true\".into()),"
+      ],
+      [
+       "a",
+       "            (\"allow_http\".into(), \"true\".into()),"
+      ],
+      [
+       "a",
+       "            (\"endpoint\".into(), server.uri()),"
+      ],
+      [
+       "a",
+       "            (\"token\".into(), \"test-token\".into()),"
+      ],
+      [
+       "a",
+       "            (\"disable_config_load\".into(), \"true\".into()),"
+      ]
+     ],
+     "truncated": true,
+     "additions": 45,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-15T18:38:24Z",
+      "url": "https://github.com/lance-format/lance/pull/12724#discussion_r4934773898",
+      "maintainer": true,
+      "path": "rust/lance-io/src/object_store/providers/azure.rs",
+      "text": "[AI-assisted review] Non-blocking note. [The Azure guide](https://github.com/lance-format/lance/blob/ce4db17890307d00c170e3fcb59d0131886cbeaa/docs/src/guide/object_store.md#L564-L566) currently recommends setting `use_opendal=false` because `az://` and `abfss://` repeat dataset prefixes. Since this fix covers both sch…",
+      "answered": true
+     }
+    ],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-14T23:52:49Z",
+    "updated_at": "2026-12-15T18:52:12Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 262
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Read the whole file on every local get_all",
+   "date": "2026-12-15",
+   "created_at": "2026-12-15T18:24:09Z",
+   "merged_at": "2026-12-15",
+   "reported": true,
+   "pr": {
+    "number": 12723,
+    "url": "https://github.com/lance-format/lance/pull/12723"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-io/src/local.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -5,7 +5,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use std::collections::HashSet;"
+      ],
+      [
+       "c",
+       "use std::fs::File;"
+      ],
+      [
+       "d",
+       "use std::io::{ErrorKind, Read, SeekFrom};"
+      ],
+      [
+       "a",
+       "use std::io::{ErrorKind, SeekFrom};"
+      ],
+      [
+       "c",
+       "use std::ops::Range;"
+      ],
+      [
+       "c",
+       "#[cfg(all(target_os = \"linux\", target_pointer_width = \"64\"))]"
+      ],
+      [
+       "c",
+       "use std::os::fd::AsRawFd;"
+      ],
+      [
+       "h",
+       "@@ -546,14 +546,22 @@"
+      ],
+      [
+       "c",
+       "    #[instrument(level = \"debug\", skip(self))]"
+      ],
+      [
+       "c",
+       "    fn get_all(&self) -> BoxFuture<'_, object_store::Result<Bytes>> {"
+      ],
+      [
+       "c",
+       "        Box::pin(async move {"
+      ],
+      [
+       "d",
+       "            let mut file = self.file.clone();"
+      ],
+      [
+       "a",
+       "            let file = self.file.clone();"
+      ],
+      [
+       "c",
+       "            let io_tracker = self.io_tracker.clone();"
+      ],
+      [
+       "c",
+       "            let path = self.path.clone();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "            let metrics = io_tracker.begin_io(\"get\");"
+      ],
+      [
+       "c",
+       "            let result = join_local_io(tokio::task::spawn_blocking(move || {"
+      ],
+      [
+       "d",
+       "                let mut buf = Vec::new();"
+      ],
+      [
+       "d",
+       "                file.read_to_end(buf.as_mut())?;"
+      ],
+      [
+       "a",
+       "                // Read from offset 0 positionally. The file cursor is shared by"
+      ],
+      [
+       "a",
+       "                // every read through this handle (and positional reads move it"
+      ],
+      [
+       "a",
+       "                // on Windows), so `read_to_end` would start wherever an earlier"
+      ],
+      [
+       "a",
+       "                // read left it."
+      ],
+      [
+       "a",
+       "                let len = usize::try_from(file.metadata()?.len()).map_err(std::io::Error::other)?;"
+      ],
+      [
+       "a",
+       "                let mut buf = vec![0; len];"
+      ],
+      [
+       "a",
+       "                #[cfg(unix)]"
+      ],
+      [
+       "a",
+       "                file.read_exact_at(&mut buf, 0)?;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 32,
+     "deletions": 4
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-14T23:49:26Z",
+    "updated_at": "2026-12-15T18:49:05Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 261
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Exclude deleted rows from get_table_stats",
+   "date": "2026-12-15",
+   "created_at": "2026-12-15T18:23:07Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 12722,
+    "url": "https://github.com/lance-format/lance/pull/12722"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/dir/namespace.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1733,11 +1733,11 @@"
+      ],
+      [
+       "c",
+       "            .map(|f| f.bytes_on_disk as i64)"
+      ],
+      [
+       "c",
+       "            .sum();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        // Collect per-fragment row counts"
+      ],
+      [
+       "a",
+       "        // Collect per-fragment row counts, excluding deleted rows"
+      ],
+      [
+       "c",
+       "        let fragment_row_futures: Vec<_> = dataset"
+      ],
+      [
+       "c",
+       "            .get_fragments()"
+      ],
+      [
+       "c",
+       "            .into_iter()"
+      ],
+      [
+       "d",
+       "            .map(|f| async move { f.physical_rows().await })"
+      ],
+      [
+       "a",
+       "            .map(|f| async move { f.count_rows(None).await })"
+      ],
+      [
+       "c",
+       "            .collect();"
+      ],
+      [
+       "c",
+       "        let fragment_row_results = futures::future::join_all(fragment_row_futures).await;"
+      ],
+      [
+       "c",
+       "        let mut fragment_row_counts: Vec<i64> = fragment_row_results"
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-15T18:38:27Z",
+      "url": "https://github.com/lance-format/lance/pull/12722#discussion_r4934774650",
+      "maintainer": true,
+      "path": "rust/lance-namespace-impls/src/dir/namespace.rs",
+      "text": "[AI-assisted review] Correctness blocker. `count_rows(None)` can fail while reading a deletion vector when an older manifest lacks its count, and the `filter_map(|r| r.ok())` below silently drops the entire fragment from totals and `num_fragments` while returning success. Please propagate errors instead of discarding…",
+      "answered": false
+     }
+    ],
+    "stage": 4,
+    "checks": "passing",
+    "review": "commented",
+    "approved_by": [],
+    "last_push": "2026-12-14T23:56:12Z",
+    "updated_at": "2026-12-15T18:38:27Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Xuanwo left review comments. Reply or update the PR"
+   },
+   "id": 260
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Apply query_table offset when k is 0",
+   "date": "2026-12-15",
+   "created_at": "2026-12-15T18:22:14Z",
+   "merged_at": "2026-12-15",
+   "reported": true,
+   "pr": {
+    "number": 12720,
+    "url": "https://github.com/lance-format/lance/pull/12720"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/dir/namespace.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -2361,15 +2361,16 @@"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        // Apply limit if specified (k is the number of results to return)"
+      ],
+      [
+       "d",
+       "        // k == 0 means no limit"
+      ],
+      [
+       "a",
+       "        // k == 0 means no limit, but an offset still applies"
+      ],
+      [
+       "c",
+       "        // Note: For vector search, limit is already applied via nearest()"
+      ],
+      [
+       "d",
+       "        if !has_vector_query && request.k > 0 {"
+      ],
+      [
+       "a",
+       "        if !has_vector_query && (request.k > 0 || request.offset.is_some()) {"
+      ],
+      [
+       "a",
+       "            let limit = (request.k > 0).then_some(request.k as i64);"
+      ],
+      [
+       "c",
+       "            let offset = request.offset.map(|o| o as i64);"
+      ],
+      [
+       "d",
+       "            scanner.limit(Some(request.k as i64), offset).map_err(|e| {"
+      ],
+      [
+       "d",
+       "                NamespaceError::InvalidInput {"
+      ],
+      [
+       "a",
+       "            scanner"
+      ],
+      [
+       "a",
+       "                .limit(limit, offset)"
+      ],
+      [
+       "a",
+       "                .map_err(|e| NamespaceError::InvalidInput {"
+      ],
+      [
+       "c",
+       "                    message: format!(\"Invalid limit/offset: {:?}\", e),"
+      ],
+      [
+       "d",
+       "                }"
+      ],
+      [
+       "d",
+       "            })?;"
+      ],
+      [
+       "a",
+       "                })?;"
+      ],
+      [
+       "c",
+       "        } else if has_vector_query && request.offset.is_some() {"
+      ],
+      [
+       "c",
+       "            // For vector search, offset is handled separately"
+      ],
+      [
+       "c",
+       "            let offset = request.offset.map(|o| o as i64);"
+      ]
+     ],
+     "truncated": false,
+     "additions": 7,
+     "deletions": 6
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-14T23:58:38Z",
+    "updated_at": "2026-12-15T18:48:29Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 259
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Sign the create-users token with a PKCS #8 DER or PEM private_key.der",
+   "date": "2026-12-15",
+   "created_at": "2026-12-15T17:42:34Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2540,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2540"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": ".github/workflows/helm-chart-tests.yml",
+     "lines": [
+      [
+       "h",
+       "@@ -438,9 +438,11 @@"
+      ],
+      [
+       "c",
+       "                  length = int(self.headers.get(\"Content-Length\", 0))"
+      ],
+      [
+       "c",
+       "                  body = json.loads(self.rfile.read(length)) if length else None"
+      ],
+      [
+       "c",
+       "                  query = parse_qs(url.query)"
+      ],
+      [
+       "d",
+       "                  log.write(json.dumps({\"method\": self.command, \"path\": url.path, \"query\": query, \"body\": body}) + \"\\n\")"
+      ],
+      [
+       "a",
+       "                  auth = self.headers.get(\"Authorization\")"
+      ],
+      [
+       "a",
+       "                  log.write(json.dumps({\"method\": self.command, \"path\": url.path, \"query\": query, \"body\": body,"
+      ],
+      [
+       "a",
+       "                                        \"auth\": auth}) + \"\\n\")"
+      ],
+      [
+       "c",
+       "                  log.flush()"
+      ],
+      [
+       "d",
+       "                  if self.headers.get(\"Authorization\") != \"Bearer token\":"
+      ],
+      [
+       "a",
+       "                  if auth != \"Bearer token\" and not re.fullmatch(r\"Bearer [\\w-]+\\.[\\w-]+\\.[\\w-]+\", auth or \"\"):"
+      ],
+      [
+       "c",
+       "                      return self.reply(401, {\"detail\": \"no token\"})"
+      ],
+      [
+       "c",
+       "                  if (self.command, url.path) == (\"GET\", \"/api/2.1/unity-catalog/metastore_summary\"):"
+      ],
+      [
+       "c",
+       "                      return self.reply(200, {\"metastore_id\": \"m\"})"
+      ],
+      [
+       "h",
+       "@@ -499,7 +501,8 @@"
+      ],
+      [
+       "c",
+       "            timeout 300 docker run --rm --network host -v \"$dir:$dir\" -v \"$dir/key:$(mount jwt-key-volume)\" \\"
+      ],
+      [
+       "c",
+       "              -v \"$dir/scripts:$(mount create-users)\" \"${env[@]}\" --env SERVER_URL=\"http://127.0.0.1:$port\" \\"
+      ],
+      [
+       "c",
+       "              \"$(yq \"$container | .image\" \"$dir/job.yaml\")\" /bin/sh -c \\"
+      ],
+      [
+       "d",
+       "              'apk add --no-cache curl jq > /dev/null && PATH=\"$1:$PATH\" && shift && exec \"$@\"' sh \"$dir/bin\" \"${command[@]}\""
+      ],
+      [
+       "a",
+       "              'apk add --no-cache curl jq > /dev/null && PATH=\"$1:$PATH\" && shift && exec \"$@\"' sh \"${2:-$dir/bin}\" \\"
+      ],
+      [
+       "a",
+       "              \"${command[@]}\""
+      ],
+      [
+       "c",
+       "          }"
+      ],
+      [
+       "c",
+       "          cat > \"$dir/users.yaml\" <<'YAML'"
+      ],
+      [
+       "c",
+       "          auth:"
+      ],
+      [
+       "h",
+       "@@ -539,6 +542,36 @@"
+      ],
+      [
+       "c",
+       "          GET|lookupfail@example.com|lookup failed"
+      ],
+      [
+       "c",
+       "          POST|fail@example.com|create failed"
+      ],
+      [
+       "c",
+       "          CASES"
+      ],
+      [
+       "a",
+       "          # With the real jwt-cli, a PKCS #8 DER key and PKCS #1 or PKCS #8 PEM keys, also as private_key.der, sign a"
+      ],
+      [
+       "a",
+       "          # token that verifies against the key, and private_key.pem wins over private_key.der."
+      ]
+     ],
+     "truncated": true,
+     "additions": 36,
+     "deletions": 3
+    },
+    {
+     "path": "helm/files/create-users.sh",
+     "lines": [
+      [
+       "h",
+       "@@ -12,7 +12,9 @@"
+      ],
+      [
+       "c",
+       "if [ -f \"${KEY_DIR}/private_key.pem\" ]; then"
+      ],
+      [
+       "c",
+       "  KEY=\"${KEY_DIR}/private_key.pem\""
+      ],
+      [
+       "c",
+       "elif [ -f \"${KEY_DIR}/private_key.der\" ]; then"
+      ],
+      [
+       "d",
+       "  KEY=\"${KEY_DIR}/private_key.der\""
+      ],
+      [
+       "a",
+       "  # jwt-cli reads a key file not named .pem as PKCS #1 DER, but the server reads this file as PKCS #8 DER or as PEM."
+      ],
+      [
+       "a",
+       "  KEY=\"$(mktemp -d)/private_key.pem\""
+      ],
+      [
+       "a",
+       "  openssl pkey -in \"${KEY_DIR}/private_key.der\" -out \"${KEY}\""
+      ],
+      [
+       "c",
+       "else"
+      ],
+      [
+       "c",
+       "  echo \"Private key not found in ${KEY_DIR} directory. Exiting.\""
+      ],
+      [
+       "c",
+       "  exit 1"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-15T17:10:43Z",
+    "updated_at": "2026-12-15T17:42:35Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 258
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Return INVALID_ARGUMENT for bad temporary table and volume credential requests",
+   "date": "2026-12-15",
+   "created_at": "2026-12-15T17:42:28Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2539,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2539"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/VolumeRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -151,10 +151,11 @@"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  public VolumeInfo getVolumeById(String volumeId) {"
+      ],
+      [
+       "a",
+       "    UUID volumeUuid = UUID.fromString(volumeId);"
+      ],
+      [
+       "c",
+       "    return TransactionManager.executeWithTransaction("
+      ],
+      [
+       "c",
+       "        sessionFactory,"
+      ],
+      [
+       "c",
+       "        session -> {"
+      ],
+      [
+       "d",
+       "          VolumeInfoDAO volumeInfoDAO = session.get(VolumeInfoDAO.class, UUID.fromString(volumeId));"
+      ],
+      [
+       "a",
+       "          VolumeInfoDAO volumeInfoDAO = session.get(VolumeInfoDAO.class, volumeUuid);"
+      ],
+      [
+       "c",
+       "          if (volumeInfoDAO == null) {"
+      ],
+      [
+       "c",
+       "            throw new BaseException(ErrorCode.NOT_FOUND, \"Volume not found: \" + volumeId);"
+      ],
+      [
+       "c",
+       "          }"
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 1
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/service/TemporaryTableCredentialsService.java",
+     "lines": [
+      [
+       "h",
+       "@@ -19,6 +19,7 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.credential.CredentialUse;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.credential.StorageCredentialVendor;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.utils.ServerProperties;"
+      ],
+      [
+       "a",
+       "import io.unitycatalog.server.utils.ValidationUtils;"
+      ],
+      [
+       "c",
+       "import java.util.Collections;"
+      ],
+      [
+       "c",
+       "import java.util.Set;"
+      ],
+      [
+       "c",
+       "import java.util.UUID;"
+      ],
+      [
+       "h",
+       "@@ -42,7 +43,12 @@"
+      ],
+      [
+       "c",
+       "  public HttpResponse generateTemporaryTableCredential("
+      ],
+      [
+       "c",
+       "      @AuthorizeResourceKey(value = TABLE, key = \"table_id\") @AuthorizeKey(key = \"operation\")"
+      ],
+      [
+       "c",
+       "          GenerateTemporaryTableCredential generateTemporaryTableCredential) {"
+      ],
+      [
+       "d",
+       "    String tableId = generateTemporaryTableCredential.getTableId();"
+      ],
+      [
+       "a",
+       "    String tableId ="
+      ],
+      [
+       "a",
+       "        ValidationUtils.checkNotNull("
+      ],
+      [
+       "a",
+       "            generateTemporaryTableCredential.getTableId(), \"Table ID is required.\");"
+      ],
+      [
+       "a",
+       "    TableOperation operation ="
+      ],
+      [
+       "a",
+       "        ValidationUtils.checkNotNull("
+      ],
+      [
+       "a",
+       "            generateTemporaryTableCredential.getOperation(), \"operation is required.\");"
+      ],
+      [
+       "c",
+       "    TableStorageLocationInfo info ="
+      ],
+      [
+       "c",
+       "        tableRepository.getStorageLocationForTableOrStagingTable(UUID.fromString(tableId));"
+      ],
+      [
+       "c",
+       "    serverProperties.checkDeltaApiOnlyForManagedTable("
+      ],
+      [
+       "h",
+       "@@ -51,9 +57,7 @@"
+      ],
+      [
+       "c",
+       "            + \" (or /delta/v1/staging-tables/{table_id}/credentials for unfinalized staging)\");"
+      ],
+      [
+       "c",
+       "    return HttpResponse.ofJson("
+      ],
+      [
+       "c",
+       "        storageCredentialVendor.vendCredential("
+      ],
+      [
+       "d",
+       "            info.url(),"
+      ],
+      [
+       "d",
+       "            tableOperationToPrivileges(generateTemporaryTableCredential.getOperation()),"
+      ],
+      [
+       "d",
+       "            CredentialUse.CLIENT));"
+      ],
+      [
+       "a",
+       "            info.url(), tableOperationToPrivileges(operation), CredentialUse.CLIENT));"
+      ]
+     ],
+     "truncated": true,
+     "additions": 8,
+     "deletions": 4
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/service/TemporaryVolumeCredentialsService.java",
+     "lines": [
+      [
+       "h",
+       "@@ -10,8 +10,6 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.auth.annotation.AuthorizeExpression;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.auth.annotation.AuthorizeKey;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.auth.annotation.AuthorizeResourceKey;"
+      ],
+      [
+       "d",
+       "import io.unitycatalog.server.exception.BaseException;"
+      ],
+      [
+       "d",
+       "import io.unitycatalog.server.exception.ErrorCode;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.model.GenerateTemporaryVolumeCredential;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.model.VolumeInfo;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.model.VolumeOperation;"
+      ],
+      [
+       "h",
+       "@@ -21,6 +19,7 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.credential.CredentialUse;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.credential.StorageCredentialVendor;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.utils.NormalizedURL;"
+      ],
+      [
+       "a",
+       "import io.unitycatalog.server.utils.ValidationUtils;"
+      ],
+      [
+       "c",
+       "import java.util.Collections;"
+      ],
+      [
+       "c",
+       "import java.util.Set;"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 7,
+     "deletions": 6
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-15T18:52:42Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2539#pullrequestreview-6358003968",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] The handler checks and moving the volume id parse out of the transaction look right, and the new raw-body tests fail on main and pass here. One gap is inline: with authorization enabled, a missing or null `table_id`/`volume_id` still returns 500. Two small things on the description: - On main, a missing…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-15T18:52:42Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2539#discussion_r4934967077",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/service/TemporaryTableCredentialsService.java",
+      "text": "[AI Assisted] With `server.authorization=enable`, a missing or null `table_id` never reaches this check. `UnityAccessDecorator` resolves the `@AuthorizeResourceKey` before the handler runs, and `KeyMapper` calls `fullName.contains(\".\")` on the null value. So `{}`, `{\"operation\":\"READ\"}` and `{\"table_id\":null,\"operatio…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-15T18:52:42Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2539#discussion_r4934967084",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/service/TemporaryTableCredentialsService.java",
+      "text": "[AI Assisted] nit: an empty `table_id` passes `checkNotNull` and then fails in `UUID.fromString` with `Invalid UUID string: `. An empty `volume_id` gets `Volume ID is required.` Could both services use the same null-or-empty check, with an empty-id row added to the table test?",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-15T18:52:42Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2539#discussion_r4934967095",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/VolumeRepository.java",
+      "text": "[AI Assisted] nit: worth a one-line comment that the parse is outside the transaction on purpose. Inside it, the `IllegalArgumentException` is wrapped as `INTERNAL`, so a later cleanup could easily move it back.",
+      "answered": false
+     }
+    ],
+    "stage": 4,
+    "checks": "passing",
+    "review": "commented",
+    "approved_by": [],
+    "last_push": "2026-12-15T17:10:34Z",
+    "updated_at": "2026-12-15T18:52:42Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
+   },
+   "id": 257
+  },
   {
    "kind": "fix",
    "repo": "lance-format/lance",
@@ -1514,7 +4570,43 @@
      "lines": [
       [
        "h",
-       "@@ -193,7 +193,12 @@"
+       "@@ -137,6 +137,7 @@"
+      ],
+      [
+       "c",
+       "    from pandas.api.extensions import ("
+      ],
+      [
+       "c",
+       "        ExtensionArray,"
+      ],
+      [
+       "c",
+       "        ExtensionDtype,"
+      ],
+      [
+       "a",
+       "        no_default,"
+      ],
+      [
+       "c",
+       "        register_extension_dtype,"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -234,8 +235,36 @@"
+      ],
+      [
+       "c",
+       "        def isna(self):"
       ],
       [
        "c",
@@ -1525,12 +4617,24 @@
        ""
       ],
       [
-       "c",
+       "d",
        "        def to_numpy(self, *args, **kwargs):"
       ],
       [
        "d",
        "            return self.data.to_numpy()"
+      ],
+      [
+       "a",
+       "        def to_numpy(self, dtype=None, copy=False, na_value=no_default):"
+      ],
+      [
+       "a",
+       "            from ml_dtypes import bfloat16"
+      ],
+      [
+       "a",
+       ""
       ],
       [
        "a",
@@ -1554,24 +4658,40 @@
       ],
       [
        "a",
-       "            return data.to_numpy()"
+       "            storage = data.storage"
       ],
       [
-       "c",
-       ""
+       "a",
+       "            values = np.frombuffer("
       ],
       [
-       "c",
-       "        def __arrow_array__(self, type=None):"
+       "a",
+       "                storage.buffers()[1],"
       ],
       [
-       "c",
-       "            return self.data"
+       "a",
+       "                dtype=bfloat16,"
+      ],
+      [
+       "a",
+       "                count=len(storage),"
+      ],
+      [
+       "a",
+       "                offset=storage.offset * 2,"
+      ],
+      [
+       "a",
+       "            )"
+      ],
+      [
+       "a",
+       "            if data.null_count > 0:"
       ]
      ],
-     "truncated": false,
-     "additions": 6,
-     "deletions": 1
+     "truncated": true,
+     "additions": 31,
+     "deletions": 2
     }
    ],
    "track": {
@@ -1584,20 +4704,20 @@
       "maintainer": true,
       "path": "python/python/lance/_arrow/bf16.py",
       "text": "[AI-assisted] Calling `data.combine_chunks()` here causes a regression for a pandas `Series` from `Table.to_pandas()` with a nullable `bfloat16` column. `data.to_numpy()` now calls `BFloat16Array.to_numpy`, which raises `ValueError(\"Cannot convert null values to numpy\")` on any null. Previously, `ChunkedArray` returne…",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 4,
     "checks": "passing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-14T20:40:06Z",
-    "updated_at": "2026-12-15T01:36:24Z",
-    "conflicts": true,
+    "last_push": "2026-12-15T16:51:24Z",
+    "updated_at": "2026-12-15T17:42:07Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 248
   },
@@ -9267,7 +12387,7 @@
     "approved_by": [],
     "last_push": "2026-12-10T03:11:59Z",
     "updated_at": "2026-12-10T19:25:08Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": {
      "who": "shba24",
      "at": "2026-12-10T06:55:28Z",
@@ -16398,11 +19518,11 @@
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Validate storage locations against their column and cloud limits",
    "date": "2026-11-25",
    "created_at": "2026-11-25T18:19:35Z",
-   "merged_at": null,
+   "merged_at": "2026-12-15",
    "reported": true,
    "pr": {
     "number": 2378,
@@ -16684,6 +19804,16 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "tdas",
+      "at": "2026-12-15T16:39:56Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2378#pullrequestreview-6355666262",
+      "maintainer": false,
+      "path": null,
+      "text": "[AI-assisted] Auto-approved by openapi-pr-monitor: api/*.yaml change category docs_only (head ae77bf7), yili-db approved ed35cac (older commit).",
+      "answered": true
+     },
+     {
       "kind": "review commented",
       "who": "yili-db",
       "at": "2026-12-10T20:57:05Z",
@@ -16732,33 +19862,25 @@
       "path": null,
       "text": "[AI Assisted] Thanks for the work on this round. Fixed since the last review: the Iceberg extent for the manifest list (I1), the external Iceberg location checked before a staged create or commit writes (a20feba1), and the staged location checked against the committed format. The credential-only update check (C1) is a…",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-03T08:12:21Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2378#discussion_r4781701058",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/persist/utils/StorageLocationValidator.java",
-      "text": "[AI Assisted] The external location check is read-only: `Use.REQUESTED` is `SELECT` only, so an external table, an external volume or an external location URL is checked against the read policy. A writable table or volume can pass here and then fail on every write vend, which sends the longer `SELECT` and `UPDATE` pol…",
-      "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
-    "review": "commented",
-    "approved_by": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "tdas"
+    ],
     "last_push": "2026-12-15T08:04:03Z",
-    "updated_at": "2026-12-15T08:28:02Z",
+    "updated_at": "2026-12-15T18:22:44Z",
     "conflicts": false,
     "last_comment": {
      "who": "yili-db",
      "at": "2026-12-10T01:07:03Z",
      "maintainer": true
     },
-    "state": "waiting",
+    "state": "done",
     "waiting_on": "nobody",
-    "next": "Tests are running"
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 178
   },
@@ -52895,11 +56017,11 @@
     "approved_by": [],
     "last_push": "2026-11-28T05:35:09Z",
     "updated_at": "2026-11-28T05:35:13Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "The branch conflicts with main. Rebase it"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 20
   },
@@ -53738,11 +56860,11 @@
     ],
     "last_push": "2026-11-28T05:35:16Z",
     "updated_at": "2026-11-29T01:51:07Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "The branch conflicts with main. Rebase it"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by vuanhphung. Waiting to be merged"
    },
    "id": 16
   },
@@ -53906,11 +57028,11 @@
     ],
     "last_push": "2026-11-28T05:35:04Z",
     "updated_at": "2026-11-29T02:00:14Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "The branch conflicts with main. Rebase it"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by vuanhphung. Waiting to be merged"
    },
    "id": 15
   },
