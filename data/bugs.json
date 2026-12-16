@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-16T21:47:27Z",
+ "generated_at": "2026-12-16T22:44:10Z",
  "stages": [
   "reported",
   "fix sent",
@@ -21,7 +21,7 @@
     "Tool Calling",
     "Windows"
    ],
-   "stars": 3652,
+   "stars": 3657,
    "forks": 715,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
@@ -133,7 +133,7 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50797,
+   "stars": 50799,
    "forks": 20868,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
@@ -284,7 +284,7 @@
     "Tool Calls"
    ],
    "stars": 65157,
-   "forks": 14145,
+   "forks": 14146,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 122175268,
@@ -388,18 +388,41 @@
    "release": null,
    "files": [],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-16T22:36:23Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2600#pullrequestreview-6381661034",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks, this does what was asked on #2544. I checked `TypeAdapter(dict[str, Any]).json_schema()` across pydantic versions: it leaves out `\"additionalProperties\": true` up to 2.10.6 and includes it from 2.11.0. This file now passes on 2.10.6, 2.11.0 and the locked 2.12.5. The expectation is not circular:…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-16T22:36:23Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2600#discussion_r4954291984",
+      "maintainer": true,
+      "path": "ai/integrations/dspy/tests/test_dspy_toolkit_struct_schema.py",
+      "text": "[AI Assisted] Nit, optional: naming the test keeps this comment right if the file is reordered. [code]",
+      "answered": false
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-16T18:29:44Z",
-    "updated_at": "2026-12-16T20:15:24Z",
+    "updated_at": "2026-12-16T22:36:23Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 275
   },
@@ -427,16 +450,16 @@
    "track": {
     "feedback": [],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-16T18:13:04Z",
     "updated_at": "2026-12-16T20:15:23Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Some tests failed. Check the logs"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 274
   },
@@ -1360,6 +1383,26 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-16T22:33:36Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2546#pullrequestreview-6381625789",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for applying the three suggestions as posted, the MAP description fix and the test count. The merge with current main is clean, and the generated case set on Python 3.10 to 3.14 shows no regression against main apart from the intended doubled-quote changes. One suggestion inline: a `DOUBLE` defaul…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-16T22:33:35Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2546#discussion_r4954261585",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+      "text": "[AI Assisted] Non-blocking suggestion, narrow: a `DOUBLE` default written as a complex literal with an infinite part, such as `1e309j`, or an `ARRAY<DOUBLE>` element of it, makes the rebuilt source fail to load with `NameError: name 'infj' is not defined`. Main loads those functions. `_has_non_finite` checks only `flo…",
+      "answered": false
+     },
+     {
       "kind": "inline comment",
       "who": "yili-db",
       "at": "2026-12-16T04:38:49Z",
@@ -1377,16 +1420,6 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
       "text": "[AI Assisted] Regression against main, narrow. An ARRAY default nested about 2,000 levels, such as `'[' * 2000 + ']' * 2000`, raises `RecursionError` in `get_function_source` and `get_function_as_callable` on this head. Main builds the function, because it does not render defaults at retrieval. A nesting of 300 levels…",
-      "answered": true
-     },
-     {
-      "kind": "review commented",
-      "who": "yili-db",
-      "at": "2026-12-16T04:38:48Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2546#pullrequestreview-6364936021",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] Thanks for applying the suggestions. Five of the six inline items are in the code as suggested: the `Decimal` import for defaults, the fraction grammar, the converter move, the MAP handling in both parts (execution raises as on main, and retrieval drops the defaults), and the docstring note. The converte…",
       "answered": true
      },
      {
@@ -1408,29 +1441,21 @@
       "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
       "text": "[AI Assisted] Import side effect, not a line-level change. The lazy import on this line loads `unitycatalog.ai.core.client`, which runs `nest_asyncio.apply()` at import. On main, a fresh process that retrieves a function through the client with a literal default does not load that module; on this head it does, for exa…",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-16T02:00:21Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2546#discussion_r4939722053",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
-      "text": "[AI Assisted] Question for the author about a MAP default with an unhashable key, such as `{[1]: 2}`. Main raises `TypeError` for this default at execution. This head catches that error and returns the raw text `'{[1]: 2}'` as the value, so a declared MAP parameter receives a string, and the signature has no default.…",
-      "answered": true
      }
     ],
     "stage": 4,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-16T17:51:05Z",
-    "updated_at": "2026-12-16T20:15:20Z",
+    "updated_at": "2026-12-16T22:33:36Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 269
   },
@@ -50662,167 +50687,15 @@
    "release": null,
    "files": [
     {
-     "path": "crates/core/src/delta_datafusion/utils.rs",
+     "path": "crates/core/src/delta_datafusion/data_validation.rs",
      "lines": [
       [
        "h",
-       "@@ -1,13 +1,16 @@"
+       "@@ -51,6 +51,7 @@"
       ],
       [
        "c",
-       "use std::sync::Arc;"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "a",
-       "use arrow_schema::DataType;"
-      ],
-      [
-       "c",
-       "use datafusion::common::DFSchemaRef;"
-      ],
-      [
-       "c",
-       "use datafusion::common::tree_node::{Transformed, TreeNode as _};"
-      ],
-      [
-       "c",
-       "use datafusion::error::Result;"
-      ],
-      [
-       "c",
-       "use datafusion::logical_expr::expr::InList;"
-      ],
-      [
-       "c",
-       "use datafusion::logical_expr::simplify::SimplifyContext;"
-      ],
-      [
-       "d",
-       "use datafusion::logical_expr::{BinaryExpr, Expr, ExprSchemable as _};"
-      ],
-      [
-       "a",
-       "use datafusion::logical_expr::type_coercion::binary::comparison_coercion;"
-      ],
-      [
-       "a",
-       "use datafusion::logical_expr::{BinaryExpr, Expr, ExprSchemable as _, cast};"
-      ],
-      [
-       "c",
-       "use datafusion::logical_expr_common::operator::Operator;"
-      ],
-      [
-       "c",
-       "use datafusion::optimizer::simplify_expressions::ExprSimplifier;"
-      ],
-      [
-       "a",
-       "use datafusion::scalar::ScalarValue;"
-      ],
-      [
-       "c",
-       "use datafusion::{catalog::Session, common::DFSchema};"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "use crate::{DeltaResult, delta_datafusion::expr::parse_predicate_expression};"
-      ],
-      [
-       "h",
-       "@@ -24,12 +27,21 @@"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "impl Expression {"
-      ],
-      [
-       "c",
-       "    pub(crate) fn resolve(&self, session: &dyn Session, schema: DFSchemaRef) -> Result<Expr> {"
-      ],
-      [
-       "a",
-       "        self.resolve_with(session, schema, LossyLiterals::WidenColumn)"
-      ],
-      [
-       "a",
-       "    }"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "a",
-       "    pub(crate) fn resolve_with("
-      ],
-      [
-       "a",
-       "        &self,"
-      ],
-      [
-       "a",
-       "        session: &dyn Session,"
-      ],
-      [
-       "a",
-       "        schema: DFSchemaRef,"
-      ],
-      [
-       "a",
-       "        lossy: LossyLiterals,"
-      ]
-     ],
-     "truncated": true,
-     "additions": 255,
-     "deletions": 70
-    },
-    {
-     "path": "crates/core/src/operations/constraints.rs",
-     "lines": [
-      [
-       "h",
-       "@@ -10,8 +10,8 @@"
-      ],
-      [
-       "c",
-       "use futures::future::BoxFuture;"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "use crate::delta_datafusion::{"
-      ],
-      [
-       "d",
-       "    DataValidationExec, DeltaScanNext, DeltaSessionExt, Expression, constraints_to_exprs,"
-      ],
-      [
-       "d",
-       "    create_session, expr::fmt_expr_to_sql, into_expr,"
-      ],
-      [
-       "a",
-       "    DataValidationExec, DeltaScanNext, DeltaSessionExt, Expression, LossyLiterals,"
-      ],
-      [
-       "a",
-       "    constraints_to_exprs, create_session, expr::fmt_expr_to_sql,"
+       "    parse_generated_column_expression, parse_predicate_expression,"
       ],
       [
        "c",
@@ -50830,92 +50703,244 @@
       ],
       [
        "c",
-       "use crate::kernel::transaction::{CommitBuilder, CommitProperties};"
-      ],
-      [
-       "c",
-       "use crate::kernel::{"
-      ],
-      [
-       "h",
-       "@@ -136,15 +136,17 @@"
-      ],
-      [
-       "c",
-       "                let proivider = DeltaScanNext::builder()"
-      ],
-      [
-       "c",
-       "                    .with_snapshot(snapshot.snapshot().clone())"
-      ],
-      [
-       "c",
-       "                    .await?;"
-      ],
-      [
-       "d",
-       "                let schema = proivider.schema().to_dfschema()?;"
+       "use crate::delta_datafusion::table_provider::simplify_expr;"
       ],
       [
        "a",
-       "                let schema = proivider.schema().to_dfschema_ref()?;"
+       "use crate::delta_datafusion::utils::coerce_predicate_literals;"
+      ],
+      [
+       "c",
+       "use crate::table::config::TablePropertiesExt as _;"
+      ],
+      [
+       "c",
+       "use crate::table::{Constraint, GeneratedColumn};"
+      ],
+      [
+       "c",
+       "use crate::{DeltaTableError, StructTypeExt as _};"
+      ],
+      [
+       "h",
+       "@@ -485,14 +486,19 @@"
+      ],
+      [
+       "c",
+       "    df_schema: &DFSchema,"
+      ],
+      [
+       "c",
+       "    constraints: impl IntoIterator<Item = &'a Constraint>,"
+      ],
+      [
+       "c",
+       ") -> Result<Vec<ValidationCheck>> {"
+      ],
+      [
+       "d",
+       "    Ok(constraints"
+      ],
+      [
+       "a",
+       "    constraints"
+      ],
+      [
+       "c",
+       "        .into_iter()"
+      ],
+      [
+       "c",
+       "        .map(|constraint| {"
+      ],
+      [
+       "d",
+       "            parse_predicate_expression(df_schema, &constraint.expr, session).map(|expr| {"
+      ],
+      [
+       "d",
+       "                ValidationCheck::new(expr, format!(\"check constraint `{}`\", constraint.name))"
+      ],
+      [
+       "d",
+       "            })"
+      ],
+      [
+       "a",
+       "            // Compare lossy literals the way deletes and updates do, e.g. a FLOAT column with"
+      ],
+      [
+       "a",
+       "            // an integer in DOUBLE, while the stored SQL stays as the user wrote it."
+      ],
+      [
+       "a",
+       "            let expr = parse_predicate_expression(df_schema, &constraint.expr, session)?;"
+      ],
+      [
+       "a",
+       "            let expr = coerce_predicate_literals(expr, df_schema)?;"
+      ],
+      [
+       "a",
+       "            Ok(ValidationCheck::new("
+      ],
+      [
+       "a",
+       "                expr,"
+      ],
+      [
+       "a",
+       "                format!(\"check constraint `{}`\", constraint.name),"
+      ],
+      [
+       "a",
+       "            ))"
+      ],
+      [
+       "c",
+       "        })"
+      ],
+      [
+       "d",
+       "        .try_collect()?)"
+      ],
+      [
+       "a",
+       "        .collect()"
+      ]
+     ],
+     "truncated": true,
+     "additions": 11,
+     "deletions": 5
+    },
+    {
+     "path": "crates/core/src/delta_datafusion/expr.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1635,6 +1635,51 @@"
+      ],
+      [
+       "c",
+       "            assert_eq!(null_check, KernelExpression::column([\"name\"]).is_null());"
+      ],
+      [
+       "c",
+       "        }"
       ],
       [
        "c",
        ""
       ],
       [
-       "c",
-       "                // Create an Hashmap of the name to the processed expression"
-      ],
-      [
-       "c",
-       "                let mut constraints_sql_mapper = HashMap::with_capacity(this.check_constraints.len());"
-      ],
-      [
-       "c",
-       "                for (name, _) in configuration_key_mapper.iter() {"
-      ],
-      [
-       "d",
-       "                    let converted_expr = into_expr("
-      ],
-      [
-       "d",
-       "                        this.check_constraints[name].clone(),"
-      ],
-      [
-       "d",
-       "                        &schema,"
+       "a",
+       "        #[rstest::rstest]"
       ],
       [
        "a",
-       "                    // Keep lossy literal comparisons as written: the stored SQL is read back by"
+       "        #[case::space_separator(\"ts >= '2024-01-05 00:00:00Z'\", 1_704_412_800_000_000)]"
       ],
       [
        "a",
-       "                    // other engines, which must not see delta-rs specific casts."
+       "        #[case::t_separator(\"ts >= '2024-01-05T00:00:00Z'\", 1_704_412_800_000_000)]"
       ],
       [
        "a",
-       "                    let converted_expr = this.check_constraints[name].resolve_with("
-      ],
-      [
-       "c",
-       "                        session.as_ref(),"
+       "        #[case::millis(\"ts >= '2024-01-05T00:00:00.000Z'\", 1_704_412_800_000_000)]"
       ],
       [
        "a",
-       "                        schema.clone(),"
+       "        // Past 2262, so it does not fit in nanoseconds."
       ],
       [
        "a",
-       "                        LossyLiterals::Keep,"
+       "        #[case::far_future(\"ts >= '9999-12-31 00:00:00Z'\", 253_402_214_400_000_000)]"
+      ],
+      [
+       "a",
+       "        #[tokio::test]"
+      ],
+      [
+       "a",
+       "        async fn keeps_timestamp_literal_at_column_precision("
+      ],
+      [
+       "a",
+       "            #[case] sql: &str,"
+      ],
+      [
+       "a",
+       "            #[case] micros: i64,"
+      ],
+      [
+       "a",
+       "        ) {"
+      ],
+      [
+       "a",
+       "            let session = SessionContext::new();"
+      ],
+      [
+       "a",
+       "            let schema = StructType::try_new(vec![StructField::new("
+      ],
+      [
+       "a",
+       "                \"ts\","
+      ],
+      [
+       "a",
+       "                DataType::Primitive(PrimitiveType::Timestamp),"
+      ],
+      [
+       "a",
+       "                true,"
+      ],
+      [
+       "a",
+       "            )])"
+      ],
+      [
+       "a",
+       "            .unwrap();"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "            let predicate = parse_sql_predicate_to_kernel(sql, &schema, &session.state()).unwrap();"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "            let expected = KernelExpression::column([\"ts\"]).ge(Scalar::Timestamp(micros));"
+      ],
+      [
+       "a",
+       "            assert_eq!(predicate, expected);"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "        #[tokio::test]"
       ]
      ],
      "truncated": true,
-     "additions": 48,
-     "deletions": 6
+     "additions": 45,
+     "deletions": 0
     }
    ],
    "track": {
@@ -50928,7 +50953,7 @@
       "maintainer": true,
       "path": null,
       "text": "`ts >= '2024-01-05 00:00:00Z' `works for file pruning. However the round trip check mistakes a formatting change for lost precision, we cast the column to nanoseconds and which the kernel rejects. I’d check whether the cast preserves the timestamp value and keep the literal at the column’s precision when it fits. For…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review approved",
@@ -50957,13 +50982,13 @@
     "approved_by": [
      "Shahzeb-DataEngineer"
     ],
-    "last_push": "2026-12-07T03:08:32Z",
-    "updated_at": "2026-12-16T05:11:18Z",
+    "last_push": "2026-12-16T18:44:41Z",
+    "updated_at": "2026-12-16T22:25:57Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "ethan-tyler asked for changes. Update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Requested changes are pushed. Waiting for ethan-tyler to look again"
    },
    "id": 46
   },
