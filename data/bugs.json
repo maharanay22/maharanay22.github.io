@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-17T21:17:06Z",
+ "generated_at": "2026-12-17T23:51:05Z",
  "stages": [
   "reported",
   "fix sent",
@@ -21,7 +21,7 @@
     "Tool Calling",
     "Windows"
    ],
-   "stars": 3759,
+   "stars": 3762,
    "forks": 733,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29274,
+   "stars": 29277,
    "forks": 6754,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -133,7 +133,7 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50813,
+   "stars": 50817,
    "forks": 20872,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65233,
-   "forks": 14175,
+   "stars": 65231,
+   "forks": 14181,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 125846671,
@@ -312,7 +312,7 @@
     "CLI"
    ],
    "stars": 1515,
-   "forks": 295,
+   "forks": 294,
    "package": "pydantic-settings",
    "impact": "Settings read field names correctly when validate_by_alias=False is used with pydantic 2.14.",
    "downloads_month": 576967433,
@@ -329,6 +329,1632 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Drop manifest tables at the directory the writer used",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T21:51:18Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 12954,
+    "url": "https://github.com/lance-format/lance/pull/12954"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "high",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/dir/manifest.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -43,7 +43,7 @@"
+      ],
+      [
+       "c",
+       "use lance_index::scalar::{"
+      ],
+      [
+       "c",
+       "    BuiltinIndexType, CreatedIndex, ScalarIndexParams, index_files_to_table,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "d",
+       "use lance_io::object_store::{ObjectStore, ObjectStoreParams};"
+      ],
+      [
+       "a",
+       "use lance_io::object_store::{ObjectStore, ObjectStoreParams, ObjectStoreRegistry};"
+      ],
+      [
+       "c",
+       "use lance_io::stream::RecordBatchStream as LanceRecordBatchStream;"
+      ],
+      [
+       "c",
+       "use lance_namespace::LanceNamespace;"
+      ],
+      [
+       "c",
+       "use lance_namespace::error::NamespaceError;"
+      ],
+      [
+       "h",
+       "@@ -2575,12 +2575,11 @@"
+      ],
+      [
+       "c",
+       "    /// writer instead of a percent-encoded single segment (`Path::join`) or an"
+      ],
+      [
+       "c",
+       "    /// `EmptySegment` error for accepted inputs like `a//b`. `..` stays rejected to"
+      ],
+      [
+       "c",
+       "    /// match `register_table`'s traversal contract rather than silently rewriting"
+      ],
+      [
+       "d",
+       "    /// such input. `Path::parse` preserves raw segment bytes, so escaped slashes and"
+      ],
+      [
+       "d",
+       "    /// non-ASCII names stay literal."
+      ],
+      [
+       "d",
+       "    fn join_location("
+      ],
+      [
+       "d",
+       "        base: &object_store::path::Path,"
+      ],
+      [
+       "d",
+       "        location: &str,"
+      ],
+      [
+       "d",
+       "    ) -> Result<object_store::path::Path> {"
+      ],
+      [
+       "a",
+       "    /// such input. The result is resolved through the store's provider from the"
+      ],
+      [
+       "a",
+       "    /// URI the writer uses, so it names the writer's directory on every store: the"
+      ],
+      [
+       "a",
+       "    /// local and cloud providers keep escaped slashes and non-ASCII names literal,"
+      ],
+      [
+       "a",
+       "    /// while the in-memory provider percent-encodes them."
+      ],
+      [
+       "a",
+       "    fn join_location(&self, location: &str) -> Result<object_store::path::Path> {"
+      ],
+      [
+       "c",
+       "        let mut canonical = String::new();"
+      ],
+      [
+       "c",
+       "        for segment in location.split('/') {"
+      ],
+      [
+       "c",
+       "            if segment.is_empty() || segment == \".\" {"
+      ],
+      [
+       "h",
+       "@@ -2601,23 +2600,34 @@"
+      ],
+      [
+       "c",
+       "            canonical.push_str(segment);"
+      ],
+      [
+       "c",
+       "        }"
+      ]
+     ],
+     "truncated": true,
+     "additions": 26,
+     "deletions": 16
+    },
+    {
+     "path": "rust/lance-namespace-impls/src/dir/resolve.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -769,25 +769,26 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    /// Get the object store path for a table (relative to base_path)"
+      ],
+      [
+       "c",
+       "    pub(super) fn table_path(&self, table_name: &str) -> Path {"
+      ],
+      [
+       "d",
+       "        self.base_path"
+      ],
+      [
+       "d",
+       "            .clone()"
+      ],
+      [
+       "d",
+       "            .join(format!(\"{}.lance\", table_name).as_str())"
+      ],
+      [
+       "a",
+       "        // Derive the path through the store's provider, as the writer does, so it"
+      ],
+      [
+       "a",
+       "        // names the directory the table was written to on every store. Joining"
+      ],
+      [
+       "a",
+       "        // the name directly would percent-encode characters such as `[`, `~` or"
+      ],
+      [
+       "a",
+       "        // non-ASCII letters, which the local and cloud providers keep as written."
+      ],
+      [
+       "a",
+       "        // `construct_full_uri` encodes the name as one URI segment, so a `?` or"
+      ],
+      [
+       "a",
+       "        // `#` that manifest mode accepts stays part of the path."
+      ],
+      [
+       "a",
+       "        let dir_name = format!(\"{}.lance\", table_name);"
+      ],
+      [
+       "a",
+       "        manifest::ManifestNamespace::construct_full_uri(&self.root, &dir_name)"
+      ],
+      [
+       "a",
+       "            .and_then(|uri| self.object_store_path_from_uri(&uri))"
+      ],
+      [
+       "a",
+       "            .unwrap_or_else(|_| self.base_path.clone().join(dir_name.as_str()))"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    /// Get the reserved file path for a table"
+      ],
+      [
+       "c",
+       "    pub(super) fn table_reserved_file_path(&self, table_name: &str) -> Path {"
+      ],
+      [
+       "d",
+       "        self.base_path"
+      ],
+      [
+       "d",
+       "            .clone()"
+      ],
+      [
+       "d",
+       "            .join(format!(\"{}.lance\", table_name).as_str())"
+      ],
+      [
+       "d",
+       "            .join(\".lance-reserved\")"
+      ],
+      [
+       "a",
+       "        self.table_path(table_name).join(\".lance-reserved\")"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    /// Get the deregistered marker file path for a table"
+      ],
+      [
+       "c",
+       "    pub(super) fn table_deregistered_file_path(&self, table_name: &str) -> Path {"
+      ]
+     ],
+     "truncated": true,
+     "additions": 12,
+     "deletions": 11
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-17T22:10:06Z",
+      "url": "https://github.com/lance-format/lance/pull/12954#discussion_r4969925923",
+      "maintainer": true,
+      "path": "rust/lance-namespace-impls/src/dir/manifest.rs",
+      "text": "[AI-assisted review] This can remove the catalog entry in one namespace and recursively delete a table in another. For an existing manifest opened with relative root `db` under `/a`, switching the working directory to `/b` before dropping `t` makes `join_location` resolve `t.lance` to `/b/db/t.lance`. The overlap chec…",
+      "answered": false
+     }
+    ],
+    "stage": 4,
+    "checks": "passing",
+    "review": "commented",
+    "approved_by": [],
+    "last_push": "2026-12-17T21:50:07Z",
+    "updated_at": "2026-12-17T22:10:06Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Xuanwo left review comments. Reply or update the PR"
+   },
+   "id": 352
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Raise NotImplementedError from LanceDataset.filter, sort_by and join_asof",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T21:21:47Z",
+   "merged_at": "2026-12-17",
+   "reported": true,
+   "pr": {
+    "number": 12948,
+    "url": "https://github.com/lance-format/lance/pull/12948"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/dataset.py",
+     "lines": [
+      [
+       "h",
+       "@@ -2671,6 +2671,28 @@"
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "c",
+       "        raise NotImplementedError(\"Versioning not yet supported in Rust\")"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    # The inherited PyArrow implementations of these methods read state that a"
+      ],
+      [
+       "a",
+       "    # LanceDataset never sets up: filter raises AttributeError, and sort_by and"
+      ],
+      [
+       "a",
+       "    # join_asof crash the interpreter."
+      ],
+      [
+       "a",
+       "    def filter(self, expression):"
+      ],
+      [
+       "a",
+       "        \"\"\"Not supported. Pass ``filter=`` to :meth:`scanner` or :meth:`to_table`.\"\"\""
+      ],
+      [
+       "a",
+       "        raise NotImplementedError("
+      ],
+      [
+       "a",
+       "            \"LanceDataset.filter is not supported. Pass filter= to scanner() \""
+      ],
+      [
+       "a",
+       "            \"or to_table() instead.\""
+      ],
+      [
+       "a",
+       "        )"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    def sort_by(self, sorting, **kwargs):"
+      ],
+      [
+       "a",
+       "        \"\"\"Not supported. Pass ``order_by=`` to :meth:`scanner` or"
+      ],
+      [
+       "a",
+       "        :meth:`to_table`.\"\"\""
+      ],
+      [
+       "a",
+       "        raise NotImplementedError("
+      ],
+      [
+       "a",
+       "            \"LanceDataset.sort_by is not supported. Pass order_by= to scanner() \""
+      ],
+      [
+       "a",
+       "            \"or to_table() instead.\""
+      ],
+      [
+       "a",
+       "        )"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    def join_asof(self, right_dataset, on, by, tolerance, right_on=None, right_by=None):"
+      ],
+      [
+       "a",
+       "        \"\"\"Not supported.\"\"\""
+      ],
+      [
+       "a",
+       "        raise NotImplementedError(\"LanceDataset.join_asof is not supported.\")"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "    def alter_columns("
+      ],
+      [
+       "c",
+       "        self,"
+      ],
+      [
+       "c",
+       "        *alterations: AlterColumn,"
+      ]
+     ],
+     "truncated": false,
+     "additions": 22,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-17T03:24:55Z",
+    "updated_at": "2026-12-17T22:06:27Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 351
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Match optional dependencies by top-level package",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T21:21:42Z",
+   "merged_at": "2026-12-17",
+   "reported": true,
+   "pr": {
+    "number": 12947,
+    "url": "https://github.com/lance-format/lance/pull/12947"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/dependencies.py",
+     "lines": [
+      [
+       "h",
+       "@@ -179,7 +179,12 @@"
+      ],
+      [
+       "c",
+       "    # infer whether the given class \"might\" be associated with the given"
+      ],
+      [
+       "c",
+       "    # module (in which case it's reasonable to do a real isinstance check)"
+      ],
+      [
+       "c",
+       "    try:"
+      ],
+      [
+       "d",
+       "        return any(f\"{type_}.\" in str(o) for o in cls.mro())"
+      ],
+      [
+       "a",
+       "        # Compare the top-level package: a substring match would also claim"
+      ],
+      [
+       "a",
+       "        # classes from modules such as ``myproject.datasets``."
+      ],
+      [
+       "a",
+       "        return any("
+      ],
+      [
+       "a",
+       "            (getattr(o, \"__module__\", None) or \"\").partition(\".\")[0] == type_"
+      ],
+      [
+       "a",
+       "            for o in cls.mro()"
+      ],
+      [
+       "a",
+       "        )"
+      ],
+      [
+       "c",
+       "    except TypeError:"
+      ],
+      [
+       "c",
+       "        return False"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 6,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-17T03:22:52Z",
+    "updated_at": "2026-12-17T22:10:50Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 350
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Open nested hash column indices by field path in hamming clustering",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T21:21:37Z",
+   "merged_at": "2026-12-17",
+   "reported": true,
+   "pr": {
+    "number": 12946,
+    "url": "https://github.com/lance-format/lance/pull/12946"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/index/vector/hamming.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -199,11 +199,13 @@"
+      ],
+      [
+       "c",
+       "        ))"
+      ],
+      [
+       "c",
+       "    })?;"
+      ],
+      [
+       "c",
+       "    validate_hash_column(&field.name, &field.data_type())?;"
+      ],
+      [
+       "a",
+       "    // A nested hash column is only found by its full path, not its leaf name."
+      ],
+      [
+       "a",
+       "    let column = schema.field_path(*field_id)?;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    let mut segments = Vec::with_capacity(metadatas.len());"
+      ],
+      [
+       "c",
+       "    for metadata in metadatas {"
+      ],
+      [
+       "c",
+       "        let index = dataset"
+      ],
+      [
+       "d",
+       "            .open_vector_index(&field.name, &metadata.uuid, &NoOpMetricsCollector)"
+      ],
+      [
+       "a",
+       "            .open_vector_index(&column, &metadata.uuid, &NoOpMetricsCollector)"
+      ],
+      [
+       "c",
+       "            .await?;"
+      ],
+      [
+       "c",
+       "        if index"
+      ],
+      [
+       "c",
+       "            .as_any()"
+      ],
+      [
+       "h",
+       "@@ -947,6 +949,71 @@"
+      ],
+      [
+       "c",
+       "        assert!(err.to_string().contains(\"not found\"), \"Error: {}\", err);"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    #[tokio::test]"
+      ],
+      [
+       "a",
+       "    async fn test_hamming_clustering_for_ivf_partition_nested_hash_column() {"
+      ],
+      [
+       "a",
+       "        use arrow_array::{FixedSizeListArray, RecordBatchIterator, StructArray, UInt8Array};"
+      ],
+      [
+       "a",
+       "        use arrow_schema::{DataType, Field, Fields, Schema};"
+      ],
+      [
+       "a",
+       "        use lance_arrow::FixedSizeListArrayExt;"
+      ],
+      [
+       "a",
+       "        use lance_index::vector::ivf::IvfBuildParams;"
+      ],
+      [
+       "a",
+       "        use std::sync::Arc;"
+      ],
+      [
+       "a",
+       "        use tempfile::tempdir;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "        // 50 hashes in 10 groups of 5 identical values, under `meta.hash`."
+      ],
+      [
+       "a",
+       "        let num_rows = 50;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 68,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-17T06:32:06Z",
+    "updated_at": "2026-12-17T21:51:53Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 349
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Accept every LANCE_LOG filter when setting the pylance log level",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T21:21:32Z",
+   "merged_at": "2026-12-17",
+   "reported": true,
+   "pr": {
+    "number": 12945,
+    "url": "https://github.com/lance-format/lance/pull/12945"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/log.py",
+     "lines": [
+      [
+       "h",
+       "@@ -3,30 +3,36 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "import logging"
+      ],
+      [
+       "c",
+       "import os"
+      ],
+      [
+       "d",
+       "from typing import Optional"
+      ],
+      [
+       "a",
+       "from typing import Optional, Union"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "ENV_NAME_PYLANCE_LOGGING_LEVEL = \"LANCE_LOG\""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "# Rust has 'trace' and Python does not so we map it to 'debug'"
+      ],
+      [
+       "d",
+       "def get_python_log_level(rust_log_level: str) -> str:"
+      ],
+      [
+       "d",
+       "    if rust_log_level.lower() == \"trace\":"
+      ],
+      [
+       "d",
+       "        return \"DEBUG\""
+      ],
+      [
+       "d",
+       "    return rust_log_level"
+      ],
+      [
+       "a",
+       "# Rust levels that Python does not know. Python has no 'trace', so it maps to"
+      ],
+      [
+       "a",
+       "# 'DEBUG', and 'off' disables the logger."
+      ],
+      [
+       "a",
+       "_RUST_ONLY_LOG_LEVELS = {\"TRACE\": \"DEBUG\", \"OFF\": logging.CRITICAL + 1}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "def get_log_level():"
+      ],
+      [
+       "d",
+       "    lance_log_level = os.environ.get(ENV_NAME_PYLANCE_LOGGING_LEVEL, \"INFO\").upper()"
+      ],
+      [
+       "d",
+       "    if lance_log_level == \"\":"
+      ],
+      [
+       "d",
+       "        return \"INFO\""
+      ],
+      [
+       "a",
+       "def get_python_log_level(rust_log_level: str) -> Optional[Union[str, int]]:"
+      ],
+      [
+       "a",
+       "    \"\"\"The Python level for a log level name, or None if it is not a level.\"\"\""
+      ],
+      [
+       "a",
+       "    level = rust_log_level.strip().upper()"
+      ],
+      [
+       "a",
+       "    if level in _RUST_ONLY_LOG_LEVELS:"
+      ],
+      [
+       "a",
+       "        return _RUST_ONLY_LOG_LEVELS[level]"
+      ],
+      [
+       "a",
+       "    if isinstance(logging.getLevelName(level), int):"
+      ]
+     ],
+     "truncated": true,
+     "additions": 23,
+     "deletions": 17
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-17T08:16:20Z",
+    "updated_at": "2026-12-17T22:29:22Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 348
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Return decoded paths from LanceFileSession listings",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T21:21:26Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 12944,
+    "url": "https://github.com/lance-format/lance/pull/12944"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/Cargo.toml",
+     "lines": [
+      [
+       "h",
+       "@@ -25,6 +25,7 @@"
+      ],
+      [
+       "c",
+       "arrow-data = \"59.2.0\""
+      ],
+      [
+       "c",
+       "arrow-schema = \"59.2.0\""
+      ],
+      [
+       "c",
+       "object_store = \"0.14.3\""
+      ],
+      [
+       "a",
+       "percent-encoding = \"2.3\""
+      ],
+      [
+       "c",
+       "url = \"2.5.7\""
+      ],
+      [
+       "c",
+       "datafusion = { version = \"55.0.0\", default-features = false }"
+      ],
+      [
+       "c",
+       "datafusion-ffi = { version = \"55.0.0\", default-features = false }"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 0
+    },
+    {
+     "path": "python/src/file.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -39,6 +39,7 @@"
+      ],
+      [
+       "c",
+       "    utils::CachedFileSize,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "c",
+       "use object_store::{ObjectStoreExt, path::Path};"
+      ],
+      [
+       "a",
+       "use percent_encoding::percent_decode_str;"
+      ],
+      [
+       "c",
+       "use pyo3::{"
+      ],
+      [
+       "c",
+       "    Bound, IntoPyObjectExt, Py, PyErr, PyResult, Python,"
+      ],
+      [
+       "c",
+       "    exceptions::{PyIOError, PyRuntimeError, PyValueError},"
+      ],
+      [
+       "h",
+       "@@ -464,6 +465,29 @@"
+      ],
+      [
+       "c",
+       "    Ok((object_store, path))"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// The path of `location` relative to `base_path`, as the session's methods take it."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// Object store paths percent-encode characters such as `#` and `%` in each"
+      ],
+      [
+       "a",
+       "/// part, while the session's methods encode the paths they are given. Decoding"
+      ],
+      [
+       "a",
+       "/// the parts lets a listed path be passed back to them."
+      ],
+      [
+       "a",
+       "fn relative_display_path(location: &Path, base_path: &Path) -> PyResult<String> {"
+      ],
+      [
+       "a",
+       "    let relative_parts = location.prefix_match(base_path).ok_or_else(|| {"
+      ],
+      [
+       "a",
+       "        PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("
+      ],
+      [
+       "a",
+       "            \"Path '{}' does not start with base path '{}'\","
+      ],
+      [
+       "a",
+       "            location.as_ref(),"
+      ],
+      [
+       "a",
+       "            base_path.as_ref()"
+      ],
+      [
+       "a",
+       "        ))"
+      ],
+      [
+       "a",
+       "    })?;"
+      ],
+      [
+       "a",
+       "    Ok(relative_parts"
+      ],
+      [
+       "a",
+       "        .map(|part| {"
+      ],
+      [
+       "a",
+       "            percent_decode_str(part.as_ref())"
+      ],
+      [
+       "a",
+       "                .decode_utf8_lossy()"
+      ],
+      [
+       "a",
+       "                .into_owned()"
+      ]
+     ],
+     "truncated": true,
+     "additions": 26,
+     "deletions": 24
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-17T21:55:32Z",
+      "url": "https://github.com/lance-format/lance/pull/12944#discussion_r4969756706",
+      "maintainer": true,
+      "path": "python/src/file.rs",
+      "text": "[AI-assisted review] Unconditionally decoding each part aliases an externally created local file named literally `a%2Fb.lance` with an existing nested `a/b.lance`. Because `object_store` 0.14.3 preserves a literal percent in the listed local path, `list_with_delimiter()` returns the top-level file as `a/b.lance`, so p…",
+      "answered": false
+     }
+    ],
+    "stage": 4,
+    "checks": "passing",
+    "review": "commented",
+    "approved_by": [],
+    "last_push": "2026-12-17T08:39:50Z",
+    "updated_at": "2026-12-17T21:55:32Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Xuanwo left review comments. Reply or update the PR"
+   },
+   "id": 347
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Reject zero k, max_iters or redos in KMeans training",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T21:21:22Z",
+   "merged_at": "2026-12-17",
+   "reported": true,
+   "pr": {
+    "number": 12943,
+    "url": "https://github.com/lance-format/lance/pull/12943"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-index/src/vector/kmeans.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -2214,6 +2214,19 @@"
+      ],
+      [
+       "c",
+       "        k: usize,"
+      ],
+      [
+       "c",
+       "        params: &KMeansParams,"
+      ],
+      [
+       "c",
+       "    ) -> arrow::error::Result<Self> {"
+      ],
+      [
+       "a",
+       "        // Without a centroid, an iteration or a run, training has nothing to"
+      ],
+      [
+       "a",
+       "        // return, so reject these before they panic or yield an empty model."
+      ],
+      [
+       "a",
+       "        if k == 0 {"
+      ],
+      [
+       "a",
+       "            return Err(ArrowError::InvalidArgumentError("
+      ],
+      [
+       "a",
+       "                \"KMeans: k must be greater than 0\".to_string(),"
+      ],
+      [
+       "a",
+       "            ));"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "a",
+       "        if params.max_iters == 0 || params.redos == 0 {"
+      ],
+      [
+       "a",
+       "            return Err(ArrowError::InvalidArgumentError(format!("
+      ],
+      [
+       "a",
+       "                \"KMeans: max_iters and redos must be greater than 0, got max_iters={} and redos={}\","
+      ],
+      [
+       "a",
+       "                params.max_iters, params.redos"
+      ],
+      [
+       "a",
+       "            )));"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "c",
+       "        let n = data.len();"
+      ],
+      [
+       "c",
+       "        if n < k {"
+      ],
+      [
+       "c",
+       "            return Err(ArrowError::InvalidArgumentError(format!("
+      ],
+      [
+       "h",
+       "@@ -3064,6 +3077,27 @@"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    #[rstest]"
+      ],
+      [
+       "a",
+       "    #[case::zero_k(0, 10, 1, \"k must be greater than 0\")]"
+      ],
+      [
+       "a",
+       "    #[case::zero_max_iters(2, 0, 1, \"max_iters=0\")]"
+      ],
+      [
+       "a",
+       "    #[case::zero_redos(2, 10, 0, \"redos=0\")]"
+      ],
+      [
+       "a",
+       "    fn test_kmeans_rejects_zero_k_iters_or_redos("
+      ],
+      [
+       "a",
+       "        #[case] k: usize,"
+      ]
+     ],
+     "truncated": true,
+     "additions": 34,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-17T19:33:01Z",
+    "updated_at": "2026-12-17T21:53:45Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 346
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Return serverless scalar results as JSON values instead of Python repr text",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T21:20:08Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2675,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2675"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/databricks.py",
+     "lines": [
+      [
+       "h",
+       "@@ -43,6 +43,7 @@"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.type_utils import ("
+      ],
+      [
+       "c",
+       "    column_type_to_python_type,"
+      ],
+      [
+       "c",
+       "    convert_timedelta_to_interval_str,"
+      ],
+      [
+       "a",
+       "    convert_to_json_value,"
+      ],
+      [
+       "c",
+       "    encode_nested_bytes,"
+      ],
+      [
+       "c",
+       "    is_time_type,"
+      ],
+      [
+       "c",
+       "    is_value_of_column_type,"
+      ],
+      [
+       "h",
+       "@@ -801,7 +802,8 @@"
+      ],
+      [
+       "c",
+       "        try:"
+      ],
+      [
+       "c",
+       "            result = self.spark.sql(sqlQuery=sql_command.sql_query, args=sql_command.args or None)"
+      ],
+      [
+       "c",
+       "            if is_scalar(function_info):"
+      ],
+      [
+       "d",
+       "                return FunctionExecutionResult(format=\"SCALAR\", value=str(result.collect()[0][0]))"
+      ],
+      [
+       "a",
+       "                value = _spark_scalar_result_to_text(result.collect()[0][0])"
+      ],
+      [
+       "a",
+       "                return FunctionExecutionResult(format=\"SCALAR\", value=value)"
+      ],
+      [
+       "c",
+       "            else:"
+      ],
+      [
+       "c",
+       "                row_limit = UCAI_DATABRICKS_SERVERLESS_EXECUTION_RESULT_ROW_LIMIT.get()"
+      ],
+      [
+       "c",
+       "                truncated = result.count() > row_limit"
+      ],
+      [
+       "h",
+       "@@ -947,6 +949,49 @@"
+      ],
+      [
+       "c",
+       "    return function.data_type != ColumnTypeName.TABLE_TYPE"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def _spark_scalar_result_to_text(value: Any) -> Optional[str]:"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    Returns the text of a scalar function result that Spark returned, as the SQL warehouse"
+      ],
+      [
+       "a",
+       "    path returns text: None for NULL, a string as it is, and the JSON text of other values, such"
+      ],
+      [
+       "a",
+       "    as `{\"name\": \"Ann\"}` for a STRUCT and `true` for a BOOLEAN. Values are converted to JSON as in"
+      ],
+      [
+       "a",
+       "    `convert_to_json_value`, so BINARY values become base64 text and dates ISO 8601 text."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    if _is_variant(value):"
+      ]
+     ],
+     "truncated": true,
+     "additions": 46,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "failing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-17T21:13:54Z",
+    "updated_at": "2026-12-17T23:14:38Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
+   },
+   "id": 345
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Raise the error when a retriever-traced function call fails",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T21:20:02Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2674,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2674"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -419,35 +419,38 @@"
+      ],
+      [
+       "c",
+       "    try:"
+      ],
+      [
+       "c",
+       "        import mlflow"
+      ],
+      [
+       "c",
+       "        from mlflow.entities import SpanType"
+      ],
+      [
+       "a",
+       "    except ImportError as e:"
+      ],
+      [
+       "a",
+       "        _logger.warn("
+      ],
+      [
+       "a",
+       "            f\"Skipping tracing {function_info.full_name} as a retriever because of the following error:\\n {e}\""
+      ],
+      [
+       "a",
+       "        )"
+      ],
+      [
+       "a",
+       "        return _execute_uc_function(function_info, parameters, **kwargs)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        result = None"
+      ],
+      [
+       "d",
+       ""
+      ],
+      [
+       "d",
+       "        @mlflow.trace(name=function_info.full_name, span_type=SpanType.RETRIEVER)"
+      ],
+      [
+       "d",
+       "        def execute_retriever(parameters):"
+      ],
+      [
+       "d",
+       "            # Set inputs manually so we log {\"query\": \"...\"} instead of {\"parameters\": {\"query\": \"...\"}}"
+      ],
+      [
+       "d",
+       "            if span := mlflow.get_current_active_span():"
+      ],
+      [
+       "d",
+       "                span.set_inputs(parameters)"
+      ],
+      [
+       "a",
+       "    result = None"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "            nonlocal result"
+      ],
+      [
+       "d",
+       "            result = _execute_uc_function(function_info, parameters, **kwargs)"
+      ],
+      [
+       "a",
+       "    @mlflow.trace(name=function_info.full_name, span_type=SpanType.RETRIEVER)"
+      ],
+      [
+       "a",
+       "    def execute_retriever(parameters):"
+      ],
+      [
+       "a",
+       "        # Set inputs manually so we log {\"query\": \"...\"} instead of {\"parameters\": {\"query\": \"...\"}}"
+      ],
+      [
+       "a",
+       "        if span := mlflow.get_current_active_span():"
+      ],
+      [
+       "a",
+       "            span.set_inputs(parameters)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "            # Re-raise errors so they can get traced"
+      ],
+      [
+       "d",
+       "            if result.error:"
+      ],
+      [
+       "d",
+       "                raise Exception(result.error)"
+      ]
+     ],
+     "truncated": true,
+     "additions": 26,
+     "deletions": 23
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-17T21:13:53Z",
+    "updated_at": "2026-12-17T23:14:41Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 344
+  },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
@@ -481,17 +2107,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-17T19:44:19Z",
-    "updated_at": "2026-12-17T19:57:40Z",
+    "updated_at": "2026-12-17T23:14:44Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 343
   },
@@ -652,7 +2278,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-17T19:44:17Z",
-    "updated_at": "2026-12-17T19:57:31Z",
+    "updated_at": "2026-12-17T23:15:35Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -866,7 +2492,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-17T19:44:15Z",
-    "updated_at": "2026-12-17T19:57:23Z",
+    "updated_at": "2026-12-17T23:15:37Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -1071,17 +2697,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-17T19:44:13Z",
-    "updated_at": "2026-12-17T19:57:16Z",
+    "updated_at": "2026-12-17T23:14:52Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 340
   },
@@ -1237,17 +2863,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-17T19:44:11Z",
-    "updated_at": "2026-12-17T19:57:09Z",
+    "updated_at": "2026-12-17T23:14:56Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 339
   },
@@ -1546,7 +3172,7 @@
       ],
       [
        "a",
-       "                    return np.stack(decoded)"
+       "                    return np.stack(present)"
       ],
       [
        "a",
@@ -1588,20 +3214,20 @@
       "maintainer": true,
       "path": "python/python/lance/arrow.py",
       "text": "[AI-assisted review] [lint-python](https://github.com/lance-format/lance/actions/runs/50142117031/job/154616936573) fails here with `no-matching-overload` because the element type of `decoded` still includes `None`. In this branch `len(present) == len(decoded)`, so `np.stack(present)` would preserve the order and use…",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-17T03:26:50Z",
-    "updated_at": "2026-12-17T21:04:54Z",
+    "last_push": "2026-12-17T22:19:33Z",
+    "updated_at": "2026-12-17T23:24:06Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 337
   },
@@ -3075,11 +4701,11 @@
   {
    "kind": "fix",
    "repo": "lance-format/lance",
-   "status": "review",
+   "status": "merged",
    "title": "List child namespace tables in list_all_tables",
    "date": "2026-12-17",
    "created_at": "2026-12-17T19:42:12Z",
-   "merged_at": null,
+   "merged_at": "2026-12-17",
    "reported": true,
    "pr": {
     "number": 12926,
@@ -3226,7 +4852,7 @@
      "lines": [
       [
        "h",
-       "@@ -1616,12 +1616,46 @@"
+       "@@ -1616,12 +1616,50 @@"
       ],
       [
        "c",
@@ -3346,7 +4972,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 40,
+     "additions": 44,
      "deletions": 6
     }
    ],
@@ -3360,20 +4986,22 @@
       "maintainer": true,
       "path": "rust/lance-namespace-impls/src/dir/namespace.rs",
       "text": "[AI-assisted review] A directory root table `a$b` and a manifest child `[\"a\", \"b\"]` both appear as `a$b` here. With `limit=1`, the next page starts strictly after `a$b`, so the second table disappears. Could you encode the root name as a single ID component too and cover this pair across two pages?",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
-    "last_push": "2026-12-17T04:54:56Z",
-    "updated_at": "2026-12-17T20:18:52Z",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-17T23:11:18Z",
+    "updated_at": "2026-12-17T23:34:48Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 328
   },
@@ -3447,7 +5075,59 @@
       ],
       [
        "h",
-       "@@ -620,9 +618,7 @@"
+       "@@ -143,6 +141,12 @@"
+      ],
+      [
+       "c",
+       "                raise NotImplementedError("
+      ],
+      [
+       "c",
+       "                    \"fragment_ids is not supported with accelerator IVF training\""
+      ],
+      [
+       "c",
+       "                )"
+      ],
+      [
+       "a",
+       "            if self.column[0] not in self.dataset.schema.names:"
+      ],
+      [
+       "a",
+       "                # The accelerated trainer reads the column as a top-level one."
+      ],
+      [
+       "a",
+       "                raise NotImplementedError("
+      ],
+      [
+       "a",
+       "                    f\"Accelerator IVF training does not support the nested column \""
+      ],
+      [
+       "a",
+       "                    f\"{self.column[0]}; use accelerator=None\""
+      ],
+      [
+       "a",
+       "                )"
+      ],
+      [
+       "c",
+       "            # Use accelerator to train ivf centroids"
+      ],
+      [
+       "c",
+       "            from lance.vector import train_ivf_centroids_on_accelerator"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -620,9 +624,7 @@"
       ],
       [
        "c",
@@ -3468,67 +5148,163 @@
       [
        "d",
        "                raise KeyError(f\"{c} not found in schema\")"
-      ],
-      [
-       "d",
-       "            field = self.dataset.schema.field(c)"
-      ],
-      [
-       "a",
-       "            field = self._field(c)"
-      ],
-      [
-       "c",
-       "            vector_type = self._describe_vector_type(field.type)"
-      ],
-      [
-       "c",
-       "            if vector_type is None:"
-      ],
-      [
-       "c",
-       "                raise TypeError("
-      ],
-      [
-       "h",
-       "@@ -642,6 +638,14 @@"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "        return column"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "a",
-       "    def _field(self, column: str) -> pa.Field:"
-      ],
-      [
-       "a",
-       "        # Resolve the column the way create_index does, so nested vector"
-      ],
-      [
-       "a",
-       "        # columns such as \"item.vector\" are found by their field path."
-      ],
-      [
-       "a",
-       "        lance_field = self.dataset._ds.lance_schema.field_case_insensitive(column)"
       ]
      ],
      "truncated": true,
-     "additions": 10,
+     "additions": 16,
      "deletions": 6
+    },
+    {
+     "path": "python/src/indices.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -5,9 +5,10 @@"
+      ],
+      [
+       "c",
+       "use std::fmt::Write;"
+      ],
+      [
+       "c",
+       "use std::sync::{Arc, Mutex};"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "use arrow::buffer::NullBuffer;"
+      ],
+      [
+       "c",
+       "use arrow::datatypes::{DataType, UInt64Type};"
+      ],
+      [
+       "c",
+       "use arrow::pyarrow::{PyArrowType, ToPyArrow};"
+      ],
+      [
+       "d",
+       "use arrow_array::{Array, ArrayRef, FixedSizeListArray, cast::AsArray};"
+      ],
+      [
+       "a",
+       "use arrow_array::{Array, ArrayRef, FixedSizeListArray, cast::AsArray, make_array};"
+      ],
+      [
+       "c",
+       "use arrow_data::ArrayData;"
+      ],
+      [
+       "c",
+       "use chrono::{DateTime, Utc};"
+      ],
+      [
+       "c",
+       "use futures::TryStreamExt;"
+      ],
+      [
+       "h",
+       "@@ -632,13 +633,27 @@"
+      ],
+      [
+       "c",
+       ") -> lance::Result<bool> {"
+      ],
+      [
+       "c",
+       "    for chunk in positions.chunks(COVERAGE_CHECK_BATCH_ROWS) {"
+      ],
+      [
+       "c",
+       "        let batch = fragment.take(chunk, projection).await?;"
+      ],
+      [
+       "d",
+       "        if keeps_any_vector(batch.column(0), distance_type)? {"
+      ],
+      [
+       "a",
+       "        if keeps_any_vector(&projected_vectors(batch.column(0).clone())?, distance_type)? {"
+      ],
+      [
+       "c",
+       "            return Ok(true);"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "    Ok(false)"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// The vector column of a projected nested column such as `item.vector`,"
+      ],
+      [
+       "a",
+       "/// which the projection returns inside its parent structs. A vector whose"
+      ],
+      [
+       "a",
+       "/// parent is null is null too, so the parents' nulls are carried down."
+      ],
+      [
+       "a",
+       "fn projected_vectors(mut array: ArrayRef) -> lance::Result<ArrayRef> {"
+      ],
+      [
+       "a",
+       "    while let Some(parent) = array.as_struct_opt() {"
+      ],
+      [
+       "a",
+       "        // The projection keeps only the field on the path to the vector."
+      ]
+     ],
+     "truncated": true,
+     "additions": 17,
+     "deletions": 2
     }
    ],
    "track": {
     "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-17T22:37:56Z",
+      "url": "https://github.com/lance-format/lance/pull/12925#discussion_r4970220623",
+      "maintainer": true,
+      "path": "python/python/tests/test_indices.py",
+      "text": "[AI-assisted review] With 300 rows, this `train_ivf(4, accelerator=\"cuda\")` call fails the default 4 × 256 = 1024 sample check before reaching the expected nested-column rejection. See the [Python 3.13 run](https://github.com/lance-format/lance/actions/runs/50170895601/job/154723098097).",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-17T22:37:56Z",
+      "url": "https://github.com/lance-format/lance/pull/12925#discussion_r4970220630",
+      "maintainer": true,
+      "path": "python/python/tests/test_indices.py",
+      "text": "[AI-assisted review] `StructArray.from_arrays` requires `Array` values, but each column in `table.columns` is a `ChunkedArray`. Eight new cases fail before checking coverage in the [Python 3.14 ARM run](https://github.com/lance-format/lance/actions/runs/50170895601/job/154718410621).",
+      "answered": true
+     },
      {
       "kind": "inline comment",
       "who": "Xuanwo",
@@ -3537,20 +5313,20 @@
       "maintainer": true,
       "path": "python/python/tests/test_indices.py",
       "text": "[AI-assisted review] A null `item.vectors` child in each fragment can leave `fast_search=True` with no results. The [coverage check](https://github.com/lance-format/lance/blob/e212e6c3f62d2310c58467d4b1741a8749bb3c34/python/src/indices.rs#L635-L654) passes the parent struct to `keeps_any_vector`, whose fallback return…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-17T03:21:00Z",
-    "updated_at": "2026-12-17T20:30:44Z",
+    "last_push": "2026-12-17T23:25:05Z",
+    "updated_at": "2026-12-17T23:36:24Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 327
   },
@@ -4145,11 +5921,11 @@
   {
    "kind": "fix",
    "repo": "lance-format/lance",
-   "status": "review",
+   "status": "merged",
    "title": "Plan DECIMAL types above 38 digits as Decimal256 and reject invalid ones",
    "date": "2026-12-17",
    "created_at": "2026-12-17T19:41:39Z",
-   "merged_at": null,
+   "merged_at": "2026-12-17",
    "reported": true,
    "pr": {
     "number": 12921,
@@ -4228,11 +6004,11 @@
       ],
       [
        "a",
-       "/// other precision, or a scale with more digits than the precision, has no"
+       "/// other precision, or a scale greater than the precision, has no Arrow"
       ],
       [
        "a",
-       "/// Arrow decimal type."
+       "/// decimal type. A negative scale, such as in `DECIMAL(5, -6)`, is valid."
       ],
       [
        "a",
@@ -4252,7 +6028,7 @@
       ],
       [
        "a",
-       "             must not have more digits than the precision, got DECIMAL({precision}, {scale})\""
+       "             must not be greater than the precision, got DECIMAL({precision}, {scale})\""
       ],
       [
        "a",
@@ -4288,8 +6064,8 @@
       ]
      ],
      "truncated": true,
-     "additions": 94,
-     "deletions": 1
+     "additions": 122,
+     "deletions": 3
     }
    ],
    "track": {
@@ -4302,20 +6078,22 @@
       "maintainer": true,
       "path": "rust/lance-datafusion/src/planner.rs",
       "text": "[AI-assisted review] The [negative-scale regression](https://github.com/lance-format/lance/pull/12921#discussion_r4968178613) needs a fix before merge. Existing casts with valid negative scales would stop planning. Could you preserve those casts and add a case that evaluates `CAST(1000000 AS DECIMAL(5, -6))` and check…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
-    "last_push": "2026-12-17T05:59:16Z",
-    "updated_at": "2026-12-17T20:07:14Z",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-17T21:36:07Z",
+    "updated_at": "2026-12-17T22:30:04Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 323
   },
@@ -4673,7 +6451,7 @@
       ],
       [
        "h",
-       "@@ -343,17 +344,35 @@"
+       "@@ -343,23 +344,67 @@"
       ],
       [
        "c",
@@ -4697,31 +6475,55 @@
       ],
       [
        "a",
-       "        # Iterate in Arrow format: the default Python format decodes features"
+       "        rows = iter(_undecoded_iterable(data_obj))"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        def batch_iter():"
       ],
       [
        "a",
-       "        # such as Image into objects that Arrow cannot convert back."
+       "        def batch_iter(batch_schema):"
+      ],
+      [
+       "c",
+       "            # Callers can supply their own reader to control the batch size."
+      ],
+      [
+       "d",
+       "            for dict_batch in data_obj.iter(batch_size=1000):"
+      ],
+      [
+       "d",
+       "                yield pa.RecordBatch.from_pydict(dict_batch, schema=schema)"
       ],
       [
        "a",
-       "        # Callers can supply their own reader to control the batch size."
+       "            while batch := list(itertools.islice(rows, 1000)):"
       ],
       [
        "a",
-       "        tables = iter(data_obj.with_format(\"arrow\").iter(batch_size=1000))"
+       "                yield pa.RecordBatch.from_pylist(batch, schema=batch_schema)"
+      ],
+      [
+       "c",
+       ""
       ],
       [
        "a",
-       "        if data_obj.features is not None:"
+       "        if schema is None and data_obj.features is not None:"
       ],
       [
        "a",
-       "            source_schema = data_obj.features.arrow_schema"
+       "            schema = data_obj.features.arrow_schema"
       ],
       [
        "a",
-       "        else:"
+       "        if schema is None:"
       ],
       [
        "a",
@@ -4733,36 +6535,12 @@
       ],
       [
        "a",
-       "            first = next(tables, None)"
-      ],
-      [
-       "a",
-       "            if first is None:"
-      ],
-      [
-       "a",
-       "                if schema is None:"
-      ],
-      [
-       "a",
-       "                    raise ValueError("
-      ],
-      [
-       "a",
-       "                        \"Cannot infer the schema of an empty Hugging Face \""
-      ],
-      [
-       "a",
-       "                        \"IterableDataset without features; pass a schema\""
-      ],
-      [
-       "a",
-       "                    )"
+       "            batches = batch_iter(None)"
       ]
      ],
      "truncated": true,
-     "additions": 26,
-     "deletions": 7
+     "additions": 51,
+     "deletions": 6
     }
    ],
    "track": {
@@ -4771,8 +6549,8 @@
     "checks": "passing",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-17T03:12:36Z",
-    "updated_at": "2026-12-17T20:15:53Z",
+    "last_push": "2026-12-17T21:49:37Z",
+    "updated_at": "2026-12-17T22:27:06Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -5055,43 +6833,7 @@
      "lines": [
       [
        "h",
-       "@@ -17,7 +17,7 @@"
-      ],
-      [
-       "c",
-       "use lance_namespace::error::NamespaceError;"
-      ],
-      [
-       "c",
-       "use lance_namespace::models::{DescribeTableRequest, Identity};"
-      ],
-      [
-       "c",
-       "use object_store::Error as ObjectStoreError;"
-      ],
-      [
-       "d",
-       "use object_store::path::Path;"
-      ],
-      [
-       "a",
-       "use object_store::path::{Path, PathPart};"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "use super::{DirectoryNamespace, TableStatus, manifest};"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "h",
-       "@@ -769,25 +769,24 @@"
+       "@@ -769,25 +769,26 @@"
       ],
       [
        "c",
@@ -5119,35 +6861,43 @@
       ],
       [
        "a",
+       "        // Derive the path through the store's provider, as the writer does, so it"
+      ],
+      [
+       "a",
+       "        // names the directory the table was written to on every store. Joining"
+      ],
+      [
+       "a",
+       "        // the name directly would percent-encode characters such as `[`, `~` or"
+      ],
+      [
+       "a",
+       "        // non-ASCII letters, which the local and cloud providers keep as written."
+      ],
+      [
+       "a",
+       "        // `construct_full_uri` encodes the name as one URI segment, so a `?` or"
+      ],
+      [
+       "a",
+       "        // `#` that manifest mode accepts stays part of the path."
+      ],
+      [
+       "a",
        "        let dir_name = format!(\"{}.lance\", table_name);"
       ],
       [
        "a",
-       "        // The table is written through `table_full_uri`, whose URL path decodes"
+       "        manifest::ManifestNamespace::construct_full_uri(&self.root, &dir_name)"
       ],
       [
        "a",
-       "        // to the raw name. `PathPart::from` would percent-encode characters such"
+       "            .and_then(|uri| self.object_store_path_from_uri(&uri))"
       ],
       [
        "a",
-       "        // as `[`, `~` or non-ASCII letters and address a different directory."
-      ],
-      [
-       "a",
-       "        match PathPart::parse(&dir_name) {"
-      ],
-      [
-       "a",
-       "            Ok(part) => self.base_path.clone().join(part),"
-      ],
-      [
-       "a",
-       "            Err(_) => self.base_path.clone().join(dir_name.as_str()),"
-      ],
-      [
-       "a",
-       "        }"
+       "            .unwrap_or_else(|_| self.base_path.clone().join(dir_name.as_str()))"
       ],
       [
        "c",
@@ -5172,15 +6922,53 @@
       [
        "d",
        "            .clone()"
+      ],
+      [
+       "d",
+       "            .join(format!(\"{}.lance\", table_name).as_str())"
+      ],
+      [
+       "d",
+       "            .join(\".lance-reserved\")"
+      ],
+      [
+       "a",
+       "        self.table_path(table_name).join(\".lance-reserved\")"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    /// Get the deregistered marker file path for a table"
+      ],
+      [
+       "c",
+       "    pub(super) fn table_deregistered_file_path(&self, table_name: &str) -> Path {"
       ]
      ],
      "truncated": true,
-     "additions": 11,
-     "deletions": 12
+     "additions": 12,
+     "deletions": 11
     }
    ],
    "track": {
     "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-17T22:10:00Z",
+      "url": "https://github.com/lance-format/lance/pull/12917#discussion_r4969924644",
+      "maintainer": true,
+      "path": "rust/lance-namespace-impls/src/dir/resolve.rs",
+      "text": "[AI-assisted review] This can delete a different table when the namespace root is relative. With manifests disabled, opening `db` under `/a`, switching the working directory to `/b`, and dropping `t` would send `/b/db/t.lance` to `remove_dir_all`. `construct_full_uri` resolves `self.root` against the new working direc…",
+      "answered": false
+     },
      {
       "kind": "inline comment",
       "who": "Xuanwo",
@@ -5189,15 +6977,15 @@
       "maintainer": true,
       "path": "rust/lance-namespace-impls/src/dir/resolve.rs",
       "text": "[AI-assisted review] The [memory store regression](https://github.com/lance-format/lance/pull/12917#discussion_r4968167861) needs a fix before merge. The same path now also determines where we look for `.lance-reserved` and `.lance-deregistered`. Could you cover the `memory://` round trip alongside the local case, cre…",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 4,
     "checks": "passing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-17T04:48:55Z",
-    "updated_at": "2026-12-17T20:07:09Z",
+    "last_push": "2026-12-17T21:29:59Z",
+    "updated_at": "2026-12-17T22:10:00Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
@@ -5632,51 +7420,43 @@
      "lines": [
       [
        "h",
-       "@@ -530,8 +530,11 @@"
+       "@@ -462,6 +462,12 @@"
       ],
       [
        "c",
-       "                    \"All query vectors must have the same length, \""
+       ") -> tuple[pa.Array, int]:"
       ],
       [
        "c",
-       "                    f\"but got {dim} and {len(q)}\""
+       "    if isinstance(query, pa.ChunkedArray):"
       ],
       [
        "c",
-       "                )"
-      ],
-      [
-       "d",
-       "            multivector_query.append(_coerce_query_vector(q)[0])"
-      ],
-      [
-       "d",
-       "        query = pa.array(multivector_query, type=pa.list_(pa.float32()))"
+       "        query = query.combine_chunks()"
       ],
       [
        "a",
-       "            multivector_query.append("
+       "    # Int8 vector columns only accept Int8 queries. Their values are cast to Int8"
       ],
       [
        "a",
-       "                _coerce_query_vector(q, target_element_type=target_element_type)[0]"
+       "    # from the input's own precision, so that a safe cast rejects a fractional or"
       ],
       [
        "a",
-       "            )"
+       "    # out-of-range value that rounding to Float32 would hide."
       ],
       [
        "a",
-       "        value_type = multivector_query[0].type if multivector_query else pa.float32()"
+       "    is_int8_target = target_element_type is not None and pa.types.is_int8("
       ],
       [
        "a",
-       "        query = pa.array(multivector_query, type=pa.list_(value_type))"
+       "        target_element_type"
       ],
       [
-       "c",
-       "        return (query, dim)"
+       "a",
+       "    )"
       ],
       [
        "c",
@@ -5684,64 +7464,98 @@
       ],
       [
        "c",
-       "    if isinstance(query, pa.Scalar):"
+       "    if isinstance(query, (pa.ListArray, pa.LargeListArray, pa.FixedSizeListArray)):"
+      ],
+      [
+       "c",
+       "        value_type = query.type.value_type"
       ],
       [
        "h",
-       "@@ -565,6 +568,11 @@"
+       "@@ -473,7 +479,9 @@"
       ],
       [
        "c",
-       "                f\"but received {query.type}\""
+       "            raise TypeError(f\"Query vectors must contain numbers, got {value_type}\")"
       ],
       [
        "c",
+       "        value_field = query.type.value_field"
+      ],
+      [
+       "c",
+       "        if value_type != target_element_type:"
+      ],
+      [
+       "d",
+       "            value_field = value_field.with_type(pa.float32())"
+      ],
+      [
+       "a",
+       "            value_field = value_field.with_type("
+      ],
+      [
+       "a",
+       "                target_element_type if is_int8_target else pa.float32()"
+      ],
+      [
+       "a",
        "            )"
       ],
       [
        "c",
-       ""
-      ],
-      [
-       "a",
-       "    # Int8 vector columns only accept Int8 queries, so convert integral values"
-      ],
-      [
-       "a",
-       "    # back; a safe cast rejects values that are fractional or out of range."
-      ],
-      [
-       "a",
-       "    if target_element_type is not None and pa.types.is_int8(target_element_type):"
-      ],
-      [
-       "a",
-       "        query = query.cast(target_element_type)"
-      ],
-      [
-       "a",
-       ""
+       "        if isinstance(query, pa.FixedSizeListArray):"
       ],
       [
        "c",
-       "    return (query, len(query))"
+       "            dim = query.type.list_size"
       ],
       [
        "c",
-       ""
+       "            if value_type == value_field.type:"
+      ],
+      [
+       "h",
+       "@@ -515,6 +523,7 @@"
       ],
       [
        "c",
-       ""
+       "            and type(query) is np.ndarray"
+      ],
+      [
+       "c",
+       "            and query.ndim == 2"
+      ],
+      [
+       "c",
+       "            and query.dtype == np.float32"
+      ],
+      [
+       "a",
+       "            and not is_int8_target"
+      ],
+      [
+       "c",
+       "            and dim > 0"
       ]
      ],
-     "truncated": false,
-     "additions": 10,
-     "deletions": 2
+     "truncated": true,
+     "additions": 25,
+     "deletions": 8
     }
    ],
    "track": {
     "feedback": [
+     {
+      "kind": "review commented",
+      "who": "Xuanwo",
+      "at": "2026-12-17T22:37:42Z",
+      "url": "https://github.com/lance-format/lance/pull/12914#pullrequestreview-6401545383",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI-assisted review] Could you sync this branch with `main` to resolve the merge conflict in `python/python/lance/_dataset/scanner.py` at the 2-D NumPy query fast path? https://github.com/lance-format/lance/pull/12787 added `float16` and contiguous `float64` bulk conversion. The resolution needs to keep that bulk conv…",
+      "answered": false
+     },
      {
       "kind": "inline comment",
       "who": "Xuanwo",
@@ -5750,16 +7564,16 @@
       "maintainer": true,
       "path": "python/python/lance/_dataset/scanner.py",
       "text": "[AI-assisted review] The safe cast runs after rounding to Float32, so it can silently accept a fractional query outside the Int8 range. With PyArrow 26.0.1, `pa.array([127.000001, 0], type=pa.float32(), from_pandas=True).cast(pa.int8()).to_pylist()` returns `[127, 0]`. The `0.5` case misses this. Could you validate at…",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 4,
     "checks": "passing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-17T03:13:27Z",
-    "updated_at": "2026-12-17T20:19:05Z",
-    "conflicts": false,
+    "last_push": "2026-12-17T22:05:05Z",
+    "updated_at": "2026-12-17T22:40:19Z",
+    "conflicts": true,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -5770,11 +7584,11 @@
   {
    "kind": "fix",
    "repo": "lance-format/lance",
-   "status": "review",
+   "status": "merged",
    "title": "Handle dot indices and null vectors in validate_vector_index",
    "date": "2026-12-17",
    "created_at": "2026-12-17T19:36:46Z",
-   "merged_at": null,
+   "merged_at": "2026-12-17",
    "reported": true,
    "pr": {
     "number": 12913,
@@ -5793,7 +7607,7 @@
      "lines": [
       [
        "h",
-       "@@ -282,9 +282,11 @@"
+       "@@ -282,28 +282,55 @@"
       ],
       [
        "c",
@@ -5840,23 +7654,39 @@
        "            continue"
       ],
       [
-       "c",
+       "d",
        "        distance = dataset.to_table("
       ],
       [
-       "h",
-       "@@ -296,14 +298,34 @@"
+       "d",
+       "            nearest={"
       ],
       [
-       "c",
+       "d",
+       "                \"column\": column,"
+      ],
+      [
+       "d",
+       "                \"q\": vec,"
+      ],
+      [
+       "d",
+       "                \"k\": 1,"
+      ],
+      [
+       "d",
+       "                \"nprobes\": 1,"
+      ],
+      [
+       "d",
        "                \"refine_factor\": refine_factor,"
       ],
       [
-       "c",
+       "d",
        "            }"
       ],
       [
-       "c",
+       "d",
        "        )[\"_distance\"].to_pylist()[0]"
       ],
       [
@@ -5865,71 +7695,57 @@
       ],
       [
        "a",
-       "        if metric == \"dot\":"
+       "        nearest = {"
       ],
       [
        "a",
-       "            # The dot distance of a vector to itself is 1 - |v|^2, not 0, and"
+       "            \"column\": column,"
       ],
       [
        "a",
-       "            # a longer vector may be nearer still. Pass when the result is at"
+       "            \"q\": vec,"
       ],
       [
        "a",
-       "            # least as near as the query vector itself."
+       "            \"k\": 1,"
       ],
       [
        "a",
-       "            self_distance = 1.0 - float(np.dot(vec, vec))"
+       "            \"nprobes\": 1,"
       ],
       [
        "a",
-       "            tolerance = 1e-5 * max(1.0, abs(self_distance))"
+       "            \"refine_factor\": refine_factor,"
       ],
       [
        "a",
-       "            passes += 1 if distance <= self_distance + tolerance else 0"
+       "        }"
       ],
       [
        "a",
-       "        else:"
-      ],
-      [
-       "a",
-       "            passes += 1 if abs(distance) < 1e-6 else 0"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "a",
-       "    if total == 0:"
-      ],
-      [
-       "a",
-       "        return"
+       "        if metric is not None:"
       ]
      ],
      "truncated": true,
-     "additions": 24,
-     "deletions": 2
+     "additions": 38,
+     "deletions": 11
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
-    "review": "waiting",
-    "approved_by": [],
-    "last_push": "2026-12-17T04:09:59Z",
-    "updated_at": "2026-12-17T20:12:03Z",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-17T21:40:13Z",
+    "updated_at": "2026-12-17T22:30:24Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 315
   },
@@ -6226,11 +8042,7 @@
      "lines": [
       [
        "h",
-       "@@ -98,7 +98,12 @@"
-      ],
-      [
-       "c",
-       "        if (table != null) {"
+       "@@ -99,6 +99,12 @@"
       ],
       [
        "c",
@@ -6239,10 +8051,6 @@
       [
        "c",
        "        }"
-      ],
-      [
-       "a",
-       "        // A committed staging row whose table is gone belongs to a dropped table."
       ],
       [
        "c",
@@ -6254,11 +8062,19 @@
       ],
       [
        "a",
-       "          throw new BaseException("
+       "          // A create can commit after the table lookup above, so read the table again. If it is"
       ],
       [
        "a",
-       "              ErrorCode.NOT_FOUND, \"Could not resolve authorization metadata: TableInfoDAO \" + id);"
+       "          // still missing, the staging row belongs to a dropped table."
+      ],
+      [
+       "a",
+       "          TableInfoDAO committed = required(session, TableInfoDAO.class, id);"
+      ],
+      [
+       "a",
+       "          yield dataResource(session, type, committed, committed.getSchemaId());"
       ],
       [
        "a",
@@ -6278,47 +8094,7 @@
       ]
      ],
      "truncated": false,
-     "additions": 5,
-     "deletions": 0
-    },
-    {
-     "path": "server/src/main/java/io/unitycatalog/server/persist/TableRepository.java",
-     "lines": [
-      [
-       "h",
-       "@@ -295,6 +295,7 @@"
-      ],
-      [
-       "c",
-       "        .filter("
-      ],
-      [
-       "c",
-       "            stagingTableDAO ->"
-      ],
-      [
-       "c",
-       "                !stagingTableDAO.isStageCommitted()"
-      ],
-      [
-       "a",
-       "                    // Callers already missed the table, but a create can commit in between."
-      ],
-      [
-       "c",
-       "                    || session.get(TableInfoDAO.class, tableId) != null);"
-      ],
-      [
-       "c",
-       "  }"
-      ],
-      [
-       "c",
-       ""
-      ]
-     ],
-     "truncated": false,
-     "additions": 1,
+     "additions": 6,
      "deletions": 0
     }
    ],
@@ -6332,7 +8108,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/TableRepository.java",
       "text": "nit: `getStagingTableStorageLocation` calls this directly without checking `TableInfoDAO` first, so this lookup handles normal committed tables there too, not just a race. should we drop this comment since the javadoc above already explains the liveness rule?",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -6342,7 +8118,7 @@
       "maintainer": true,
       "path": null,
       "text": "looks good overall, just left two comments on a concurrent-create race in OpaInputBuilder and an inaccurate comment in TableRepository.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -6352,20 +8128,20 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/auth/OpaInputBuilder.java",
       "text": "could a concurrent table creation commit between the `TableInfoDAO` lookup and the `StagingTableDAO` lookup? if so, `staging.isStageCommitted()` would be true and this would throw `NOT_FOUND` for a valid table. could we re-read `TableInfoDAO` here and add a test for that race? [code]",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-17T18:55:12Z",
-    "updated_at": "2026-12-17T21:12:49Z",
+    "last_push": "2026-12-17T22:31:21Z",
+    "updated_at": "2026-12-17T23:27:09Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "timothyw553 left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 310
   },
@@ -6717,11 +8493,11 @@
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Check catalog and schema usage for Delta staging table credentials",
    "date": "2026-12-17",
    "created_at": "2026-12-17T04:04:36Z",
-   "merged_at": null,
+   "merged_at": "2026-12-17",
    "reported": true,
    "pr": {
     "number": 2646,
@@ -6835,6 +8611,16 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-17T23:02:58Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2646#pullrequestreview-6401838967",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for adding the checks that revoke and restore each parent privilege in the existing staging test. The change looks right, LGTM.",
+      "answered": true
+     },
+     {
       "kind": "inline comment",
       "who": "yili-db",
       "at": "2026-12-17T19:07:47Z",
@@ -6855,17 +8641,19 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
-    "review": "commented",
-    "approved_by": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-17T19:23:42Z",
-    "updated_at": "2026-12-17T19:54:55Z",
+    "updated_at": "2026-12-17T23:26:38Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
+    "state": "done",
     "waiting_on": "nobody",
-    "next": "Tests are running"
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 306
   },
@@ -7113,11 +8901,11 @@
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Treat a rename to the object's current name as a no-op",
    "date": "2026-12-17",
    "created_at": "2026-12-17T03:37:44Z",
-   "merged_at": null,
+   "merged_at": "2026-12-17",
    "reported": true,
    "pr": {
     "number": 2641,
@@ -7407,6 +9195,46 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-17T22:31:17Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2641#pullrequestreview-6401462974",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for the rework. The four rename-permission tests and the shared `ValidationUtils.isRename` helper look right, and the denial cases still pass. The notes below are optional follow-ups, LGTM. One of them lives here rather than inline: `TableRepository.updateTable` still computes the rename predicate…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T22:31:17Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2641#discussion_r4970150589",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/CatalogRepository.java",
+      "text": "[AI Assisted] Optional follow-up: the comparison uses the request-path name, so on a case-insensitive database today the path's case can still differ from the stored name and the request can conflict. #2531 lower-cases incoming names (and the stored names, for the types its migrations cover), which closes it; register…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T22:31:17Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2641#discussion_r4970150612",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/base/catalog/BaseCatalogCRUDTest.java",
+      "text": "[AI Assisted] Optional follow-up: the conflict case is now pinned for models and volumes but not for catalogs, schemas and credentials; adding a second object to these existing methods and asserting the rename to its name fails would cover those error codes too.",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T22:31:17Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2641#discussion_r4970150620",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/utils/ValidationUtils.java",
+      "text": "[AI Assisted] nit: \"changes nothing\" reads stronger than the behavior for models, storage credentials and external locations, where the row is still written (`updated_at` and `updated_by` bump); something like \"is not treated as a rename, so it is not checked for a name conflict and the name is not set\" would match al…",
+      "answered": true
+     },
+     {
       "kind": "review commented",
       "who": "yili-db",
       "at": "2026-12-17T09:38:53Z",
@@ -7425,39 +9253,21 @@
       "path": "server/src/main/java/io/unitycatalog/server/persist/ModelRepository.java",
       "text": "[AI Assisted] nit: for models, storage credentials and external locations, a name-only request still writes the row (`updated_at` and `updated_by` bump), unlike catalog, schema and volume which return early. \"A rename to the current name is not a conflict\" would match the behavior.",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T09:38:53Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2641#discussion_r4960066029",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/persist/CatalogRepository.java",
-      "text": "[AI Assisted] Optional: this predicate and its comment are now copied in seven repositories. A small `ValidationUtils.isRename(current, requested)` would give the next object type one place to copy from.",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T09:38:53Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2641#discussion_r4960066041",
-      "maintainer": true,
-      "path": "server/src/test/java/io/unitycatalog/server/base/volume/BaseVolumeCRUDTest.java",
-      "text": "[AI Assisted] nit: this test reuses `SCHEMA_NEW_COMMENT` as a volume comment, and the assertions read the in-memory DAO's response; a follow-up `getVolume` would confirm what was persisted.",
-      "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-17T19:13:32Z",
-    "updated_at": "2026-12-17T19:54:58Z",
+    "updated_at": "2026-12-17T23:29:18Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 303
   },
@@ -7653,11 +9463,11 @@
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Return 400 for temporary model version credentials without a version or operation",
    "date": "2026-12-17",
    "created_at": "2026-12-17T03:37:39Z",
-   "merged_at": null,
+   "merged_at": "2026-12-17",
    "reported": true,
    "pr": {
     "number": 2639,
@@ -7803,6 +9613,16 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-17T22:31:51Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2639#pullrequestreview-6401470769",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for the rework. The invalid-request cases now run in one method against one server and look right. LGTM.",
+      "answered": true
+     },
+     {
       "kind": "inline comment",
       "who": "yili-db",
       "at": "2026-12-17T05:24:01Z",
@@ -7823,28 +9643,30 @@
       "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-17T17:56:38Z",
-    "updated_at": "2026-12-17T19:55:01Z",
+    "updated_at": "2026-12-17T23:27:59Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 301
   },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Accept `x: float = 0`, `Tuple[T, ...]` and `List[Optional[T]]` in create_python_function",
    "date": "2026-12-17",
    "created_at": "2026-12-17T03:37:36Z",
-   "merged_at": null,
+   "merged_at": "2026-12-17",
    "reported": true,
    "pr": {
     "number": 2638,
@@ -8118,6 +9940,16 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-17T21:26:08Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2638#pullrequestreview-6400511913",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thank you for the quick turnaround. The MAP key guard and its two tests are in, and the rest looks right. LGTM.",
+      "answered": true
+     },
+     {
       "kind": "inline comment",
       "who": "yili-db",
       "at": "2026-12-17T09:30:57Z",
@@ -8158,17 +9990,19 @@
       "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-17T19:08:25Z",
-    "updated_at": "2026-12-17T19:55:04Z",
+    "updated_at": "2026-12-17T23:33:42Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 300
   },
@@ -8463,6 +10297,46 @@
      {
       "kind": "review commented",
       "who": "yili-db",
+      "at": "2026-12-17T22:36:00Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2637#pullrequestreview-6401524780",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for the rework; the earlier points are addressed. The one thing to fix before merge is the `UpdateTable.properties` description: `api/all.yaml` kept the old inline text for it while the regenerated outputs carry the new one, so the spec and `api/Models/UpdateTable.md` disagree. The description nit…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T22:36:00Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2637#discussion_r4970200601",
+      "maintainer": true,
+      "path": "api/all.yaml",
+      "text": "[AI Assisted] This description is updated, but `UpdateTable.properties` (line 2359 in this file) kept the old inline text and its own inline schema, so `api/Models/UpdateTable.md` still describes the table and view property update endpoint without the limit or the NUL rule, while the regenerated outputs carry the new…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T22:36:00Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2637#discussion_r4970200609",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/dao/PropertyDAO.java",
+      "text": "[AI Assisted] Non-blocking, fine to leave as is: on PostgreSQL and MySQL a key of more than 127 supplementary characters could be stored before this change (their `varchar(255)` counts characters), and `applyPropertyChanges` (SchemaRepository.java:313) re-validates every stored entry on the namespace property update,…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T22:36:00Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2637#discussion_r4970200617",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/base/table/BaseViewCRUDTest.java",
+      "text": "[AI Assisted] Request: this and the other parameterized server tests added here (catalog, schema, and the Iceberg namespace and table updates in `IcebergRestCatalogTest`) each start their own server per row. Could they be one `@Test` walking the same cases against a single server instead?",
+      "answered": false
+     },
+     {
+      "kind": "review commented",
+      "who": "yili-db",
       "at": "2026-12-17T09:39:18Z",
       "url": "https://github.com/unitycatalog/unitycatalog/pull/2637#pullrequestreview-6388605995",
       "maintainer": true,
@@ -8479,46 +10353,6 @@
       "path": "server/src/main/java/io/unitycatalog/server/persist/dao/PropertyDAO.java",
       "text": "[AI Assisted] This check counts code points, but H2 counts `varchar(255)` in UTF-16 units (`SdkFunctionCRUDTest` documents 255 emoji as 510 units on the function path). I reproduced the gap at this head: a catalog create whose key is 255 emoji passes here and still fails the H2 insert with a 500, while PostgreSQL and…",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T09:39:18Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2637#discussion_r4960071060",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/persist/dao/PropertyDAO.java",
-      "text": "[AI Assisted] Follow-up at most: the check covers key length, null values and NUL, but not value length. The columns are CLOB (H2), `mediumtext` (MySQL, 16,777,215 bytes) and `text` (PostgreSQL), so a value beyond MySQL's byte limit still fails there with a 500 while H2 and PostgreSQL store it; a value-length bound at…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T09:39:18Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2637#discussion_r4960071069",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/persist/MutablePropertyMap.java",
-      "text": "[AI Assisted] nit: the Javadoc says an unstorable property is rejected before it is written, but validation runs inside the insert and update loop, so earlier entries are persisted or merged before a later entry throws (the rollback keeps the data consistent). Validating all added or changed entries in a pass at the t…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T09:39:18Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2637#discussion_r4960071081",
-      "maintainer": true,
-      "path": "server/src/test/java/io/unitycatalog/server/utils/TestUtils.java",
-      "text": "[AI Assisted] nit: this new block sits between the old `/** A UTC Clock ... */` Javadoc and `clockOf`, so the clock comment is orphaned and `clockOf` lost its doc. Moving the new method above the clock Javadoc fixes both.",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T09:39:18Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2637#discussion_r4960071088",
-      "maintainer": true,
-      "path": "server/src/test/java/io/unitycatalog/server/base/table/BaseViewCRUDTest.java",
-      "text": "[AI Assisted] Test gaps, none blocking: the Iceberg namespace and table `PATCH` property paths are described but untested over HTTP (only this view `PATCH` is); the shared matrix has no NUL-in-key case; and `MutablePropertyMapTest` asserts the message but not `ErrorCode.INVALID_ARGUMENT`. All could ride in the existin…",
-      "answered": true
      }
     ],
     "stage": 4,
@@ -8526,23 +10360,23 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-17T19:23:44Z",
-    "updated_at": "2026-12-17T19:55:07Z",
+    "updated_at": "2026-12-17T22:36:00Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 299
   },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Keep an aws_iam_role credential's external_id when an update repeats its role ARN",
    "date": "2026-12-17",
    "created_at": "2026-12-17T03:37:30Z",
-   "merged_at": null,
+   "merged_at": "2026-12-17",
    "reported": true,
    "pr": {
     "number": 2636,
@@ -8776,57 +10610,80 @@
    "track": {
     "feedback": [
      {
-      "kind": "review commented",
+      "kind": "review approved",
+      "who": "tdas",
+      "at": "2026-12-17T23:06:58Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2636#pullrequestreview-6401885147",
+      "maintainer": false,
+      "path": null,
+      "text": "[AI-assisted] Auto-approved by openapi-pr-monitor: api/*.yaml change category docs_only (head 11dc20d), yili-db approved.",
+      "answered": true
+     },
+     {
+      "kind": "review approved",
       "who": "yili-db",
-      "at": "2026-12-17T06:18:52Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2636#pullrequestreview-6386118965",
+      "at": "2026-12-17T22:41:22Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2636#pullrequestreview-6401587274",
       "maintainer": true,
       "path": null,
-      "text": "[AI Assisted] Keeping the `external_id` when the role ARN is repeated is the right behavior, and the tests demonstrate it. Three points inline.",
+      "text": "[AI Assisted] Thanks for the change, and the three points from the earlier review are all addressed: a stored role without an external ID gets one, the blank ARN check is gone, and the API and configuration docs match the new behavior. The inline notes below are optional follow-ups. LGTM.",
       "answered": true
      },
      {
       "kind": "inline comment",
       "who": "yili-db",
-      "at": "2026-12-17T06:18:52Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2636#discussion_r4958086039",
+      "at": "2026-12-17T22:41:22Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2636#discussion_r4970254514",
       "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/persist/dao/CredentialDAO.java",
-      "text": "[AI Assisted] Could we generate an `external_id` when the stored one is absent? Role records created by earlier releases can have none, and reapplying the same role would leave them without an ID. Could we cover that case in the existing DAO test?",
+      "path": "server/src/test/java/io/unitycatalog/server/persist/dao/CredentialDAOTest.java",
+      "text": "[AI Assisted] The method covers four cases now, so could the name say that the ID is kept only for the same role? [code]",
       "answered": true
      },
      {
       "kind": "inline comment",
       "who": "yili-db",
-      "at": "2026-12-17T06:18:52Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2636#discussion_r4958086042",
+      "at": "2026-12-17T22:41:22Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2636#discussion_r4970254521",
       "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/persist/dao/CredentialDAO.java",
-      "text": "[AI Assisted] Can we leave the new blank-ARN validation out of this fix? It rejects values the released API accepts, including reapplying an existing role record, and is not needed to preserve `external_id`.",
+      "path": "api/all.yaml",
+      "text": "[AI Assisted] A stored role without an external ID gets a new one on a repeat-ARN update, which the keep rule here does not cover. Could we add that case and regenerate the `api/` docs? [code]",
       "answered": true
      },
      {
       "kind": "inline comment",
       "who": "yili-db",
-      "at": "2026-12-17T06:18:52Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2636#discussion_r4958086046",
+      "at": "2026-12-17T22:41:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2636#discussion_r4970254490",
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/dao/CredentialDAO.java",
-      "text": "[AI Assisted] Can we update the API description and `docs/server/configuration.md`? The latter currently says the external ID changes even when the ARN is unchanged.",
+      "text": "[AI Assisted] One behavior question: if a stored `aws_iam_role` value cannot be parsed, `getAwsIamRoleResponse()` now fails the update with an internal error. Reading the credential already fails that way, so the practical change is that an update can no longer replace such a stored value. Was failing the update inten…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T22:41:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2636#discussion_r4970254497",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/dao/CredentialDAO.java",
+      "text": "[AI Assisted] The method no longer validates anything now that the role ARN check is gone, so how about: [code]",
       "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "yili-db",
+     "tdas"
+    ],
     "last_push": "2026-12-17T18:01:01Z",
-    "updated_at": "2026-12-17T19:55:10Z",
+    "updated_at": "2026-12-17T23:31:47Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 298
   },
@@ -9042,11 +10899,11 @@
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Build tools for functions with parameters or STRUCT fields that start with an underscore",
    "date": "2026-12-17",
    "created_at": "2026-12-17T03:37:11Z",
-   "merged_at": null,
+   "merged_at": "2026-12-17",
    "reported": true,
    "pr": {
     "number": 2634,
@@ -9328,6 +11185,16 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-17T21:29:37Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2634#pullrequestreview-6400563287",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thank you for the quick turnaround. The name-collision fix and the pydantic 2.10 test fix are in and look right. This PR and #2616 both add code at the same two spots in `function_processing_utils.py`, so whichever merges second needs main merged in with both sides kept. LGTM.",
+      "answered": true
+     },
+     {
       "kind": "review commented",
       "who": "yili-db",
       "at": "2026-12-17T09:32:42Z",
@@ -9376,29 +11243,21 @@
       "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
       "text": "[AI Assisted] Part of the set-based helper change. The call at line 334 is unchanged. [code]",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T09:32:42Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2634#discussion_r4959990839",
-      "maintainer": true,
-      "path": "ai/integrations/gemini/src/unitycatalog/ai/gemini/toolkit.py",
-      "text": "[AI Assisted] Part of the set-based helper change. The call at line 363 is unchanged. Gemini calls the same helper, so it needs this line too. [code]",
-      "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
-    "last_push": "2026-12-17T19:14:03Z",
-    "updated_at": "2026-12-17T19:55:13Z",
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
+    "last_push": "2026-12-17T23:35:13Z",
+    "updated_at": "2026-12-17T23:42:23Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 296
   },
@@ -9683,57 +11542,77 @@
    "track": {
     "feedback": [
      {
-      "kind": "review changes requested",
-      "who": "yili-db",
-      "at": "2026-12-17T07:16:35Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2633#pullrequestreview-6386727713",
+      "kind": "review commented",
+      "who": "timothyw553",
+      "at": "2026-12-17T23:33:27Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2633#pullrequestreview-6402160380",
       "maintainer": true,
       "path": null,
-      "text": "[AI Assisted] Keeping the etag for definition changes only matches the spec. One change is needed before that is safe, plus two test requests, all inline.",
-      "answered": true
+      "text": "the etag and base-version logic looks good overall. i left one comment on transaction isolation for concurrent retries, plus two small asks on the test etag and the 409 api descriptions.",
+      "answered": false
      },
      {
       "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T07:16:35Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2633#discussion_r4958566230",
+      "who": "timothyw553",
+      "at": "2026-12-17T23:33:27Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2633#discussion_r4970747284",
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/DeltaCommitRepository.java",
-      "text": "[AI Assisted] The spec says data-only `add-commit` keeps the etag and a supplied `base-converted-delta-version` must match the stored converted version (`spec/protocols/ManagedDeltaTablesSpec.md`, lines 560 and 844). Could we enforce the supplied base under the table lock on both commit APIs? With the etag unchanged,…",
-      "answered": true
+      "text": "what happens on mysql's default `REPEATABLE READ` when an overlapping retry locks `uc_tables` after the original commit succeeded? the locked `TableInfoDAO` has the new converted version, while `getNewestCommits` still reads the pre-lock snapshot and misses the commit, so instead of recognizing the replay we hit this…",
+      "answered": false
      },
      {
       "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T07:16:35Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2633#discussion_r4958566240",
-      "maintainer": true,
-      "path": "server/src/test/java/io/unitycatalog/server/sdk/deltacommits/SdkDeltaCommitsCRUDTest.java",
-      "text": "[AI Assisted] Could we seed a distinct `updated_at` and `updated_by` before this commit? Both calls use the same principal and can run in the same millisecond, so the assertions can pass even if both fields are overwritten.",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T07:16:35Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2633#discussion_r4958566252",
+      "who": "timothyw553",
+      "at": "2026-12-17T23:33:27Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2633#discussion_r4970747291",
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/sdk/delta/SdkUpdateTableTest.java",
-      "text": "[AI Assisted] Could we extend this scenario to issue an Iceberg conditional load after the commit? The Delta tag stays unchanged while the Iceberg metadata location moves, so this should verify that clients receive the new metadata rather than a 304.",
-      "answered": true
+      "text": "this loads `etag` after commit 2, so the stale-converter check below isn't actually using an `etag` from before commit 2 like the comment says. should we call `seedUpdated(h)` and capture `location` and `etag` before commit 2, then reuse that original `etag` here?",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-17T23:33:27Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2633#discussion_r4970747299",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/service/delta/DeltaUniformUtils.java",
+      "text": "now that a base mismatch also returns 409, the 409 descriptions in `api/all.yaml` and `api/delta.yaml` still only mention an occupied version or etag/uuid conflict. could we update the OpenAPI descriptions (and regenerate the docs) so callers know a 409 can also mean a stale `base-converted-delta-version`? [code]",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T23:09:09Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2633#discussion_r4970529606",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/sdk/deltacommits/SdkDeltaCommitsCRUDTest.java",
+      "text": "[AI Assisted] Could one of the new tests also cover a commit that carries both metadata and a UniForm block? The stamping moved into the metadata branch of `updateTableFromCommit`, and a stale base alongside a metadata change should leave the properties and timestamps untouched after the 409.",
+      "answered": false
+     },
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-17T23:09:08Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2633#pullrequestreview-6401908235",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks, all three earlier points look right now: the base converted version check runs under the table lock on both commit APIs with replays settled first, and the tests seed the timestamps and cover the conditional Iceberg load. The main thing left is in `api/all.yaml`: the `409` description on `/delta/…",
+      "answered": false
      }
     ],
     "stage": 3,
-    "checks": "failing",
-    "review": "changes requested",
+    "checks": "running",
+    "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-17T19:04:14Z",
-    "updated_at": "2026-12-17T19:55:16Z",
+    "last_push": "2026-12-17T21:20:11Z",
+    "updated_at": "2026-12-17T23:33:27Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Requested changes are pushed. Waiting for yili-db to look again"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "timothyw553 left review comments. Reply or update the PR"
    },
    "id": 295
   },
@@ -10029,6 +11908,36 @@
    "track": {
     "feedback": [
      {
+      "kind": "review commented",
+      "who": "timothyw553",
+      "at": "2026-12-17T23:23:11Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#pullrequestreview-6402053251",
+      "maintainer": true,
+      "path": null,
+      "text": "the direction looks good. i left two comments -- one on null handling in property updates and one on test coverage.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-17T23:23:11Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#discussion_r4970655148",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
+      "text": "what happens if someone sends {\"updates\": {\"comment\": null}} or {\"removals\": [null]}? to my understanding the first now returns 200 and clears the comment (and any legacy comment property), while the second throws a 500 NPE at key.equals(commentKey) instead of 400. should we reject null update values and removal keys…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-17T23:23:11Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#discussion_r4970655156",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/service/IcebergRestCatalogTest.java",
+      "text": "could we expand this test to cover legacy comment properties (set, removal, and native shadowing legacy), a mixed location+comment patch failing atomically, setting location on an unrooted schema, and an ordinary property patch preserving an existing comment? also worth verifying that creating a managed table in the n…",
+      "answered": false
+     },
+     {
       "kind": "review changes requested",
       "who": "yili-db",
       "at": "2026-12-17T09:16:10Z",
@@ -10059,12 +11968,12 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "failing",
+    "stage": 4,
+    "checks": "passing",
     "review": "changes requested",
     "approved_by": [],
-    "last_push": "2026-12-17T19:12:41Z",
-    "updated_at": "2026-12-17T19:55:18Z",
+    "last_push": "2026-12-17T21:25:40Z",
+    "updated_at": "2026-12-17T23:23:11Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -10227,6 +12136,56 @@
     "feedback": [
      {
       "kind": "review commented",
+      "who": "timothyw553",
+      "at": "2026-12-17T23:13:48Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2631#pullrequestreview-6401955982",
+      "maintainer": true,
+      "path": null,
+      "text": "overall looks good, i left one comment about guarding `Desktop` in `openInBrowser` so an `AWTError` doesn't break the fallback.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-17T23:13:48Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2631#discussion_r4970571426",
+      "maintainer": true,
+      "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/Oauth2CliExchange.java",
+      "text": "on linux with a set-but-unreachable `DISPLAY`, `Desktop.isDesktopSupported()` or `getDesktop()` can throw `AWTError` outside the `try`, aborting sign-in before the fallback runs. could we move that check inside the `try`, catch `IOException | RuntimeException | AWTError`, and add a test for the fallback? [code]",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T22:39:35Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2631#discussion_r4970237092",
+      "maintainer": true,
+      "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/Oauth2CliExchange.java",
+      "text": "[AI Assisted] Only an `IOException` reaches the launcher fallback here. A malformed `server.authorization-url` (for example one with a space) makes `URI.create` throw `IllegalArgumentException`, and the desktop API can also throw unchecked exceptions, so those inputs end the login with a raw stack trace instead of the…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T22:39:08Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2631#discussion_r4970232407",
+      "maintainer": true,
+      "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/Oauth2CliExchange.java",
+      "text": "[AI Assisted] An empty `code` counts as missing (400 and keep waiting), but an empty `error` fails the login with `Login failed: `. Treating an empty value the same way here keeps the two branches consistent. Verified the suite passes with this change. [code]",
+      "answered": false
+     },
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-17T22:39:07Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2631#pullrequestreview-6401562120",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks, and nice work on the test seam and the raw-request case. Every point from the earlier review is addressed and covered by tests, including the listener stopping on every exit path. The two inline notes are what is left; both are small.",
+      "answered": false
+     },
+     {
+      "kind": "review commented",
       "who": "yili-db",
       "at": "2026-12-17T06:32:37Z",
       "url": "https://github.com/unitycatalog/unitycatalog/pull/2631#pullrequestreview-6386253562",
@@ -10234,69 +12193,19 @@
       "path": null,
       "text": "[AI Assisted] Nice find on the Windows and Linux paths. The per-platform browser launch and the printed-URL fallback work as described, and the handler tests cover the error and no-code paths well. Two paths can still leave the login waiting or the listener running, though, and those need fixing before this merges: th…",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T06:32:37Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2631#discussion_r4958192902",
-      "maintainer": true,
-      "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/Oauth2CliExchange.java",
-      "text": "[AI Assisted] Both this branch and the success path below complete the future only after `respond` returns. If the browser has already closed the connection, `sendResponseHeaders` or the write throws, the exception leaves `handle` before the future is completed, and `authenticate()` waits forever, which is the hang th…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T06:32:37Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2631#discussion_r4958192917",
-      "maintainer": true,
-      "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/Oauth2CliExchange.java",
-      "text": "[AI Assisted] Same point as the note above on the error branch: the future is completed only after the response is written, so a failed write leaves the login waiting forever. Wrapping in try/finally: [code]",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T06:32:37Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2631#discussion_r4958192927",
-      "maintainer": true,
-      "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/Oauth2CliExchange.java",
-      "text": "[AI Assisted] `openInBrowser` runs before the try whose `finally` stops the server, so anything it throws unchecked aborts the login with the listener still running, and the process then does not exit because the server's threads are not daemon threads; it prints a stack trace and sits there until killed. `URI.create`…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T06:32:37Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2631#discussion_r4958192941",
-      "maintainer": true,
-      "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/Oauth2CliExchange.java",
-      "text": "[AI Assisted] `URI.getQuery()` returns the query already percent-decoded, so the `URLDecoder.decode` calls here run a second decode. An encoded percent sign in an error_description then corrupts the text (`100%25+denied` comes out as `100enied` on this path) or throws IllegalArgumentException before the future is comp…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T06:32:37Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2631#discussion_r4958192953",
-      "maintainer": true,
-      "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/Oauth2CliExchange.java",
-      "text": "[AI Assisted] The launcher's stdout and stderr pipes are never read, so a chatty launcher (xdg-open prints warnings on some desktops) can fill the pipe buffer and stall. Discarding both keeps this fire-and-forget. Verified the 11 tests pass with this change. [code]",
-      "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "failing",
+    "stage": 4,
+    "checks": "passing",
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-17T18:54:55Z",
-    "updated_at": "2026-12-17T19:55:21Z",
+    "updated_at": "2026-12-17T23:13:48Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "Some tests failed. Check the logs"
+    "next": "timothyw553 left review comments. Reply or update the PR"
    },
    "id": 293
   },
@@ -12337,76 +14246,78 @@
     "feedback": [
      {
       "kind": "review commented",
-      "who": "yili-db",
-      "at": "2026-12-17T19:10:57Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#pullrequestreview-6398316190",
+      "who": "timothyw553",
+      "at": "2026-12-17T23:16:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#pullrequestreview-6401980143",
       "maintainer": true,
       "path": null,
-      "text": "[AI Assisted] Thanks, the sign, digit and ASCII changes are in, with the new accept and reject rows. One more line on the pattern inline, which I suggested. With that, this looks ready to me.",
-      "answered": true
+      "text": "left a few comments — main worries are that the new interval tools can't execute on the OSS client or nested in serverless, the regex has backtracking and compatibility regressions, and strict mode gets disabled. also left a test coverage comment on the wildcard error boundary.",
+      "answered": false
      },
      {
       "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T19:10:57Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#discussion_r4967669318",
+      "who": "timothyw553",
+      "at": "2026-12-17T23:16:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#discussion_r4970592662",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+      "text": "to my understanding `SQL_TYPE_TO_PYTHON_TYPE_MAPPING_UC_OSS` in `ai/core/src/unitycatalog/ai/core/client.py` still only accepts `datetime.timedelta` for `INTERVAL`, while `validate_param` rejects `timedelta` for anything other than `interval day to second`. so for `INTERVAL DAY` neither a string nor a `timedelta` work…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-17T23:16:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#discussion_r4970592694",
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/utils/validation_utils.py",
-      "text": "[AI Assisted] One more on the pattern I suggested, sorry: the two `[-+0-9 :.]*` repeats around `\\d` overlap, so a long value without a closing quote takes time quadratic in its length before it is rejected (about 0.18s at 8,000 characters, four times more for each doubling). Leaving digits out of the first class keeps…",
-      "answered": true
+      "text": "the overlapping whitespace between `\\s+` and `[A-Z ]+` can go quadratic on long malformed strings, and requiring spaces in both `\\s+` positions plus excluding tabs rejects valid Spark literals like `INTERVAL'1 02:03:04' DAY TO SECOND`. could we parse in stages or use a non-overlapping units group like `([A-Z]+(?:\\s+[A…",
+      "answered": false
      },
      {
       "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T04:35:42Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#discussion_r4957309072",
+      "who": "timothyw553",
+      "at": "2026-12-17T23:16:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#discussion_r4970592698",
       "maintainer": true,
-      "path": "ai/core/tests/core/test_validation_utils.py",
-      "text": "[AI Assisted] And reject cases for a value without digits: [code]",
-      "answered": true
-     },
-     {
-      "kind": "review commented",
-      "who": "yili-db",
-      "at": "2026-12-17T04:35:41Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#pullrequestreview-6385184926",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] Thanks, the posted points are addressed: the whole literal is matched, the schema test covers `MAP` and `STRUCT`, and unknown dict types are skipped by wildcard toolkits. One more change inline: the pattern should also accept a sign before the quote, which main accepted. Two small tightenings come with t…",
-      "answered": true
+      "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+      "text": "unlike the `CHAR(` / `VARCHAR(` branch above, this leaves `type_name` as `INTERVAL ...`, so line 86 (`if type_name not in JSON_SCHEMA_TYPE`) sets `strict = False` for the whole tool. should we normalize `type_name = \"STRING\"` here too and add strict-mode assertions (including array elements)? [code]",
+      "answered": false
      },
      {
       "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T04:35:41Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#discussion_r4957309055",
+      "who": "timothyw553",
+      "at": "2026-12-17T23:16:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#discussion_r4970592706",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+      "text": "since this also runs recursively for `ARRAY`, `MAP`, and `STRUCT`, nested interval schemas build now, but serverless execution in `ai/core/src/unitycatalog/ai/core/databricks.py` line 994 emits `from_json('[\"INTERVAL '3' DAY\"]', 'array<interval day>')` with unescaped single quotes. should we bind `:{param_info.name}`…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-17T23:16:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#discussion_r4970592713",
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/utils/validation_utils.py",
-      "text": "[AI Assisted] Thanks for this. One thing my earlier suggestion missed: the pattern needs the quote right after `INTERVAL`, so a literal with a sign before the quote, such as `INTERVAL -'0 1:0:0.000000' DAY TO SECOND`, is now rejected. Main accepted it, and `_DAY_TIME_INTERVAL_LITERAL_RE` in `function_processing_utils.…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T04:35:41Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#discussion_r4957309065",
-      "maintainer": true,
-      "path": "ai/core/tests/core/test_validation_utils.py",
-      "text": "[AI Assisted] And accept cases for a sign before the quote: [code]",
-      "answered": true
+      "text": "requiring exact unit equality rejects inputs Spark converts, like passing `INTERVAL '1 02:03:04' DAY TO SECOND` to an `INTERVAL HOUR TO SECOND` parameter (which main accepted). is this compatibility restriction intentional, or should we keep lossless conversions and document or reject only lossy ones?",
+      "answered": false
      }
     ],
     "stage": 4,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-17T19:32:07Z",
-    "updated_at": "2026-12-17T19:55:28Z",
-    "conflicts": false,
+    "updated_at": "2026-12-17T23:16:11Z",
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "timothyw553 left review comments. Reply or update the PR"
    },
    "id": 284
   },
@@ -12563,6 +14474,26 @@
    "track": {
     "feedback": [
      {
+      "kind": "review commented",
+      "who": "timothyw553",
+      "at": "2026-12-17T22:33:54Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2615#pullrequestreview-6401499859",
+      "maintainer": true,
+      "path": null,
+      "text": "overall LGTM, no production code issues. i just left one comment on test edge cases.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-17T22:33:54Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2615#discussion_r4970179461",
+      "maintainer": true,
+      "path": "clients/python/tests/test_api_client.py",
+      "text": "could we also cover falsy values (`\"\"`, `[]`, `0`), `add-commit` without `uniform`, and a malformed `set-columns` case? right now if `to_dict` dropped falsy fields or skipped `Optional` handling, these tests would still pass. [code]",
+      "answered": false
+     },
+     {
       "kind": "review approved",
       "who": "yili-db",
       "at": "2026-12-17T01:56:20Z",
@@ -12600,12 +14531,12 @@
      "yili-db"
     ],
     "last_push": "2026-12-17T02:33:35Z",
-    "updated_at": "2026-12-17T02:42:20Z",
+    "updated_at": "2026-12-17T22:33:54Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "Some tests failed. Check the logs"
+    "next": "timothyw553 left review comments. Reply or update the PR"
    },
    "id": 283
   },
@@ -12691,7 +14622,7 @@
       ],
       [
        "h",
-       "@@ -28,8 +33,51 @@"
+       "@@ -28,8 +33,74 @@"
       ],
       [
        "c",
@@ -12755,7 +14686,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 76,
+     "additions": 99,
      "deletions": 28
     }
    ],
@@ -12763,76 +14694,76 @@
     "feedback": [
      {
       "kind": "review commented",
-      "who": "yili-db",
-      "at": "2026-12-17T04:38:56Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#pullrequestreview-6385212244",
+      "who": "timothyw553",
+      "at": "2026-12-17T22:30:08Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#pullrequestreview-6401447642",
       "maintainer": true,
       "path": null,
-      "text": "[AI Assisted] Thanks for the quick rework: the restricted loader addresses the main point from the last review, and the changelog entry and the new tests cover the contract well. The remaining points are inline: two about the work done while loading a result, two test cases that fail on Python 3.12 together with the d…",
-      "answered": true
+      "text": "preserving typed results is a nice improvement, though there are a few issues around `to_json()` compatibility for newly accepted types, serialization memory overhead, and test coverage. i left a few comments and +1'd Yi's thread on the pre-scan.",
+      "answered": false
      },
      {
       "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T04:38:56Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4957331413",
+      "who": "timothyw553",
+      "at": "2026-12-17T22:30:06Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4970138421",
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
-      "text": "[AI Assisted] A value that shares structure with itself can move unbounded work into the calling process: a self-similar tuple used as a dict key pickles quickly in the child, within its limits, and the caller then spends time growing exponentially with the sharing depth while the dict is loaded, where main rejected s…",
-      "answered": true
+      "text": "here we return success as soon as unpickling succeeds, even for values that `FunctionExecutionResult.to_json()` can't serialize like `set`, `frozenset`, `datetime.time`, `datetime.timezone`, tuple-keyed dicts, or class objects like `datetime.date` itself. previously those returned a serializable error, whereas now `to…",
+      "answered": false
      },
      {
       "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T04:38:56Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4957331428",
+      "who": "timothyw553",
+      "at": "2026-12-17T22:30:06Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4970138427",
+      "maintainer": true,
+      "path": "ai/core/tests/core/test_local_subprocess_executor.py",
+      "text": "on Python 3.14 `RecursionError` uses a stack-overflow message instead of `\"maximum recursion depth exceeded\"`, so this assertion fails on 3.14. could we check just the exception prefix instead? [code]",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-17T22:30:06Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4970138435",
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
-      "text": "[AI Assisted] One path still bypasses `find_class`: the extension-code opcodes return a value from the calling process's copyreg extension cache without consulting the allowlist, so a result can name something the application registered there and call it. The trigger is narrow, since the application must have register…",
-      "answered": true
+      "text": "building `buffer.getvalue()`, `encoded_result`, `encoded_result.decode(\"ascii\")`, and `json.dumps(...)` keeps multiple copies of the result in memory at once. under the default 100 MiB limit on Python 3.12, a 10 MiB string succeeds before this PR but fails with `MemoryError` now. could we write a binary record or stre…",
+      "answered": false
      },
      {
       "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T04:38:56Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4957331435",
+      "who": "timothyw553",
+      "at": "2026-12-17T22:30:06Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4970138443",
       "maintainer": true,
       "path": "ai/core/tests/core/test_local_subprocess_executor.py",
-      "text": "[AI Assisted] This message text differs between Python versions: 3.10 reads \"Error: Non-base64 digit found\" and 3.12 \"Error: Only base64 data is allowed\", so the case fails on 3.12. The stable part is the exception type and that the text mentions base64. Can this case assert `\"Error:\" in result and \"base64\" in result`…",
-      "answered": true
+      "text": "equal values compare equal whether or not `pickler.fast` expanded shared references, so this test still passes if fast mode is removed. could we assert object identity on the inner elements (and maybe add a shared list case too)? [code]",
+      "answered": false
      },
      {
       "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T04:38:56Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4957331442",
+      "who": "timothyw553",
+      "at": "2026-12-17T22:30:06Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4970138452",
       "maintainer": true,
-      "path": "ai/core/tests/core/test_local_subprocess_executor.py",
-      "text": "[AI Assisted] This depth is inside what Python 3.12 allows, so the call succeeds there and the case fails; the pickling ceiling is version-dependent (about 450 levels on 3.10, but above 3000 on 3.12). Can we use a depth that fails on every supported version, and replace the exact figures in the docs and the changelog…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T04:38:56Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4957331461",
-      "maintainer": true,
-      "path": "ai/CHANGELOG.md",
-      "text": "[AI Assisted] Two more values this makes returnable also have no JSON form: a frozenset and a `datetime.time`, which `convert_to_json_value` leaves unchanged, so `to_json()` raises for them like a set. Worth naming them in this sentence, for example \"a set, a frozenset, a `datetime.time`, a list that contains itself a…",
-      "answered": true
+      "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
+      "text": "removing `_decode_decimal` makes `{\"__unitycatalog_decimal__\": \"1.5\"}` come back as a dict instead of a `Decimal`, while the existing tests in `test_databricks_unit_tests.py` only check malformed markers that already passed before. could we add `{\"__unitycatalog_decimal__\": \"1.5\"}` to that test and update its name/com…",
+      "answered": false
      }
     ],
     "stage": 4,
     "checks": "passing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-17T17:56:38Z",
-    "updated_at": "2026-12-17T19:55:30Z",
+    "last_push": "2026-12-17T22:28:31Z",
+    "updated_at": "2026-12-17T23:21:30Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "timothyw553 left review comments. Reply or update the PR"
    },
    "id": 282
   },
@@ -13535,6 +15466,36 @@
    "track": {
     "feedback": [
      {
+      "kind": "review commented",
+      "who": "timothyw553",
+      "at": "2026-12-17T22:19:57Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2611#pullrequestreview-6401324175",
+      "maintainer": true,
+      "path": null,
+      "text": "overall looks good, the staging-scoped refresh endpoint makes sense for staged creates. i left two comments, one on `USE_CATALOG` test coverage and one on what should happen with this url after commit.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-17T22:19:57Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2611#discussion_r4970031657",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/sdk/access/SdkIcebergRestCatalogAccessControlTest.java",
+      "text": "we test revoking `USE_SCHEMA` here, but not `USE_CATALOG` independently. could we add a check for revoking `USE_CATALOG` too so both parent checks are covered? [code]",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-17T22:19:57Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2611#discussion_r4970031675",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
+      "text": "to my understanding the staging row stays around after the table is committed or dropped, so this endpoint keeps vending `READ_WRITE` credentials for the staging owner. what should the post-commit contract be here? for instance, after an ownership transfer an old owner with `SELECT` and `MODIFY` loses access on this u…",
+      "answered": false
+     },
+     {
       "kind": "review approved",
       "who": "yili-db",
       "at": "2026-12-17T03:14:01Z",
@@ -13563,36 +15524,6 @@
       "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
       "text": "[AI Assisted] The table's `loadCredentials` requires `USE_CATALOG` and `USE_SCHEMA` as well as `OWNER` or `SELECT` (`VEND_ICEBERG_TABLE_CREDENTIAL`, strict mode). This route checks only `OWNER` on the staging id, and since the staging row and its id stay after the commit, it keeps serving the table's location. `KeyMap…",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T01:41:30Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2611#discussion_r4955995457",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
-      "text": "[AI Assisted] An external staged create still hands out the name-based endpoint, which returns 404 until the commit, so a long external staged create would hit the same renewal failure. Is that out of scope for this PR? If so, could we track it in an issue?",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T01:41:30Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2611#discussion_r4955995465",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
-      "text": "[AI Assisted] Since this route is outside the Iceberg REST spec and the Java client only reaches it through the refresh endpoint in the stage-create config, could the Javadoc say so explicitly, so nobody treats it as a public endpoint to call directly? For example: [code]",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T01:41:30Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2611#discussion_r4955995472",
-      "maintainer": true,
-      "path": "docs/usage/api/iceberg.md",
-      "text": "[AI Assisted] Since clients only reach this route through the refresh endpoint the server hands out, and nobody is expected to call it directly, could we leave it out of the user docs? The Javadoc can carry the contract. [code]",
-      "answered": true
      }
     ],
     "stage": 4,
@@ -13602,12 +15533,12 @@
      "yili-db"
     ],
     "last_push": "2026-12-17T02:26:24Z",
-    "updated_at": "2026-12-17T04:04:48Z",
-    "conflicts": true,
+    "updated_at": "2026-12-17T22:19:58Z",
+    "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "The branch conflicts with main. Rebase it"
+    "next": "timothyw553 left review comments. Reply or update the PR"
    },
    "id": 279
   },
@@ -17685,7 +19616,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 60,
+     "additions": 59,
      "deletions": 3
     },
     {
@@ -17693,7 +19624,7 @@
      "lines": [
       [
        "h",
-       "@@ -10,13 +10,18 @@"
+       "@@ -10,13 +10,21 @@"
       ],
       [
        "c",
@@ -17757,11 +19688,23 @@
       ],
       [
        "a",
-       "KEY=\"$(mktemp -d)/private_key.pem\""
+       "TMP=\"$(mktemp -d)\""
       ],
       [
        "a",
-       "openssl pkey -in \"${SOURCE_KEY}\" -passin pass: -out \"${KEY}\""
+       "trap 'rm -rf \"$TMP\"' EXIT"
+      ],
+      [
+       "a",
+       "KEY=\"$TMP/private_key.pem\""
+      ],
+      [
+       "a",
+       "openssl pkey -in \"${SOURCE_KEY}\" -passin pass: -out \"${KEY}\" \\"
+      ],
+      [
+       "a",
+       "  || { echo \"Cannot read the private key in ${SOURCE_KEY}; expected an unencrypted RSA private key in PKCS #8 PEM or DER, or PKCS #1 PEM\" >&2; exit 1; }"
       ],
       [
        "c",
@@ -17777,12 +19720,84 @@
       ]
      ],
      "truncated": false,
-     "additions": 7,
+     "additions": 10,
      "deletions": 2
+    },
+    {
+     "path": "helm/values.yaml",
+     "lines": [
+      [
+       "h",
+       "@@ -726,7 +726,7 @@"
+      ],
+      [
+       "c",
+       "      repository: alpine"
+      ],
+      [
+       "c",
+       "      # -- (string) Pull policy for the create users job image"
+      ],
+      [
+       "c",
+       "      pullPolicy: IfNotPresent"
+      ],
+      [
+       "d",
+       "      # -- (string) Tag for the create users job image, pinned by digest"
+      ],
+      [
+       "a",
+       "      # -- (string) Tag for the create users job image, pinned by digest. The job converts the key with OpenSSL, which must be 3.0 or later (Alpine 3.17 or later)"
+      ]
+     ],
+     "truncated": true,
+     "additions": 1,
+     "deletions": 1
     }
    ],
    "track": {
     "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T23:12:09Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2540#discussion_r4970556544",
+      "maintainer": true,
+      "path": ".github/workflows/helm-chart-tests.yml",
+      "text": "[AI Assisted] The two negative cases only check exit 1 and an empty requests.jsonl. Could they fail for the key's sake? The `|| status=$?` also suspends `set -e` inside `run_job`, so the sanity checks there do not stop these two calls. With a fixed message from the key step, the case can assert it. The `status=0` line…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T23:12:09Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2540#discussion_r4970556565",
+      "maintainer": true,
+      "path": "helm/files/create-users.sh",
+      "text": "[AI Assisted] This line needs the fixed message that the workflow case asserts. Suggested change: [code] Nit: `openssl pkey` reads a DER key without `-inform` only from OpenSSL 3.0 on, and the image tag in `helm/values.yaml` (line 730, outside this diff) can be overridden. A note there that the job needs OpenSSL 3.0 o…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T23:12:09Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2540#discussion_r4970556578",
+      "maintainer": true,
+      "path": "helm/files/create-users.sh",
+      "text": "[AI Assisted] Nit: the converted copy of the key stays in this directory after the job exits. The container is short-lived, so this is hygiene only. A trap makes the cleanup explicit. Suggested change: [code]",
+      "answered": true
+     },
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-17T23:12:08Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2540#pullrequestreview-6401938975",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks, the key handling looks right to me. The main remaining point is that the two negative cases should fail for the key's sake: as written, they pass for any failure that exits 1, including an install step. The other two comments are nits.",
+      "answered": true
+     },
      {
       "kind": "review approved",
       "who": "shba24",
@@ -17802,36 +19817,16 @@
       "path": null,
       "text": "fixes the pkcs#8 der issue and looks good overall. left two comments on converting the pem branch too and adding an invalid-key test case.",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-16T07:42:57Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2540#discussion_r4942337828",
-      "maintainer": true,
-      "path": "helm/files/create-users.sh",
-      "text": "only the `.der` branch runs `openssl pkey`, so a pem bundle with a cert or `EC PARAMETERS` before the key would fail as `private_key.pem` even though the server accepts it under either filename. should we convert whichever file is selected and add bundled-pem cases to the test? [code]",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-16T07:42:57Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2540#discussion_r4942337833",
-      "maintainer": true,
-      "path": ".github/workflows/helm-chart-tests.yml",
-      "text": "all the new cases use valid keys, so nothing checks that a bad or encrypted key exits 1 before hitting the server (and doesn't just hit the 300s timeout). could we clear `$dir/key/` and add an invalid-key case like this? [code]",
-      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "approved",
     "approved_by": [
      "shba24"
     ],
-    "last_push": "2026-12-17T00:14:01Z",
-    "updated_at": "2026-12-17T17:52:25Z",
+    "last_push": "2026-12-17T23:43:26Z",
+    "updated_at": "2026-12-17T23:44:12Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -27142,6 +29137,26 @@
     "feedback": [
      {
       "kind": "review commented",
+      "who": "timothyw553",
+      "at": "2026-12-17T21:44:51Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2476#pullrequestreview-6400802513",
+      "maintainer": true,
+      "path": null,
+      "text": "the race fix and new tests look good overall. i left one comment on error ordering during catalog creation.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-17T21:44:51Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2476#discussion_r4969635244",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/CatalogRepository.java",
+      "text": "this runs before checking if the catalog name already exists, so a duplicate create with a conflicting storage root throws `INVALID_ARGUMENT` instead of `CATALOG_ALREADY_EXISTS` (schema creation checks the name first). should we check `getCatalogDaoOpt` after taking the lock and before validating storage? [code]",
+      "answered": false
+     },
+     {
+      "kind": "review commented",
       "who": "yili-db",
       "at": "2026-12-10T19:25:08Z",
       "url": "https://github.com/unitycatalog/unitycatalog/pull/2476#pullrequestreview-6286706102",
@@ -27179,26 +29194,6 @@
       "path": "server/src/test/java/io/unitycatalog/server/service/IcebergRestCatalogTest.java",
       "text": "[AI Assisted] Nit: `assertErrorType(other, 400, BadRequestException.class)` and `assertIcebergApiException(other, 400, \"overlaps\")` each send the request. One call that checks the type and the message would do.",
       "answered": false
-     },
-     {
-      "kind": "comment",
-      "who": "shba24",
-      "at": "2026-12-10T06:55:28Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2476#issuecomment-7577964076",
-      "maintainer": true,
-      "path": null,
-      "text": "Thanks for pushing the missing commits and retitling the PR around the race. The head (4b968edc) now has the single `validateExternalStorageAvailable` entry point, the per-table fixture directories, the concurrency and parent-root tests, and the updated docs, so this is settled on my side.",
-      "answered": false
-     },
-     {
-      "kind": "review commented",
-      "who": "shba24",
-      "at": "2026-12-10T06:53:56Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2476#pullrequestreview-6275187732",
-      "maintainer": true,
-      "path": null,
-      "text": "**Not tied to a line** **Nit, medium probability:** Description says the table docs name the error, but only the volume page does The description says the table and volume docs say which error comes back with and without authorization. The `storage_location` row in `docs/usage/tables/deltalake.md` states the rule but…",
-      "answered": false
      }
     ],
     "stage": 3,
@@ -27206,8 +29201,8 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-10T03:11:59Z",
-    "updated_at": "2026-12-10T19:25:08Z",
-    "conflicts": true,
+    "updated_at": "2026-12-17T21:44:52Z",
+    "conflicts": false,
     "last_comment": {
      "who": "shba24",
      "at": "2026-12-10T06:55:28Z",
@@ -27215,7 +29210,7 @@
     },
     "state": "action",
     "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "next": "timothyw553 left review comments. Reply or update the PR"
    },
    "id": 207
   },
