@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-17T03:41:25Z",
+ "generated_at": "2026-12-17T09:22:22Z",
  "stages": [
   "reported",
   "fix sent",
@@ -21,8 +21,8 @@
     "Tool Calling",
     "Windows"
    ],
-   "stars": 3678,
-   "forks": 719,
+   "stars": 3718,
+   "forks": 726,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
    "downloads_month": 618925,
@@ -49,8 +49,8 @@
     "Python",
     "AI data"
    ],
-   "stars": 7460,
-   "forks": 1014,
+   "stars": 7463,
+   "forks": 1016,
    "package": "pylance",
    "impact": null,
    "downloads_month": 3325139,
@@ -105,8 +105,8 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29256,
-   "forks": 6752,
+   "stars": 29260,
+   "forks": 6753,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 24115524,
@@ -133,8 +133,8 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50799,
-   "forks": 20868,
+   "stars": 50803,
+   "forks": 20869,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 746841266,
@@ -200,7 +200,7 @@
     "Lakehouse"
    ],
    "stars": 9106,
-   "forks": 2239,
+   "forks": 2240,
    "package": "delta-spark",
    "impact": "In review: replaceWhere and generated columns with BETWEEN, case-insensitive CLUSTER BY, and Python clone returning a DeltaTable.",
    "downloads_month": 25224918,
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65166,
-   "forks": 14146,
+   "stars": 65188,
+   "forks": 14159,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 125846671,
@@ -312,7 +312,7 @@
     "CLI"
    ],
    "stars": 1515,
-   "forks": 295,
+   "forks": 296,
    "package": "pydantic-settings",
    "impact": "Settings read field names correctly when validate_by_alias=False is used with pydantic 2.14.",
    "downloads_month": 576967433,
@@ -329,6 +329,381 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Check catalog and schema usage for Delta staging table credentials",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T04:04:36Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2646,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2646"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/service/delta/DeltaApiService.java",
+     "lines": [
+      [
+       "h",
+       "@@ -357,12 +357,18 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  /**"
+      ],
+      [
+       "c",
+       "   * Vend temporary cloud storage credentials for a staging table identified by UUID. Only the"
+      ],
+      [
+       "d",
+       "   * staging table owner may vend credentials; the returned credentials are always READ_WRITE so the"
+      ],
+      [
+       "d",
+       "   * client can write the initial commit."
+      ],
+      [
+       "a",
+       "   * staging table owner may vend credentials, with the same catalog and schema usage checks as"
+      ],
+      [
+       "a",
+       "   * table credentials; the returned credentials are always READ_WRITE so the client can write the"
+      ],
+      [
+       "a",
+       "   * initial commit."
+      ],
+      [
+       "c",
+       "   */"
+      ],
+      [
+       "c",
+       "  @Get(\"/delta/v1/staging-tables/{table_id}/credentials\")"
+      ],
+      [
+       "c",
+       "  @ProducesJson"
+      ],
+      [
+       "d",
+       "  @AuthorizeExpression(\"#authorize(#principal, #table, OWNER)\")"
+      ],
+      [
+       "a",
+       "  @AuthorizeExpression("
+      ],
+      [
+       "a",
+       "      \"\"\""
+      ],
+      [
+       "a",
+       "      #authorizeAny(#principal, #catalog, OWNER, USE_CATALOG) &&"
+      ],
+      [
+       "a",
+       "      #authorizeAny(#principal, #schema, OWNER, USE_SCHEMA) &&"
+      ],
+      [
+       "a",
+       "      #authorize(#principal, #table, OWNER)"
+      ],
+      [
+       "a",
+       "      \"\"\")"
+      ],
+      [
+       "c",
+       "  public DeltaCredentialsResponse getStagingTableCredentials("
+      ],
+      [
+       "c",
+       "      @Param(\"table_id\") @AuthorizeResourceKey(TABLE) String tableId) {"
+      ],
+      [
+       "c",
+       "    NormalizedURL storageLocation ="
+      ]
+     ],
+     "truncated": false,
+     "additions": 9,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-17T04:04:09Z",
+    "updated_at": "2026-12-17T04:04:38Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 306
+  },
+  {
+   "kind": "report",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "open",
+   "title": "A staging table can be committed as a table of another format",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T03:49:12Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": null,
+   "issue": {
+    "number": 2645,
+    "url": "https://github.com/unitycatalog/unitycatalog/issues/2645"
+   },
+   "proof": null,
+   "files": [],
+   "track": {
+    "feedback": [],
+    "stage": 1,
+    "checks": null,
+    "review": null,
+    "approved_by": [],
+    "last_push": null,
+    "updated_at": "2026-12-17T03:49:12Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Reported with a reproduction. Waiting for maintainers"
+   },
+   "id": 305
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Reject a staging row without a schema id instead of failing with a 500",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T03:49:11Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2644,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2644"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/StagingTableRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -209,14 +209,17 @@"
+      ],
+      [
+       "c",
+       "   * location the caller does not own (e.g. a fabricated {@code __unitystorage} path) is rejected"
+      ],
+      [
+       "c",
+       "   * before a storage write happens. Committed-state and the authoritative ownership check are left"
+      ],
+      [
+       "c",
+       "   * to {@link #commitStagingTable} in the create transaction, so a replay of an"
+      ],
+      [
+       "d",
+       "   * already-materialized create still surfaces as the usual create conflict."
+      ],
+      [
+       "a",
+       "   * already-materialized create still surfaces as the usual create conflict. That method also"
+      ],
+      [
+       "a",
+       "   * repeats the staged-for check, against the schema the table is created in."
+      ],
+      [
+       "c",
+       "   *"
+      ],
+      [
+       "c",
+       "   * @param catalogName the catalog of the table being created"
+      ],
+      [
+       "c",
+       "   * @param schemaName the schema of the table being created"
+      ],
+      [
+       "c",
+       "   * @param tableName the name of the table being created"
+      ],
+      [
+       "c",
+       "   * @param storageLocation the normalized storage location URL of the staging table"
+      ],
+      [
+       "c",
+       "   * @return StagingTableDAO the owned staging table, as a detached read-only snapshot (its own"
+      ],
+      [
+       "c",
+       "   *     transaction has closed; safe to read, not attached for writes)"
+      ],
+      [
+       "a",
+       "   * @throws BaseException with ErrorCode.CATALOG_NOT_FOUND or ErrorCode.SCHEMA_NOT_FOUND if the"
+      ],
+      [
+       "a",
+       "   *     catalog or schema of the table being created does not exist"
+      ],
+      [
+       "c",
+       "   * @throws BaseException with ErrorCode.TABLE_NOT_FOUND if no staging table exists there"
+      ],
+      [
+       "c",
+       "   * @throws BaseException with ErrorCode.PERMISSION_DENIED if the caller is not the owner"
+      ],
+      [
+       "c",
+       "   * @throws BaseException with ErrorCode.INVALID_ARGUMENT if the staging table was created for a"
+      ],
+      [
+       "h",
+       "@@ -272,10 +275,15 @@"
+      ],
+      [
+       "c",
+       "    return stagingTableDAO;"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * Rejects a staging table that was created for another table. The match is exact and"
+      ],
+      [
+       "a",
+       "   * case-sensitive, unlike name lookups that follow the database collation. Comparing the schema id"
+      ],
+      [
+       "a",
+       "   * also covers the catalog, and a schema re-created under the same name, which gets a new id."
+      ],
+      [
+       "a",
+       "   */"
+      ],
+      [
+       "c",
+       "  private static void requireStagedFor("
+      ],
+      [
+       "c",
+       "      StagingTableDAO stagingTableDAO, UUID schemaId, String tableName) {"
+      ]
+     ],
+     "truncated": true,
+     "additions": 11,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-17T04:53:59Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2644#pullrequestreview-6385341141",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] This lands the follow-ups from the #2618 review: the `Objects.equals` fix fails closed for a row without a `schema_id`, the exact-match and `@throws` documentation is in, and the Iceberg surface finally has an end-to-end staged-create test. The notes are non-blocking. One possible follow-up outside this…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T04:53:58Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2644#discussion_r4957440652",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/service/IcebergRestCatalogTest.java",
+      "text": "[AI Assisted] The comment says the pre-check rejects before metadata is written, but the test would also pass if only the in-create check existed, since both fail with the same code and message. Could we assert that nothing was written under the staged location after the rejected commits (the too-long-location test in…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T04:53:58Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2644#discussion_r4957440659",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/service/IcebergRestCatalogTest.java",
+      "text": "[AI Assisted] The null-schema case asserts only the 400, while the other two also check that no table was created and the row stayed uncommitted. A small helper used by all three (which would also replace the `List.get` loop) would give them the same checks.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T04:53:58Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2644#discussion_r4957440665",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/service/IcebergRestCatalogTest.java",
+      "text": "[AI Assisted] nit: the `schema_id` restore after the null case is not in a `try/finally`, so a failed assertion in between leaves the row nulled. Harmless if the test database is reset per test; otherwise worth wrapping.",
+      "answered": false
+     }
+    ],
+    "stage": 4,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
+    "last_push": "2026-12-17T03:41:39Z",
+    "updated_at": "2026-12-17T04:53:59Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
+   },
+   "id": 304
+  },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
@@ -626,27 +1001,27 @@
    "track": {
     "feedback": [],
     "stage": 3,
-    "checks": "running",
+    "checks": "failing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-17T03:16:26Z",
-    "updated_at": "2026-12-17T03:37:45Z",
+    "updated_at": "2026-12-17T03:58:02Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
    },
    "id": 303
   },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Reject routine_dependencies on function create instead of dropping them",
    "date": "2026-12-17",
    "created_at": "2026-12-17T03:37:41Z",
-   "merged_at": null,
+   "merged_at": "2026-12-17",
    "reported": true,
    "pr": {
     "number": 2640,
@@ -770,18 +1145,61 @@
     }
    ],
    "track": {
-    "feedback": [],
-    "stage": 3,
-    "checks": "running",
-    "review": "waiting",
-    "approved_by": [],
+    "feedback": [
+     {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-17T05:28:40Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2640#pullrequestreview-6385639272",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Rejecting only a non-empty list is the narrowest fix: nothing that stores nothing today changes behavior for absent fields, empty objects or empty lists, and the clients that send an empty list keep working. Storing dependencies is indeed a schema migration and read-path change, so the refusal is the rig…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T05:28:40Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2640#discussion_r4957692941",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/FunctionRepository.java",
+      "text": "[AI Assisted] The comment and message both say \"yet\"; citing a tracking issue for storing function dependencies would let whoever implements it find this guard. Something like `// TODO(#NNNN): store function dependencies, then remove this guard.`",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T05:28:40Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2640#discussion_r4957692946",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/FunctionRepository.java",
+      "text": "[AI Assisted] nit: \"...but the request has 1.\" reads oddly without a noun. How about \"...but the request lists 1 dependencies.\" (or a singular form), with the assertion in `SdkFunctionCRUDTest` updated in the same commit?",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T05:28:40Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2640#discussion_r4957692953",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/sdk/function/SdkFunctionCRUDTest.java",
+      "text": "[AI Assisted] Two more cases fit in this same method, so the server starts once: an empty object (`routineDependencies(new DependencyList())`, which the null-tolerant lookup treats as empty) expecting success, and a two-dependency request pinning the count in the message (\"has 2\").",
+      "answered": true
+     }
+    ],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-17T03:10:55Z",
-    "updated_at": "2026-12-17T03:37:43Z",
+    "updated_at": "2026-12-17T07:10:47Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
+    "state": "done",
     "waiting_on": "nobody",
-    "next": "Tests are running"
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 302
   },
@@ -936,18 +1354,39 @@
     }
    ],
    "track": {
-    "feedback": [],
-    "stage": 3,
-    "checks": "running",
-    "review": "waiting",
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T05:24:01Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2639#discussion_r4957657674",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/sdk/tempcredential/SdkTemporaryModelVersionCredentialTest.java",
+      "text": "[AI Assisted] A parameterized row here starts its own server (`BaseServerTest.setUp` runs per invocation), so these four cases cost four server starts. Could we keep one method that walks the input and expected pairs against a single server? The fifth row, both fields null, folds in the both-missing case. [code] (The…",
+      "answered": false
+     },
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-17T05:24:00Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2639#pullrequestreview-6385596829",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] The fix is right: both missing fields were 500s and are now 400 `INVALID_ARGUMENT` naming the missing field, matching what the spec requires and what the sibling credential services already do. One request on the test's shape inline. Optional and unrelated: with authorization enabled, a missing `operatio…",
+      "answered": false
+     }
+    ],
+    "stage": 4,
+    "checks": "passing",
+    "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-17T02:34:51Z",
-    "updated_at": "2026-12-17T03:37:40Z",
+    "updated_at": "2026-12-17T05:24:01Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 301
   },
@@ -1231,17 +1670,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-17T02:28:29Z",
-    "updated_at": "2026-12-17T03:37:37Z",
+    "updated_at": "2026-12-17T03:58:10Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 300
   },
@@ -1533,17 +1972,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-17T03:04:13Z",
-    "updated_at": "2026-12-17T03:37:35Z",
+    "updated_at": "2026-12-17T03:58:12Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 299
   },
@@ -1698,18 +2137,59 @@
     }
    ],
    "track": {
-    "feedback": [],
-    "stage": 3,
-    "checks": "running",
-    "review": "waiting",
+    "feedback": [
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-17T06:18:52Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2636#pullrequestreview-6386118965",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Keeping the `external_id` when the role ARN is repeated is the right behavior, and the tests demonstrate it. Three points inline.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T06:18:52Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2636#discussion_r4958086039",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/dao/CredentialDAO.java",
+      "text": "[AI Assisted] Could we generate an `external_id` when the stored one is absent? Role records created by earlier releases can have none, and reapplying the same role would leave them without an ID. Could we cover that case in the existing DAO test?",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T06:18:52Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2636#discussion_r4958086042",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/dao/CredentialDAO.java",
+      "text": "[AI Assisted] Can we leave the new blank-ARN validation out of this fix? It rejects values the released API accepts, including reapplying an existing role record, and is not needed to preserve `external_id`.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T06:18:52Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2636#discussion_r4958086046",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/dao/CredentialDAO.java",
+      "text": "[AI Assisted] Can we update the API description and `docs/server/configuration.md`? The latter currently says the external ID changes even when the ARN is unchanged.",
+      "answered": false
+     }
+    ],
+    "stage": 4,
+    "checks": "passing",
+    "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-17T02:45:18Z",
-    "updated_at": "2026-12-17T03:37:31Z",
+    "updated_at": "2026-12-17T06:18:52Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 298
   },
@@ -1865,17 +2345,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-17T02:17:35Z",
-    "updated_at": "2026-12-17T03:37:28Z",
+    "updated_at": "2026-12-17T03:58:17Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 297
   },
@@ -2167,17 +2647,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-17T02:23:33Z",
-    "updated_at": "2026-12-17T03:37:12Z",
+    "updated_at": "2026-12-17T03:58:19Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 296
   },
@@ -2332,18 +2812,59 @@
     }
    ],
    "track": {
-    "feedback": [],
-    "stage": 3,
-    "checks": "running",
-    "review": "waiting",
+    "feedback": [
+     {
+      "kind": "review changes requested",
+      "who": "yili-db",
+      "at": "2026-12-17T07:16:35Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2633#pullrequestreview-6386727713",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Keeping the etag for definition changes only matches the spec. One change is needed before that is safe, plus two test requests, all inline.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T07:16:35Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2633#discussion_r4958566230",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/DeltaCommitRepository.java",
+      "text": "[AI Assisted] The spec says data-only `add-commit` keeps the etag and a supplied `base-converted-delta-version` must match the stored converted version (`spec/protocols/ManagedDeltaTablesSpec.md`, lines 560 and 844). Could we enforce the supplied base under the table lock on both commit APIs? With the etag unchanged,…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T07:16:35Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2633#discussion_r4958566240",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/sdk/deltacommits/SdkDeltaCommitsCRUDTest.java",
+      "text": "[AI Assisted] Could we seed a distinct `updated_at` and `updated_by` before this commit? Both calls use the same principal and can run in the same millisecond, so the assertions can pass even if both fields are overwritten.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T07:16:35Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2633#discussion_r4958566252",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/sdk/delta/SdkUpdateTableTest.java",
+      "text": "[AI Assisted] Could we extend this scenario to issue an Iceberg conditional load after the commit? The Delta tag stays unchanged while the Iceberg metadata location moves, so this should verify that clients receive the new metadata rather than a 304.",
+      "answered": false
+     }
+    ],
+    "stage": 4,
+    "checks": "passing",
+    "review": "changes requested",
     "approved_by": [],
     "last_push": "2026-12-17T02:16:03Z",
-    "updated_at": "2026-12-17T03:37:08Z",
+    "updated_at": "2026-12-17T07:16:35Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db asked for changes. Update the PR"
    },
    "id": 295
   },
@@ -2634,18 +3155,49 @@
     }
    ],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "review changes requested",
+      "who": "yili-db",
+      "at": "2026-12-17T09:16:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#pullrequestreview-6388275641",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for this. The Spark connector already maps the namespace location and comment to the schema storage root and comment (#2156), so mapping the Iceberg REST path the same way makes sense in principle. Requesting changes for the following. 1. Process: this changes user-facing behavior on the Iceberg R…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T09:16:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#discussion_r4959804450",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/sdk/access/SdkIcebergRestCatalogAccessControlTest.java",
+      "text": "[AI Assisted] This fixture fails before any request is sent. The Iceberg request builder calls containsKey(null) on the properties map, and Map.of throws a NullPointerException for that lookup. The suggestion wraps the map in a HashMap, which permits it. On this head the focused test class passes 8 of 8 with the sugge…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T09:16:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#discussion_r4959804483",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/sdk/access/SdkIcebergRestCatalogAccessControlTest.java",
+      "text": "[AI Assisted] Could we add a case to this existing test method for a location inside an existing table, volume or model, and assert the same overlap error that native schema creation returns? That would show the new endpoint reaches the same overlap guard as native schema creation.",
+      "answered": false
+     }
+    ],
     "stage": 3,
-    "checks": "running",
-    "review": "waiting",
+    "checks": "failing",
+    "review": "changes requested",
     "approved_by": [],
     "last_push": "2026-12-17T02:51:50Z",
-    "updated_at": "2026-12-17T03:37:04Z",
+    "updated_at": "2026-12-17T09:16:10Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db asked for changes. Update the PR"
    },
    "id": 294
   },
@@ -2800,29 +3352,90 @@
     }
    ],
    "track": {
-    "feedback": [],
-    "stage": 3,
-    "checks": "running",
-    "review": "waiting",
+    "feedback": [
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-17T06:32:37Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2631#pullrequestreview-6386253562",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Nice find on the Windows and Linux paths. The per-platform browser launch and the printed-URL fallback work as described, and the handler tests cover the error and no-code paths well. Two paths can still leave the login waiting or the listener running, though, and those need fixing before this merges: th…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T06:32:37Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2631#discussion_r4958192902",
+      "maintainer": true,
+      "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/Oauth2CliExchange.java",
+      "text": "[AI Assisted] Both this branch and the success path below complete the future only after `respond` returns. If the browser has already closed the connection, `sendResponseHeaders` or the write throws, the exception leaves `handle` before the future is completed, and `authenticate()` waits forever, which is the hang th…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T06:32:37Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2631#discussion_r4958192917",
+      "maintainer": true,
+      "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/Oauth2CliExchange.java",
+      "text": "[AI Assisted] Same point as the note above on the error branch: the future is completed only after the response is written, so a failed write leaves the login waiting forever. Wrapping in try/finally: [code]",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T06:32:37Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2631#discussion_r4958192927",
+      "maintainer": true,
+      "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/Oauth2CliExchange.java",
+      "text": "[AI Assisted] `openInBrowser` runs before the try whose `finally` stops the server, so anything it throws unchecked aborts the login with the listener still running, and the process then does not exit because the server's threads are not daemon threads; it prints a stack trace and sits there until killed. `URI.create`…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T06:32:37Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2631#discussion_r4958192941",
+      "maintainer": true,
+      "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/Oauth2CliExchange.java",
+      "text": "[AI Assisted] `URI.getQuery()` returns the query already percent-decoded, so the `URLDecoder.decode` calls here run a second decode. An encoded percent sign in an error_description then corrupts the text (`100%25+denied` comes out as `100enied` on this path) or throws IllegalArgumentException before the future is comp…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T06:32:37Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2631#discussion_r4958192953",
+      "maintainer": true,
+      "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/Oauth2CliExchange.java",
+      "text": "[AI Assisted] The launcher's stdout and stderr pipes are never read, so a chatty launcher (xdg-open prints warnings on some desktops) can fill the pipe buffer and stall. Discarding both keeps this fire-and-forget. Verified the 11 tests pass with this change. [code]",
+      "answered": false
+     }
+    ],
+    "stage": 4,
+    "checks": "passing",
+    "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-17T02:37:48Z",
-    "updated_at": "2026-12-17T03:37:00Z",
-    "conflicts": false,
+    "updated_at": "2026-12-17T06:32:37Z",
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 293
   },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Check the OAuth state in the `uc auth login` callback and bind the listener to localhost",
    "date": "2026-12-17",
    "created_at": "2026-12-17T03:36:56Z",
-   "merged_at": null,
+   "merged_at": "2026-12-17",
    "reported": true,
    "pr": {
     "number": 2630,
@@ -2966,29 +3579,72 @@
     }
    ],
    "track": {
-    "feedback": [],
-    "stage": 3,
-    "checks": "running",
-    "review": "waiting",
-    "approved_by": [],
+    "feedback": [
+     {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-17T06:28:05Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2630#pullrequestreview-6386208414",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Nice cleanup. The state check runs before the code is read, the listener binds to the loopback address only, and the redirect URL is unchanged, so existing identity provider registrations keep working. The three notes below are non-blocking. Best merged before #2631, which can then rebase on this.",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T06:28:05Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2630#discussion_r4958157385",
+      "maintainer": true,
+      "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/Oauth2CliExchange.java",
+      "text": "[AI Assisted] A callback that carries the expected state but no code still throws a NullPointerException here, the browser gets a dropped connection, and the CLI keeps waiting forever. An identity provider sends exactly this when the user denies access (`?error=access_denied&state=<state>`). #2631 handles this path: i…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T06:28:05Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2630#discussion_r4958157398",
+      "maintainer": true,
+      "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/Oauth2CliExchange.java",
+      "text": "[AI Assisted] A parameter with no `=` (for example `?code`) leaves the value null and the second decode throws a NullPointerException, and bad percent-encoding (`?state=%zz`) throws IllegalArgumentException; either way the browser gets a dropped connection instead of the 400 the description promises. The login still f…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T06:28:05Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2630#discussion_r4958157417",
+      "maintainer": true,
+      "path": "examples/cli/src/test/java/io/unitycatalog/cli/utils/Oauth2CliExchangeTest.java",
+      "text": "[AI Assisted] The server binds `InetAddress.getLoopbackAddress()`, which is `::1` when the JVM runs with `-Djava.net.preferIPv6Addresses=true`, while the client always targets `127.0.0.1`, so the suite would fail with connection refused in that configuration. Using `localhost` follows the JVM's address preference and…",
+      "answered": true
+     }
+    ],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-17T02:24:56Z",
-    "updated_at": "2026-12-17T03:36:57Z",
+    "updated_at": "2026-12-17T07:15:19Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
+    "state": "done",
     "waiting_on": "nobody",
-    "next": "Tests are running"
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 292
   },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Stop vending credentials for a dropped managed table through its committed staging row",
    "date": "2026-12-17",
    "created_at": "2026-12-17T03:36:53Z",
-   "merged_at": null,
+   "merged_at": "2026-12-17",
    "reported": true,
    "pr": {
     "number": 2629,
@@ -3132,18 +3788,61 @@
     }
    ],
    "track": {
-    "feedback": [],
-    "stage": 3,
-    "checks": "running",
-    "review": "waiting",
-    "approved_by": [],
+    "feedback": [
+     {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-17T04:50:22Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2629#pullrequestreview-6385311528",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] The fix is right: a committed staging row whose table was dropped no longer resolves through any by-id staging lookup, including the route #2611 adds, while uncommitted staging tables and live tables behave as before, and the errors are right in each dialect. The inline notes are non-blocking. One descri…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T04:50:22Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2629#discussion_r4957416006",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/sdk/tempcredential/SdkTemporaryTableCredentialTest.java",
+      "text": "[AI Assisted] The fixture runs with authorization off, so this test never exercises the `KeyMapper` call site (`getCatalogSchemaIdsByTableOrStagingTableId`); reverting only that lookup to a plain staging read would keep the test green. Could we pin it with a repository-level case (the id resolves to the catalog and sc…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T04:50:22Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2629#discussion_r4957416011",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/TableRepository.java",
+      "text": "[AI Assisted] nit: the `TableInfoDAO` re-read in this filter looks redundant next to the callers' own misses, but it is what keeps a create that commits in between from answering not-found; a one-line comment saying so would keep a future reader from removing it.",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T04:50:22Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2629#discussion_r4957416015",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/TableRepository.java",
+      "text": "[AI Assisted] The same liveness rule is not applied in `OpaInputBuilder`'s `TABLE` case (around `OpaInputBuilder.java:100`), which still resolves a committed staging row without it. The endpoints here cannot reach that fallback, because the `KeyMapper` lookup fails first, but applying the same rule there (or a trackin…",
+      "answered": true
+     }
+    ],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-17T02:21:28Z",
-    "updated_at": "2026-12-17T03:36:54Z",
+    "updated_at": "2026-12-17T07:08:16Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
+    "state": "done",
     "waiting_on": "nobody",
-    "next": "Tests are running"
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 291
   },
@@ -3478,11 +4177,11 @@
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Sort the colliding keys in the LlamaIndex extract_properties error",
    "date": "2026-12-17",
    "created_at": "2026-12-17T00:41:02Z",
-   "merged_at": null,
+   "merged_at": "2026-12-17",
    "reported": true,
    "pr": {
     "number": 2621,
@@ -3561,33 +4260,33 @@
       "maintainer": true,
       "path": "ai/integrations/llama_index/tests/test_llama_index_toolkit.py",
       "text": "[AI Assisted] Optional nit: both parametrized cases list the keys in sorted order and in the order the `properties` dict inserts them, so the test would also pass if the message listed the keys in insertion order instead of sorting them. A case where `name` is inserted before `metadata` would pin the sorted order itse…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
     "review": "approved",
     "approved_by": [
      "yili-db"
     ],
     "last_push": "2026-12-17T00:40:44Z",
-    "updated_at": "2026-12-17T03:25:40Z",
+    "updated_at": "2026-12-17T04:03:26Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 288
   },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Leave out complex defaults with an infinite part and correct the escape notes",
    "date": "2026-12-17",
    "created_at": "2026-12-17T00:00:31Z",
-   "merged_at": null,
+   "merged_at": "2026-12-17",
    "reported": true,
    "pr": {
     "number": 2619,
@@ -3758,7 +4457,7 @@
       "maintainer": true,
       "path": "ai/core/tests/core/databricks/test_databricks_unit_tests.py",
       "text": "[AI Assisted] Non-blocking. The row checks only an infinite imaginary part, so a change that ignored the real part would still pass. This row adds `1e309+1j`; it fails with an imaginary-only check and passes here. [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -3768,7 +4467,7 @@
       "maintainer": true,
       "path": "ai/core/README.md",
       "text": "[AI Assisted] Non-blocking. The `Infinity` and `NaN` list does not mention a complex literal with an infinite part, which is now left out too. The phrase is the only change on this line. [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -3778,7 +4477,7 @@
       "maintainer": true,
       "path": "docs/ai/client.md",
       "text": "[AI Assisted] Non-blocking. The `Infinity` and `NaN` list does not mention a complex literal with an infinite part, which is now left out too. The phrase is the only change on this line. [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -3788,7 +4487,7 @@
       "maintainer": true,
       "path": "ai/CHANGELOG.md",
       "text": "[AI Assisted] Non-blocking. The `Infinity` and `NaN` list does not mention a complex literal with an infinite part, which is now left out too. The phrase is the only change on this line. [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -3798,22 +4497,22 @@
       "maintainer": true,
       "path": "ai/core/tests/core/databricks/test_databricks_unit_tests.py",
       "text": "[AI Assisted] Non-blocking. The `['it''s']` row pins the lossy result `['its']`, so the comment should say it is a known limitation. A `MAP` row would cover the other container: `{'k': 'it''s'}` also gives `'its'`. [code]",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
     "review": "approved",
     "approved_by": [
      "yili-db"
     ],
     "last_push": "2026-12-16T23:44:04Z",
-    "updated_at": "2026-12-17T03:32:34Z",
+    "updated_at": "2026-12-17T04:04:14Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 287
   },
@@ -4149,7 +4848,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-16T23:42:54Z",
-    "updated_at": "2026-12-17T02:38:18Z",
+    "updated_at": "2026-12-17T03:49:17Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -4445,18 +5144,31 @@
     }
    ],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "review approved",
+      "who": "shba24",
+      "at": "2026-12-17T03:46:54Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2617#pullrequestreview-6384747874",
+      "maintainer": true,
+      "path": null,
+      "text": "Reviewed at 510f1335: no issues found.",
+      "answered": true
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "shba24"
+    ],
     "last_push": "2026-12-16T22:29:09Z",
-    "updated_at": "2026-12-17T02:32:36Z",
+    "updated_at": "2026-12-17T03:46:54Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
     "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "next": "Approved by shba24. Waiting to be merged"
    },
    "id": 285
   },
@@ -4606,7 +5318,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 20,
+     "additions": 22,
      "deletions": 5
     },
     {
@@ -4686,7 +5398,7 @@
       ],
       [
        "a",
-       "        # rely on the SQL function for checking the interval value, only check its units"
+       "        # the string must be one interval literal with the parameter's units"
       ],
       [
        "a",
@@ -4701,24 +5413,24 @@
        "                param_type_text.upper().removeprefix(\"INTERVAL\").split() or \"DAY TO SECOND\".split()"
       ],
       [
+       "a",
+       "            )"
+      ],
+      [
+       "a",
+       "            match = re.fullmatch("
+      ],
+      [
+       "a",
+       "                r\"INTERVAL\\s+(['\\\"])[-+0-9 :.]*\\1\\s+([A-Z ]+)\", param.strip(), re.IGNORECASE"
+      ],
+      [
        "c",
        "            )"
       ],
       [
        "a",
-       "            if not ("
-      ],
-      [
-       "a",
-       "                param.upper().startswith(\"INTERVAL\")"
-      ],
-      [
-       "a",
-       "                and re.split(\"['\\\"]\", param)[-1].upper().split() == units"
-      ],
-      [
-       "a",
-       "            ):"
+       "            if match is None or match.group(2).upper().split() != units:"
       ],
       [
        "a",
@@ -4743,12 +5455,52 @@
      {
       "kind": "inline comment",
       "who": "yili-db",
+      "at": "2026-12-17T04:35:42Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#discussion_r4957309072",
+      "maintainer": true,
+      "path": "ai/core/tests/core/test_validation_utils.py",
+      "text": "[AI Assisted] And reject cases for a value without digits: [code]",
+      "answered": false
+     },
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-17T04:35:41Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#pullrequestreview-6385184926",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks, the posted points are addressed: the whole literal is matched, the schema test covers `MAP` and `STRUCT`, and unknown dict types are skipped by wildcard toolkits. One more change inline: the pattern should also accept a sign before the quote, which main accepted. Two small tightenings come with t…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T04:35:41Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#discussion_r4957309055",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/validation_utils.py",
+      "text": "[AI Assisted] Thanks for this. One thing my earlier suggestion missed: the pattern needs the quote right after `INTERVAL`, so a literal with a sign before the quote, such as `INTERVAL -'0 1:0:0.000000' DAY TO SECOND`, is now rejected. Main accepted it, and `_DAY_TIME_INTERVAL_LITERAL_RE` in `function_processing_utils.…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T04:35:41Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#discussion_r4957309065",
+      "maintainer": true,
+      "path": "ai/core/tests/core/test_validation_utils.py",
+      "text": "[AI Assisted] And accept cases for a sign before the quote: [code]",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
       "at": "2026-12-17T02:01:27Z",
       "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#discussion_r4956151704",
       "maintainer": true,
       "path": "ai/core/tests/core/test_utils.py",
       "text": "[AI Assisted] The changelog says these types now build inside `ARRAY`, `MAP` and `STRUCT` types, but this test covers the top level and `ARRAY` only. Could it add a `MAP` value and a `STRUCT` field parameter, the same way as `b`?",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -4758,55 +5510,15 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
       "text": "[AI Assisted] Possible follow-up, not from this change: the description says types that cannot be mapped raise `UnsupportedTypeError`, but a dict type whose `type` is not `array`, `map` or `struct` leaves `pydantic_type` unset and fails with `UnboundLocalError`, which the wildcard loop does not skip. A final `else` in…",
-      "answered": false
-     },
-     {
-      "kind": "review commented",
-      "who": "yili-db",
-      "at": "2026-12-17T02:01:26Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#pullrequestreview-6383775602",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] Thanks, the mapping looks right to me. I compared main and this branch for the core, OpenAI, LiteLLM and Gemini toolkits across `INTERVAL DAY TO SECOND`, `INTERVAL DAY`, `INTERVAL YEAR TO MONTH`, `INTERVAL HOUR TO MINUTE`, `CHAR(5)`, `VARCHAR(10)` and `STRING`, at the top level, nullable, with a default,…",
-      "answered": false
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T02:01:26Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#discussion_r4956151649",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/utils/validation_utils.py",
-      "text": "[AI Assisted] This checks how the string starts and the words after its last quote, but not the rest of it, so a malformed literal can pass here and only fail later. Could it match the whole literal, so it is rejected here with the clear error below? [code] This still accepts every literal in the new tests and what `c…",
-      "answered": false
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T02:01:26Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#discussion_r4956151674",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/utils/validation_utils.py",
-      "text": "[AI Assisted] If the check above matches the whole literal, this comment could say so: [code]",
-      "answered": false
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T02:01:26Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2616#discussion_r4956151694",
-      "maintainer": true,
-      "path": "ai/core/tests/core/test_validation_utils.py",
-      "text": "[AI Assisted] And a case for a value that is not an interval value: [code]",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 4,
     "checks": "passing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-16T22:30:50Z",
-    "updated_at": "2026-12-17T02:01:27Z",
+    "last_push": "2026-12-17T03:01:27Z",
+    "updated_at": "2026-12-17T04:35:42Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
@@ -4999,7 +5711,7 @@
      }
     ],
     "stage": 3,
-    "checks": "running",
+    "checks": "failing",
     "review": "approved",
     "approved_by": [
      "yili-db"
@@ -5008,9 +5720,9 @@
     "updated_at": "2026-12-17T02:42:20Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Approved by yili-db. Waiting to be merged"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
    },
    "id": 283
   },
@@ -5169,52 +5881,62 @@
      {
       "kind": "review commented",
       "who": "yili-db",
-      "at": "2026-12-17T02:08:30Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#pullrequestreview-6383845518",
+      "at": "2026-12-17T04:38:56Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#pullrequestreview-6385212244",
       "maintainer": true,
       "path": null,
-      "text": "[AI Assisted] The typed results work as described: date, datetime, timedelta, bytes, Decimal, tuples, MAP keys and values, and objects of classes defined in the function all round-trip, and the docs and docstring updates are accurate where I checked them. The main points are inline: keeping the result data-only, the n…",
-      "answered": true
+      "text": "[AI Assisted] Thanks for the quick rework: the restricted loader addresses the main point from the last review, and the changelog entry and the new tests cover the contract well. The remaining points are inline: two about the work done while loading a result, two test cases that fail on Python 3.12 together with the d…",
+      "answered": false
      },
      {
       "kind": "inline comment",
       "who": "yili-db",
-      "at": "2026-12-17T02:08:30Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4956208304",
+      "at": "2026-12-17T04:38:56Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4957331413",
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
-      "text": "[AI Assisted] This moves a decision across the boundary: `cloudpickle.loads` here runs on the contents of the result file, which the function's own code can write, so whatever the record names is constructed in the calling process. Three behaviors I verified with a benign value: the construction runs in the caller, af…",
-      "answered": true
+      "text": "[AI Assisted] A value that shares structure with itself can move unbounded work into the calling process: a self-similar tuple used as a dict key pickles quickly in the child, within its limits, and the caller then spends time growing exponentially with the sharing depth while the dict is loaded, where main rejected s…",
+      "answered": false
      },
      {
       "kind": "inline comment",
       "who": "yili-db",
-      "at": "2026-12-17T02:08:30Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4956208318",
-      "maintainer": true,
-      "path": "ai/CHANGELOG.md",
-      "text": "[AI Assisted] Three corrections for this entry. The `to_json` change from #2451 is already merged, so the toolkits already convert `DATE`, `TIMESTAMP`, `DECIMAL`, `BINARY` and `INTERVAL` results, and these tool calls do not raise `TypeError`; the sentence reads as a dependency on an outstanding change. What does still…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T02:08:30Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4956208329",
+      "at": "2026-12-17T04:38:56Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4957331428",
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
-      "text": "[AI Assisted] A side effect of switching to pickling: on Python 3.10 the pickler gives up on deep nesting around 500 levels with `PicklingError: excessively deep recursion required`, where the JSON encoder on main handled about 950. On 3.12 both handle 900 or more. The failure is clean, so this is only worth a sentenc…",
-      "answered": true
+      "text": "[AI Assisted] One path still bypasses `find_class`: the extension-code opcodes return a value from the calling process's copyreg extension cache without consulting the allowlist, so a result can name something the application registered there and call it. The trigger is narrow, since the application must have register…",
+      "answered": false
      },
      {
       "kind": "inline comment",
       "who": "yili-db",
-      "at": "2026-12-17T02:08:30Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4956208337",
+      "at": "2026-12-17T04:38:56Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4957331435",
       "maintainer": true,
       "path": "ai/core/tests/core/test_local_subprocess_executor.py",
-      "text": "[AI Assisted] The docs promise that a class defined in the function round-trips and that a class from a module the callable adds to `sys.path` at run time is reported as unreadable. I verified both behaviors by hand; can we pin them as cases next to `test_unreadable_result_is_reported_as_an_error`, together with a rec…",
-      "answered": true
+      "text": "[AI Assisted] This message text differs between Python versions: 3.10 reads \"Error: Non-base64 digit found\" and 3.12 \"Error: Only base64 data is allowed\", so the case fails on 3.12. The stable part is the exception type and that the text mentions base64. Can this case assert `\"Error:\" in result and \"base64\" in result`…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T04:38:56Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4957331442",
+      "maintainer": true,
+      "path": "ai/core/tests/core/test_local_subprocess_executor.py",
+      "text": "[AI Assisted] This depth is inside what Python 3.12 allows, so the call succeeds there and the case fails; the pickling ceiling is version-dependent (about 450 levels on 3.10, but above 3000 on 3.12). Can we use a depth that fails on every supported version, and replace the exact figures in the docs and the changelog…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T04:38:56Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2614#discussion_r4957331461",
+      "maintainer": true,
+      "path": "ai/CHANGELOG.md",
+      "text": "[AI Assisted] Two more values this makes returnable also have no JSON form: a frozenset and a `datetime.time`, which `convert_to_json_value` leaves unchanged, so `to_json()` raises for them like a set. Worth naming them in this sentence, for example \"a set, a frozenset, a `datetime.time`, a list that contains itself a…",
+      "answered": false
      }
     ],
     "stage": 3,
@@ -5222,23 +5944,23 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-17T03:25:12Z",
-    "updated_at": "2026-12-17T03:32:33Z",
+    "updated_at": "2026-12-17T04:38:57Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "A test job failed for a reason outside this change. Waiting for a maintainer to re-run it"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 282
   },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Write sample data to partitioned Delta tables",
    "date": "2026-12-16",
    "created_at": "2026-12-16T23:12:45Z",
-   "merged_at": null,
+   "merged_at": "2026-12-17",
    "reported": true,
    "pr": {
     "number": 2613,
@@ -5361,7 +6083,7 @@
       ],
       [
        "h",
-       "@@ -118,59 +119,110 @@"
+       "@@ -118,61 +119,114 @@"
       ],
       [
        "c",
@@ -5377,12 +6099,22 @@
       ]
      ],
      "truncated": true,
-     "additions": 92,
+     "additions": 94,
      "deletions": 53
     }
    ],
    "track": {
     "feedback": [
+     {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-17T04:31:50Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2613#pullrequestreview-6385155116",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for closing the append-action iterator. The tested unpartitioned and partitioned writes now release it as expected.",
+      "answered": true
+     },
      {
       "kind": "review commented",
       "who": "yili-db",
@@ -5391,7 +6123,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] The partitioned write and readback work in the paths I tried. If #2585 lands first, `DeltaKernelWriteUtilsTest.java` will need a merge of main.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -5401,31 +6133,33 @@
       "maintainer": true,
       "path": "examples/cli/src/main/java/io/unitycatalog/cli/delta/DeltaKernelWriteUtils.java",
       "text": "[AI Assisted] Can we close the append-action iterator after draining it? `txn.commit` no longer owns this iterator, so even a successful unpartitioned write leaves the Parquet iterator open. [code]",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
-    "last_push": "2026-12-16T22:29:08Z",
-    "updated_at": "2026-12-17T02:10:54Z",
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
+    "last_push": "2026-12-17T03:44:40Z",
+    "updated_at": "2026-12-17T07:19:28Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 281
   },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Show ARRAY, MAP and STRUCT values in table read",
    "date": "2026-12-16",
    "created_at": "2026-12-16T23:12:41Z",
-   "merged_at": null,
+   "merged_at": "2026-12-17",
    "reported": true,
    "pr": {
     "number": 2612,
@@ -5699,6 +6433,16 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-17T04:24:16Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2612#pullrequestreview-6385085385",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for handling the null complex cells and making nested values distinct. The end-to-end and distinct-value cases now cover the reported behavior.",
+      "answered": true
+     },
+     {
       "kind": "inline comment",
       "who": "yili-db",
       "at": "2026-12-17T02:08:04Z",
@@ -5739,17 +6483,19 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
-    "review": "commented",
-    "approved_by": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-17T03:07:07Z",
-    "updated_at": "2026-12-17T03:12:22Z",
+    "updated_at": "2026-12-17T07:17:24Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
+    "state": "done",
     "waiting_on": "nobody",
-    "next": "Tests are running"
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 280
   },
@@ -5966,14 +6712,14 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "approved",
     "approved_by": [
      "yili-db"
     ],
     "last_push": "2026-12-17T02:26:24Z",
-    "updated_at": "2026-12-17T03:14:02Z",
+    "updated_at": "2026-12-17T04:04:48Z",
     "conflicts": true,
     "last_comment": null,
     "state": "action",
@@ -5985,11 +6731,11 @@
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Advertise only routed endpoints in the Delta REST config",
    "date": "2026-12-16",
    "created_at": "2026-12-16T23:12:33Z",
-   "merged_at": null,
+   "merged_at": "2026-12-17",
    "reported": true,
    "pr": {
     "number": 2610,
@@ -6087,6 +6833,16 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-17T04:33:02Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2610#pullrequestreview-6385164226",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for the update. The routing check now lives in `SdkDeltaConfigTest` against the real server and compares the advertised endpoints with the route annotations in both directions, so this looks good to me.",
+      "answered": true
+     },
+     {
       "kind": "review commented",
       "who": "yili-db",
       "at": "2026-12-17T01:57:08Z",
@@ -6107,17 +6863,19 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
-    "review": "commented",
-    "approved_by": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-17T03:02:03Z",
-    "updated_at": "2026-12-17T03:02:34Z",
+    "updated_at": "2026-12-17T07:13:14Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
+    "state": "done",
     "waiting_on": "nobody",
-    "next": "Tests are running"
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 278
   },
@@ -6420,18 +7178,31 @@
     }
    ],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "review approved",
+      "who": "shba24",
+      "at": "2026-12-17T03:57:58Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2609#pullrequestreview-6384856310",
+      "maintainer": true,
+      "path": null,
+      "text": "Reviewed at 0dd09f97: no issues found.",
+      "answered": true
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "shba24"
+    ],
     "last_push": "2026-12-16T22:29:38Z",
-    "updated_at": "2026-12-17T00:27:33Z",
+    "updated_at": "2026-12-17T03:57:58Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
     "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "next": "Approved by shba24. Waiting to be merged"
    },
    "id": 277
   },
@@ -10130,6 +10901,16 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "shba24",
+      "at": "2026-12-17T03:47:59Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2540#pullrequestreview-6384758077",
+      "maintainer": true,
+      "path": null,
+      "text": "Reviewed at e8fc5ea4: no issues found.",
+      "answered": true
+     },
+     {
       "kind": "review commented",
       "who": "timothyw553",
       "at": "2026-12-16T07:42:57Z",
@@ -10162,15 +10943,17 @@
     ],
     "stage": 4,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "shba24"
+    ],
     "last_push": "2026-12-17T00:14:01Z",
-    "updated_at": "2026-12-17T02:32:34Z",
+    "updated_at": "2026-12-17T03:47:59Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
     "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "next": "Approved by shba24. Waiting to be merged"
    },
    "id": 258
   },
