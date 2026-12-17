@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-17T02:54:49Z",
+ "generated_at": "2026-12-17T03:41:25Z",
  "stages": [
   "reported",
   "fix sent",
@@ -21,8 +21,8 @@
     "Tool Calling",
     "Windows"
    ],
-   "stars": 3672,
-   "forks": 718,
+   "stars": 3678,
+   "forks": 719,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
    "downloads_month": 618925,
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29255,
+   "stars": 29256,
    "forks": 6752,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -200,7 +200,7 @@
     "Lakehouse"
    ],
    "stars": 9106,
-   "forks": 2238,
+   "forks": 2239,
    "package": "delta-spark",
    "impact": "In review: replaceWhere and generated columns with BETWEEN, case-insensitive CLUSTER BY, and Python clone returning a DeltaTable.",
    "downloads_month": 25224918,
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65161,
+   "stars": 65166,
    "forks": 14146,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -329,6 +329,2824 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Treat a rename to the object's current name as a no-op",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T03:37:44Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2641,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2641"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/CatalogRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -169,9 +169,12 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  public CatalogInfo updateCatalog("
+      ],
+      [
+       "c",
+       "      String name, UpdateCatalog updateCatalog, Runnable beforeCommit) {"
+      ],
+      [
+       "d",
+       "    if (updateCatalog.getNewName() != null) {"
+      ],
+      [
+       "d",
+       "      ValidationUtils.validateSqlObjectName(updateCatalog.getNewName());"
+      ],
+      [
+       "a",
+       "    String newName = updateCatalog.getNewName();"
+      ],
+      [
+       "a",
+       "    if (newName != null) {"
+      ],
+      [
+       "a",
+       "      ValidationUtils.validateSqlObjectName(newName);"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "a",
+       "    // Renaming to the current name changes nothing, as for tables."
+      ],
+      [
+       "a",
+       "    boolean isRename = newName != null && !newName.equals(name);"
+      ],
+      [
+       "c",
+       "    String callerId = IdentityUtils.findPrincipalEmailAddress();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    return TransactionManager.executeWithTransaction("
+      ],
+      [
+       "h",
+       "@@ -184,7 +187,7 @@"
+      ],
+      [
+       "c",
+       "                    .getOwnershipRepository()"
+      ],
+      [
+       "c",
+       "                    .updateOwner(session, catalogInfoDAO, updateCatalog.getOwner(), beforeCommit));"
+      ],
+      [
+       "c",
+       "          }"
+      ],
+      [
+       "d",
+       "          if (updateCatalog.getNewName() == null"
+      ],
+      [
+       "a",
+       "          if (!isRename"
+      ],
+      [
+       "c",
+       "              && updateCatalog.getOwner() == null"
+      ],
+      [
+       "c",
+       "              && updateCatalog.getComment() == null"
+      ],
+      [
+       "c",
+       "              && (updateCatalog.getProperties() == null"
+      ],
+      [
+       "h",
+       "@@ -197,15 +200,12 @@"
+      ],
+      [
+       "c",
+       "                Constants.CATALOG,"
+      ],
+      [
+       "c",
+       "                session);"
+      ],
+      [
+       "c",
+       "          }"
+      ],
+      [
+       "d",
+       "          if (updateCatalog.getNewName() != null"
+      ],
+      [
+       "d",
+       "              && RepositoryUtils.getCatalogDaoOpt(session, updateCatalog.getNewName())"
+      ]
+     ],
+     "truncated": true,
+     "additions": 10,
+     "deletions": 10
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/CredentialRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -186,7 +186,9 @@"
+      ],
+      [
+       "c",
+       "          }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "          // Update fields if provided"
+      ],
+      [
+       "d",
+       "          if (updateCredential.getNewName() != null) {"
+      ],
+      [
+       "a",
+       "          // Renaming to the current name changes nothing, as for tables."
+      ],
+      [
+       "a",
+       "          if (updateCredential.getNewName() != null"
+      ],
+      [
+       "a",
+       "              && !updateCredential.getNewName().equals(name)) {"
+      ],
+      [
+       "c",
+       "            ValidationUtils.validateSqlObjectName(updateCredential.getNewName());"
+      ],
+      [
+       "c",
+       "            if (getCredentialDAO(session, updateCredential.getNewName()) != null) {"
+      ],
+      [
+       "c",
+       "              throw new BaseException("
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 1
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/ExternalLocationRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -377,7 +377,9 @@"
+      ],
+      [
+       "c",
+       "          }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "          // Update fields if provided"
+      ],
+      [
+       "d",
+       "          if (updateExternalLocation.getNewName() != null) {"
+      ],
+      [
+       "a",
+       "          // Renaming to the current name changes nothing, as for tables."
+      ],
+      [
+       "a",
+       "          if (updateExternalLocation.getNewName() != null"
+      ],
+      [
+       "a",
+       "              && !updateExternalLocation.getNewName().equals(name)) {"
+      ],
+      [
+       "c",
+       "            ValidationUtils.validateSqlObjectName(updateExternalLocation.getNewName());"
+      ],
+      [
+       "c",
+       "            if (getExternalLocationDAO(session, updateExternalLocation.getNewName()) != null) {"
+      ],
+      [
+       "c",
+       "              throw new BaseException("
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 1
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/ModelRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -399,8 +399,12 @@"
+      ],
+      [
+       "c",
+       "      String registeredModelName = parts[2];"
+      ],
+      [
+       "c",
+       "      tx = session.beginTransaction();"
+      ],
+      [
+       "c",
+       "      try {"
+      ],
+      [
+       "a",
+       "        // Renaming to the current name changes nothing, as for tables."
+      ],
+      [
+       "a",
+       "        boolean isRename ="
+      ],
+      [
+       "a",
+       "            updateRegisteredModel.getNewName() != null"
+      ],
+      [
+       "a",
+       "                && !updateRegisteredModel.getNewName().equals(registeredModelName);"
+      ]
+     ],
+     "truncated": true,
+     "additions": 6,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-17T03:16:26Z",
+    "updated_at": "2026-12-17T03:37:45Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 303
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Reject routine_dependencies on function create instead of dropping them",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T03:37:41Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2640,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2640"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/FunctionRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -12,6 +12,8 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.exception.ErrorCode;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.model.CreateFunction;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.model.CreateFunctionRequest;"
+      ],
+      [
+       "a",
+       "import io.unitycatalog.server.model.Dependency;"
+      ],
+      [
+       "a",
+       "import io.unitycatalog.server.model.DependencyList;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.model.FunctionInfo;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.model.ListFunctionsResponse;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.model.UpdateFunction;"
+      ],
+      [
+       "h",
+       "@@ -62,6 +64,15 @@"
+      ],
+      [
+       "c",
+       "  public FunctionInfo createFunction(CreateFunctionRequest createFunctionRequest) {"
+      ],
+      [
+       "c",
+       "    ValidationUtils.validateSqlObjectName(createFunctionRequest.getFunctionInfo().getName());"
+      ],
+      [
+       "c",
+       "    CreateFunction createFunction = createFunctionRequest.getFunctionInfo();"
+      ],
+      [
+       "a",
+       "    // Nothing stores function dependencies yet, so refuse them rather than drop them."
+      ],
+      [
+       "a",
+       "    List<Dependency> dependencies ="
+      ],
+      [
+       "a",
+       "        Optional.ofNullable(createFunction.getRoutineDependencies())"
+      ],
+      [
+       "a",
+       "            .map(DependencyList::getDependencies)"
+      ],
+      [
+       "a",
+       "            .orElse(List.of());"
+      ],
+      [
+       "a",
+       "    ValidationUtils.checkArgument("
+      ],
+      [
+       "a",
+       "        dependencies.isEmpty(),"
+      ],
+      [
+       "a",
+       "        \"Function routine_dependencies are not supported yet, but the request has %s.\","
+      ],
+      [
+       "a",
+       "        dependencies.size());"
+      ],
+      [
+       "c",
+       "    Map<String, String> properties = parseProperties(createFunction.getProperties());"
+      ],
+      [
+       "c",
+       "    String callerId = IdentityUtils.findPrincipalEmailAddress();"
+      ],
+      [
+       "c",
+       "    Long createTime = System.currentTimeMillis();"
+      ]
+     ],
+     "truncated": false,
+     "additions": 11,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-17T03:10:55Z",
+    "updated_at": "2026-12-17T03:37:43Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 302
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Return 400 for temporary model version credentials without a version or operation",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T03:37:39Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2639,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2639"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/service/TemporaryModelVersionCredentialsService.java",
+     "lines": [
+      [
+       "h",
+       "@@ -25,6 +25,7 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.credential.CredentialUse;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.credential.StorageCredentialVendor;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.utils.NormalizedURL;"
+      ],
+      [
+       "a",
+       "import io.unitycatalog.server.utils.ValidationUtils;"
+      ],
+      [
+       "c",
+       "import java.util.Set;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "public class TemporaryModelVersionCredentialsService implements UnityCatalogRestService {"
+      ],
+      [
+       "h",
+       "@@ -55,7 +56,12 @@"
+      ],
+      [
+       "c",
+       "          @AuthorizeKey(key = \"operation\")"
+      ],
+      [
+       "c",
+       "          GenerateTemporaryModelVersionCredential generateTemporaryModelVersionCredentials) {"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    long modelVersion = generateTemporaryModelVersionCredentials.getVersion();"
+      ],
+      [
+       "a",
+       "    long modelVersion ="
+      ],
+      [
+       "a",
+       "        ValidationUtils.checkNotNull("
+      ],
+      [
+       "a",
+       "            generateTemporaryModelVersionCredentials.getVersion(), \"version is required.\");"
+      ],
+      [
+       "a",
+       "    ModelVersionOperation requestedOperation ="
+      ],
+      [
+       "a",
+       "        ValidationUtils.checkNotNull("
+      ],
+      [
+       "a",
+       "            generateTemporaryModelVersionCredentials.getOperation(), \"operation is required.\");"
+      ],
+      [
+       "c",
+       "    String catalogName = generateTemporaryModelVersionCredentials.getCatalogName();"
+      ],
+      [
+       "c",
+       "    String schemaName = generateTemporaryModelVersionCredentials.getSchemaName();"
+      ],
+      [
+       "c",
+       "    String modelName = generateTemporaryModelVersionCredentials.getModelName();"
+      ],
+      [
+       "h",
+       "@@ -71,8 +77,6 @@"
+      ],
+      [
+       "c",
+       "              fullName, modelVersion);"
+      ],
+      [
+       "c",
+       "      throw new BaseException(ErrorCode.INVALID_ARGUMENT, errorMsg);"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "d",
+       "    ModelVersionOperation requestedOperation ="
+      ],
+      [
+       "d",
+       "        generateTemporaryModelVersionCredentials.getOperation();"
+      ],
+      [
+       "c",
+       "    // Must enforce that the status of the model version matches the requested credential type."
+      ],
+      [
+       "c",
+       "    if (modelVersionInfo.getStatus() == ModelVersionStatus.FAILED_REGISTRATION"
+      ]
+     ],
+     "truncated": true,
+     "additions": 7,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-17T02:34:51Z",
+    "updated_at": "2026-12-17T03:37:40Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 301
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Accept `x: float = 0`, `Tuple[T, ...]` and `List[Optional[T]]` in create_python_function",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T03:37:36Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2638,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2638"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -696,8 +696,8 @@"
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "c",
+       "        elif origin == tuple:"
+      ],
+      [
+       "c",
+       "            return ("
+      ],
+      [
+       "d",
+       "                f\"Error in parameter '{param_name}': Tuple type requires specific element types. \""
+      ],
+      [
+       "d",
+       "                f\"Please define the types for the tuple elements, e.g., Tuple[int, str]. Original error: {exception}\""
+      ],
+      [
+       "a",
+       "                f\"Error in parameter '{param_name}': Tuple type requires a single element type. \""
+      ],
+      [
+       "a",
+       "                f\"Please define the element type for the tuple, e.g., Tuple[int, ...]. Original error: {exception}\""
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "c",
+       "        elif origin == dict:"
+      ],
+      [
+       "c",
+       "            return ("
+      ],
+      [
+       "h",
+       "@@ -834,6 +834,9 @@"
+      ],
+      [
+       "c",
+       "                is_valid_default_value(default, arg) for arg in args if arg is not type(None)"
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "c",
+       "        elif isinstance(type_hint, type):"
+      ],
+      [
+       "a",
+       "            # Type checkers accept an int where a float is expected, such as `rate: float = 0`."
+      ],
+      [
+       "a",
+       "            if type_hint is float and type(default) is int:"
+      ],
+      [
+       "a",
+       "                return True"
+      ],
+      [
+       "c",
+       "            return isinstance(default, type_hint)"
+      ],
+      [
+       "c",
+       "        else:"
+      ],
+      [
+       "c",
+       "            return False"
+      ],
+      [
+       "h",
+       "@@ -1454,7 +1457,7 @@"
+      ],
+      [
+       "c",
+       "            return_type_hint in (list, tuple, dict)"
+      ],
+      [
+       "c",
+       "        ):"
+      ],
+      [
+       "c",
+       "            base_msg += ("
+      ],
+      [
+       "d",
+       "                \" Please define the inner types, e.g., List[int], Tuple[str, int], Dict[str, int].\""
+      ],
+      [
+       "a",
+       "                \" Please define the inner types, e.g., List[int], Tuple[str, ...], Dict[str, int].\""
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "c",
+       "        elif origin in (Union, UnionType) or return_type_hint is Union:"
+      ],
+      [
+       "c",
+       "            base_msg += \" Union types are not supported in return types.\""
+      ]
+     ],
+     "truncated": false,
+     "additions": 6,
+     "deletions": 3
+    },
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/type_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -2,7 +2,8 @@"
+      ],
+      [
+       "c",
+       "import datetime"
+      ],
+      [
+       "c",
+       "import decimal"
+      ],
+      [
+       "c",
+       "import json"
+      ],
+      [
+       "d",
+       "from typing import Any, Dict, get_args, get_origin"
+      ],
+      [
+       "a",
+       "from types import UnionType"
+      ],
+      [
+       "a",
+       "from typing import Any, Dict, Union, get_args, get_origin"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.types import Variant"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -267,15 +268,29 @@"
+      ],
+      [
+       "c",
+       "        return f\"MAP<{key_sql_type}, {value_sql_type}>\""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    elif origin in (list, tuple):"
+      ],
+      [
+       "d",
+       "        if not get_args(py_type):"
+      ],
+      [
+       "a",
+       "        args = get_args(py_type)"
+      ],
+      [
+       "a",
+       "        if not args:"
+      ],
+      [
+       "c",
+       "            raise ValueError("
+      ],
+      [
+       "c",
+       "                f\"Unsupported Python type: typing.List or typing.Tuple requires an element type.\""
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "a",
+       "        if origin is tuple and len(args) == 2 and args[1] is Ellipsis:"
+      ],
+      [
+       "a",
+       "            args = args[:1]"
+      ],
+      [
+       "a",
+       "        if len(args) != 1:"
+      ],
+      [
+       "a",
+       "            raise ValueError("
+      ],
+      [
+       "a",
+       "                f\"Unsupported Python type: {py_type}. A tuple becomes an ARRAY, so all its \""
+      ],
+      [
+       "a",
+       "                \"elements need the same type, such as Tuple[int, ...].\""
+      ],
+      [
+       "a",
+       "            )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        (element_type,) = get_args(py_type)"
+      ],
+      [
+       "d",
+       "        element_sql_type = python_type_to_sql_type(element_type)"
+      ]
+     ],
+     "truncated": true,
+     "additions": 19,
+     "deletions": 4
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-17T02:28:29Z",
+    "updated_at": "2026-12-17T03:37:37Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 300
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Reject catalog, schema and table properties the database cannot store with 400 instead of 500",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T03:37:33Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2637,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2637"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/FunctionRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -318,10 +318,10 @@"
+      ],
+      [
+       "c",
+       "   * number at its exact decimal value. An absent field, a blank string or a JSON {@code null} means"
+      ],
+      [
+       "c",
+       "   * no properties."
+      ],
+      [
+       "c",
+       "   *"
+      ],
+      [
+       "d",
+       "   * @throws BaseException with {@link ErrorCode#INVALID_ARGUMENT} for any other value, for a key"
+      ],
+      [
+       "d",
+       "   *     longer than {@link PropertyDAO#MAX_KEY_LENGTH} characters, for a NUL character in a key or"
+      ],
+      [
+       "d",
+       "   *     value, which PostgreSQL text cannot store, for a number whose exponent is out of range, or"
+      ],
+      [
+       "d",
+       "   *     for JSON over the parser's {@link StreamReadConstraints}"
+      ],
+      [
+       "a",
+       "   * <p>Keys and values the database cannot store are rejected by {@link PropertyDAO#from}."
+      ],
+      [
+       "a",
+       "   *"
+      ],
+      [
+       "a",
+       "   * @throws BaseException with {@link ErrorCode#INVALID_ARGUMENT} for any other value, for a number"
+      ],
+      [
+       "a",
+       "   *     whose exponent is out of range, or for JSON over the parser's {@link StreamReadConstraints}"
+      ],
+      [
+       "c",
+       "   */"
+      ],
+      [
+       "c",
+       "  private static Map<String, String> parseProperties(String properties) {"
+      ],
+      [
+       "c",
+       "    if (properties == null || properties.isBlank()) {"
+      ],
+      [
+       "h",
+       "@@ -355,22 +355,8 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "    Map<String, String> parsed = new HashMap<>();"
+      ],
+      [
+       "c",
+       "    for (Map.Entry<String, JsonNode> field : node.properties()) {"
+      ],
+      [
+       "d",
+       "      String key = field.getKey();"
+      ],
+      [
+       "d",
+       "      if (key.codePointCount(0, key.length()) > PropertyDAO.MAX_KEY_LENGTH) {"
+      ],
+      [
+       "d",
+       "        throw new BaseException("
+      ],
+      [
+       "d",
+       "            ErrorCode.INVALID_ARGUMENT,"
+      ],
+      [
+       "d",
+       "            \"Function property keys cannot be longer than \""
+      ],
+      [
+       "d",
+       "                + PropertyDAO.MAX_KEY_LENGTH"
+      ],
+      [
+       "d",
+       "                + \" characters.\");"
+      ],
+      [
+       "d",
+       "      }"
+      ],
+      [
+       "c",
+       "      JsonNode value = field.getValue();"
+      ],
+      [
+       "d",
+       "      String text = value.isTextual() ? value.textValue() : value.toString();"
+      ],
+      [
+       "d",
+       "      if (key.indexOf('\\0') >= 0 || text.indexOf('\\0') >= 0) {"
+      ]
+     ],
+     "truncated": true,
+     "additions": 5,
+     "deletions": 19
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/MutablePropertyMap.java",
+     "lines": [
+      [
+       "h",
+       "@@ -93,6 +93,9 @@"
+      ],
+      [
+       "c",
+       "  /**"
+      ],
+      [
+       "c",
+       "   * Persist only the keys that changed since {@link #load}: delete keys removed, insert keys added,"
+      ],
+      [
+       "c",
+       "   * update keys whose value differs. No-op for keys whose value is unchanged."
+      ],
+      [
+       "a",
+       "   *"
+      ],
+      [
+       "a",
+       "   * @throws io.unitycatalog.server.exception.BaseException with INVALID_ARGUMENT for an added or"
+      ],
+      [
+       "a",
+       "   *     changed property the table cannot store; see {@link PropertyDAO#validate}"
+      ],
+      [
+       "c",
+       "   */"
+      ],
+      [
+       "c",
+       "  public void flush(Session session, UUID tableId) {"
+      ],
+      [
+       "c",
+       "    // Deletions: loaded keys no longer present in the current view."
+      ],
+      [
+       "h",
+       "@@ -104,6 +107,9 @@"
+      ],
+      [
+       "c",
+       "    // Inserts and updates."
+      ],
+      [
+       "c",
+       "    for (Map.Entry<String, String> entry : current.entrySet()) {"
+      ],
+      [
+       "c",
+       "      PropertyDAO existing = loadedByKey.get(entry.getKey());"
+      ],
+      [
+       "a",
+       "      if (existing == null || !Objects.equals(existing.getValue(), entry.getValue())) {"
+      ],
+      [
+       "a",
+       "        PropertyDAO.validate(entry.getKey(), entry.getValue());"
+      ],
+      [
+       "a",
+       "      }"
+      ],
+      [
+       "c",
+       "      if (existing == null) {"
+      ],
+      [
+       "c",
+       "        session.persist("
+      ],
+      [
+       "c",
+       "            PropertyDAO.builder()"
+      ]
+     ],
+     "truncated": false,
+     "additions": 6,
+     "deletions": 0
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/TableRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -1024,12 +1024,6 @@"
+      ],
+      [
+       "c",
+       "        createTable.getTableType() == TableType.MANAGED"
+      ],
+      [
+       "c",
+       "            && createTable.getDataSourceFormat() == DataSourceFormat.ICEBERG,"
+      ],
+      [
+       "c",
+       "        \"Registration requires a managed Iceberg table.\");"
+      ],
+      [
+       "d",
+       "    for (String key : createTable.getProperties().keySet()) {"
+      ],
+      [
+       "d",
+       "      ValidationUtils.checkArgument("
+      ],
+      [
+       "d",
+       "          key.codePointCount(0, key.length()) <= PropertyDAO.MAX_KEY_LENGTH,"
+      ],
+      [
+       "d",
+       "          \"Iceberg property keys cannot be longer than %s characters.\","
+      ],
+      [
+       "d",
+       "          PropertyDAO.MAX_KEY_LENGTH);"
+      ],
+      [
+       "d",
+       "    }"
+      ]
+     ],
+     "truncated": true,
+     "additions": 0,
+     "deletions": 6
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-17T03:04:13Z",
+    "updated_at": "2026-12-17T03:37:35Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 299
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Keep an aws_iam_role credential's external_id when an update repeats its role ARN",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T03:37:30Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2636,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2636"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/dao/CredentialDAO.java",
+     "lines": [
+      [
+       "h",
+       "@@ -228,8 +228,26 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * Validates an {@code aws_iam_role} credential and stores it, replacing the stored credential."
+      ],
+      [
+       "a",
+       "   * The role's trust policy names the external ID, so it stays the same while the role does and is"
+      ],
+      [
+       "a",
+       "   * new for a new role."
+      ],
+      [
+       "a",
+       "   *"
+      ],
+      [
+       "a",
+       "   * @param awsIamRole the credential to store"
+      ],
+      [
+       "a",
+       "   */"
+      ],
+      [
+       "c",
+       "  public void setAwsIamRole(AwsIamRoleRequest awsIamRole) {"
+      ],
+      [
+       "d",
+       "    setCredential(CredentialType.AWS_IAM_ROLE, fromAwsIamRoleRequest(awsIamRole));"
+      ],
+      [
+       "a",
+       "    ValidationUtils.checkArgument("
+      ],
+      [
+       "a",
+       "        awsIamRole.getRoleArn() != null && !awsIamRole.getRoleArn().isBlank(),"
+      ],
+      [
+       "a",
+       "        \"aws_iam_role.role_arn is required.\");"
+      ],
+      [
+       "a",
+       "    AwsIamRoleResponse stored ="
+      ],
+      [
+       "a",
+       "        credentialType == CredentialType.AWS_IAM_ROLE ? getAwsIamRoleResponse() : null;"
+      ],
+      [
+       "a",
+       "    String externalId ="
+      ],
+      [
+       "a",
+       "        stored != null && awsIamRole.getRoleArn().equals(stored.getRoleArn())"
+      ],
+      [
+       "a",
+       "            ? stored.getExternalId()"
+      ],
+      [
+       "a",
+       "            : UUID.randomUUID().toString();"
+      ],
+      [
+       "a",
+       "    setCredential("
+      ],
+      [
+       "a",
+       "        CredentialType.AWS_IAM_ROLE,"
+      ],
+      [
+       "a",
+       "        new AwsIamRoleResponse().roleArn(awsIamRole.getRoleArn()).externalId(externalId));"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  /**"
+      ],
+      [
+       "h",
+       "@@ -325,12 +343,6 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ]
+     ],
+     "truncated": true,
+     "additions": 19,
+     "deletions": 7
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-17T02:45:18Z",
+    "updated_at": "2026-12-17T03:37:31Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 298
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Pass local-mode arguments to the runner through a file, not argv",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T03:37:27Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2635,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2635"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1,5 +1,4 @@"
+      ],
+      [
+       "c",
+       "import ast"
+      ],
+      [
+       "d",
+       "import base64"
+      ],
+      [
+       "c",
+       "import decimal"
+      ],
+      [
+       "c",
+       "import json"
+      ],
+      [
+       "c",
+       "import logging"
+      ],
+      [
+       "h",
+       "@@ -98,7 +97,8 @@"
+      ],
+      [
+       "c",
+       "    limit_resources()"
+      ],
+      [
+       "c",
+       "    result_path = sys.argv[2]"
+      ],
+      [
+       "c",
+       "    try:"
+      ],
+      [
+       "d",
+       "        params = cloudpickle.loads(base64.b64decode(sys.argv[1]))"
+      ],
+      [
+       "a",
+       "        with open(sys.argv[1], \"rb\") as f:"
+      ],
+      [
+       "a",
+       "            params = cloudpickle.loads(f.read())"
+      ],
+      [
+       "c",
+       "        result = getattr(function_module, {function_name!r})(**params)"
+      ],
+      [
+       "c",
+       "        if asyncio.iscoroutine(result):"
+      ],
+      [
+       "c",
+       "            result = asyncio.run(result)"
+      ],
+      [
+       "h",
+       "@@ -193,8 +193,8 @@"
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "c",
+       "    Executes a Python source in a sandboxed subprocess."
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    The parameters are serialized via cloudpickle and passed to a temporary runner"
+      ],
+      [
+       "d",
+       "    script that applies resource limits and executes the function."
+      ],
+      [
+       "a",
+       "    The parameters are serialized via cloudpickle to a temporary file that a temporary runner"
+      ],
+      [
+       "a",
+       "    script reads; the runner applies resource limits and executes the function."
+      ],
+      [
+       "c",
+       "    The runner writes a JSON message indicating success or error to a temporary result file,"
+      ],
+      [
+       "c",
+       "    so output that the function writes to stdout does not change the result."
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -208,9 +208,6 @@"
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "c",
+       "    timeout = EXECUTOR_TIMEOUT.get()"
+      ]
+     ],
+     "truncated": true,
+     "additions": 11,
+     "deletions": 8
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-17T02:17:35Z",
+    "updated_at": "2026-12-17T03:37:28Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 297
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Build tools for functions with parameters or STRUCT fields that start with an underscore",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T03:37:11Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2634,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2634"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -12,7 +12,7 @@"
+      ],
+      [
+       "c",
+       "from io import StringIO"
+      ],
+      [
+       "c",
+       "from typing import Annotated, Any, Callable, Dict, List, Optional, Tuple, Union"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "from pydantic import BeforeValidator, Field, PlainSerializer, create_model"
+      ],
+      [
+       "a",
+       "from pydantic import BaseModel, BeforeValidator, Field, PlainSerializer, create_model"
+      ],
+      [
+       "c",
+       "from pydantic_core import to_jsonable_python"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.callable_utils import ServiceCredential"
+      ],
+      [
+       "h",
+       "@@ -33,6 +33,26 @@"
+      ],
+      [
+       "c",
+       "_logger = logging.getLogger(__name__)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "# Models of parameters and STRUCT fields have each name as the alias of its field, so that a"
+      ],
+      [
+       "a",
+       "# model dump uses the Unity Catalog names. `serialize_by_alias` takes effect from pydantic 2.11."
+      ],
+      [
+       "a",
+       "FIELD_ALIAS_CONFIG = {\"serialize_by_alias\": True}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "def pydantic_field_name(name: str, names: List[str]) -> str:"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    Returns the pydantic field name for the parameter or STRUCT field `name`, which is its alias."
+      ],
+      [
+       "a",
+       "    Pydantic rejects names that start with an underscore and names of `BaseModel` members such"
+      ],
+      [
+       "a",
+       "    as `model_dump`, and reads `model_config` as the model's configuration, so those fields get"
+      ],
+      [
+       "a",
+       "    another name that is not in `names`."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    if not name.startswith(\"_\") and not (name.startswith(\"model_\") and hasattr(BaseModel, name)):"
+      ],
+      [
+       "a",
+       "        return name"
+      ],
+      [
+       "a",
+       "    field_name = f\"field_{name.lstrip('_')}\""
+      ],
+      [
+       "a",
+       "    while field_name in names or hasattr(BaseModel, field_name):"
+      ],
+      [
+       "a",
+       "        field_name += \"_\""
+      ]
+     ],
+     "truncated": true,
+     "additions": 37,
+     "deletions": 8
+    },
+    {
+     "path": "ai/integrations/autogen/src/unitycatalog/ai/autogen/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -52,11 +52,16 @@"
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "c",
+       "        Actually call the UC function with the provided parameters, keeping their python values."
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "d",
+       "        parameters = {"
+      ],
+      [
+       "d",
+       "            name: value"
+      ],
+      [
+       "d",
+       "            for name, value in args.model_dump().items()"
+      ],
+      [
+       "a",
+       "        # Fields are dumped by alias, the parameter name, which differs from the field name for"
+      ],
+      [
+       "a",
+       "        # names that pydantic reserves, such as `_id`."
+      ],
+      [
+       "a",
+       "        passed = {"
+      ],
+      [
+       "a",
+       "            field.alias or name"
+      ],
+      [
+       "a",
+       "            for name, field in type(args).model_fields.items()"
+      ],
+      [
+       "c",
+       "            if name in args.model_fields_set"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "a",
+       "        parameters = {"
+      ],
+      [
+       "a",
+       "            name: value for name, value in args.model_dump(by_alias=True).items() if name in passed"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "c",
+       "        result = self._client.execute_function("
+      ],
+      [
+       "c",
+       "            function_name=self._function_full_name,"
+      ],
+      [
+       "c",
+       "            parameters=parameters,"
+      ]
+     ],
+     "truncated": false,
+     "additions": 8,
+     "deletions": 3
+    },
+    {
+     "path": "ai/integrations/crewai/src/unitycatalog/ai/crewai/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -24,10 +24,17 @@"
+      ],
+      [
+       "c",
+       "_logger = logging.getLogger(__name__)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "# CrewAI dumps every field, so omitted arguments would get their stored default text."
+      ],
+      [
+       "a",
+       "# CrewAI dumps every field, so omitted arguments would get their stored default text. Fields"
+      ],
+      [
+       "a",
+       "# are dumped by alias, the parameter name, which differs from the field name for names that"
+      ],
+      [
+       "a",
+       "# pydantic reserves, such as `_id`."
+      ],
+      [
+       "c",
+       "def _dump_passed_arguments(self: BaseModel, **kwargs: Any) -> Dict[str, Any]:"
+      ],
+      [
+       "d",
+       "    dumped = BaseModel.model_dump(self, **kwargs)"
+      ]
+     ],
+     "truncated": true,
+     "additions": 10,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-17T02:23:33Z",
+    "updated_at": "2026-12-17T03:37:12Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 296
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Keep the etag and updated time unchanged on data-only commits to UniForm tables",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T03:37:06Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2633,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2633"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/DeltaCommitRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -1286,6 +1286,10 @@"
+      ],
+      [
+       "c",
+       "  /**"
+      ],
+      [
+       "c",
+       "   * Updates table with metadata and uniform information from a commit, then persists changes."
+      ],
+      [
+       "c",
+       "   *"
+      ],
+      [
+       "a",
+       "   * <p>Only a metadata change advances updated_at and updated_by. The Delta API derives the table's"
+      ],
+      [
+       "a",
+       "   * etag from updated_at, and a data-only commit must keep it, also on a UniForm table, where every"
+      ],
+      [
+       "a",
+       "   * commit carries new Iceberg metadata."
+      ],
+      [
+       "a",
+       "   *"
+      ],
+      [
+       "c",
+       "   * @param session the Hibernate session for database operations"
+      ],
+      [
+       "c",
+       "   * @param tableId the unique identifier of the table"
+      ],
+      [
+       "c",
+       "   * @param tableInfoDAO the table information data access object to update"
+      ],
+      [
+       "h",
+       "@@ -1297,22 +1301,13 @@"
+      ],
+      [
+       "c",
+       "      TableInfoDAO tableInfoDAO,"
+      ],
+      [
+       "c",
+       "      DeltaCommit commit,"
+      ],
+      [
+       "c",
+       "      Optional<DeltaUniformUtils.UniformIcebergFields> uniformFields) {"
+      ],
+      [
+       "d",
+       "    boolean hasUpdates = false;"
+      ],
+      [
+       "d",
+       ""
+      ],
+      [
+       "c",
+       "    if (commit.getMetadata() != null) {"
+      ],
+      [
+       "c",
+       "      updateTableMetadata(session, tableId, tableInfoDAO, commit.getMetadata());"
+      ],
+      [
+       "d",
+       "      hasUpdates = true;"
+      ],
+      [
+       "d",
+       "    }"
+      ],
+      [
+       "d",
+       ""
+      ],
+      [
+       "d",
+       "    if (uniformFields.isPresent()) {"
+      ],
+      [
+       "d",
+       "      DeltaUniformUtils.applyToDao(tableInfoDAO, uniformFields);"
+      ],
+      [
+       "d",
+       "      hasUpdates = true;"
+      ],
+      [
+       "d",
+       "    }"
+      ],
+      [
+       "d",
+       ""
+      ],
+      [
+       "d",
+       "    if (hasUpdates) {"
+      ],
+      [
+       "d",
+       "      String callerId = IdentityUtils.findPrincipalEmailAddress();"
+      ],
+      [
+       "d",
+       "      tableInfoDAO.setUpdatedBy(callerId);"
+      ]
+     ],
+     "truncated": true,
+     "additions": 8,
+     "deletions": 13
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-17T02:16:03Z",
+    "updated_at": "2026-12-17T03:37:08Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 295
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Use an Iceberg namespace's location and comment as the schema's storage root and comment",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T03:37:02Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2632,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2632"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/auth/AuthorizeExpressions.java",
+     "lines": [
+      [
+       "h",
+       "@@ -96,8 +96,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  /**"
+      ],
+      [
+       "c",
+       "   * Catalog tier for creating a schema: catalog {@code OWNER}, or {@code USE_CATALOG} + {@code"
+      ],
+      [
+       "d",
+       "   * CREATE_SCHEMA}. Used directly by Iceberg {@code createNamespace} (no storage root); {@link"
+      ],
+      [
+       "d",
+       "   * #CREATE_SCHEMA_WITH_STORAGE_ROOT} wraps it for the UC REST endpoint."
+      ],
+      [
+       "a",
+       "   * CREATE_SCHEMA}. {@link #CREATE_SCHEMA_WITH_STORAGE_ROOT} wraps it for the create endpoints."
+      ],
+      [
+       "c",
+       "   */"
+      ],
+      [
+       "c",
+       "  public static final String CREATE_SCHEMA ="
+      ],
+      [
+       "c",
+       "      \"\"\""
+      ],
+      [
+       "h",
+       "@@ -106,9 +105,10 @@"
+      ],
+      [
+       "c",
+       "      \"\"\";"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  /**"
+      ],
+      [
+       "d",
+       "   * UC REST create-schema policy: the {@link #CREATE_SCHEMA} catalog tier plus, when a {@code"
+      ],
+      [
+       "d",
+       "   * storage_root} is supplied, {@code OWNER}/{@code CREATE_MANAGED_STORAGE} on the covering"
+      ],
+      [
+       "d",
+       "   * (non-overlapping) external location. Mirrors the createCatalog storage-root gate."
+      ],
+      [
+       "a",
+       "   * Create-schema policy of UC REST {@code createSchema} and Iceberg REST {@code createNamespace}"
+      ],
+      [
+       "a",
+       "   * (whose {@code location} property is the storage root): the {@link #CREATE_SCHEMA} catalog tier"
+      ],
+      [
+       "a",
+       "   * plus, when a {@code storage_root} is supplied, {@code OWNER}/{@code CREATE_MANAGED_STORAGE} on"
+      ],
+      [
+       "a",
+       "   * the covering (non-overlapping) external location. Mirrors the createCatalog storage-root gate."
+      ],
+      [
+       "c",
+       "   */"
+      ],
+      [
+       "c",
+       "  public static final String CREATE_SCHEMA_WITH_STORAGE_ROOT ="
+      ],
+      [
+       "c",
+       "      \"(\""
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 5
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
+     "lines": [
+      [
+       "h",
+       "@@ -63,6 +63,7 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.iceberg.IcebergCommitLocationExtractor;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.iceberg.IcebergCommitTableTypeExtractor;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.iceberg.IcebergCreateTableTypeExtractor;"
+      ],
+      [
+       "a",
+       "import io.unitycatalog.server.service.iceberg.IcebergNamespaceLocationExtractor;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.iceberg.IcebergRenameSourceSchemaExtractor;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.iceberg.IcebergSchemaConverter;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.iceberg.IcebergStagedCreateExtractor;"
+      ],
+      [
+       "h",
+       "@@ -132,6 +133,9 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  private static final String PREFIX_BASE = \"catalogs/\";"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  /** The namespace property Iceberg clients send a namespace's comment in. */"
+      ],
+      [
+       "a",
+       "  private static final String NAMESPACE_COMMENT = \"comment\";"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "  /** Query-parameter spellings of a boolean, lowercased; the set Armeria itself converts. */"
+      ],
+      [
+       "c",
+       "  private static final Set<String> BOOLEAN_SPELLINGS = Set.of(\"true\", \"false\", \"1\", \"0\");"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -289,36 +293,64 @@"
+      ],
+      [
+       "c",
+       "    SchemaInfo schemaInfo = schemaRepository.getSchema(schemaFullName);"
+      ],
+      [
+       "c",
+       "    return GetNamespaceResponse.builder()"
+      ],
+      [
+       "c",
+       "        .withNamespace(Namespace.of(namespace))"
+      ],
+      [
+       "d",
+       "        .setProperties(schemaInfo.getProperties())"
+      ],
+      [
+       "a",
+       "        .setProperties(namespaceProperties(schemaInfo))"
+      ],
+      [
+       "c",
+       "        .build();"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * Creates a schema. Like Spark's {@code CREATE NAMESPACE ... COMMENT ... LOCATION}, the {@code"
+      ],
+      [
+       "a",
+       "   * comment} and {@code location} properties are the schema's comment and storage root, not plain"
+      ]
+     ],
+     "truncated": true,
+     "additions": 39,
+     "deletions": 7
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/service/iceberg/IcebergNamespaceLocationExtractor.java",
+     "lines": [
+      [
+       "h",
+       "@@ -0,0 +1,31 @@"
+      ],
+      [
+       "a",
+       "package io.unitycatalog.server.service.iceberg;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "import io.unitycatalog.server.auth.decorator.AuthorizeValueExtractor;"
+      ],
+      [
+       "a",
+       "import org.apache.iceberg.rest.requests.CreateNamespaceRequest;"
+      ],
+      [
+       "a",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 31,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-17T02:51:50Z",
+    "updated_at": "2026-12-17T03:37:04Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 294
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Open the login page without /usr/bin/open, and stop `uc auth login` from hanging",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T03:36:59Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2631,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2631"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "low",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/Oauth2CliExchange.java",
+     "lines": [
+      [
+       "h",
+       "@@ -1,5 +1,6 @@"
+      ],
+      [
+       "c",
+       "package io.unitycatalog.cli.utils;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "import static java.net.HttpURLConnection.HTTP_BAD_REQUEST;"
+      ],
+      [
+       "c",
+       "import static java.net.HttpURLConnection.HTTP_OK;"
+      ],
+      [
+       "c",
+       "import static java.net.URLDecoder.decode;"
+      ],
+      [
+       "c",
+       "import static java.util.stream.Collectors.groupingBy;"
+      ],
+      [
+       "h",
+       "@@ -16,6 +17,7 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.control.model.OAuthAuthorizationForm;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.control.model.OAuthAuthorizationInfo;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.control.model.ResponseType;"
+      ],
+      [
+       "a",
+       "import java.awt.Desktop;"
+      ],
+      [
+       "c",
+       "import java.io.BufferedOutputStream;"
+      ],
+      [
+       "c",
+       "import java.io.IOException;"
+      ],
+      [
+       "c",
+       "import java.io.InputStream;"
+      ],
+      [
+       "h",
+       "@@ -24,6 +26,7 @@"
+      ],
+      [
+       "c",
+       "import java.net.HttpURLConnection;"
+      ],
+      [
+       "c",
+       "import java.net.InetSocketAddress;"
+      ],
+      [
+       "c",
+       "import java.net.ServerSocket;"
+      ],
+      [
+       "a",
+       "import java.net.URI;"
+      ],
+      [
+       "c",
+       "import java.net.URL;"
+      ],
+      [
+       "c",
+       "import java.nio.charset.StandardCharsets;"
+      ],
+      [
+       "c",
+       "import java.nio.file.Files;"
+      ],
+      [
+       "h",
+       "@@ -32,6 +35,7 @@"
+      ],
+      [
+       "c",
+       "import java.util.Arrays;"
+      ],
+      [
+       "c",
+       "import java.util.Base64;"
+      ],
+      [
+       "c",
+       "import java.util.List;"
+      ],
+      [
+       "a",
+       "import java.util.Locale;"
+      ],
+      [
+       "c",
+       "import java.util.Map;"
+      ],
+      [
+       "c",
+       "import java.util.Properties;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 76,
+     "deletions": 27
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-17T02:37:48Z",
+    "updated_at": "2026-12-17T03:37:00Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 293
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Check the OAuth state in the `uc auth login` callback and bind the listener to localhost",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T03:36:56Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2630,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2630"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "low",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/Oauth2CliExchange.java",
+     "lines": [
+      [
+       "h",
+       "@@ -1,5 +1,6 @@"
+      ],
+      [
+       "c",
+       "package io.unitycatalog.cli.utils;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "import static java.net.HttpURLConnection.HTTP_BAD_REQUEST;"
+      ],
+      [
+       "c",
+       "import static java.net.HttpURLConnection.HTTP_OK;"
+      ],
+      [
+       "c",
+       "import static java.net.URLDecoder.decode;"
+      ],
+      [
+       "c",
+       "import static java.util.stream.Collectors.groupingBy;"
+      ],
+      [
+       "h",
+       "@@ -22,6 +23,7 @@"
+      ],
+      [
+       "c",
+       "import java.io.OutputStream;"
+      ],
+      [
+       "c",
+       "import java.io.PrintStream;"
+      ],
+      [
+       "c",
+       "import java.net.HttpURLConnection;"
+      ],
+      [
+       "a",
+       "import java.net.InetAddress;"
+      ],
+      [
+       "c",
+       "import java.net.InetSocketAddress;"
+      ],
+      [
+       "c",
+       "import java.net.ServerSocket;"
+      ],
+      [
+       "c",
+       "import java.net.URL;"
+      ],
+      [
+       "h",
+       "@@ -76,10 +78,15 @@"
+      ],
+      [
+       "c",
+       "    // Find a random available port"
+      ],
+      [
+       "c",
+       "    int port = findAvailablePort();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    // Create HttpServer instance"
+      ],
+      [
+       "d",
+       "    HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);"
+      ],
+      [
+       "a",
+       "    byte[] stateBytes = new byte[16];"
+      ],
+      [
+       "a",
+       "    new SecureRandom().nextBytes(stateBytes);"
+      ],
+      [
+       "a",
+       "    String state = Hex.encodeHexString(stateBytes);"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    // Listen on the loopback address only, so that other hosts can't send a code to the callback."
+      ],
+      [
+       "a",
+       "    HttpServer server ="
+      ],
+      [
+       "a",
+       "        HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 0);"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    AuthCallbackHandler authCallbackHandler = new AuthCallbackHandler();"
+      ]
+     ],
+     "truncated": true,
+     "additions": 36,
+     "deletions": 14
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-17T02:24:56Z",
+    "updated_at": "2026-12-17T03:36:57Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 292
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Stop vending credentials for a dropped managed table through its committed staging row",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T03:36:53Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2629,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2629"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "high",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/TableRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -136,11 +136,11 @@"
+      ],
+      [
+       "c",
+       "          }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "          LOGGER.debug(\"Getting storage location of staging table by id: {}\", tableId);"
+      ],
+      [
+       "d",
+       "          StagingTableDAO stagingTableDAO = session.get(StagingTableDAO.class, tableId);"
+      ],
+      [
+       "d",
+       "          if (stagingTableDAO != null) {"
+      ],
+      [
+       "a",
+       "          Optional<StagingTableDAO> stagingTableDAO = findLiveStagingTable(session, tableId);"
+      ],
+      [
+       "a",
+       "          if (stagingTableDAO.isPresent()) {"
+      ],
+      [
+       "c",
+       "            // Staging rows always become MANAGED Delta on finalize, so project them as MANAGED."
+      ],
+      [
+       "c",
+       "            return new TableStorageLocationInfo("
+      ],
+      [
+       "d",
+       "                NormalizedURL.from(stagingTableDAO.getStagingLocation()), TableType.MANAGED);"
+      ],
+      [
+       "a",
+       "                NormalizedURL.from(stagingTableDAO.get().getStagingLocation()), TableType.MANAGED);"
+      ],
+      [
+       "c",
+       "          }"
+      ],
+      [
+       "c",
+       "          throw new BaseException("
+      ],
+      [
+       "c",
+       "              ErrorCode.TABLE_NOT_FOUND,"
+      ],
+      [
+       "h",
+       "@@ -226,12 +226,13 @@"
+      ],
+      [
+       "c",
+       "        sessionFactory,"
+      ],
+      [
+       "c",
+       "        session -> {"
+      ],
+      [
+       "c",
+       "          LOGGER.debug(\"Getting storage location of staging table by id: {}\", stagingTableId);"
+      ],
+      [
+       "d",
+       "          StagingTableDAO stagingTableDAO = session.get(StagingTableDAO.class, stagingTableId);"
+      ],
+      [
+       "d",
+       "          if (stagingTableDAO == null) {"
+      ],
+      [
+       "d",
+       "            throw new BaseException("
+      ],
+      [
+       "d",
+       "                ErrorCode.TABLE_NOT_FOUND, \"Staging table not found with id: \" + stagingTableId);"
+      ],
+      [
+       "d",
+       "          }"
+      ],
+      [
+       "d",
+       "          return NormalizedURL.from(stagingTableDAO.getStagingLocation());"
+      ],
+      [
+       "a",
+       "          return findLiveStagingTable(session, stagingTableId)"
+      ],
+      [
+       "a",
+       "              .map(stagingTableDAO -> NormalizedURL.from(stagingTableDAO.getStagingLocation()))"
+      ],
+      [
+       "a",
+       "              .orElseThrow("
+      ],
+      [
+       "a",
+       "                  () ->"
+      ],
+      [
+       "a",
+       "                      new BaseException("
+      ]
+     ],
+     "truncated": true,
+     "additions": 30,
+     "deletions": 16
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-17T02:21:28Z",
+    "updated_at": "2026-12-17T03:36:54Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 291
+  },
   {
    "kind": "report",
    "repo": "unitycatalog/unitycatalog",
@@ -724,18 +3542,41 @@
     }
    ],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-17T03:25:40Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2621#pullrequestreview-6384554698",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Reviewed 1431ec96. The root cause is as described: the message joined a set and the test built its expected pattern from another set, so the two orders can differ between runs; I reproduced the failure on main with a fixed `PYTHONHASHSEED` for the same parametrized case, and sorting the keys makes the me…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T03:25:39Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2621#discussion_r4956794482",
+      "maintainer": true,
+      "path": "ai/integrations/llama_index/tests/test_llama_index_toolkit.py",
+      "text": "[AI Assisted] Optional nit: both parametrized cases list the keys in sorted order and in the order the `properties` dict inserts them, so the test would also pass if the message listed the keys in insertion order instead of sorting them. A case where `name` is inserted before `metadata` would pin the sorted order itse…",
+      "answered": false
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-17T00:40:44Z",
-    "updated_at": "2026-12-17T02:32:29Z",
+    "updated_at": "2026-12-17T03:25:40Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 288
   },
@@ -898,18 +3739,81 @@
     }
    ],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-17T03:32:34Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2619#pullrequestreview-6384610366",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] The complex-default branch matches the #2546 suggestion: top-level and `ARRAY` complex defaults with an infinite part are now dropped and load, and `1j` keeps its default. The new row fails on main and passes on this head on Python 3.10 and 3.14, and the case set shows no regression against main. The inl…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T03:32:34Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2619#discussion_r4956841734",
+      "maintainer": true,
+      "path": "ai/core/tests/core/databricks/test_databricks_unit_tests.py",
+      "text": "[AI Assisted] Non-blocking. The row checks only an infinite imaginary part, so a change that ignored the real part would still pass. This row adds `1e309+1j`; it fails with an imaginary-only check and passes here. [code]",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T03:32:34Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2619#discussion_r4956841757",
+      "maintainer": true,
+      "path": "ai/core/README.md",
+      "text": "[AI Assisted] Non-blocking. The `Infinity` and `NaN` list does not mention a complex literal with an infinite part, which is now left out too. The phrase is the only change on this line. [code]",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T03:32:34Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2619#discussion_r4956841761",
+      "maintainer": true,
+      "path": "docs/ai/client.md",
+      "text": "[AI Assisted] Non-blocking. The `Infinity` and `NaN` list does not mention a complex literal with an infinite part, which is now left out too. The phrase is the only change on this line. [code]",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T03:32:34Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2619#discussion_r4956841765",
+      "maintainer": true,
+      "path": "ai/CHANGELOG.md",
+      "text": "[AI Assisted] Non-blocking. The `Infinity` and `NaN` list does not mention a complex literal with an infinite part, which is now left out too. The phrase is the only change on this line. [code]",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T03:32:34Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2619#discussion_r4956841771",
+      "maintainer": true,
+      "path": "ai/core/tests/core/databricks/test_databricks_unit_tests.py",
+      "text": "[AI Assisted] Non-blocking. The `['it''s']` row pins the lossy result `['its']`, so the comment should say it is a known limitation. A `MAP` row would cover the other container: `{'k': 'it''s'}` also gives `'its'`. [code]",
+      "answered": false
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-16T23:44:04Z",
-    "updated_at": "2026-12-17T02:32:28Z",
+    "updated_at": "2026-12-17T03:32:34Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 287
   },
@@ -2136,7 +5040,7 @@
      "lines": [
       [
        "h",
-       "@@ -1,6 +1,5 @@"
+       "@@ -1,9 +1,12 @@"
       ],
       [
        "c",
@@ -2147,8 +5051,16 @@
        "import base64"
       ],
       [
-       "d",
+       "a",
+       "import datetime"
+      ],
+      [
+       "c",
        "import decimal"
+      ],
+      [
+       "a",
+       "import io"
       ],
       [
        "c",
@@ -2163,8 +5075,24 @@
        "import os"
       ],
       [
+       "a",
+       "import pickle"
+      ],
+      [
+       "c",
+       "import subprocess"
+      ],
+      [
+       "c",
+       "import sys"
+      ],
+      [
+       "c",
+       "import tempfile"
+      ],
+      [
        "h",
-       "@@ -29,9 +28,6 @@"
+       "@@ -29,8 +32,32 @@"
       ],
       [
        "c",
@@ -2187,77 +5115,53 @@
        "_DECIMAL_KEY = \"__unitycatalog_decimal__\""
       ],
       [
-       "d",
-       ""
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "def _extract_function_name(function_source: str) -> str:"
-      ],
-      [
-       "c",
-       "    \"\"\""
-      ],
-      [
-       "h",
-       "@@ -59,7 +55,7 @@"
-      ],
-      [
-       "c",
-       "    function_source = dedent_code(function_source)"
-      ],
-      [
-       "c",
-       "    function_name = _extract_function_name(function_source)"
-      ],
-      [
-       "c",
-       "    script = f\"\"\""
-      ],
-      [
-       "d",
-       "import sys, base64, cloudpickle, decimal, json, traceback, asyncio, os, types"
+       "a",
+       "# The only classes a result may hold besides the built-in types that pickle writes without a class"
       ],
       [
        "a",
-       "import sys, base64, cloudpickle, json, traceback, asyncio, os, types"
+       "# reference: str, bytes, bytearray, int, float, bool, None, list, tuple, dict, set and frozenset."
       ],
       [
-       "c",
-       ""
+       "a",
+       "_RESULT_CLASSES = {"
       ],
       [
-       "c",
-       "try:"
+       "a",
+       "    (\"datetime\", \"date\"): datetime.date,"
       ],
       [
-       "c",
-       "    import resource"
+       "a",
+       "    (\"datetime\", \"datetime\"): datetime.datetime,"
       ],
       [
-       "h",
-       "@@ -75,12 +71,6 @@"
+       "a",
+       "    (\"datetime\", \"time\"): datetime.time,"
       ],
       [
-       "c",
-       "with open(FUNCTION_FILE, encoding=\"utf-8\") as f:"
+       "a",
+       "    (\"datetime\", \"timedelta\"): datetime.timedelta,"
       ],
       [
-       "c",
-       "    exec(compile(f.read(), FUNCTION_FILE, \"exec\"), function_module.__dict__)"
+       "a",
+       "    (\"datetime\", \"timezone\"): datetime.timezone,"
       ],
       [
-       "c",
+       "a",
+       "    (\"decimal\", \"Decimal\"): decimal.Decimal,"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
        ""
       ]
      ],
      "truncated": true,
-     "additions": 15,
-     "deletions": 30
+     "additions": 48,
+     "deletions": 28
     }
    ],
    "track": {
@@ -2270,7 +5174,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] The typed results work as described: date, datetime, timedelta, bytes, Decimal, tuples, MAP keys and values, and objects of classes defined in the function all round-trip, and the docs and docstring updates are accurate where I checked them. The main points are inline: keeping the result data-only, the n…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -2280,7 +5184,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
       "text": "[AI Assisted] This moves a decision across the boundary: `cloudpickle.loads` here runs on the contents of the result file, which the function's own code can write, so whatever the record names is constructed in the calling process. Three behaviors I verified with a benign value: the construction runs in the caller, af…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -2290,7 +5194,7 @@
       "maintainer": true,
       "path": "ai/CHANGELOG.md",
       "text": "[AI Assisted] Three corrections for this entry. The `to_json` change from #2451 is already merged, so the toolkits already convert `DATE`, `TIMESTAMP`, `DECIMAL`, `BINARY` and `INTERVAL` results, and these tool calls do not raise `TypeError`; the sentence reads as a dependency on an outstanding change. What does still…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -2300,7 +5204,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
       "text": "[AI Assisted] A side effect of switching to pickling: on Python 3.10 the pickler gives up on deep nesting around 500 levels with `PicklingError: excessively deep recursion required`, where the JSON encoder on main handled about 950. On 3.12 both handle 900 or more. The failure is clean, so this is only worth a sentenc…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -2310,20 +5214,20 @@
       "maintainer": true,
       "path": "ai/core/tests/core/test_local_subprocess_executor.py",
       "text": "[AI Assisted] The docs promise that a class defined in the function round-trips and that a class from a module the callable adds to `sys.path` at run time is reported as unreadable. I verified both behaviors by hand; can we pin them as cases next to `test_unreadable_result_is_reported_as_an_error`, together with a rec…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "failing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-17T00:42:15Z",
-    "updated_at": "2026-12-17T02:09:11Z",
+    "last_push": "2026-12-17T03:25:12Z",
+    "updated_at": "2026-12-17T03:32:33Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "A test job failed for a reason outside this change. Waiting for a maintainer to re-run it"
    },
    "id": 282
   },
@@ -2540,11 +5444,23 @@
      "lines": [
       [
        "h",
-       "@@ -4,13 +4,17 @@"
+       "@@ -2,15 +2,20 @@"
       ],
       [
        "c",
        ""
+      ],
+      [
+       "c",
+       "import static io.delta.kernel.internal.util.Utils.singletonCloseableIterator;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "import com.fasterxml.jackson.core.io.JsonStringEncoder;"
       ],
       [
        "c",
@@ -2612,7 +5528,7 @@
       ],
       [
        "h",
-       "@@ -23,6 +27,7 @@"
+       "@@ -23,6 +28,7 @@"
       ],
       [
        "c",
@@ -2644,24 +5560,140 @@
       ],
       [
        "h",
-       "@@ -31,6 +36,7 @@"
-      ],
-      [
-       "c",
-       "import io.delta.kernel.utils.CloseableIterator;"
-      ],
-      [
-       "c",
-       "import io.delta.kernel.utils.FileStatus;"
-      ],
-      [
-       "c",
-       "import java.io.IOException;"
+       "@@ -31,6 +37,7 @@"
       ]
      ],
      "truncated": true,
-     "additions": 235,
+     "additions": 254,
      "deletions": 14
+    },
+    {
+     "path": "examples/cli/src/main/java/io/unitycatalog/cli/delta/DeltaKernelUtils.java",
+     "lines": [
+      [
+       "h",
+       "@@ -13,12 +13,14 @@"
+      ],
+      [
+       "c",
+       "// Kernel has no public JSON type deserializer for GeometryType/GeographyType yet."
+      ],
+      [
+       "c",
+       "import io.delta.kernel.internal.types.DataTypeJsonSerDe;"
+      ],
+      [
+       "c",
+       "import io.delta.kernel.transaction.CreateTableTransactionBuilder;"
+      ],
+      [
+       "a",
+       "import io.delta.kernel.types.ArrayType;"
+      ],
+      [
+       "c",
+       "import io.delta.kernel.types.BasePrimitiveType;"
+      ],
+      [
+       "c",
+       "import io.delta.kernel.types.DataType;"
+      ],
+      [
+       "c",
+       "import io.delta.kernel.types.DecimalType;"
+      ],
+      [
+       "c",
+       "import io.delta.kernel.types.GeographyType;"
+      ],
+      [
+       "c",
+       "import io.delta.kernel.types.GeometryType;"
+      ],
+      [
+       "c",
+       "import io.delta.kernel.types.IntegerType;"
+      ],
+      [
+       "a",
+       "import io.delta.kernel.types.MapType;"
+      ],
+      [
+       "c",
+       "import io.delta.kernel.types.StructType;"
+      ],
+      [
+       "c",
+       "import io.delta.kernel.types.VariantType;"
+      ],
+      [
+       "c",
+       "import io.delta.kernel.unitycatalog.UCCatalogManagedClient;"
+      ],
+      [
+       "h",
+       "@@ -326,7 +328,7 @@"
+      ],
+      [
+       "c",
+       "      for (Row row : rowData) {"
+      ],
+      [
+       "c",
+       "        Object[] rowValues ="
+      ],
+      [
+       "c",
+       "            IntStream.range(0, schema.length)"
+      ],
+      [
+       "d",
+       "                .mapToObj(colOrdinal -> DeltaKernelReadUtils.getValue(row, colOrdinal))"
+      ],
+      [
+       "a",
+       "                .mapToObj(colOrdinal -> getCellValue(row, readSchema, colOrdinal))"
+      ],
+      [
+       "c",
+       "                .toArray();"
+      ],
+      [
+       "c",
+       "        at.addRow(rowValues);"
+      ],
+      [
+       "c",
+       "        at.addRule();"
+      ],
+      [
+       "h",
+       "@@ -337,6 +339,20 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * The value of a column as an {@link AsciiTable} cell. AsciiTable takes a null cell as a column"
+      ]
+     ],
+     "truncated": true,
+     "additions": 17,
+     "deletions": 1
     }
    ],
    "track": {
@@ -2674,7 +5706,7 @@
       "maintainer": true,
       "path": "examples/cli/src/main/java/io/unitycatalog/cli/delta/DeltaKernelReadUtils.java",
       "text": "[AI Assisted] Can we keep a null complex value from reaching `AsciiTable` as Java `null`? It treats that value as a column span: an on-disk table with an array, map and null struct throws `IndexOutOfBoundsException` rather than printing rows. Please add an end-to-end case with both null and non-null structs. In `Delta…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -2684,7 +5716,7 @@
       "maintainer": true,
       "path": "examples/cli/src/main/java/io/unitycatalog/cli/delta/DeltaKernelReadUtils.java",
       "text": "[AI Assisted] Can we distinguish nested strings and binary values? An empty `ARRAY<STRING>` and one containing an empty string both print `[]`, and distinct binary values can print the same replacement character. This is one possible format using quoted strings and hex binary; a different display format is fine as lon…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -2694,7 +5726,7 @@
       "maintainer": true,
       "path": "examples/cli/src/main/java/io/unitycatalog/cli/delta/DeltaKernelReadUtils.java",
       "text": "[AI Assisted] Could struct field names use the same quoting so names containing `:` or `,` are distinguishable? This goes with the nested-value suggestion; a different display format is fine as long as distinct values print distinctly. [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -2704,20 +5736,20 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks for the nested read support. I found a null-cell rendering failure and two related display ambiguities, noted inline.",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-16T22:29:08Z",
-    "updated_at": "2026-12-17T02:08:04Z",
+    "last_push": "2026-12-17T03:07:07Z",
+    "updated_at": "2026-12-17T03:12:22Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 280
   },
@@ -2874,6 +5906,16 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-17T03:14:01Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2611#pullrequestreview-6384451953",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks, the points from the last review are addressed: the parent usage checks, the Javadoc contract note, the removed docs row, and the test now reading the endpoint from `client.refresh-credentials-endpoint` in the stage-create response. The external staged-create case is tracked in #2623. Could you me…",
+      "answered": true
+     },
+     {
       "kind": "review commented",
       "who": "yili-db",
       "at": "2026-12-17T01:41:30Z",
@@ -2922,29 +5964,21 @@
       "path": "docs/usage/api/iceberg.md",
       "text": "[AI Assisted] Since clients only reach this route through the refresh endpoint the server hands out, and nobody is expected to call it directly, could we leave it out of the user docs? The Javadoc can carry the contract. [code]",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T01:41:30Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2611#discussion_r4955995477",
-      "maintainer": true,
-      "path": "server/src/test/java/io/unitycatalog/server/sdk/access/SdkIcebergRestCatalogAccessControlTest.java",
-      "text": "[AI Assisted] nit: a client never builds this path; it reads it from the stage-create config. Could the test do the same, taking the endpoint from the `client.refresh-credentials-endpoint` entry of the stage-create response instead of rebuilding the staging id from the location?",
-      "answered": true
      }
     ],
     "stage": 3,
     "checks": "running",
-    "review": "commented",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-17T02:26:24Z",
-    "updated_at": "2026-12-17T02:32:27Z",
-    "conflicts": false,
+    "updated_at": "2026-12-17T03:14:02Z",
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 279
   },
@@ -3060,7 +6094,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks, the change itself looks right. Both removed entries had no route (GET list-tables is not in `api/delta.yaml` at all, and `GET /delta/v1/temporary-path-credentials` is specified but has no handler), and the 10 that remain all match a handler. One suggestion inline about where the routing check liv…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -3070,20 +6104,20 @@
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/service/delta/DeltaApiServiceTest.java",
       "text": "[AI Assisted] Thanks for adding a check for this. Could it live in the existing `SdkDeltaConfigTest` instead, against the real server from `BaseServerTest`, by comparing the config with the route annotations on `DeltaApiService`? - No hand-built server or repository mocks. Today the DELETE and staging-credentials prob…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-16T22:29:07Z",
-    "updated_at": "2026-12-17T01:57:08Z",
+    "last_push": "2026-12-17T03:02:03Z",
+    "updated_at": "2026-12-17T03:02:34Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 278
   },
@@ -16507,7 +19541,7 @@
     "approved_by": [],
     "last_push": "2026-12-10T03:11:59Z",
     "updated_at": "2026-12-10T19:25:08Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": {
      "who": "shba24",
      "at": "2026-12-10T06:55:28Z",
