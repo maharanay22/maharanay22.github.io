@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-18T13:56:51Z",
+ "generated_at": "2026-12-18T15:49:58Z",
  "stages": [
   "reported",
   "fix sent",
@@ -21,8 +21,8 @@
     "Tool Calling",
     "Windows"
    ],
-   "stars": 3825,
-   "forks": 745,
+   "stars": 3847,
+   "forks": 746,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
    "downloads_month": 618925,
@@ -49,7 +49,7 @@
     "Python",
     "AI data"
    ],
-   "stars": 7464,
+   "stars": 7465,
    "forks": 1019,
    "package": "pylance",
    "impact": null,
@@ -105,8 +105,8 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29288,
-   "forks": 6756,
+   "stars": 29290,
+   "forks": 6760,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 24115524,
@@ -199,7 +199,7 @@
     "Scala",
     "Lakehouse"
    ],
-   "stars": 9107,
+   "stars": 9108,
    "forks": 2239,
    "package": "delta-spark",
    "impact": "In review: replaceWhere and generated columns with BETWEEN, case-insensitive CLUSTER BY, and Python clone returning a DeltaTable.",
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65272,
+   "stars": 65280,
    "forks": 14198,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -1624,6 +1624,178 @@
    "release": null,
    "files": [
     {
+     "path": "rust/lance-namespace-impls/src/dir.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -230,6 +230,8 @@"
+      ],
+      [
+       "c",
+       "/// - `az://` locations use Azure SAS tokens"
+      ],
+      [
+       "c",
+       "pub struct DirectoryNamespace {"
+      ],
+      [
+       "c",
+       "    root: String,"
+      ],
+      [
+       "a",
+       "    /// `root` resolved once at build time; the store and the catalog are opened from it."
+      ],
+      [
+       "a",
+       "    manifest_root: String,"
+      ],
+      [
+       "c",
+       "    storage_options: Option<HashMap<String, String>>,"
+      ],
+      [
+       "c",
+       "    session: Option<Arc<Session>>,"
+      ],
+      [
+       "c",
+       "    object_store: Arc<ObjectStore>,"
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance-namespace-impls/src/dir/builder.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -7,7 +7,7 @@"
+      ],
+      [
+       "c",
+       "use lance::session::Session;"
+      ],
+      [
+       "c",
+       "use lance_core::Result;"
+      ],
+      [
+       "c",
+       "use lance_core::utils::parse::str_to_bool;"
+      ],
+      [
+       "d",
+       "use lance_io::object_store::{ObjectStore, ObjectStoreParams, ObjectStoreRegistry};"
+      ],
+      [
+       "a",
+       "use lance_io::object_store::{ObjectStore, ObjectStoreParams, ObjectStoreRegistry, uri_to_url};"
+      ],
+      [
+       "c",
+       "use lance_namespace::error::NamespaceError;"
+      ],
+      [
+       "c",
+       "use object_store::path::Path;"
+      ],
+      [
+       "c",
+       "use tokio::sync::OnceCell;"
+      ],
+      [
+       "h",
+       "@@ -580,8 +580,10 @@"
+      ],
+      [
+       "c",
+       "    /// - Connection to the storage backend fails"
+      ],
+      [
+       "c",
+       "    /// - Storage options are invalid"
+      ],
+      [
+       "c",
+       "    pub async fn build(self) -> Result<DirectoryNamespace> {"
+      ],
+      [
+       "a",
+       "        let manifest_root = Self::manifest_root(&self.root)?;"
+      ],
+      [
+       "c",
+       "        let (object_store, base_path) ="
+      ],
+      [
+       "d",
+       "            Self::initialize_object_store(&self.root, &self.storage_options, &self.session).await?;"
+      ],
+      [
+       "a",
+       "            Self::initialize_object_store(&manifest_root, &self.storage_options, &self.session)"
+      ],
+      [
+       "a",
+       "                .await?;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        let table_discovery_mode = TableDiscoveryMode::from_flags("
+      ],
+      [
+       "c",
+       "            self.manifest_enabled,"
+      ],
+      [
+       "h",
+       "@@ -591,7 +593,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        let manifest_ns = if table_discovery_mode.has_manifest() {"
+      ],
+      [
+       "c",
+       "            match manifest::ManifestNamespace::open_from_directory("
+      ],
+      [
+       "d",
+       "                self.root.clone(),"
+      ],
+      [
+       "a",
+       "                manifest_root.clone(),"
+      ],
+      [
+       "c",
+       "                self.storage_options.clone(),"
+      ],
+      [
+       "c",
+       "                self.session.clone(),"
+      ],
+      [
+       "c",
+       "                object_store.clone(),"
+      ]
+     ],
+     "truncated": true,
+     "additions": 22,
+     "deletions": 3
+    },
+    {
      "path": "rust/lance-namespace-impls/src/dir/manifest.rs",
      "lines": [
       [
@@ -1709,175 +1881,11 @@
       [
        "a",
        "    /// provider's encoding of the relative segments is taken from the resolved"
-      ],
-      [
-       "a",
-       "    /// URI; they are joined to `base_path`, captured when the namespace was built."
-      ],
-      [
-       "a",
-       "    pub(crate) fn provider_path_under_base("
-      ],
-      [
-       "a",
-       "        registry: Arc<ObjectStoreRegistry>,"
-      ],
-      [
-       "a",
-       "        root: &str,"
-      ],
-      [
-       "a",
-       "        base_path: &Path,"
-      ],
-      [
-       "a",
-       "        relative_location: &str,"
-      ],
-      [
-       "a",
-       "    ) -> Result<Path> {"
-      ],
-      [
-       "a",
-       "        let root_uri = Self::construct_full_uri(root, \"\")?;"
-      ],
-      [
-       "a",
-       "        let resolved_root = ObjectStore::extract_path_from_uri(registry.clone(), &root_uri)?;"
       ]
      ],
      "truncated": true,
-     "additions": 74,
+     "additions": 88,
      "deletions": 16
-    },
-    {
-     "path": "rust/lance-namespace-impls/src/dir/resolve.rs",
-     "lines": [
-      [
-       "h",
-       "@@ -565,12 +565,14 @@"
-      ],
-      [
-       "c",
-       "    }"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "    pub(super) fn object_store_path_from_uri(&self, uri: &str) -> Result<Path> {"
-      ],
-      [
-       "d",
-       "        let registry = self"
-      ],
-      [
-       "d",
-       "            .session"
-      ],
-      [
-       "a",
-       "        ObjectStore::extract_path_from_uri(self.store_registry(), uri)"
-      ],
-      [
-       "a",
-       "    }"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "a",
-       "    fn store_registry(&self) -> Arc<ObjectStoreRegistry> {"
-      ],
-      [
-       "a",
-       "        self.session"
-      ],
-      [
-       "c",
-       "            .as_ref()"
-      ],
-      [
-       "c",
-       "            .map(|session| session.store_registry())"
-      ],
-      [
-       "d",
-       "            .unwrap_or_else(|| Arc::new(ObjectStoreRegistry::default()));"
-      ],
-      [
-       "d",
-       "        ObjectStore::extract_path_from_uri(registry, uri)"
-      ],
-      [
-       "a",
-       "            .unwrap_or_else(|| Arc::new(ObjectStoreRegistry::default()))"
-      ],
-      [
-       "c",
-       "    }"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "    /// Normalize and validate a branch selector: `None`, empty, and `main` mean"
-      ],
-      [
-       "h",
-       "@@ -769,25 +771,32 @@"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "    /// Get the object store path for a table (relative to base_path)"
-      ],
-      [
-       "c",
-       "    pub(super) fn table_path(&self, table_name: &str) -> Path {"
-      ],
-      [
-       "d",
-       "        self.base_path"
-      ],
-      [
-       "d",
-       "            .clone()"
-      ],
-      [
-       "d",
-       "            .join(format!(\"{}.lance\", table_name).as_str())"
-      ],
-      [
-       "a",
-       "        // Derive the directory name through the store's provider, as the writer"
-      ],
-      [
-       "a",
-       "        // does, so it names the directory the table was written to on every"
-      ],
-      [
-       "a",
-       "        // store. Joining the name directly would percent-encode characters such"
-      ],
-      [
-       "a",
-       "        // as `[`, `~` or non-ASCII letters, which the local and cloud providers"
-      ]
-     ],
-     "truncated": true,
-     "additions": 24,
-     "deletions": 15
     }
    ],
    "track": {
@@ -1913,17 +1921,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-18T05:25:08Z",
-    "updated_at": "2026-12-18T05:38:28Z",
+    "last_push": "2026-12-18T15:24:20Z",
+    "updated_at": "2026-12-18T15:33:58Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 352
   },
@@ -3159,7 +3167,7 @@
      "lines": [
       [
        "h",
-       "@@ -450,35 +450,39 @@"
+       "@@ -468,35 +468,39 @@"
       ],
       [
        "c",
@@ -3332,17 +3340,17 @@
     "approved_by": [
      "yili-db"
     ],
-    "last_push": "2026-12-18T02:35:29Z",
-    "updated_at": "2026-12-18T08:40:47Z",
-    "conflicts": true,
+    "last_push": "2026-12-18T15:19:21Z",
+    "updated_at": "2026-12-18T15:19:26Z",
+    "conflicts": false,
     "last_comment": {
      "who": "yili-db",
      "at": "2026-12-18T01:49:11Z",
      "maintainer": true
     },
-    "state": "action",
-    "waiting_on": "you",
-    "next": "The branch conflicts with main. Rebase it"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by yili-db. Waiting to be merged"
    },
    "id": 344
   },
@@ -8413,7 +8421,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-18T03:17:39Z",
-    "updated_at": "2026-12-18T05:49:33Z",
+    "updated_at": "2026-12-18T15:16:16Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
@@ -63389,6 +63397,16 @@
     "feedback": [
      {
       "kind": "comment",
+      "who": "jorisvandenbossche",
+      "at": "2026-12-18T14:04:54Z",
+      "url": "https://github.com/pandas-dev/pandas/pull/72006#issuecomment-7842688252",
+      "maintainer": true,
+      "path": null,
+      "text": "Backport -> https://github.com/pandas-dev/pandas/pull/73132",
+      "answered": true
+     },
+     {
+      "kind": "comment",
       "who": "jbrockmendel",
       "at": "2026-12-02T18:25:01Z",
       "url": "https://github.com/pandas-dev/pandas/pull/72006#issuecomment-7354545614",
@@ -63425,11 +63443,11 @@
      "jbrockmendel"
     ],
     "last_push": "2026-11-20T22:03:31Z",
-    "updated_at": "2026-12-18T13:51:10Z",
+    "updated_at": "2026-12-18T14:05:26Z",
     "conflicts": false,
     "last_comment": {
-     "who": "jbrockmendel",
-     "at": "2026-12-02T18:25:01Z",
+     "who": "jorisvandenbossche",
+     "at": "2026-12-18T14:04:54Z",
      "maintainer": true
     },
     "state": "done",
