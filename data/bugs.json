@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-18T20:12:28Z",
+ "generated_at": "2026-12-18T22:51:47Z",
  "stages": [
   "reported",
   "fix sent",
@@ -21,7 +21,7 @@
     "Tool Calling",
     "Windows"
    ],
-   "stars": 3911,
+   "stars": 3980,
    "forks": 752,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
@@ -133,8 +133,8 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50822,
-   "forks": 20877,
+   "stars": 50825,
+   "forks": 20875,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 746841266,
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65286,
-   "forks": 14201,
+   "stars": 65291,
+   "forks": 14202,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 125846671,
@@ -312,7 +312,7 @@
     "CLI"
    ],
    "stars": 1515,
-   "forks": 296,
+   "forks": 297,
    "package": "pydantic-settings",
    "impact": "Settings read field names correctly when validate_by_alias=False is used with pydantic 2.14.",
    "downloads_month": 576967433,
@@ -329,6 +329,294 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Reject a non-RSA key in the create-users job",
+   "date": "2026-12-18",
+   "created_at": "2026-12-18T20:48:26Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2698,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2698"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": ".github/workflows/helm-chart-tests.yml",
+     "lines": [
+      [
+       "h",
+       "@@ -581,6 +581,7 @@"
+      ],
+      [
+       "c",
+       "          cat \"$dir/cert.pem\" \"$dir/pkcs8.pem\" > \"$dir/cert-pkcs8.pem\""
+      ],
+      [
+       "c",
+       "          cat \"$dir/ecparams.pem\" \"$dir/pkcs1.pem\" > \"$dir/ecparams-pkcs1.pem\""
+      ],
+      [
+       "c",
+       "          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -aes256 -pass pass:secret -out \"$dir/encrypted.pem\""
+      ],
+      [
+       "a",
+       "          openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out \"$dir/ec.pem\""
+      ],
+      [
+       "c",
+       "          b64url_decode() { tr '_-' '/+' | awk '{ while (length($0) % 4) $0 = $0 \"=\"; print }' | base64 -d; }"
+      ],
+      [
+       "c",
+       "          printf 'auth:\\n  users:\\n    - {email: signed@example.com}\\n' > \"$dir/users.yaml\""
+      ],
+      [
+       "c",
+       "          while read -r pem der; do"
+      ],
+      [
+       "h",
+       "@@ -605,13 +606,13 @@"
+      ],
+      [
+       "c",
+       "          - cert-pkcs8.pem"
+      ],
+      [
+       "c",
+       "          ecparams-pkcs1.pem -"
+      ],
+      [
+       "c",
+       "          CASES"
+      ],
+      [
+       "d",
+       "          # An invalid or encrypted key fails the job before it calls the server."
+      ],
+      [
+       "d",
+       "          for bad in invalid encrypted; do"
+      ],
+      [
+       "a",
+       "          # An invalid, encrypted or EC key fails the job before it calls the server."
+      ],
+      [
+       "a",
+       "          for bad in invalid encrypted ec; do"
+      ],
+      [
+       "c",
+       "            rm -f \"$dir/key/\"*"
+      ],
+      [
+       "c",
+       "            if [ \"$bad\" = invalid ]; then"
+      ],
+      [
+       "c",
+       "              printf 'not a private key\\n' > \"$dir/key/private_key.der\""
+      ],
+      [
+       "c",
+       "            else"
+      ],
+      [
+       "d",
+       "              cp \"$dir/encrypted.pem\" \"$dir/key/private_key.pem\""
+      ],
+      [
+       "a",
+       "              cp \"$dir/$bad.pem\" \"$dir/key/private_key.pem\""
+      ],
+      [
+       "c",
+       "            fi"
+      ],
+      [
+       "c",
+       "            if output=\"$(run_job \"$dir/users.yaml\" \"$dir/no-stubs\" 2>&1)\"; then exit 1; fi"
+      ],
+      [
+       "c",
+       "            grep -qF \"Cannot read the private key in\" <<<\"$output\""
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 3
+    },
+    {
+     "path": "helm/files/create-users.sh",
+     "lines": [
+      [
+       "h",
+       "@@ -19,11 +19,12 @@"
+      ],
+      [
+       "c",
+       "fi"
+      ],
+      [
+       "c",
+       "# The server reads PKCS #8 DER, or the private key block of a PEM file that may also hold others, such as a"
+      ],
+      [
+       "c",
+       "# certificate. jwt-cli reads only a PEM file with the key alone, or PKCS #1 DER, so convert the key to that PEM."
+      ],
+      [
+       "d",
+       "# An empty password makes an encrypted key fail here instead of prompting."
+      ],
+      [
+       "a",
+       "# With OpenSSL 3.x, an empty password makes an encrypted key fail instead of prompting. Any key type converts,"
+      ],
+      [
+       "a",
+       "# so check that it is RSA, which the RS512 token needs."
+      ],
+      [
+       "c",
+       "TMP=\"$(mktemp -d)\""
+      ],
+      [
+       "c",
+       "trap 'rm -rf \"$TMP\"' EXIT"
+      ],
+      [
+       "c",
+       "KEY=\"$TMP/private_key.pem\""
+      ],
+      [
+       "d",
+       "openssl pkey -in \"${SOURCE_KEY}\" -passin pass: -out \"${KEY}\" \\"
+      ],
+      [
+       "a",
+       "{ openssl pkey -in \"${SOURCE_KEY}\" -passin pass: -out \"${KEY}\" && openssl rsa -in \"${KEY}\" -noout; } \\"
+      ],
+      [
+       "c",
+       "  || { echo \"Cannot read the private key in ${SOURCE_KEY}; expected an unencrypted RSA private key in PKCS #8 PEM or DER, or PKCS #1 PEM\" >&2; exit 1; }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "TOKEN=$(jwt encode --jti $(uuidgen | tr '[:upper:]' '[:lower:]') --iss internal --sub admin --alg RS512 --secret \"@${KEY}\")"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-18T20:48:06Z",
+    "updated_at": "2026-12-18T20:48:27Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 361
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Pin the staging row's schema id and pass the staging location in the staged-commit test",
+   "date": "2026-12-18",
+   "created_at": "2026-12-18T20:47:08Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2697,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2697"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "low",
+    "auto": true
+   },
+   "release": null,
+   "files": [],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "failing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-18T20:37:52Z",
+    "updated_at": "2026-12-18T20:47:10Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
+   },
+   "id": 360
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Fold the replayed staged-create commit test into the staged-create location test",
+   "date": "2026-12-18",
+   "created_at": "2026-12-18T20:29:54Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2696,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2696"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "low",
+    "auto": true
+   },
+   "release": null,
+   "files": [],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "failing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-18T18:06:50Z",
+    "updated_at": "2026-12-18T20:29:55Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
+   },
+   "id": 359
+  },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
@@ -767,7 +1055,7 @@
      "lines": [
       [
        "h",
-       "@@ -1626,11 +1626,24 @@"
+       "@@ -1626,24 +1626,34 @@"
       ],
       [
        "c",
@@ -830,48 +1118,16 @@
        "            let field = fields.last()?;"
       ],
       [
-       "a",
-       "            if field.logical_type.is_map() {"
-      ],
-      [
-       "a",
-       "                // The rest of the path is map keys, such as `k` in `m['k']`,"
-      ],
-      [
-       "a",
-       "                // which the planner writes as the path `m.k`. A key is not a"
-      ],
-      [
-       "a",
-       "                // field, so the whole map is read."
-      ],
-      [
-       "a",
-       "                return Some(fields);"
-      ],
-      [
-       "a",
-       "            }"
-      ],
-      [
-       "a",
-       "            if len + 1 != path.len() {"
-      ],
-      [
-       "a",
-       "                return None;"
-      ],
-      [
-       "a",
-       "            }"
-      ],
-      [
-       "a",
-       "            let child = &path[len];"
-      ],
-      [
-       "c",
+       "d",
        "            if field.is_blob_v2()"
+      ],
+      [
+       "a",
+       "            if len + 1 == path.len()"
+      ],
+      [
+       "a",
+       "                && field.is_blob_v2()"
       ],
       [
        "c",
@@ -882,17 +1138,59 @@
        "                && super::BLOB_V2_DESC_LANCE_FIELD"
       ],
       [
-       "h",
-       "@@ -2207,6 +2220,57 @@"
+       "c",
+       "                    .children"
+      ],
+      [
+       "c",
+       "                    .iter()"
+      ],
+      [
+       "d",
+       "                    .any(|descriptor| descriptor.name == *child)"
+      ],
+      [
+       "a",
+       "                    .any(|descriptor| descriptor.name == path[len])"
+      ],
+      [
+       "c",
+       "            {"
+      ],
+      [
+       "c",
+       "                // Descriptor children are synthesized at read time and have no stored field"
+      ],
+      [
+       "c",
+       "                // IDs. Select the physical blob and its ancestors, not a descriptor child."
+      ],
+      [
+       "d",
+       "                Some(fields)"
+      ],
+      [
+       "d",
+       "            } else {"
       ]
      ],
      "truncated": true,
-     "additions": 68,
-     "deletions": 4
+     "additions": 97,
+     "deletions": 9
     }
    ],
    "track": {
     "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-18T22:41:06Z",
+      "url": "https://github.com/lance-format/lance/pull/12981#discussion_r4984166058",
+      "maintainer": true,
+      "path": "rust/lance-core/src/datatypes/field.rs",
+      "text": "[AI-assisted static review] `m['entries'].x` works now, but `add_columns({'k': \"m['entries'].key\"})` still fails for `m: Map<Utf8, Struct<key: Int32>>` with key `'entries'`. The expression collector flattens the lookup into the exact physical path `m.entries.key`, so `has_descendant` is true and projection retains onl…",
+      "answered": false
+     },
      {
       "kind": "inline comment",
       "who": "Xuanwo",
@@ -901,7 +1199,7 @@
       "maintainer": true,
       "path": "rust/lance-core/src/datatypes/schema.rs",
       "text": "[AI-assisted review] One key name still looks problematic by inspection. On a map with a struct value, `m['entries'].x` becomes `m.entries.x`. The longest physical prefix `m.entries` resolves to the entries `Struct`, so this map check misses it and `union_column` falls through to the missing-column error. This looks l…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -918,8 +1216,8 @@
     "checks": "passing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-18T18:24:30Z",
-    "updated_at": "2026-12-18T18:41:07Z",
+    "last_push": "2026-12-18T22:04:15Z",
+    "updated_at": "2026-12-18T22:41:06Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
@@ -1280,7 +1578,7 @@
      "lines": [
       [
        "h",
-       "@@ -279,8 +279,8 @@"
+       "@@ -279,8 +279,9 @@"
       ],
       [
        "c",
@@ -1308,7 +1606,11 @@
       ],
       [
        "a",
-       "                \"Tuple[T, ...]; multi-element tuple annotations are not supported.\""
+       "                \"Tuple[T, ...]; a list or tuple annotation with more than one \""
+      ],
+      [
+       "a",
+       "                \"element type is not supported.\""
       ],
       [
        "c",
@@ -1324,7 +1626,7 @@
       ]
      ],
      "truncated": false,
-     "additions": 2,
+     "additions": 3,
      "deletions": 2
     }
    ],
@@ -1338,7 +1640,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks for the follow-up. The change is message-only: the accepted annotations and the generated SQL are unchanged. Three notes inline, mainly that the new clause is again worded for tuples only, and `ai/CHANGELOG.md` now conflicts with main, so the branch needs main merged in.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1348,7 +1650,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/utils/type_utils.py",
       "text": "[AI Assisted] This clause reads well for `Tuple[int, str]` but not for `list[int, str]`, which reaches the same branch and is now told that tuple annotations are not supported. The description says the old tuple-only wording did not fit lists, so maybe keep both here: [code] These suggestions work when applied togethe…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1358,7 +1660,7 @@
       "maintainer": true,
       "path": "ai/core/tests/core/test_callable_utils.py",
       "text": "[AI Assisted] Update with the wording change: [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1368,20 +1670,20 @@
       "maintainer": true,
       "path": "ai/core/tests/core/test_callable_utils.py",
       "text": "[AI Assisted] `typing.List[int, str]` fails when the annotation is built (`Too many arguments for typing.List`), so the case for the input named in the description needs the builtin spelling. The two hard-coded `typing.Union[...]` causes also change repr on Python 3.14 (`int | str`), where these three cases already fa…",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 4,
     "checks": "passing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-18T01:43:30Z",
-    "updated_at": "2026-12-18T08:14:45Z",
-    "conflicts": true,
+    "last_push": "2026-12-18T20:49:32Z",
+    "updated_at": "2026-12-18T20:50:07Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 354
   },
@@ -1406,50 +1708,6 @@
    },
    "release": null,
    "files": [
-    {
-     "path": "api/all.yaml",
-     "lines": [
-      [
-       "h",
-       "@@ -3211,7 +3211,7 @@"
-      ],
-      [
-       "c",
-       "          description: The Amazon Resource Name (ARN) of the AWS IAM used by the Unity Catalog Server. This is the identity that is going to assume the AWS IAM role."
-      ],
-      [
-       "c",
-       "          type: string"
-      ],
-      [
-       "c",
-       "        external_id:"
-      ],
-      [
-       "d",
-       "          description: The external ID used in role assumption to prevent confused deputy problem. The server generates it when the credential is created and when an update sets a different role_arn. An update that repeats the stored role_arn keeps it."
-      ],
-      [
-       "a",
-       "          description: The external ID used in role assumption to prevent confused deputy problem. The server generates it when the credential is created and when an update sets a different role_arn. An update that repeats the stored role_arn keeps it. A stored role without an external ID gets a new one."
-      ],
-      [
-       "c",
-       "          type: string"
-      ],
-      [
-       "c",
-       "    S3CompatibleAccessKeyRequest:"
-      ],
-      [
-       "c",
-       "      description: |"
-      ]
-     ],
-     "truncated": false,
-     "additions": 1,
-     "deletions": 1
-    },
     {
      "path": "server/src/main/java/io/unitycatalog/server/persist/dao/CredentialDAO.java",
      "lines": [
@@ -1521,50 +1779,6 @@
      "truncated": false,
      "additions": 5,
      "deletions": 4
-    },
-    {
-     "path": "ui/src/types/api/catalog.gen.ts",
-     "lines": [
-      [
-       "h",
-       "@@ -1804,7 +1804,7 @@"
-      ],
-      [
-       "c",
-       "      role_arn: components['schemas']['AwsIamRoleArn'];"
-      ],
-      [
-       "c",
-       "      /** @description The Amazon Resource Name (ARN) of the AWS IAM used by the Unity Catalog Server. This is the identity that is going to assume the AWS IAM role. */"
-      ],
-      [
-       "c",
-       "      unity_catalog_iam_arn?: string;"
-      ],
-      [
-       "d",
-       "      /** @description The external ID used in role assumption to prevent confused deputy problem. The server generates it when the credential is created and when an update sets a different role_arn. An update that repeats the stored role_arn keeps it. */"
-      ],
-      [
-       "a",
-       "      /** @description The external ID used in role assumption to prevent confused deputy problem. The server generates it when the credential is created and when an update sets a different role_arn. An update that repeats the stored role_arn keeps it. A stored role without an external ID gets a new one. */"
-      ],
-      [
-       "c",
-       "      external_id?: string;"
-      ],
-      [
-       "c",
-       "    };"
-      ],
-      [
-       "c",
-       "    /**"
-      ]
-     ],
-     "truncated": false,
-     "additions": 1,
-     "deletions": 1
     }
    ],
    "track": {
@@ -1577,7 +1791,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks for the follow-up; one request inline before this goes in.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -1587,20 +1801,20 @@
       "maintainer": true,
       "path": "api/all.yaml",
       "text": "[AI Assisted] On reflection, can we restore this line as it is on main and drop the last sentence? The only credentials that could be stored without an external ID date from releases that never used stored credentials for vending, so no working deployment should hold such a row, and the sentence is noise for API reade…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "failing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-18T01:21:07Z",
-    "updated_at": "2026-12-18T08:08:32Z",
+    "last_push": "2026-12-18T20:37:38Z",
+    "updated_at": "2026-12-18T20:44:08Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "next": "Some tests failed. Check the logs"
    },
    "id": 353
   },
@@ -2964,7 +3178,39 @@
      "lines": [
       [
        "h",
-       "@@ -43,6 +43,7 @@"
+       "@@ -1,6 +1,7 @@"
+      ],
+      [
+       "c",
+       "import base64"
+      ],
+      [
+       "c",
+       "import json"
+      ],
+      [
+       "c",
+       "import logging"
+      ],
+      [
+       "a",
+       "import math"
+      ],
+      [
+       "c",
+       "import time"
+      ],
+      [
+       "c",
+       "from dataclasses import dataclass"
+      ],
+      [
+       "c",
+       "from decimal import Decimal"
+      ],
+      [
+       "h",
+       "@@ -43,6 +44,7 @@"
       ],
       [
        "c",
@@ -2996,7 +3242,7 @@
       ],
       [
        "h",
-       "@@ -801,7 +802,8 @@"
+       "@@ -801,7 +803,8 @@"
       ],
       [
        "c",
@@ -3036,7 +3282,7 @@
       ],
       [
        "h",
-       "@@ -947,6 +949,53 @@"
+       "@@ -947,6 +950,80 @@"
       ],
       [
        "c",
@@ -3049,42 +3295,10 @@
       [
        "c",
        ""
-      ],
-      [
-       "a",
-       "def _spark_scalar_result_to_text(value: Any) -> Optional[str]:"
-      ],
-      [
-       "a",
-       "    \"\"\""
-      ],
-      [
-       "a",
-       "    Returns the text of a scalar function result that Spark returned, as the SQL warehouse"
-      ],
-      [
-       "a",
-       "    path returns text: None for NULL, a string as it is, and the JSON text of other values, such"
-      ],
-      [
-       "a",
-       "    as `{\"name\": \"Ann\"}` for a STRUCT and `true` for a BOOLEAN. Values are converted to JSON as in"
-      ],
-      [
-       "a",
-       "    `convert_to_json_value`, so BINARY values become base64 text and dates ISO 8601 text."
-      ],
-      [
-       "a",
-       "    \"\"\""
-      ],
-      [
-       "a",
-       "    if _is_variant(value):"
       ]
      ],
      "truncated": true,
-     "additions": 50,
+     "additions": 78,
      "deletions": 1
     }
    ],
@@ -3098,7 +3312,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks for the fix. Converting composite results from Spark reprs to JSON text is a clear improvement, and the new cases fail on main and pass here. I left three inline notes on values that still are not valid JSON or lose digits.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -3108,7 +3322,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/databricks.py",
       "text": "[AI Assisted] Could nested `VariantVal` values stay as Spark's JSON text instead of going through `json.loads`? A fractional number such as `1.10` becomes a Python `float` and is emitted as `1.1`, so nested VARIANT results lose digits even though a top-level VARIANT does not.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -3118,7 +3332,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/databricks.py",
       "text": "[AI Assisted] Could non-finite floats be handled explicitly before `json.dumps`? Its default emits `NaN` and `Infinity` (also inside arrays and structs), which strict JSON parsers reject even though the function returns success.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -3128,20 +3342,20 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/databricks.py",
       "text": "[AI Assisted] Could this helper distinguish JSON-encoded composites from scalar text in its contract? `convert_to_json_value` turns DATE, TIMESTAMP, BINARY and INTERVAL values into strings, and this branch returns them unquoted (for example `2024-01-02`), so those `value` texts are not valid JSON despite the docstring…",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 4,
     "checks": "passing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-18T03:39:04Z",
-    "updated_at": "2026-12-18T07:01:49Z",
-    "conflicts": true,
+    "last_push": "2026-12-18T21:27:07Z",
+    "updated_at": "2026-12-18T21:27:12Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 345
   },
@@ -3512,63 +3726,63 @@
     "feedback": [
      {
       "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-18T03:35:47Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2673#discussion_r4972566649",
+      "who": "yili-db",
+      "at": "2026-12-18T22:01:13Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2673#discussion_r4983813187",
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
-      "text": "looks like `hasStorageAlias` scans catalog, schema, and staging rows across the whole scheme without a bucket filter, and abfss repeats `overlapsManagedStorage` because `cloudStorageIdentity` changes the scheme to `abfs`. could we narrow these scans by bucket/account or skip the duplicate check when `identity` only di…",
-      "answered": true
-     },
-     {
-      "kind": "review commented",
-      "who": "timothyw553",
-      "at": "2026-12-18T03:35:46Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2673#pullrequestreview-6404312008",
-      "maintainer": true,
-      "path": null,
-      "text": "left a few comments on the live staging filter, test coverage, and the alias scan scope.",
-      "answered": true
+      "text": "[AI Assisted] Could the reserved-name test match a whole segment of the decoded path, and the catalog and schema query be shared with `validateNotAboveManagedStorage`? The substring test refuses external paths whose name only contains the reserved name. The decoded path, which the credential scope uses, keeps every se…",
+      "answered": false
      },
      {
       "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-18T03:35:46Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2673#discussion_r4972566639",
+      "who": "yili-db",
+      "at": "2026-12-18T22:01:13Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2673#discussion_r4983813193",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
+      "text": "[AI Assisted] With the decoded path used only for the identity, could the two helpers fold back into one whose name covers local file paths too? The second caller goes away with the owner change above. [code] Outside the diff, lines 1294 and 1295 in `hasStorageAlias` would then read: [code]",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-18T22:01:13Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2673#discussion_r4983813206",
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/persist/utils/ExternalLocationUtilsTest.java",
-      "text": "since `catalogLocation` and `schemaLocation` both sit under `__unitystorage`, the prefix check masks missing catalog/schema db overlap checks, and removing the decoded-overlap check still passes here. could we add cases for catalog/schema ancestors outside `__unitystorage`, live legacy staging parents and escaped alia…",
-      "answered": true
+      "text": "[AI Assisted] Could the list-driven cases also cover these branches? The owner of a table stored with an escape should be served, while its decoded spelling, an escaped dot segment that leaves its owner, escaped reserved names under a local file root, and a path above a catalog reached through the other spelling of it…",
+      "answered": false
      },
      {
       "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-18T03:35:46Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2673#discussion_r4972566642",
+      "who": "yili-db",
+      "at": "2026-12-18T22:01:13Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2673#discussion_r4983813228",
       "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
-      "text": "why are we excluding live tables here? since legitimate owners already return early in `isOwnedByDataSecurable`, filtering out live rows leaves parent paths and escaped aliases of legacy staging locations outside `__unitystorage` unprotected. should we match all staging rows instead? [code]",
-      "answered": true
+      "path": "server/src/test/java/io/unitycatalog/server/sdk/access/TemporaryPathCredentialAccessControlTest.java",
+      "text": "[AI Assisted] Could this scenario also show that the rest of the storage root follows external location privileges? Every case in the list above expects no access, so it would pass even if those principals lacked privileges for another reason. A second list under the storage root, outside its managed directory, with e…",
+      "answered": false
      },
      {
       "kind": "review commented",
       "who": "yili-db",
-      "at": "2026-12-18T01:30:53Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2673#pullrequestreview-6403230865",
+      "at": "2026-12-18T22:01:12Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2673#pullrequestreview-6418729622",
       "maintainer": true,
       "path": null,
-      "text": "[AI Assisted] Thanks for the change and the focused tests. I ran the new tests against current main and both failed there, while the focused suite passes on this head. The first two inline comments are the ones to settle before merge; the other two are smaller.",
-      "answered": true
+      "text": "[AI Assisted] Matching every staging row and keeping the scheme when decoding look good. A few cases still break the rule that the request as written and its decoded form must have the same owner: the owner of a location stored with escapes is refused, local file paths skip the decoded check, external names that only…",
+      "answered": false
      },
      {
       "kind": "inline comment",
       "who": "yili-db",
-      "at": "2026-12-18T01:30:53Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2673#discussion_r4971672549",
+      "at": "2026-12-18T22:01:12Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2673#discussion_r4983813157",
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
-      "text": "[AI Assisted] Could this compare the canonical storage identity used for path scoping, not only the URL spelling? `NormalizedURL` retains cloud escapes, so the ownership query and reserved-prefix check can miss a path that resolves to managed storage when the returned scope is built.",
-      "answered": true
+      "text": "[AI Assisted] Could this compare the owner of the decoded form with the owner found as written, instead of looking the decoded form up again by its spelling? A table, volume or model whose stored location contains an allowed escape matches as written but not decoded, so its own entitled caller is refused here. Compari…",
+      "answered": false
      }
     ],
     "stage": 3,
@@ -3576,12 +3790,12 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-18T18:08:53Z",
-    "updated_at": "2026-12-18T18:17:42Z",
+    "updated_at": "2026-12-18T22:01:13Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "Some tests failed. Check the logs"
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 343
   },
@@ -3738,6 +3952,16 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "shba24",
+      "at": "2026-12-18T20:30:55Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2672#pullrequestreview-6417642341",
+      "maintainer": true,
+      "path": null,
+      "text": "Reviewed at 560d25a8: no issues found. I think @yili-db needs to approve this as a blocker. From me, I don't see any issue with this change atm.",
+      "answered": true
+     },
+     {
       "kind": "review commented",
       "who": "timothyw553",
       "at": "2026-12-18T02:42:56Z",
@@ -3745,7 +3969,7 @@
       "maintainer": true,
       "path": null,
       "text": "overall LGTM, just left one small comment on the docs.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -3755,20 +3979,22 @@
       "maintainer": true,
       "path": "docs/server/helm.md",
       "text": "to my understanding `extraProperties` is still appended after `server.config.override` and overrides duplicate keys, so `override` doesn't replace the whole configuration. should we rephrase this so users know they can set it in either `override` or `extraProperties`? [code]",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 4,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
-    "last_push": "2026-12-17T19:44:17Z",
-    "updated_at": "2026-12-18T02:42:56Z",
+    "review": "approved",
+    "approved_by": [
+     "shba24"
+    ],
+    "last_push": "2026-12-18T22:06:43Z",
+    "updated_at": "2026-12-18T22:07:11Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "timothyw553 left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by shba24. Waiting to be merged"
    },
    "id": 342
   },
@@ -3798,7 +4024,7 @@
      "lines": [
       [
        "h",
-       "@@ -380,6 +380,15 @@"
+       "@@ -380,6 +380,19 @@"
       ],
       [
        "c",
@@ -3811,6 +4037,22 @@
       [
        "c",
        "          done"
+      ],
+      [
+       "a",
+       "          # server.db.overrideConfig replaces the Hibernate settings for the database type."
+      ],
+      [
+       "a",
+       "          out=\"$(helm template uc helm --set-string 'server.db.overrideConfig=hibernate.x=current')\""
+      ],
+      [
+       "a",
+       "          grep -qxE ' +hibernate\\.x=current' <<<\"$out\""
+      ],
+      [
+       "a",
+       "          ! grep -qF 'jdbc:h2:' <<<\"$out\" || exit 1"
       ],
       [
        "a",
@@ -3862,7 +4104,7 @@
       ]
      ],
      "truncated": false,
-     "additions": 9,
+     "additions": 13,
      "deletions": 0
     },
     {
@@ -3922,7 +4164,75 @@
      "lines": [
       [
        "h",
-       "@@ -424,6 +424,11 @@"
+       "@@ -382,6 +382,16 @@"
+      ],
+      [
+       "c",
+       "    # If the template sets `hibernate.connection.password=${DB_PASSWORD}`, remove that line: the"
+      ],
+      [
+       "c",
+       "    # server reads the password from `UC_HIBERNATE_CONNECTION_PASSWORD`."
+      ],
+      [
+       "c",
+       "    #"
+      ],
+      [
+       "a",
+       "    # Set `db.type` to the same database too: the chart mounts the MySQL driver and passes the"
+      ],
+      [
+       "a",
+       "    # password only for the database `db.type` names."
+      ],
+      [
+       "a",
+       "    #"
+      ],
+      [
+       "a",
+       "    # Example, with `db.type: mysql`:"
+      ],
+      [
+       "a",
+       "    # ```"
+      ],
+      [
+       "a",
+       "    # hibernate.dialect=org.hibernate.dialect.MySQLDialect"
+      ],
+      [
+       "a",
+       "    # hibernate.connection.driver_class=com.mysql.cj.jdbc.Driver"
+      ],
+      [
+       "a",
+       "    # ...other hibernate config properties..."
+      ],
+      [
+       "a",
+       "    # ```"
+      ],
+      [
+       "a",
+       "    #"
+      ],
+      [
+       "c",
+       "    overrideConfig:"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  config:"
+      ],
+      [
+       "h",
+       "@@ -424,12 +434,10 @@"
       ],
       [
        "c",
@@ -3937,45 +4247,85 @@
        "  #"
       ],
       [
+       "d",
+       "  # Example:"
+      ],
+      [
+       "d",
+       "  # ```"
+      ],
+      [
+       "d",
+       "  # hibernate.dialect=org.hibernate.dialect.MySQLDialect"
+      ],
+      [
+       "d",
+       "  # hibernate.connection.driver_class=com.mysql.cj.jdbc.Driver"
+      ],
+      [
+       "d",
+       "  # ...other hibernate config properties..."
+      ],
+      [
+       "d",
+       "  # ```"
+      ],
+      [
        "a",
        "  # **Not supported:** earlier charts ignored this value, so rendering fails while it is set,"
       ],
       [
        "a",
        "  # rather than switch an upgraded release to settings it never used. Check the old value before"
-      ],
-      [
-       "a",
-       "  # moving it to `server.db.overrideConfig`, which applies only when non-empty; set"
-      ],
-      [
-       "a",
-       "  # `server.db.type` to the same database, and keep passwords in a Secret."
-      ],
-      [
-       "a",
-       "  #"
-      ],
-      [
-       "c",
-       "  # Example:"
-      ],
-      [
-       "c",
-       "  # ```"
-      ],
-      [
-       "c",
-       "  # hibernate.dialect=org.hibernate.dialect.MySQLDialect"
       ]
      ],
-     "truncated": false,
-     "additions": 5,
-     "deletions": 0
+     "truncated": true,
+     "additions": 14,
+     "deletions": 6
     }
    ],
    "track": {
     "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "shba24",
+      "at": "2026-12-18T21:01:43Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2671#discussion_r4983243844",
+      "maintainer": true,
+      "path": ".github/workflows/helm-chart-tests.yml",
+      "text": "**Should fix, low probability:** Nothing in CI fails if `server.db.overrideConfig` stops reaching `hibernate.properties` This commit removed the only check that asserted the rendered value of `server.db.overrideConfig`. The remaining check at line 315 only looks for the `upgrade-schema` init container, and the chart r…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "shba24",
+      "at": "2026-12-18T21:01:42Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2671#discussion_r4983243697",
+      "maintainer": true,
+      "path": "helm/values.yaml",
+      "text": "**Nit, medium probability:** Example under the unsupported key reads as a supported use `server.hibernateConfigOverride` now always fails rendering when set. Its doc still ends with an `Example:` block of MySQL properties, in `values.yaml` and in the generated `helm/README.md`. <details> <summary>Details</summary> **F…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "shba24",
+      "at": "2026-12-18T20:31:32Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2671#discussion_r4982933380",
+      "maintainer": true,
+      "path": "helm/templates/server/_config.tpl",
+      "text": "**Blocker, low probability:** Existing releases can switch databases on upgrade The legacy value was ignored on earlier releases, so enabling it on upgrade can select a different database. **Existing catalog data remains in the old database**, while `--upgrade-schema` can initialize the new one. <details> <summary>Det…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "shba24",
+      "at": "2026-12-18T20:31:32Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2671#discussion_r4982933507",
+      "maintainer": true,
+      "path": "helm/templates/server/_config.tpl",
+      "text": "**Blocker, medium probability:** The documented MySQL override can fail at startup The chart now applies the legacy MySQL configuration, but driver setup still depends on `server.db.type`. **The default type does not provide the MySQL driver**, so the server cannot start with that configuration. <details> <summary>Det…",
+      "answered": true
+     },
      {
       "kind": "review commented",
       "who": "timothyw553",
@@ -3995,24 +4345,14 @@
       "path": "helm/templates/server/_config.tpl",
       "text": "previous charts ignored `server.hibernateConfigOverride`, so silently falling back to it now could switch an existing release (and its schema-upgrade container) to a stale database or put a password into the ConfigMap. an explicit `server.db.overrideConfig: \"\"` also triggers the fallback and leaves `server.db.type` at…",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-18T02:26:37Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2671#discussion_r4972086868",
-      "maintainer": true,
-      "path": "helm/values.yaml",
-      "text": "this reads like a normal deprecated alias without warning that older charts ignored `server.hibernateConfigOverride`, so upgrading could activate stale values or fail if we reject it. also `server.db.overrideConfig` only wins when non-empty (an explicit `\"\"` falls back). could we add an upgrade note here about checkin…",
-      "answered": true
      }
     ],
     "stage": 4,
     "checks": "passing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-18T03:16:06Z",
-    "updated_at": "2026-12-18T03:21:26Z",
+    "last_push": "2026-12-18T22:17:37Z",
+    "updated_at": "2026-12-18T22:17:59Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -4633,6 +4973,50 @@
    "release": null,
    "files": [
     {
+     "path": "rust/lance-namespace-datafusion/Cargo.toml",
+     "lines": [
+      [
+       "h",
+       "@@ -21,7 +21,7 @@"
+      ],
+      [
+       "c",
+       "[dev-dependencies]"
+      ],
+      [
+       "c",
+       "arrow-array.workspace = true"
+      ],
+      [
+       "c",
+       "arrow-schema.workspace = true"
+      ],
+      [
+       "d",
+       "lance-namespace-impls.workspace = true"
+      ],
+      [
+       "a",
+       "lance-namespace-impls = { workspace = true, features = [\"rest\", \"rest-adapter\"] }"
+      ],
+      [
+       "c",
+       "tempfile.workspace = true"
+      ],
+      [
+       "c",
+       "tokio.workspace = true"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
+    },
+    {
      "path": "rust/lance-namespace-datafusion/src/schema.rs",
      "lines": [
       [
@@ -4759,6 +5143,98 @@
      "truncated": true,
      "additions": 34,
      "deletions": 4
+    },
+    {
+     "path": "rust/lance-namespace-impls/src/rest_adapter.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -420,6 +420,14 @@"
+      ],
+      [
+       "c",
+       "                (StatusCode::INTERNAL_SERVER_ERROR, Json(resp)).into_response()"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "a",
+       "        // An operation the backend does not implement, such as a trait"
+      ],
+      [
+       "a",
+       "        // default, so a client can tell it apart from a failure."
+      ],
+      [
+       "a",
+       "        Error::NotSupported { source, .. } => error_to_response("
+      ],
+      [
+       "a",
+       "            NamespaceError::Unsupported {"
+      ],
+      [
+       "a",
+       "                message: source.to_string(),"
+      ],
+      [
+       "a",
+       "            }"
+      ],
+      [
+       "a",
+       "            .into(),"
+      ],
+      [
+       "a",
+       "        ),"
+      ],
+      [
+       "c",
+       "        _ => {"
+      ],
+      [
+       "c",
+       "            let mut resp = ErrorResponse::new(18);"
+      ],
+      [
+       "c",
+       "            resp.error = Some(err.to_string());"
+      ],
+      [
+       "h",
+       "@@ -1757,6 +1765,30 @@"
+      ],
+      [
+       "c",
+       "        );"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// The status and error code a client receives for `err`."
+      ],
+      [
+       "a",
+       "    async fn status_and_code(err: Error) -> (StatusCode, i64) {"
+      ]
+     ],
+     "truncated": true,
+     "additions": 32,
+     "deletions": 0
     }
    ],
    "track": {
@@ -4771,7 +5247,7 @@
       "maintainer": true,
       "path": "rust/lance-namespace-datafusion/src/schema.rs",
       "text": "[AI-assisted review] A known table still becomes unreadable through the bundled REST adapter. The default `LanceNamespace::list_tables` returns `Error::NotSupported`, which `error_to_response` in `rest_adapter.rs` maps to HTTP 500 (code 18). `parse_error_response` in `rest.rs` restores it as `NamespaceError::Internal`…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -4784,17 +5260,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-18T02:46:45Z",
-    "updated_at": "2026-12-18T03:11:40Z",
+    "last_push": "2026-12-18T22:44:51Z",
+    "updated_at": "2026-12-18T22:47:09Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 338
   },
@@ -8834,136 +9310,146 @@
      "deletions": 1
     },
     {
-     "path": "rust/lance-namespace-impls/src/dir/resolve.rs",
+     "path": "rust/lance-namespace-impls/src/dir/namespace.rs",
      "lines": [
       [
        "h",
-       "@@ -565,12 +565,14 @@"
+       "@@ -352,14 +352,50 @@"
       ],
       [
        "c",
-       "    }"
+       "        let table_uri = self.table_full_uri(&table_name);"
       ],
       [
        "c",
-       ""
-      ],
-      [
-       "c",
-       "    pub(super) fn object_store_path_from_uri(&self, uri: &str) -> Result<Path> {"
-      ],
-      [
-       "d",
-       "        let registry = self"
-      ],
-      [
-       "d",
-       "            .session"
-      ],
-      [
-       "a",
-       "        ObjectStore::extract_path_from_uri(self.store_registry(), uri)"
-      ],
-      [
-       "a",
-       "    }"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "a",
-       "    fn store_registry(&self) -> Arc<ObjectStoreRegistry> {"
-      ],
-      [
-       "a",
-       "        self.session"
-      ],
-      [
-       "c",
-       "            .as_ref()"
-      ],
-      [
-       "c",
-       "            .map(|session| session.store_registry())"
-      ],
-      [
-       "d",
-       "            .unwrap_or_else(|| Arc::new(ObjectStoreRegistry::default()));"
-      ],
-      [
-       "d",
-       "        ObjectStore::extract_path_from_uri(registry, uri)"
-      ],
-      [
-       "a",
-       "            .unwrap_or_else(|| Arc::new(ObjectStoreRegistry::default()))"
-      ],
-      [
-       "c",
-       "    }"
+       "        let table_path = self.table_path(&table_name);"
       ],
       [
        "c",
        ""
       ],
       [
-       "c",
-       "    /// Normalize and validate a branch selector: `None`, empty, and `main` mean"
-      ],
-      [
-       "h",
-       "@@ -769,25 +771,32 @@"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "    /// Get the object store path for a table (relative to base_path)"
-      ],
-      [
-       "c",
-       "    pub(super) fn table_path(&self, table_name: &str) -> Path {"
+       "d",
+       "        self.object_store"
       ],
       [
        "d",
-       "        self.base_path"
+       "            .remove_dir_all(table_path)"
       ],
       [
        "d",
-       "            .clone()"
+       "            .await"
       ],
       [
        "d",
-       "            .join(format!(\"{}.lance\", table_name).as_str())"
+       "            .map_err(|e| {"
+      ],
+      [
+       "d",
+       "                lance_core::Error::from(NamespaceError::Internal {"
+      ],
+      [
+       "d",
+       "                    message: format!(\"Failed to drop table {}: {:?}\", table_name, e),"
+      ],
+      [
+       "d",
+       "                })"
+      ],
+      [
+       "d",
+       "            })?;"
       ],
       [
        "a",
-       "        // Derive the directory name through the store's provider, as the writer"
+       "        let drop_error = |e: lance_core::Error| {"
       ],
       [
        "a",
-       "        // does, so it names the directory the table was written to on every"
+       "            lance_core::Error::from(NamespaceError::Internal {"
       ],
       [
        "a",
-       "        // store. Joining the name directly would percent-encode characters such"
+       "                message: format!(\"Failed to drop table {}: {:?}\", table_name, e),"
       ],
       [
        "a",
-       "        // as `[`, `~` or non-ASCII letters, which the local and cloud providers"
+       "            })"
+      ],
+      [
+       "a",
+       "        };"
+      ],
+      [
+       "a",
+       "        let legacy = self.legacy_marker_dir(&table_name);"
+      ],
+      [
+       "a",
+       "        let missing = match self.object_store.remove_dir_all(table_path).await {"
+      ],
+      [
+       "a",
+       "            Ok(()) => None,"
+      ],
+      [
+       "a",
+       "            // A table declared by an earlier release may have only the markers"
+      ],
+      [
+       "a",
+       "            // under the legacy name below, and no directory here."
+      ],
+      [
+       "a",
+       "            Err(e)"
+      ],
+      [
+       "a",
+       "                if legacy.is_some()"
+      ],
+      [
+       "a",
+       "                    && super::manifest::ManifestNamespace::is_not_found_load_error(&e) =>"
+      ],
+      [
+       "a",
+       "            {"
+      ],
+      [
+       "a",
+       "                Some(e)"
+      ],
+      [
+       "a",
+       "            }"
+      ],
+      [
+       "a",
+       "            Err(e) => return Err(drop_error(e)),"
+      ],
+      [
+       "a",
+       "        };"
       ]
      ],
      "truncated": true,
-     "additions": 24,
-     "deletions": 15
+     "additions": 49,
+     "deletions": 10
     }
    ],
    "track": {
     "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-18T21:44:51Z",
+      "url": "https://github.com/lance-format/lance/pull/12917#discussion_r4983664307",
+      "maintainer": true,
+      "path": "rust/lance-namespace-impls/src/dir/namespace.rs",
+      "text": "[AI-assisted review] From a static read, the new v15 regression without the sentinel leaves only `t%5B1%5D.lance/.lance-reserved` before drop, and deleting just that marker leaves an empty local directory because automatic cleanup defaults off. In that state, `drop_table` succeeds and `table_exists` fails, while defau…",
+      "answered": false
+     },
      {
       "kind": "inline comment",
       "who": "Xuanwo",
@@ -8972,7 +9458,7 @@
       "maintainer": true,
       "path": "rust/lance-namespace-impls/src/dir/resolve.rs",
       "text": "*(AI-assisted)* This can allow a second declaration for the same URI after an upgrade. On a local `DirectoryNamespace` with manifests disabled, I verified that PyLance 15.0.0 reserves `t%5B1%5D.lance/.lance-reserved` for `t[1]` and rejects redeclaration. Reading `50c66eb1`, both `check_table_status` and the atomic mar…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -8999,8 +9485,8 @@
     "checks": "passing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-18T05:24:05Z",
-    "updated_at": "2026-12-18T05:36:57Z",
+    "last_push": "2026-12-18T21:18:14Z",
+    "updated_at": "2026-12-18T21:44:51Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
@@ -9857,7 +10343,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-18T00:47:05Z",
-    "updated_at": "2026-12-18T08:34:29Z",
+    "updated_at": "2026-12-18T20:47:15Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -10309,7 +10795,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-17T22:31:21Z",
-    "updated_at": "2026-12-18T09:22:00Z",
+    "updated_at": "2026-12-18T20:55:52Z",
     "conflicts": false,
     "last_comment": {
      "who": "greglum",
@@ -10326,7 +10812,7 @@
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
    "status": "review",
-   "title": "Name the count in the routine_dependencies error and document the field",
+   "title": "Name the count in the routine_dependencies error",
    "date": "2026-12-17",
    "created_at": "2026-12-17T18:46:46Z",
    "merged_at": null,
@@ -10343,66 +10829,6 @@
    },
    "release": null,
    "files": [
-    {
-     "path": "api/all.yaml",
-     "lines": [
-      [
-       "h",
-       "@@ -2456,7 +2456,11 @@"
-      ],
-      [
-       "c",
-       "          description: Function body."
-      ],
-      [
-       "c",
-       "          type: string"
-      ],
-      [
-       "c",
-       "        routine_dependencies:"
-      ],
-      [
-       "d",
-       "          \"$ref\": \"#/components/schemas/DependencyList\""
-      ],
-      [
-       "a",
-       "          description: >-"
-      ],
-      [
-       "a",
-       "            Function dependencies. The server does not store them yet, so a non-empty"
-      ],
-      [
-       "a",
-       "            **dependencies** list is rejected with **INVALID_ARGUMENT**."
-      ],
-      [
-       "a",
-       "          allOf:"
-      ],
-      [
-       "a",
-       "            - \"$ref\": \"#/components/schemas/DependencyList\""
-      ],
-      [
-       "c",
-       "        parameter_style:"
-      ],
-      [
-       "c",
-       "          description: Function parameter style. **S** is the value for SQL."
-      ],
-      [
-       "c",
-       "          type: string"
-      ]
-     ],
-     "truncated": false,
-     "additions": 5,
-     "deletions": 1
-    },
     {
      "path": "server/src/main/java/io/unitycatalog/server/persist/FunctionRepository.java",
      "lines": [
@@ -10498,7 +10924,7 @@
       "maintainer": true,
       "path": null,
       "text": "Requesting changes so this does not get missed: please revert the change to `api/all.yaml`, together with the regenerated `api/Models/CreateFunction.md`, as in my inline comment on that file. That the server does not store dependencies yet is implementation status, not part of the API contract, so it should not be in…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -10508,7 +10934,7 @@
       "maintainer": true,
       "path": "api/all.yaml",
       "text": "Could we revert the change to this file, together with the regenerated `api/Models/CreateFunction.md`? That the server does not store dependencies yet is implementation status, not part of the API contract, so it should not be in the spec. The error message and the `TODO(#2664)` in the code already say it. The earlier…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review approved",
@@ -10541,17 +10967,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "changes requested",
     "approved_by": [],
-    "last_push": "2026-12-18T02:32:31Z",
-    "updated_at": "2026-12-18T19:15:24Z",
+    "last_push": "2026-12-18T21:49:28Z",
+    "updated_at": "2026-12-18T21:50:18Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db asked for changes. Update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Requested changes are pushed. Waiting for yili-db to look again"
    },
    "id": 309
   },
@@ -12564,6 +12990,16 @@
     "feedback": [
      {
       "kind": "review approved",
+      "who": "tdas",
+      "at": "2026-12-18T20:30:41Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2637#pullrequestreview-6417639726",
+      "maintainer": false,
+      "path": null,
+      "text": "[AI-assisted] Auto-approved by openapi-pr-monitor: api/*.yaml change category ref_equivalent_refactor (head e25134f), yili-db approved.",
+      "answered": true
+     },
+     {
+      "kind": "review approved",
       "who": "yili-db",
       "at": "2026-12-18T07:32:39Z",
       "url": "https://github.com/unitycatalog/unitycatalog/pull/2637#pullrequestreview-6406435042",
@@ -12580,7 +13016,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/FunctionRepository.java",
       "text": "[AI Assisted] nit: with `PropertyDAO.validate` bounding keys at 255 UTF-16 units on every database, the clause about a key over the column size where the database counts UTF-16 units (H2) in the `flushProperties` Javadoc just below (around line 365, outside this diff) can no longer happen. Could that clause be dropped…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -12590,7 +13026,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/dao/PropertyDAO.java",
       "text": "[AI Assisted] nit: `PropertyDAO.toMap(stored)` builds this same map. [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -12600,16 +13036,6 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/dao/PropertyDAO.java",
       "text": "[AI Assisted] nit: `abbreviate` counts UTF-16 units, so for a 128-emoji key the cut lands inside a surrogate pair and the shown key ends in half an emoji. Could the cut fall on a code point boundary (or the tests keep checking just the start of the message)?",
-      "answered": false
-     },
-     {
-      "kind": "review commented",
-      "who": "timothyw553",
-      "at": "2026-12-18T00:25:03Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2637#pullrequestreview-6402662804",
-      "maintainer": true,
-      "path": null,
-      "text": "left a couple comments on the rejection test coverage. also +1'd the open thread on preserving unchanged legacy properties during updates.",
       "answered": true
      },
      {
@@ -12623,19 +13049,20 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "approved",
     "approved_by": [
-     "yili-db"
+     "yili-db",
+     "tdas"
     ],
-    "last_push": "2026-12-18T01:46:26Z",
-    "updated_at": "2026-12-18T07:33:58Z",
+    "last_push": "2026-12-18T21:59:09Z",
+    "updated_at": "2026-12-18T21:59:29Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by yili-db. Waiting to be merged"
    },
    "id": 299
   },
@@ -16847,7 +17274,7 @@
      "lines": [
       [
        "h",
-       "@@ -1,12 +1,15 @@"
+       "@@ -1,12 +1,16 @@"
       ],
       [
        "c",
@@ -16860,6 +17287,10 @@
       [
        "c",
        "import decimal"
+      ],
+      [
+       "a",
+       "import io"
       ],
       [
        "c",
@@ -16915,7 +17346,7 @@
       ],
       [
        "h",
-       "@@ -23,13 +26,127 @@"
+       "@@ -23,13 +27,148 @@"
       ],
       [
        "c",
@@ -16960,15 +17391,11 @@
       [
        "d",
        "_DECIMAL_KEY = \"__unitycatalog_decimal__\""
-      ],
-      [
-       "a",
-       "# The only classes `_ResultUnpickler` loads. Built-in values such as str, int, list and dict need"
       ]
      ],
      "truncated": true,
-     "additions": 173,
-     "deletions": 40
+     "additions": 213,
+     "deletions": 42
     },
     {
      "path": "ai/core/src/unitycatalog/ai/core/utils/type_utils.py",
@@ -17077,7 +17504,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks, all four earlier comments are addressed, and streaming the result to the file instead of encoding it into the record is a good change. Two notes inline on the limits around reading the result back.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -17087,7 +17514,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
       "text": "[AI Assisted] The result file has no size bound, and the caller reads it outside the subprocess's limits: fast mode writes a shared value every time it occurs, so a result that is small in the child's memory can produce a file far larger than `EXECUTOR_MAX_MEMORY_LIMIT`, and after the child exits the scan, the unpickl…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -17097,7 +17524,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
       "text": "[AI Assisted] Two values pass this check and still fail in `to_json()`: a very large `int` (the 4300-digit conversion limit) and a result nested deeper than `convert_to_json_value` can recurse (I verified both return as successes with `to_json()` raising afterwards). Since the guarantee here is that the caller never r…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -17134,13 +17561,13 @@
     "checks": "passing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-18T03:38:32Z",
-    "updated_at": "2026-12-18T07:01:30Z",
-    "conflicts": true,
+    "last_push": "2026-12-18T18:02:23Z",
+    "updated_at": "2026-12-18T20:47:04Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 282
   },
@@ -22332,7 +22759,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-17T23:43:26Z",
-    "updated_at": "2026-12-18T07:26:10Z",
+    "updated_at": "2026-12-18T20:48:38Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -31781,7 +32208,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-18T00:05:03Z",
-    "updated_at": "2026-12-18T07:20:54Z",
+    "updated_at": "2026-12-18T20:30:09Z",
     "conflicts": false,
     "last_comment": {
      "who": "shba24",
