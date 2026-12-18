@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-18T15:49:58Z",
+ "generated_at": "2026-12-18T18:58:45Z",
  "stages": [
   "reported",
   "fix sent",
@@ -21,8 +21,8 @@
     "Tool Calling",
     "Windows"
    ],
-   "stars": 3847,
-   "forks": 746,
+   "stars": 3890,
+   "forks": 749,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
    "downloads_month": 618925,
@@ -105,8 +105,8 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29290,
-   "forks": 6760,
+   "stars": 29291,
+   "forks": 6759,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 24115524,
@@ -133,7 +133,7 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50822,
+   "stars": 50819,
    "forks": 20877,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
@@ -200,7 +200,7 @@
     "Lakehouse"
    ],
    "stars": 9108,
-   "forks": 2239,
+   "forks": 2240,
    "package": "delta-spark",
    "impact": "In review: replaceWhere and generated columns with BETWEEN, case-insensitive CLUSTER BY, and Python clone returning a DeltaTable.",
    "downloads_month": 25224918,
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65280,
-   "forks": 14198,
+   "stars": 65284,
+   "forks": 14200,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 125846671,
@@ -639,7 +639,79 @@
      "lines": [
       [
        "h",
-       "@@ -838,8 +838,10 @@"
+       "@@ -824,6 +824,17 @@"
+      ],
+      [
+       "c",
+       "        (!path.is_empty()).then_some(path)"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// Whether `path_components` names a field below this one."
+      ],
+      [
+       "a",
+       "    fn has_descendant(&self, path_components: &[&str]) -> bool {"
+      ],
+      [
+       "a",
+       "        match path_components.split_first() {"
+      ],
+      [
+       "a",
+       "            None => true,"
+      ],
+      [
+       "a",
+       "            Some((first, rest)) => self"
+      ],
+      [
+       "a",
+       "                .children"
+      ],
+      [
+       "a",
+       "                .iter()"
+      ],
+      [
+       "a",
+       "                .any(|c| c.name == *first && c.has_descendant(rest)),"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "    pub fn project(&self, path_components: &[&str]) -> Result<Self> {"
+      ],
+      [
+       "c",
+       "        let mut f = Self {"
+      ],
+      [
+       "c",
+       "            name: self.name.clone(),"
+      ],
+      [
+       "h",
+       "@@ -838,8 +849,13 @@"
       ],
       [
        "c",
@@ -663,35 +735,31 @@
       ],
       [
        "a",
-       "        if path_components.is_empty() || self.logical_type.is_map() {"
+       "        if path_components.is_empty()"
       ],
       [
        "a",
-       "            // Project stops here, copy all the remaining children. A map is"
+       "            || (self.logical_type.is_map() && !self.has_descendant(path_components))"
       ],
       [
        "a",
-       "            // read as a whole: the rest of a path through it names keys, such"
+       "        {"
       ],
       [
        "a",
-       "            // as `k` in `m['k']`, which the planner writes as `m.k`."
+       "            // Project stops here, copy all the remaining children. A path"
       ],
       [
-       "c",
-       "            f.children.clone_from(&self.children)"
+       "a",
+       "            // through a map that names no child field, such as `m.k` for the"
       ],
       [
-       "c",
-       "        } else {"
-      ],
-      [
-       "c",
-       "            let first = path_components[0];"
+       "a",
+       "            // key lookup `m['k']`, reads the map as a whole. A path to a real"
       ]
      ],
-     "truncated": false,
-     "additions": 4,
+     "truncated": true,
+     "additions": 18,
      "deletions": 2
     },
     {
@@ -815,92 +883,26 @@
       ],
       [
        "h",
-       "@@ -2207,6 +2220,51 @@"
+       "@@ -2207,6 +2220,57 @@"
       ]
      ],
      "truncated": true,
-     "additions": 62,
+     "additions": 68,
      "deletions": 4
-    },
-    {
-     "path": "rust/lance-datafusion/src/projection.rs",
-     "lines": [
-      [
-       "h",
-       "@@ -920,6 +920,55 @@"
-      ],
-      [
-       "c",
-       "        assert_eq!(&values, &expected, \"{expression}\");"
-      ],
-      [
-       "c",
-       "    }"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "a",
-       "    /// A map lookup such as `m['k']` reads the map column. Its key is not a"
-      ],
-      [
-       "a",
-       "    /// field, so the column it is on was not read and the lookup failed."
-      ],
-      [
-       "a",
-       "    #[test]"
-      ],
-      [
-       "a",
-       "    fn test_map_lookup_projection() {"
-      ],
-      [
-       "a",
-       "        use arrow_array::builder::{Int32Builder, MapBuilder, StringBuilder};"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "a",
-       "        let mut builder = MapBuilder::new(None, StringBuilder::new(), Int32Builder::new());"
-      ],
-      [
-       "a",
-       "        builder.keys().append_value(\"k\");"
-      ],
-      [
-       "a",
-       "        builder.values().append_value(1);"
-      ],
-      [
-       "a",
-       "        builder.append(true).unwrap();"
-      ],
-      [
-       "a",
-       "        builder.keys().append_value(\"j\");"
-      ],
-      [
-       "a",
-       "        builder.values().append_value(3);"
-      ],
-      [
-       "a",
-       "        builder.keys().append_value(\"k\");"
-      ]
-     ],
-     "truncated": true,
-     "additions": 49,
-     "deletions": 0
     }
    ],
    "track": {
     "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-18T18:41:07Z",
+      "url": "https://github.com/lance-format/lance/pull/12981#discussion_r4981769892",
+      "maintainer": true,
+      "path": "rust/lance-core/src/datatypes/schema.rs",
+      "text": "[AI-assisted review] One key name still looks problematic by inspection. On a map with a struct value, `m['entries'].x` becomes `m.entries.x`. The longest physical prefix `m.entries` resolves to the entries `Struct`, so this map check misses it and `union_column` falls through to the missing-column error. This looks l…",
+      "answered": false
+     },
      {
       "kind": "inline comment",
       "who": "Xuanwo",
@@ -909,15 +911,15 @@
       "maintainer": true,
       "path": "rust/lance-core/src/datatypes/field.rs",
       "text": "[AI-assisted review] By inspection, projecting the entire map here causes `drop_columns` to remove the whole map for a real child path. With `id` and `m: Map<Utf8, Struct<x, y>>` on V2.2/V2.3, `drop_columns(&[\"m.entries.value.x\"])` should leave `y` intact. `plan_drop_columns` validates the path and then uses `Schema::…",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 4,
     "checks": "passing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-18T02:03:38Z",
-    "updated_at": "2026-12-18T04:23:14Z",
+    "last_push": "2026-12-18T18:24:30Z",
+    "updated_at": "2026-12-18T18:41:07Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
@@ -1921,8 +1923,8 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-18T15:24:20Z",
@@ -1930,8 +1932,8 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 352
   },
@@ -2542,11 +2544,11 @@
   {
    "kind": "fix",
    "repo": "lance-format/lance",
-   "status": "review",
+   "status": "merged",
    "title": "Return decoded paths from LanceFileSession listings",
    "date": "2026-12-17",
    "created_at": "2026-12-17T21:21:26Z",
-   "merged_at": null,
+   "merged_at": "2026-12-18",
    "reported": true,
    "pr": {
     "number": 12944,
@@ -2637,7 +2639,7 @@
       ],
       [
        "h",
-       "@@ -464,6 +465,40 @@"
+       "@@ -464,6 +465,45 @@"
       ],
       [
        "c",
@@ -2677,11 +2679,15 @@
       ],
       [
        "a",
-       "/// literal escape such as `a%2Fb`, decoding could name a different object, so"
+       "/// literal escape such as `a%2Fb`, no session path names the object: the"
       ],
       [
        "a",
-       "/// the encoded path is returned unchanged."
+       "/// decoded name would address a different file and the stored spelling can be"
+      ],
+      [
+       "a",
+       "/// the name of a sibling the session wrote, so listing it is an error."
       ],
       [
        "a",
@@ -2718,14 +2724,10 @@
       [
        "a",
        "            ))"
-      ],
-      [
-       "a",
-       "        })?"
       ]
      ],
      "truncated": true,
-     "additions": 39,
+     "additions": 44,
      "deletions": 27
     }
    ],
@@ -2739,7 +2741,7 @@
       "maintainer": true,
       "path": "python/src/file.rs",
       "text": "[AI-assisted review] By inspection, two distinct local files now appear as `a%2Fb.lance` in both listing APIs. An externally created `a%2Fb.lance` falls back to its raw spelling here, while a session-encoded `a%252Fb.lance` passes the round-trip check and decodes to the same name. Passing the fallback name to `delete_…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -2752,17 +2754,19 @@
       "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
-    "last_push": "2026-12-18T03:02:38Z",
-    "updated_at": "2026-12-18T03:40:17Z",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-18T18:22:17Z",
+    "updated_at": "2026-12-18T18:49:48Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 347
   },
@@ -3341,7 +3345,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-18T15:19:21Z",
-    "updated_at": "2026-12-18T15:19:26Z",
+    "updated_at": "2026-12-18T18:17:45Z",
     "conflicts": false,
     "last_comment": {
      "who": "yili-db",
@@ -3380,7 +3384,75 @@
      "lines": [
       [
        "h",
-       "@@ -133,6 +133,14 @@"
+       "@@ -32,13 +32,16 @@"
+      ],
+      [
+       "c",
+       "import java.util.Optional;"
+      ],
+      [
+       "c",
+       "import java.util.UUID;"
+      ],
+      [
+       "c",
+       "import java.util.function.Supplier;"
+      ],
+      [
+       "a",
+       "import java.util.stream.Collectors;"
+      ],
+      [
+       "a",
+       "import java.util.stream.IntStream;"
+      ],
+      [
+       "c",
+       "import java.util.stream.Stream;"
+      ],
+      [
+       "c",
+       "import org.apache.commons.lang3.tuple.Pair;"
+      ],
+      [
+       "c",
+       "import org.apache.hadoop.fs.Path;"
+      ],
+      [
+       "c",
+       "import org.hibernate.LockMode;"
+      ],
+      [
+       "c",
+       "import org.hibernate.Session;"
+      ],
+      [
+       "c",
+       "import org.hibernate.SessionFactory;"
+      ],
+      [
+       "c",
+       "import org.hibernate.query.Query;"
+      ],
+      [
+       "a",
+       "import org.hibernate.query.SelectionQuery;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "/**"
+      ],
+      [
+       "c",
+       " * Utility class for performing path-based database queries on Unity Catalog entities."
+      ],
+      [
+       "h",
+       "@@ -133,6 +136,11 @@"
       ],
       [
        "c",
@@ -3396,31 +3468,19 @@
       ],
       [
        "a",
-       "  // A staging row keeps its location after commit and after its table is dropped. Only the rows"
+       "  // A staging row keeps its location after commit and after its table is dropped. A live table's"
       ],
       [
        "a",
-       "  // of a live table are reached through that table."
+       "  // own paths are owned by that table, so every row is matched."
       ],
       [
        "a",
-       "  private static final DaoClassInfo STAGING_TABLE_WITHOUT_LIVE_TABLE_DAO_INFO ="
+       "  private static final DaoClassInfo STAGING_TABLE_DAO_INFO ="
       ],
       [
        "a",
-       "      new DaoClassInfo("
-      ],
-      [
-       "a",
-       "          StagingTableDAO.class,"
-      ],
-      [
-       "a",
-       "          \"stagingLocation\","
-      ],
-      [
-       "a",
-       "          \"(stageCommitted=false OR id NOT IN (SELECT t.id FROM TableInfoDAO t))\");"
+       "      new DaoClassInfo(StagingTableDAO.class, \"stagingLocation\");"
       ],
       [
        "a",
@@ -3441,67 +3501,11 @@
       [
        "h",
        "@@ -164,6 +172,13 @@"
-      ],
-      [
-       "c",
-       "  private static final List<SecurableType> MANAGED_SECURABLE_TYPE_CONTAINERS ="
-      ],
-      [
-       "c",
-       "      List.of(SecurableType.CATALOG, SecurableType.SCHEMA);"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "a",
-       "  /** Stored locations that no external location privilege reaches. */"
-      ],
-      [
-       "a",
-       "  private static final List<DaoClassInfo> MANAGED_STORAGE_DAO_INFOS ="
-      ],
-      [
-       "a",
-       "      List.of("
-      ],
-      [
-       "a",
-       "          SECURABLE_TYPE_TO_DAO_MAP.get(SecurableType.CATALOG),"
-      ],
-      [
-       "a",
-       "          SECURABLE_TYPE_TO_DAO_MAP.get(SecurableType.SCHEMA),"
-      ],
-      [
-       "a",
-       "          STAGING_TABLE_WITHOUT_LIVE_TABLE_DAO_INFO);"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "c",
-       "  private static final String FORCE_HINT = \"Set force to true to skip this check.\";"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "  /**"
-      ],
-      [
-       "h",
-       "@@ -200,8 +215,9 @@"
       ]
      ],
      "truncated": true,
-     "additions": 85,
-     "deletions": 2
+     "additions": 124,
+     "deletions": 31
     }
    ],
    "track": {
@@ -3514,7 +3518,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
       "text": "looks like `hasStorageAlias` scans catalog, schema, and staging rows across the whole scheme without a bucket filter, and abfss repeats `overlapsManagedStorage` because `cloudStorageIdentity` changes the scheme to `abfs`. could we narrow these scans by bucket/account or skip the duplicate check when `identity` only di…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -3524,7 +3528,7 @@
       "maintainer": true,
       "path": null,
       "text": "left a few comments on the live staging filter, test coverage, and the alias scan scope.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -3534,7 +3538,7 @@
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/persist/utils/ExternalLocationUtilsTest.java",
       "text": "since `catalogLocation` and `schemaLocation` both sit under `__unitystorage`, the prefix check masks missing catalog/schema db overlap checks, and removing the decoded-overlap check still passes here. could we add cases for catalog/schema ancestors outside `__unitystorage`, live legacy staging parents and escaped alia…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -3544,7 +3548,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
       "text": "why are we excluding live tables here? since legitimate owners already return early in `isOwnedByDataSecurable`, filtering out live rows leaves parent paths and escaped aliases of legacy staging locations outside `__unitystorage` unprotected. should we match all staging rows instead? [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -3567,17 +3571,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-18T02:07:51Z",
-    "updated_at": "2026-12-18T07:01:44Z",
+    "last_push": "2026-12-18T18:08:53Z",
+    "updated_at": "2026-12-18T18:17:42Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "timothyw553 left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 343
   },
@@ -8246,11 +8250,11 @@
   {
    "kind": "fix",
    "repo": "lance-format/lance",
-   "status": "review",
+   "status": "merged",
    "title": "Write Hugging Face IterableDatasets from their Arrow data",
    "date": "2026-12-17",
    "created_at": "2026-12-17T19:37:29Z",
-   "merged_at": null,
+   "merged_at": "2026-12-18",
    "reported": true,
    "pr": {
     "number": 12919,
@@ -8313,7 +8317,7 @@
       ],
       [
        "h",
-       "@@ -343,23 +347,191 @@"
+       "@@ -343,23 +347,195 @@"
       ],
       [
        "c",
@@ -8373,23 +8377,23 @@
       ],
       [
        "a",
-       "                    batch = _fill_missing_keys(batch)"
+       "                    # The first batch sets the schema, and is checked against it"
       ],
       [
        "a",
-       "                elif inferred:"
+       "                    # like the rest: Arrow infers one type for a column and"
       ],
       [
        "a",
-       "                    yield _conform_to_inferred_schema(batch, batch_schema)"
+       "                    # converts every value to it."
       ],
       [
        "a",
-       "                    continue"
+       "                    batch_schema = pa.RecordBatch.from_pylist("
       ]
      ],
      "truncated": true,
-     "additions": 178,
+     "additions": 182,
      "deletions": 6
     }
    ],
@@ -8403,7 +8407,7 @@
       "maintainer": true,
       "path": "python/python/lance/types.py",
       "text": "*(AI-assisted)* A tuple containing a nested dictionary can still silently lose a field. After 1,000 rows of `{\"meta\": {\"a\": {\"b\": 0}}}`, row 1,001 with `meta = ({\"b\": 1, \"payload\": 42},)` is accepted but reopens as `{\"meta\": {\"a\": {\"b\": 1}}}`. The tuple is inferred as a list, so the field scan misses the nested key. T…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -8416,17 +8420,19 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "failing",
-    "review": "commented",
-    "approved_by": [],
-    "last_push": "2026-12-18T03:17:39Z",
-    "updated_at": "2026-12-18T15:16:16Z",
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-18T16:04:04Z",
+    "updated_at": "2026-12-18T18:15:24Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 321
   },
