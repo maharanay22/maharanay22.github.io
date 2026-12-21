@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T11:37:05Z",
+ "generated_at": "2026-12-21T12:36:37Z",
  "repo": "lance-format/lance",
  "items": [
   {
@@ -409,7 +409,12 @@
    "url": "https://github.com/lance-format/lance/pull/12913",
    "state": "merged",
    "createdAt": "2026-12-17T19:36:46Z",
-   "mergedAt": "2026-12-17T22:30:24Z"
+   "mergedAt": "2026-12-17T22:30:24Z",
+   "explain": {
+    "broken": "The Python helper that checks whether a vector index is healthy failed every index using dot-product similarity, and crashed when some vectors were missing.",
+    "impact": "Good indexes were reported as broken, or the check could not finish.",
+    "fix": "The check now uses the right expected distance for dot-product indexes, asks for the index with the matching metric, and skips missing vectors."
+   }
   },
   {
    "number": 12842,
@@ -417,7 +422,12 @@
    "url": "https://github.com/lance-format/lance/pull/12842",
    "state": "merged",
    "createdAt": "2026-12-17T02:11:43Z",
-   "mergedAt": "2026-12-17T02:34:19Z"
+   "mergedAt": "2026-12-17T02:34:19Z",
+   "explain": {
+    "broken": "The filters IS DISTINCT FROM and IS NOT DISTINCT FROM (comparisons that also handle missing values) refused values that a plain = accepts, such as 200 on a very small integer column or 3.5 on a decimal column.",
+    "impact": "Valid filters stopped with an error instead of returning rows.",
+    "fix": "These filters now treat such values the same way = does, while still handling missing values as before."
+   }
   },
   {
    "number": 12731,
@@ -425,7 +435,12 @@
    "url": "https://github.com/lance-format/lance/pull/12731",
    "state": "merged",
    "createdAt": "2026-12-15T19:37:05Z",
-   "mergedAt": "2026-12-15T20:06:06Z"
+   "mergedAt": "2026-12-15T20:06:06Z",
+   "explain": {
+    "broken": "In file version 2.3, a batch of vectors with every value missing could be saved but not read back.",
+    "impact": "Reading the dataset failed with an error, even though the write had appeared to succeed.",
+    "fix": "The writer no longer stores the missing-value markers twice, so the stored size matches its description and the data reads back."
+   }
   },
   {
    "number": 12730,
@@ -433,7 +448,12 @@
    "url": "https://github.com/lance-format/lance/pull/12730",
    "state": "merged",
    "createdAt": "2026-12-15T19:36:40Z",
-   "mergedAt": "2026-12-15T20:04:41Z"
+   "mergedAt": "2026-12-15T20:04:41Z",
+   "explain": {
+    "broken": "Saving large text or binary columns with FSST compression requested crashed in file version 2.0.",
+    "impact": "The whole write failed for those columns. Ordinary text columns and newer file versions were fine.",
+    "fix": "Version 2.0 cannot store FSST for these large types, so they are now saved with the plain encoding instead of crashing."
+   }
   },
   {
    "number": 12725,
@@ -441,7 +461,12 @@
    "url": "https://github.com/lance-format/lance/pull/12725",
    "state": "merged",
    "createdAt": "2026-12-15T18:25:42Z",
-   "mergedAt": "2026-12-15T21:30:13Z"
+   "mergedAt": "2026-12-15T21:30:13Z",
+   "explain": {
+    "broken": "Some environment variables on the machine overrode storage settings that the caller had passed explicitly.",
+    "impact": "Retry limits could be ignored, and unencrypted HTTP could be switched back on for someone who had turned it off.",
+    "fix": "Environment variables now only fill in settings the caller left out."
+   }
   },
   {
    "number": 12724,
@@ -449,7 +474,12 @@
    "url": "https://github.com/lance-format/lance/pull/12724",
    "state": "merged",
    "createdAt": "2026-12-15T18:25:11Z",
-   "mergedAt": "2026-12-15T18:52:12Z"
+   "mergedAt": "2026-12-15T18:52:12Z",
+   "explain": {
+    "broken": "With the optional OpenDAL storage layer, Google Cloud and Azure datasets in a subfolder had that folder path added twice.",
+    "impact": "Files landed in the wrong place, so the standard storage layer and other tools could not find the dataset, and the reverse.",
+    "fix": "The folder path is now added only once, so both storage layers use the same location."
+   }
   },
   {
    "number": 12723,
@@ -457,7 +487,12 @@
    "url": "https://github.com/lance-format/lance/pull/12723",
    "state": "merged",
    "createdAt": "2026-12-15T18:24:09Z",
-   "mergedAt": "2026-12-15T18:49:05Z"
+   "mergedAt": "2026-12-15T18:49:05Z",
+   "explain": {
+    "broken": "Reading a whole local file through the same open reader started from wherever the previous read had stopped.",
+    "impact": "A second full read returned nothing, and on Windows a full read after a partial one returned only the end of the file.",
+    "fix": "A full read now always starts at the beginning of the file and returns all of it."
+   }
   },
   {
    "number": 12722,
@@ -465,7 +500,12 @@
    "url": "https://github.com/lance-format/lance/pull/12722",
    "state": "merged",
    "createdAt": "2026-12-15T18:23:07Z",
-   "mergedAt": "2026-12-15T22:26:55Z"
+   "mergedAt": "2026-12-15T22:26:55Z",
+   "explain": {
+    "broken": "Table statistics from the directory namespace still counted rows that had been deleted.",
+    "impact": "The reported row count and fragment sizes were too high after a delete and disagreed with the normal row count.",
+    "fix": "Statistics now leave out deleted rows. If a fragment cannot be counted, the call returns an error instead of silently skipping it."
+   }
   },
   {
    "number": 12720,
@@ -545,7 +585,12 @@
    "url": "https://github.com/lance-format/lance/pull/12654",
    "state": "merged",
    "createdAt": "2026-12-15T01:06:07Z",
-   "mergedAt": "2026-12-18T00:44:17Z"
+   "mergedAt": "2026-12-18T00:44:17Z",
+   "explain": {
+    "broken": "Converting a column of bfloat16 numbers (a compact number type used in machine learning) from pandas to NumPy returned raw bytes instead of numbers.",
+    "impact": "Anyone loading such a column into pandas and then NumPy got unusable values with no error.",
+    "fix": "The conversion now returns real bfloat16 numbers, and it handles missing values and the usual pandas options for type and fill value."
+   }
   },
   {
    "number": 12288,
@@ -705,7 +750,12 @@
    "url": "https://github.com/lance-format/lance/pull/12170",
    "state": "merged",
    "createdAt": "2026-12-08T15:57:36Z",
-   "mergedAt": "2026-12-18T04:45:48Z"
+   "mergedAt": "2026-12-18T04:45:48Z",
+   "explain": {
+    "broken": "Filters that compared an exact-decimal column (such as a price) with a small calculation, like price > 0.1 + 0.2, were refused.",
+    "impact": "Reads, updates and deletes using such a filter stopped with an error, although the same condition worked through the SQL interface.",
+    "fix": "The result of the calculation is now turned into a decimal and compared exactly, giving the same rows as the SQL interface. The guide explains how such calculations are evaluated."
+   }
   },
   {
    "number": 12169,
