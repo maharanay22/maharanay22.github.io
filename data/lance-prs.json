@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T14:36:21Z",
+ "generated_at": "2026-12-21T15:45:46Z",
  "repo": "lance-format/lance",
  "items": [
   {
@@ -794,7 +794,12 @@
    "url": "https://github.com/lance-format/lance/pull/12276",
    "state": "merged",
    "createdAt": "2026-12-10T03:58:53Z",
-   "mergedAt": "2026-12-11T02:05:35Z"
+   "mergedAt": "2026-12-11T02:05:35Z",
+   "explain": {
+    "broken": "Reading training data in PyTorch with the sampler that splits batches across workers failed at the first batch if the table had a blob column (large binary data such as images). The sampler also ignored a direct request for row IDs.",
+    "impact": "Anyone training on images or other blobs with ShardedBatchSampler could not read the data at all.",
+    "fix": "The sampler now returns row IDs when asked, with or without a filter. The loader needs those IDs to fetch the blobs."
+   }
   },
   {
    "number": 12176,
@@ -802,7 +807,12 @@
    "url": "https://github.com/lance-format/lance/pull/12176",
    "state": "merged",
    "createdAt": "2026-12-08T15:59:09Z",
-   "mergedAt": "2026-12-08T17:02:46Z"
+   "mergedAt": "2026-12-08T17:02:46Z",
+   "explain": {
+    "broken": "When writing to a table through a namespace (a table catalog), Lance did not ask the catalog for temporary storage credentials. Catalogs that hand them out only on request returned none.",
+    "impact": "Creating, appending to or overwriting such a table failed for lack of credentials, even though opening the same table worked.",
+    "fix": "All three write modes now ask for credentials explicitly, as reading already did."
+   }
   },
   {
    "number": 12175,
@@ -810,7 +820,12 @@
    "url": "https://github.com/lance-format/lance/pull/12175",
    "state": "merged",
    "createdAt": "2026-12-08T15:58:54Z",
-   "mergedAt": "2026-12-08T17:02:39Z"
+   "mergedAt": "2026-12-08T17:02:39Z",
+   "explain": {
+    "broken": "Looking up a name that is not a table in a Lance catalog returned an error, where the DataFusion SQL engine expects a plain \"no such table\" answer. DataFusion looks up every name in a query this way, including table functions.",
+    "impact": "With a Lance schema as the default, any query using a table function such as generate_series failed, and a mistyped table name gave a confusing error.",
+    "fix": "A missing table is now reported as missing. Real problems, such as storage or permission failures, still show up as errors."
+   }
   },
   {
    "number": 12174,
@@ -818,7 +833,12 @@
    "url": "https://github.com/lance-format/lance/pull/12174",
    "state": "merged",
    "createdAt": "2026-12-08T15:58:38Z",
-   "mergedAt": "2026-12-08T16:43:34Z"
+   "mergedAt": "2026-12-08T16:43:34Z",
+   "explain": {
+    "broken": "When a catalog returned its list of namespaces or tables in several pages, the DataFusion integration read only the first page.",
+    "impact": "Catalogs and schemas on later pages were not registered, so SQL queries on them failed with \"not found\".",
+    "fix": "Lance now keeps requesting pages until the list ends."
+   }
   },
   {
    "number": 12173,
@@ -826,7 +846,12 @@
    "url": "https://github.com/lance-format/lance/pull/12173",
    "state": "merged",
    "createdAt": "2026-12-08T15:58:22Z",
-   "mergedAt": "2026-12-08T17:02:31Z"
+   "mergedAt": "2026-12-08T17:02:31Z",
+   "explain": {
+    "broken": "The REST catalog client wrote a space in a name as \"+\" in the web address. There a \"+\" is a real plus sign, so \"my ns\" reached the server as \"my+ns\".",
+    "impact": "Namespaces, tables and indexes with a space in their name could not be used through the REST client: requests failed or pointed at a different name.",
+    "fix": "Spaces in these addresses are now written as \"%20\", which servers read back as a space."
+   }
   },
   {
    "number": 12172,
@@ -834,7 +859,12 @@
    "url": "https://github.com/lance-format/lance/pull/12172",
    "state": "merged",
    "createdAt": "2026-12-08T15:58:07Z",
-   "mergedAt": "2026-12-08T16:37:48Z"
+   "mergedAt": "2026-12-08T16:37:48Z",
+   "explain": {
+    "broken": "In cosine search without an index over documents made of several vectors, one all-zero vector (for example padding) made the whole document's score invalid on x86 machines.",
+    "impact": "Such documents silently disappeared from the results, even when their other vectors matched the query exactly.",
+    "fix": "Vectors with no defined distance are now skipped when looking for the closest one. A document is left out only if none of its vectors has a defined distance."
+   }
   },
   {
    "number": 12171,
@@ -842,7 +872,12 @@
    "url": "https://github.com/lance-format/lance/pull/12171",
    "state": "merged",
    "createdAt": "2026-12-08T15:57:51Z",
-   "mergedAt": "2026-12-08T17:02:23Z"
+   "mergedAt": "2026-12-08T17:02:23Z",
+   "explain": {
+    "broken": "When a filter left no more rows than the number of results requested, an indexed vector search could add matching rows without scoring them, including rows that have no vector.",
+    "impact": "Searches could return rows with an empty vector and an infinite distance, which the same search without an index never returns.",
+    "fix": "Before adding those unscored rows, Lance now checks their vectors and drops the rows that have none. This covers both single and batch searches."
+   }
   },
   {
    "number": 12170,
@@ -863,7 +898,12 @@
    "url": "https://github.com/lance-format/lance/pull/12169",
    "state": "merged",
    "createdAt": "2026-12-08T15:57:20Z",
-   "mergedAt": "2026-12-08T17:02:16Z"
+   "mergedAt": "2026-12-08T17:02:16Z",
+   "explain": {
+    "broken": "Writing an empty table to a Lance file opened without a stated schema failed on close, because the table's column definitions never reached the writer.",
+    "impact": "Saving a result that happened to be empty, such as a filter that matched nothing, raised an error instead of producing an empty file.",
+    "fix": "The writer now takes the column definitions from the empty table, so it creates a valid file with zero rows."
+   }
   },
   {
    "number": 12168,
@@ -871,7 +911,12 @@
    "url": "https://github.com/lance-format/lance/pull/12168",
    "state": "merged",
    "createdAt": "2026-12-08T15:57:03Z",
-   "mergedAt": "2026-12-08T17:18:57Z"
+   "mergedAt": "2026-12-08T17:18:57Z",
+   "explain": {
+    "broken": "Lance's Python image arrays mishandled missing entries: a missing image address became the literal text \"None\", and listing or loading arrays with gaps crashed.",
+    "impact": "Datasets with some images missing could be saved with a bogus \"None\" path, or could not be read with these helpers.",
+    "fix": "Missing entries now stay missing when image arrays are created, listed and loaded."
+   }
   },
   {
    "number": 12167,
@@ -879,7 +924,12 @@
    "url": "https://github.com/lance-format/lance/pull/12167",
    "state": "merged",
    "createdAt": "2026-12-08T15:56:47Z",
-   "mergedAt": "2026-12-08T17:02:08Z"
+   "mergedAt": "2026-12-08T17:02:08Z",
+   "explain": {
+    "broken": "Converting numbers to or from bfloat16 (a compact number format used in machine learning) failed if any value was missing.",
+    "impact": "Columns with gaps, including vectors with missing components, could not be converted in either direction.",
+    "fix": "The conversion now handles missing values and keeps them missing in the result."
+   }
   },
   {
    "number": 12166,
