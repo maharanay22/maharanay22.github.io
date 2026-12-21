@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T05:11:41Z",
+ "generated_at": "2026-12-21T06:06:58Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -689,7 +689,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2544",
    "state": "merged",
    "createdAt": "2026-12-15T18:30:10Z",
-   "mergedAt": "2026-12-16T01:16:46Z"
+   "mergedAt": "2026-12-16T01:16:46Z",
+   "explain": {
+    "broken": "Tools could not be built for functions that take a VARIANT (any JSON value) parameter.",
+    "impact": "Every supported AI toolkit failed with a schema error for such a function, and loading a whole schema with `catalog.schema.*` failed if it contained just one.",
+    "fix": "VARIANT parameters are now understood when a tool is built, also inside arrays, maps and structs, and the value reaches the function client unchanged."
+   }
   },
   {
    "number": 2543,
@@ -697,7 +702,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2543",
    "state": "merged",
    "createdAt": "2026-12-15T18:30:04Z",
-   "mergedAt": "2026-12-16T00:37:14Z"
+   "mergedAt": "2026-12-16T00:37:14Z",
+   "explain": {
+    "broken": "CrewAI adds its own `security_context` argument to some tool calls, and the Unity Catalog tools rejected it as unknown.",
+    "impact": "CrewAI agents on affected versions could not run Unity Catalog functions at all; the call failed before the function started.",
+    "fix": "The tools now drop that one extra argument, unless the function really has a parameter with that name. Any other unknown argument is still rejected."
+   }
   },
   {
    "number": 2542,
@@ -705,7 +715,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2542",
    "state": "merged",
    "createdAt": "2026-12-15T18:29:58Z",
-   "mergedAt": "2026-12-16T01:07:29Z"
+   "mergedAt": "2026-12-16T01:07:29Z",
+   "explain": {
+    "broken": "Tools with a MAP parameter were marked as `strict` for OpenAI, but strict mode does not allow objects with free-form keys. The LiteLLM toolkit marked every tool as strict.",
+    "impact": "OpenAI returns an error for a strict tool with a schema it does not support, so these tools could not be used.",
+    "fix": "Tools with a MAP parameter are now sent as non-strict, and the LiteLLM toolkit decides strictness the same way as the OpenAI toolkit."
+   }
   },
   {
    "number": 2541,
@@ -713,7 +728,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2541",
    "state": "merged",
    "createdAt": "2026-12-15T18:29:53Z",
-   "mergedAt": "2026-12-15T22:46:30Z"
+   "mergedAt": "2026-12-15T22:46:30Z",
+   "explain": {
+    "broken": "Function and parameter descriptions were copied into generated Python code without escaping backslashes or triple quotes.",
+    "impact": "A description with a Windows path such as `C:\\Users\\me` could make the function fail to load, and other descriptions came out changed.",
+    "fix": "Backslashes and triple quotes are now escaped, so the function loads and its description matches the stored text."
+   }
   },
   {
    "number": 2540,
@@ -734,7 +754,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2539",
    "state": "merged",
    "createdAt": "2026-12-15T17:42:28Z",
-   "mergedAt": "2026-12-16T02:19:00Z"
+   "mergedAt": "2026-12-16T02:19:00Z",
+   "explain": {
+    "broken": "Requests for temporary table or volume credentials with a missing id or operation, or a malformed volume id, returned a 500 internal error.",
+    "impact": "Callers saw what looked like a server fault instead of being told their request was wrong.",
+    "fix": "The server now checks these fields first and returns a 400 error with a clear message, also when authorization is turned on."
+   }
   },
   {
    "number": 2516,
@@ -742,7 +767,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2516",
    "state": "merged",
    "createdAt": "2026-12-14T01:15:53Z",
-   "mergedAt": "2026-12-14T07:03:05Z"
+   "mergedAt": "2026-12-14T07:03:05Z",
+   "explain": {
+    "broken": "A constant used only inside one Python file was named as if other code could use it.",
+    "impact": "No effect on users; this was a naming clean-up asked for in review.",
+    "fix": "Renamed `DECIMAL_KEY` to `_DECIMAL_KEY` to show it is private. Behavior is unchanged."
+   }
   },
   {
    "number": 2505,
@@ -750,7 +780,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2505",
    "state": "merged",
    "createdAt": "2026-12-11T02:14:44Z",
-   "mergedAt": "2026-12-11T07:49:57Z"
+   "mergedAt": "2026-12-11T07:49:57Z",
+   "explain": {
+    "broken": "The command line tool split a column such as `price DECIMAL[10,2]` at the comma inside the square brackets.",
+    "impact": "The error for this mistyped column showed only a piece of what the user typed, which made it harder to understand.",
+    "fix": "Square brackets are now counted when splitting, so the error shows the whole column definition. The tests also check the full messages."
+   }
   },
   {
    "number": 2504,
@@ -758,7 +793,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2504",
    "state": "merged",
    "createdAt": "2026-12-11T01:55:14Z",
-   "mergedAt": "2026-12-11T07:50:08Z"
+   "mergedAt": "2026-12-11T07:50:08Z",
+   "explain": {
+    "broken": "A test for rejected table commits checked only the general error type, so it could have passed because of a different error.",
+    "impact": "No effect on users; a future bug could have gone unnoticed by the test.",
+    "fix": "The test now also checks that the message names the table id property. Only the test changed."
+   }
   },
   {
    "number": 2488,
@@ -766,7 +806,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2488",
    "state": "merged",
    "createdAt": "2026-12-10T03:48:46Z",
-   "mergedAt": "2026-12-10T22:18:33Z"
+   "mergedAt": "2026-12-10T22:18:33Z",
+   "explain": {
+    "broken": "After an earlier change, the command line tool rejected a trailing comma in column definitions, and some errors for unsupported types were misleading.",
+    "impact": "Commands with `id INT,` that used to work stopped working, and users got confusing messages for types such as VARCHAR.",
+    "fix": "One trailing comma is accepted again, and the errors now name the unsupported type or the empty definition."
+   }
   },
   {
    "number": 2478,
@@ -774,7 +819,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2478",
    "state": "merged",
    "createdAt": "2026-12-08T14:30:50Z",
-   "mergedAt": "2026-12-10T00:33:20Z"
+   "mergedAt": "2026-12-10T00:33:20Z",
+   "explain": {
+    "broken": "`table create` in the command line tool silently skipped any part of the column list it could not read.",
+    "impact": "Tables could be created with missing, renamed or extra columns while the command reported success. For example, `NOT NULL` became a column.",
+    "fix": "Every column definition must now be fully understood, otherwise the command fails before creating anything. Function parameters use the same parser, so `DECIMAL(10,2)` works there too."
+   }
   },
   {
    "number": 2477,
