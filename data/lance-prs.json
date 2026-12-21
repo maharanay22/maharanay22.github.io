@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T04:55:23Z",
+ "generated_at": "2026-12-21T05:37:37Z",
  "repo": "lance-format/lance",
  "items": [
   {
@@ -8,7 +8,12 @@
    "url": "https://github.com/lance-format/lance/pull/12981",
    "state": "merged",
    "createdAt": "2026-12-18T04:07:55Z",
-   "mergedAt": "2026-12-19T00:20:46Z"
+   "mergedAt": "2026-12-19T00:20:46Z",
+   "explain": {
+    "broken": "Looking up one key of a map column (like m['k']) failed in filters, column selections, deletes, updates and when adding columns; adding a column could even crash.",
+    "impact": "People storing key/value data in map columns could not filter or edit rows by a key, although the same lookup worked in a SQL SELECT list.",
+    "fix": "Lance now recognises that the lookup needs the map column and reads the whole map, so the key can be found. Misspelled column names are still reported."
+   }
   },
   {
    "number": 12954,
@@ -19,7 +24,7 @@
    "mergedAt": null,
    "checks": null,
    "review": "REVIEW_REQUIRED",
-   "status": null
+   "status": "Updating after review"
   },
   {
    "number": 12948,
@@ -27,7 +32,12 @@
    "url": "https://github.com/lance-format/lance/pull/12948",
    "state": "merged",
    "createdAt": "2026-12-17T21:21:47Z",
-   "mergedAt": "2026-12-17T22:06:27Z"
+   "mergedAt": "2026-12-17T22:06:27Z",
+   "explain": {
+    "broken": "Three methods Lance datasets inherit from PyArrow did not work: sort_by and join_asof crashed Python outright, and filter failed with a confusing error.",
+    "impact": "Calling a normal-looking method could kill the whole Python process and lose unsaved work.",
+    "fix": "All three now raise a clear 'not supported' error, and the messages for filter and sort_by point to the arguments that do the same job."
+   }
   },
   {
    "number": 12947,
@@ -35,7 +45,12 @@
    "url": "https://github.com/lance-format/lance/pull/12947",
    "state": "merged",
    "createdAt": "2026-12-17T21:21:42Z",
-   "mergedAt": "2026-12-17T22:10:50Z"
+   "mergedAt": "2026-12-17T22:10:50Z",
+   "explain": {
+    "broken": "Lance decided whether data came from Hugging Face by looking for the text 'datasets.' in the class name, so a class from a user's own file such as my_datasets.py was mistaken for one.",
+    "impact": "With Hugging Face installed, writing perfectly valid data failed just because of what the user's file was called.",
+    "fix": "Lance now compares the exact name of the package a class comes from, so only real Hugging Face classes (and likewise numpy, pandas and others) match."
+   }
   },
   {
    "number": 12946,
@@ -43,7 +58,12 @@
    "url": "https://github.com/lance-format/lance/pull/12946",
    "state": "merged",
    "createdAt": "2026-12-17T21:21:37Z",
-   "mergedAt": "2026-12-17T21:51:53Z"
+   "mergedAt": "2026-12-17T21:51:53Z",
+   "explain": {
+    "broken": "The helpers that group near-duplicate hashes could not open an index built on a hash column nested inside another column.",
+    "impact": "The index was valid and searches on it worked, but duplicate grouping failed with 'Column does not exist'.",
+    "fix": "The helpers now look the column up by its full path (such as meta.hash) instead of only its last part."
+   }
   },
   {
    "number": 12945,
@@ -51,15 +71,25 @@
    "url": "https://github.com/lance-format/lance/pull/12945",
    "state": "merged",
    "createdAt": "2026-12-17T21:21:32Z",
-   "mergedAt": "2026-12-17T22:29:22Z"
+   "mergedAt": "2026-12-17T22:29:22Z",
+   "explain": {
+    "broken": "Some valid values of the LANCE_LOG setting, such as 'off', made 'import lance' fail in Python.",
+    "impact": "Anyone silencing or narrowing Lance's logs with a documented setting could not load the library at all.",
+    "fix": "The Python side now understands the same forms as the Rust side: it handles 'off', skips module names and ignores the message filter part."
+   }
   },
   {
    "number": 12944,
    "title": "fix(python): return decoded paths from LanceFileSession listings",
    "url": "https://github.com/lance-format/lance/pull/12944",
    "state": "merged",
-   "createdAt": "2026-12-17T21:21:26Z",
-   "mergedAt": "2026-12-18T18:49:48Z"
+   "createdAt": "2026-12-17T21:21:27Z",
+   "mergedAt": "2026-12-18T18:49:48Z",
+   "explain": {
+    "broken": "Listing files in a file session returned altered names when a name contained characters such as #, % or [ (a#1.lance came back as a%231.lance).",
+    "impact": "Code that listed files and then opened, measured or deleted them failed with 'not found'.",
+    "fix": "Listings now return the names the files were written under. If a file's name cannot be expressed safely, listing reports an error instead of pointing to a different file."
+   }
   },
   {
    "number": 12943,
@@ -67,7 +97,12 @@
    "url": "https://github.com/lance-format/lance/pull/12943",
    "state": "merged",
    "createdAt": "2026-12-17T21:21:22Z",
-   "mergedAt": "2026-12-17T21:53:45Z"
+   "mergedAt": "2026-12-17T21:53:45Z",
+   "explain": {
+    "broken": "KMeans training (which groups similar vectors) accepted zero groups, zero iterations or zero runs. The first crashed and the others returned an empty model.",
+    "impact": "A wrong setting could look like a success and then give only empty predictions.",
+    "fix": "These settings are now rejected before training starts, with a message naming the problem."
+   }
   },
   {
    "number": 12936,
@@ -75,7 +110,12 @@
    "url": "https://github.com/lance-format/lance/pull/12936",
    "state": "merged",
    "createdAt": "2026-12-17T19:46:46Z",
-   "mergedAt": "2026-12-18T23:47:25Z"
+   "mergedAt": "2026-12-18T23:47:25Z",
+   "explain": {
+    "broken": "In a new SQL session, a schema showed no tables until each one had been queried.",
+    "impact": "SHOW TABLES and the table catalog came back empty, so users and tools could not discover tables that existed.",
+    "fix": "The session now lists the table names when it is created. Stores that cannot list tables still work by name, including over the REST interface."
+   }
   },
   {
    "number": 12935,
@@ -83,7 +123,12 @@
    "url": "https://github.com/lance-format/lance/pull/12935",
    "state": "merged",
    "createdAt": "2026-12-17T19:46:36Z",
-   "mergedAt": "2026-12-17T23:50:59Z"
+   "mergedAt": "2026-12-17T23:50:59Z",
+   "explain": {
+    "broken": "Decoding a list of images to a tensor failed if any image in it was missing.",
+    "impact": "One missing picture stopped the whole batch from being decoded with the default decoder.",
+    "fix": "Missing images now stay marked as missing with blank pixels in their place. If every image is missing, a clear error explains that the shape is unknown."
+   }
   },
   {
    "number": 12934,
@@ -91,7 +136,12 @@
    "url": "https://github.com/lance-format/lance/pull/12934",
    "state": "merged",
    "createdAt": "2026-12-17T19:46:27Z",
-   "mergedAt": "2026-12-17T20:48:26Z"
+   "mergedAt": "2026-12-17T20:48:26Z",
+   "explain": {
+    "broken": "Shuffling with ShardedFixedBatchSampler silently reset Python's shared random number generator.",
+    "impact": "Other random steps, such as data augmentation, lost their own seed, and every training worker drew the same 'random' values.",
+    "fix": "The sampler now uses its own private generator. The batch order for a given seed is unchanged."
+   }
   },
   {
    "number": 12933,
@@ -230,7 +280,7 @@
    "mergedAt": null,
    "checks": null,
    "review": "REVIEW_REQUIRED",
-   "status": null
+   "status": "In review"
   },
   {
    "number": 12916,
@@ -253,7 +303,7 @@
    "title": "fix(python): accept integer queries on Int8 vector columns",
    "url": "https://github.com/lance-format/lance/pull/12914",
    "state": "merged",
-   "createdAt": "2026-12-17T19:36:55Z",
+   "createdAt": "2026-12-17T19:36:56Z",
    "mergedAt": "2026-12-18T00:59:04Z"
   },
   {
