@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T12:36:37Z",
+ "generated_at": "2026-12-21T13:36:27Z",
  "repo": "lance-format/lance",
  "items": [
   {
@@ -513,7 +513,12 @@
    "url": "https://github.com/lance-format/lance/pull/12720",
    "state": "merged",
    "createdAt": "2026-12-15T18:22:14Z",
-   "mergedAt": "2026-12-15T18:48:28Z"
+   "mergedAt": "2026-12-15T18:48:28Z",
+   "explain": {
+    "broken": "Querying a namespace table with an offset but no row limit ignored the offset.",
+    "impact": "The query returned every matching row instead of skipping the first ones, and disagreed with the query plan shown for the same request.",
+    "fix": "The offset is now applied even when no limit is given."
+   }
   },
   {
    "number": 12662,
@@ -521,7 +526,12 @@
    "url": "https://github.com/lance-format/lance/pull/12662",
    "state": "merged",
    "createdAt": "2026-12-15T01:37:39Z",
-   "mergedAt": "2026-12-15T02:06:28Z"
+   "mergedAt": "2026-12-15T02:06:29Z",
+   "explain": {
+    "broken": "The sharded batch iterator crashed when asked for computed columns (such as `a * 2`) while splitting work by batch.",
+    "impact": "A documented option failed with a TypeError in that mode, although it worked when splitting by fragment.",
+    "fix": "Computed columns are now read through the path that can evaluate expressions. Plain column lists work as before."
+   }
   },
   {
    "number": 12661,
@@ -529,7 +539,12 @@
    "url": "https://github.com/lance-format/lance/pull/12661",
    "state": "merged",
    "createdAt": "2026-12-15T01:34:31Z",
-   "mergedAt": "2026-12-15T02:05:28Z"
+   "mergedAt": "2026-12-15T02:05:28Z",
+   "explain": {
+    "broken": "Reading a Hugging Face image column through the PyTorch dataset crashed if any image was missing.",
+    "impact": "A single missing image was enough to stop the loader when it reached that row.",
+    "fix": "A missing image now comes back as None, the same as in the Hugging Face library."
+   }
   },
   {
    "number": 12660,
@@ -537,7 +552,12 @@
    "url": "https://github.com/lance-format/lance/pull/12660",
    "state": "merged",
    "createdAt": "2026-12-15T01:31:36Z",
-   "mergedAt": "2026-12-15T02:01:34Z"
+   "mergedAt": "2026-12-15T02:01:34Z",
+   "explain": {
+    "broken": "The dataset returned by a commit forgot which namespace and storage credentials it was opened with.",
+    "impact": "A copy sent to another worker (Ray or Spark, for example) could write straight to storage without the namespace knowing, or lose its credentials.",
+    "fix": "The returned dataset now keeps the source dataset's namespace and storage options unless the caller passes others."
+   }
   },
   {
    "number": 12659,
@@ -545,7 +565,12 @@
    "url": "https://github.com/lance-format/lance/pull/12659",
    "state": "merged",
    "createdAt": "2026-12-15T01:25:40Z",
-   "mergedAt": "2026-12-15T01:57:46Z"
+   "mergedAt": "2026-12-15T01:57:46Z",
+   "explain": {
+    "broken": "The PyTorch dataset flattened tensor columns and lost their stored shape.",
+    "impact": "A batch of 2x3 tensors came back as flat rows of 6 values, and tensors with a custom axis order came back in the wrong layout.",
+    "fix": "The stored shape and axis order are now applied, so the result matches PyArrow's own conversion."
+   }
   },
   {
    "number": 12658,
@@ -553,7 +578,12 @@
    "url": "https://github.com/lance-format/lance/pull/12658",
    "state": "merged",
    "createdAt": "2026-12-15T01:16:09Z",
-   "mergedAt": "2026-12-15T01:52:34Z"
+   "mergedAt": "2026-12-15T01:52:34Z",
+   "explain": {
+    "broken": "Reading a blob column turned missing values into empty files.",
+    "impact": "Code could not tell a missing value from a value that is really empty.",
+    "fix": "Missing values now come back as None, and empty values are still empty files."
+   }
   },
   {
    "number": 12657,
@@ -561,7 +591,12 @@
    "url": "https://github.com/lance-format/lance/pull/12657",
    "state": "merged",
    "createdAt": "2026-12-15T01:12:43Z",
-   "mergedAt": "2026-12-15T01:42:41Z"
+   "mergedAt": "2026-12-15T01:42:41Z",
+   "explain": {
+    "broken": "Training an IVF index with a decimal partition count such as 10.0 warned that it would be converted to a whole number, then crashed.",
+    "impact": "The call failed with a TypeError despite the warning saying the value was handled.",
+    "fix": "The converted whole number is now the one used for training."
+   }
   },
   {
    "number": 12656,
@@ -569,7 +604,12 @@
    "url": "https://github.com/lance-format/lance/pull/12656",
    "state": "merged",
    "createdAt": "2026-12-15T01:10:05Z",
-   "mergedAt": "2026-12-15T04:53:29Z"
+   "mergedAt": "2026-12-15T04:53:29Z",
+   "explain": {
+    "broken": "Converting encoded images to tensors crashed when the custom decoder returned a PyArrow tensor array, which the documentation allows.",
+    "impact": "That kind of decoder could not be used, and decoders returning transposed data could give scrambled pixels.",
+    "fix": "PyArrow tensor arrays are now accepted, and pixels are put in the right order for both PyArrow and NumPy results."
+   }
   },
   {
    "number": 12655,
@@ -577,7 +617,12 @@
    "url": "https://github.com/lance-format/lance/pull/12655",
    "state": "merged",
    "createdAt": "2026-12-15T01:08:25Z",
-   "mergedAt": "2026-12-15T01:39:00Z"
+   "mergedAt": "2026-12-15T01:39:00Z",
+   "explain": {
+    "broken": "Common pandas operations failed on tables with a bfloat16 (compact decimal number) column.",
+    "impact": "Taking the first rows, copying, filtering or joining such tables together raised an error.",
+    "fix": "The column type now supports selecting rows, copying and concatenating."
+   }
   },
   {
    "number": 12654,
@@ -598,7 +643,12 @@
    "url": "https://github.com/lance-format/lance/pull/12288",
    "state": "merged",
    "createdAt": "2026-12-10T03:59:52Z",
-   "mergedAt": "2026-12-11T02:33:59Z"
+   "mergedAt": "2026-12-11T02:34:00Z",
+   "explain": {
+    "broken": "The blocking file reader, used by the Java reader, failed on list columns in 2.0 files when the list items were spread over several pages.",
+    "impact": "Those files could not be read this way and gave an internal error, although the async reader read them fine.",
+    "fix": "The reader now waits for the needed data before decoding every batch, as the async reader does."
+   }
   },
   {
    "number": 12287,
