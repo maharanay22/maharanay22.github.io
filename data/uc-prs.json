@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T09:07:22Z",
+ "generated_at": "2026-12-21T10:06:59Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -1235,7 +1235,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2347",
    "state": "merged",
    "createdAt": "2026-11-23T17:58:49Z",
-   "mergedAt": "2026-11-24T01:35:36Z"
+   "mergedAt": "2026-11-24T01:35:36Z",
+   "explain": {
+    "broken": "A Delta request that left out the table protocol's minimum reader or writer version crashed inside the server with a 500 error.",
+    "impact": "The caller could not tell that their own request was incomplete, or which field was missing.",
+    "fix": "The server now answers with a 400 error that names the missing field, and a refused request leaves the table's properties as they were. Version numbers that are out of range, such as 0, are still accepted for external tables."
+   }
   },
   {
    "number": 2346,
@@ -1243,7 +1248,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2346",
    "state": "merged",
    "createdAt": "2026-11-23T17:58:46Z",
-   "mergedAt": "2026-12-01T08:03:32Z"
+   "mergedAt": "2026-12-01T08:03:32Z",
+   "explain": {
+    "broken": "Creating a storage credential without the `purpose` field failed with a 500 error and an internal database message, although the API description said the field was optional.",
+    "impact": "Anyone calling the API directly got a confusing failure. The command-line tool was not affected, because it always sends the field.",
+    "fix": "`purpose` is now listed as required, and leaving it out gives a clear 400 error, \"purpose is required.\""
+   }
   },
   {
    "number": 2345,
@@ -1259,7 +1269,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2344",
    "state": "merged",
    "createdAt": "2026-11-23T17:58:40Z",
-   "mergedAt": "2026-12-02T08:33:32Z"
+   "mergedAt": "2026-12-02T08:33:32Z",
+   "explain": {
+    "broken": "In the Databricks client's local mode, everything a function printed was mixed into its result.",
+    "impact": "A function that used `print()` failed with \"Failed to parse subprocess output\" even when it had worked, and a function that printed and then failed lost its error details.",
+    "fix": "The result now travels through a separate temporary file, so printed text no longer affects it. If the process ends without a result, the message now says how it ended and shows the end of its error output."
+   }
   },
   {
    "number": 2343,
@@ -1267,7 +1282,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2343",
    "state": "merged",
    "createdAt": "2026-11-23T17:58:38Z",
-   "mergedAt": "2026-11-24T19:32:03Z"
+   "mergedAt": "2026-11-24T19:32:03Z",
+   "explain": {
+    "broken": "LangChain replaced function arguments named `config` or `run_manager` with its own internal objects.",
+    "impact": "The value the model passed was lost: the function either failed saying the argument was missing, or silently ran with its default.",
+    "fix": "These arguments now reach the function like any other, and LangChain callbacks passed to the tool still work. Custom functions set directly on a `UnityCatalogTool` no longer receive LangChain's own config or callbacks."
+   }
   },
   {
    "number": 2342,
@@ -1275,7 +1295,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2342",
    "state": "merged",
    "createdAt": "2026-11-23T17:58:35Z",
-   "mergedAt": "2026-11-25T21:24:05Z"
+   "mergedAt": "2026-11-25T21:24:05Z",
+   "explain": {
+    "broken": "The API description said every Delta storage credential has an expiry time, but the server sends an empty (null) value for credentials that never expire, such as those for local folders.",
+    "impact": "The Python client refused that empty value, so getting credentials or creating a staging table failed for tables on local storage, including the quickstart sample table.",
+    "fix": "The API description now allows an empty expiry time, and the regenerated Python client accepts it. What the server sends has not changed. Python users need the new client."
+   }
   },
   {
    "number": 2341,
@@ -1283,7 +1308,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2341",
    "state": "merged",
    "createdAt": "2026-11-23T17:58:32Z",
-   "mergedAt": "2026-11-24T07:51:51Z"
+   "mergedAt": "2026-11-24T07:51:51Z",
+   "explain": {
+    "broken": "The command-line tool's `table create` command wrote a Delta log into the storage folder of every external table, even for formats such as Parquet or CSV.",
+    "impact": "A Delta-aware reader opening a folder of existing Parquet files would see an empty Delta table instead of the data.",
+    "fix": "The Delta log is now written only for Delta tables; other formats are only registered, and their folder is not touched or created. Stray logs written earlier are not removed."
+   }
   },
   {
    "number": 2340,
@@ -1291,7 +1321,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2340",
    "state": "merged",
    "createdAt": "2026-11-23T17:58:29Z",
-   "mergedAt": "2026-11-25T21:23:36Z"
+   "mergedAt": "2026-11-25T21:23:36Z",
+   "explain": {
+    "broken": "When one Java client builder was used to create several clients, they all sent the login token of the last one configured.",
+    "impact": "A program with one client per user or customer could send requests as the wrong user. Later clients also sent duplicate headers.",
+    "fix": "Each client now keeps the token source and settings the builder had when that client was built, and sends each header once. Clients the project creates itself were not affected."
+   }
   },
   {
    "number": 2339,
@@ -1299,7 +1334,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2339",
    "state": "merged",
    "createdAt": "2026-11-23T17:58:26Z",
-   "mergedAt": "2026-11-25T21:32:40Z"
+   "mergedAt": "2026-11-25T21:32:40Z",
+   "explain": {
+    "broken": "With Unity Catalog as Spark's default catalog, names without a schema did not work.",
+    "impact": "`SHOW TABLES` and `CREATE TABLE t` failed with \"head of empty array\", and `SELECT * FROM t` said the table did not exist even when it was in the `default` schema.",
+    "fix": "Such names now use the catalog's `default` schema, as in Spark's own catalog. If the schema is missing, most commands now give an error that names the catalog and schema."
+   }
   },
   {
    "number": 2338,
@@ -1307,7 +1347,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2338",
    "state": "merged",
    "createdAt": "2026-11-23T17:58:22Z",
-   "mergedAt": "2026-11-25T21:31:17Z"
+   "mergedAt": "2026-11-25T21:31:17Z",
+   "explain": {
+    "broken": "For Delta tables that can also be read as Iceberg (UniForm), the server refused requests that only report which commits have already been written to the table's log.",
+    "impact": "Once such a table reached its limit of pending commits, both new commits and these clean-up requests were refused, so nobody could write to it until someone fixed it by hand.",
+    "fix": "Clean-up requests are now accepted without Iceberg details. One that does carry Iceberg details, which used to be silently ignored on these tables, now gets a 400 error."
+   }
   },
   {
    "number": 2337,
