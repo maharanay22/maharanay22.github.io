@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-21T09:48:03Z",
+ "generated_at": "2026-12-21T19:01:57Z",
  "stages": [
   "reported",
   "fix sent",
@@ -21,8 +21,8 @@
     "Tool Calling",
     "Windows"
    ],
-   "stars": 4340,
-   "forks": 790,
+   "stars": 4356,
+   "forks": 791,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
    "downloads_month": 587094,
@@ -49,8 +49,8 @@
     "Python",
     "AI data"
    ],
-   "stars": 7467,
-   "forks": 1026,
+   "stars": 7470,
+   "forks": 1027,
    "package": "pylance",
    "impact": null,
    "downloads_month": 3115414,
@@ -77,7 +77,7 @@
     "Python",
     "Data Loss"
    ],
-   "stars": 3401,
+   "stars": 3399,
    "forks": 743,
    "package": "deltalake",
    "impact": "Prevents silent data loss and wrong results: VACUUM keeps files still in use, deletion vectors and change data feed return the right rows, timestamps and decimal statistics are read and written correctly, and MERGE and ADD CONSTRAINT no longer duplicate rows or commit over violating data.",
@@ -105,8 +105,8 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29312,
-   "forks": 6770,
+   "stars": 29320,
+   "forks": 6777,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 22763147,
@@ -133,8 +133,8 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50856,
-   "forks": 20884,
+   "stars": 50870,
+   "forks": 20889,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 740840279,
@@ -199,7 +199,7 @@
     "Scala",
     "Lakehouse"
    ],
-   "stars": 9112,
+   "stars": 9113,
    "forks": 2242,
    "package": "delta-spark",
    "impact": "In review: replaceWhere and generated columns with BETWEEN, case-insensitive CLUSTER BY, and Python clone returning a DeltaTable.",
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65430,
-   "forks": 14256,
+   "stars": 65457,
+   "forks": 14266,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 126098976,
@@ -329,6 +329,4811 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Keep null images in FixedShapeImageTensorArray.to_encoded",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:43:08Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13314,
+    "url": "https://github.com/lance-format/lance/pull/13314"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/arrow.py",
+     "lines": [
+      [
+       "h",
+       "@@ -536,10 +536,13 @@"
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "c",
+       "        Encode FixedShapeImageTensorArray to PNG bytes and return an EncodedImageArray."
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "        Null images stay null."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "        Parameters"
+      ],
+      [
+       "c",
+       "        ----------"
+      ],
+      [
+       "c",
+       "        encoder : Callable[np.ndarray], optional"
+      ],
+      [
+       "d",
+       "            An encoder function that takes a numpy.ndarray and returns an encoded image."
+      ],
+      [
+       "a",
+       "            A function that takes a numpy.ndarray of images and returns an Arrow array"
+      ],
+      [
+       "a",
+       "            with one encoded image each. It receives only the images that are not null."
+      ],
+      [
+       "c",
+       "        storage_type : pa.DataType, optional"
+      ],
+      [
+       "c",
+       "            The storage type to use for the encoded images. Default is pa.binary()."
+      ],
+      [
+       "c",
+       "            To support arrays with more than 2GiB of data, use pa.large_binary()."
+      ],
+      [
+       "h",
+       "@@ -590,9 +593,20 @@"
+      ],
+      [
+       "c",
+       "                    \"encoder argument.\""
+      ],
+      [
+       "c",
+       "                )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        return EncodedImageArray.from_storage("
+      ],
+      [
+       "d",
+       "            EncodedImageType(storage_type), encoder(self.to_numpy())"
+      ],
+      [
+       "d",
+       "        )"
+      ],
+      [
+       "a",
+       "        if self.null_count == 0:"
+      ],
+      [
+       "a",
+       "            encoded = encoder(self.to_numpy())"
+      ],
+      [
+       "a",
+       "        elif self.null_count == len(self):"
+      ],
+      [
+       "a",
+       "            encoded = pa.nulls(len(self), storage_type)"
+      ],
+      [
+       "a",
+       "        else:"
+      ],
+      [
+       "a",
+       "            # A null image has no pixels to encode. Encode the others, then put"
+      ],
+      [
+       "a",
+       "            # each one back at its position."
+      ],
+      [
+       "a",
+       "            valid = self.is_valid()"
+      ]
+     ],
+     "truncated": true,
+     "additions": 18,
+     "deletions": 4
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T13:05:16Z",
+    "updated_at": "2026-12-21T18:36:12Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 389
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Match vector search filter queries to the column type",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:33:38Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13313,
+    "url": "https://github.com/lance-format/lance/pull/13313"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/_dataset/scanner.py",
+     "lines": [
+      [
+       "h",
+       "@@ -649,6 +649,26 @@"
+      ],
+      [
+       "c",
+       "    return (query, len(query))"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def _cast_query_to_element_type(query: pa.Array, element_type: pa.DataType) -> pa.Array:"
+      ],
+      [
+       "a",
+       "    \"\"\"Cast a single query vector to the exact element type of a vector column."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    ``ScannerBuilder.nearest`` queries get this cast in Rust. Vector search filters"
+      ],
+      [
+       "a",
+       "    reach the distance kernels as they are, and those reject any other type."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    if query.type == element_type or pa.types.is_nested(query.type):"
+      ],
+      [
+       "a",
+       "        return query"
+      ],
+      [
+       "a",
+       "    if pa.types.is_float16(element_type):"
+      ],
+      [
+       "a",
+       "        # Older PyArrow versions cannot cast to float16."
+      ],
+      [
+       "a",
+       "        values = query.to_numpy(zero_copy_only=False).astype(np.float16)"
+      ],
+      [
+       "a",
+       "        return pa.array(values, type=element_type)"
+      ],
+      [
+       "a",
+       "    if pa.types.is_uint8(element_type):"
+      ],
+      [
+       "a",
+       "        # ``nearest`` drops the fraction of a query on a UInt8 column."
+      ],
+      [
+       "a",
+       "        return pc.trunc(query).cast(element_type)"
+      ],
+      [
+       "a",
+       "    if pa.types.is_floating(element_type):"
+      ],
+      [
+       "a",
+       "        return query.cast(element_type)"
+      ],
+      [
+       "a",
+       "    return query"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "def _build_vector_search_query("
+      ],
+      [
+       "c",
+       "    column: str,"
+      ],
+      [
+       "c",
+       "    q,"
+      ],
+      [
+       "h",
+       "@@ -1150,7 +1170,7 @@"
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "c",
+       "        elif isinstance(filter, VectorSearchQuery):"
+      ]
+     ],
+     "truncated": true,
+     "additions": 41,
+     "deletions": 4
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T08:57:00Z",
+    "updated_at": "2026-12-21T18:27:40Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 388
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Apply output_schema to pandas results of batch UDFs",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:32:46Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13312,
+    "url": "https://github.com/lance-format/lance/pull/13312"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/udf.py",
+     "lines": [
+      [
+       "h",
+       "@@ -59,7 +59,15 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        if _check_for_pandas(result):"
+      ],
+      [
+       "c",
+       "            if isinstance(result, pd.DataFrame):"
+      ],
+      [
+       "d",
+       "                result = pa.RecordBatch.from_pandas(result)"
+      ],
+      [
+       "a",
+       "                if list(result.columns) == self.output_schema.names:"
+      ],
+      [
+       "a",
+       "                    # Types inferred from one batch differ from the schema when"
+      ],
+      [
+       "a",
+       "                    # the batch holds nulls, or when pandas stores strings as"
+      ],
+      [
+       "a",
+       "                    # large_string."
+      ],
+      [
+       "a",
+       "                    result = pa.RecordBatch.from_pandas("
+      ],
+      [
+       "a",
+       "                        result, schema=self.output_schema, preserve_index=False"
+      ],
+      [
+       "a",
+       "                    )"
+      ],
+      [
+       "a",
+       "                else:"
+      ],
+      [
+       "a",
+       "                    result = pa.RecordBatch.from_pandas(result)"
+      ],
+      [
+       "c",
+       "        assert result.schema == self.output_schema, ("
+      ],
+      [
+       "c",
+       "            f\"Output schema of function does not match the expected schema. \""
+      ],
+      [
+       "c",
+       "            f\"Expected:\\n{self.output_schema}\\nGot:\\n{result.schema}\""
+      ],
+      [
+       "h",
+       "@@ -85,7 +93,8 @@"
+      ],
+      [
+       "c",
+       "    output_schema : Schema, optional"
+      ],
+      [
+       "c",
+       "        The schema of the output RecordBatch. This is used to validate the"
+      ],
+      [
+       "c",
+       "        output of the function. If not provided, the schema of the first output"
+      ],
+      [
+       "d",
+       "        RecordBatch will be used."
+      ],
+      [
+       "a",
+       "        RecordBatch will be used. The columns of a returned pandas DataFrame are"
+      ],
+      [
+       "a",
+       "        converted to the types in this schema."
+      ],
+      [
+       "c",
+       "    checkpoint_file : str or Path, optional"
+      ],
+      [
+       "c",
+       "        If specified, this file will be used as a cache for unsaved results of"
+      ],
+      [
+       "c",
+       "        this UDF. If the process fails, and you call add_columns again with this"
+      ]
+     ],
+     "truncated": false,
+     "additions": 11,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-21T18:06:42Z",
+      "url": "https://github.com/lance-format/lance/pull/13312#discussion_r5005729286",
+      "maintainer": true,
+      "path": "python/python/lance/udf.py",
+      "text": "[AI-assisted review] When `output_schema` is omitted, `normalize_transform` infers it from a single row. For a pandas `profile` column starting with `{\"a\": 1}` followed by `{\"a\": 2, \"b\": 3}`, the top-level names still match, so `from_pandas` with the inferred `struct<a: int64>` schema silently drops `b` and the subseq…",
+      "answered": false
+     }
+    ],
+    "stage": 4,
+    "checks": "passing",
+    "review": "commented",
+    "approved_by": [],
+    "last_push": "2026-12-21T08:57:25Z",
+    "updated_at": "2026-12-21T18:28:46Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Xuanwo left review comments. Reply or update the PR"
+   },
+   "id": 387
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Accept nested and metadata columns in the torch LanceDataset",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:31:56Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13311,
+    "url": "https://github.com/lance-format/lance/pull/13311"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/torch/data.py",
+     "lines": [
+      [
+       "h",
+       "@@ -317,7 +317,7 @@"
+      ],
+      [
+       "c",
+       "            Batch size to yield for each iteration."
+      ],
+      [
+       "c",
+       "        columns : list of str, optional"
+      ],
+      [
+       "c",
+       "            The names of the column to read, by default None, which means reading all"
+      ],
+      [
+       "d",
+       "            columns."
+      ],
+      [
+       "a",
+       "            columns. A nested field is named by its path, such as ``\"meta.score\"``."
+      ],
+      [
+       "c",
+       "        samples : int, optional"
+      ],
+      [
+       "c",
+       "            Target number of sampled rows. Zero or None leaves selection to the"
+      ],
+      [
+       "c",
+       "            sampler. A positive value cannot be combined with an explicit sampler."
+      ],
+      [
+       "h",
+       "@@ -492,6 +492,9 @@"
+      ],
+      [
+       "c",
+       "        if isinstance(self.columns, dict):"
+      ],
+      [
+       "c",
+       "            return self.dataset.scanner(columns=self.columns).projected_schema"
+      ],
+      [
+       "c",
+       "        schema = self.dataset.schema"
+      ],
+      [
+       "a",
+       "        if any(col not in schema.names for col in self.columns):"
+      ],
+      [
+       "a",
+       "            # Nested paths and metadata columns are not top-level fields."
+      ],
+      [
+       "a",
+       "            return self.dataset.scanner(columns=self.columns).projected_schema"
+      ],
+      [
+       "c",
+       "        fields = [schema.field(col) for col in self.columns]"
+      ],
+      [
+       "c",
+       "        return pa.schema(fields, metadata=schema.metadata)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -562,7 +565,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        dataset = self.dataset"
+      ],
+      [
+       "c",
+       "        use_blob_api = bool(self._blob_columns)"
+      ],
+      [
+       "d",
+       "        projected_columns = self.columns or dataset.schema.names"
+      ],
+      [
+       "a",
+       "        projected_columns = self._projection() or dataset.schema.names"
+      ],
+      [
+       "c",
+       "        if use_blob_api:"
+      ],
+      [
+       "c",
+       "            if isinstance(projected_columns, dict):"
+      ],
+      [
+       "c",
+       "                projected_columns = {"
+      ],
+      [
+       "h",
+       "@@ -656,6 +659,26 @@"
+      ],
+      [
+       "c",
+       "            yield batch"
+      ]
+     ],
+     "truncated": true,
+     "additions": 35,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-21T18:06:29Z",
+      "url": "https://github.com/lance-format/lance/pull/13311#discussion_r5005725798",
+      "maintainer": true,
+      "path": "python/python/lance/torch/data.py",
+      "text": "[AI-assisted review] `_projection` converts nested column paths into unquoted SQL expressions, whereas ordinary projection escapes each path segment. For a struct `meta` with `score=10` and `score-1=42`, `columns=[\"meta.score-1\"]` is validated as a field path by the list projection and schema, yet during iteration SQL…",
+      "answered": false
+     }
+    ],
+    "stage": 4,
+    "checks": "passing",
+    "review": "commented",
+    "approved_by": [],
+    "last_push": "2026-12-21T08:56:13Z",
+    "updated_at": "2026-12-21T18:26:16Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Xuanwo left review comments. Reply or update the PR"
+   },
+   "id": 386
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Take the right column when a top-k alias reuses a sort key name",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:30:59Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13310,
+    "url": "https://github.com/lance-format/lance/pull/13310"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/io/exec/topk_late_materialization.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -511,7 +511,13 @@"
+      ],
+      [
+       "c",
+       "            .chain([(ROW_ID, ROW_ID)])"
+      ],
+      [
+       "c",
+       "            .collect::<Vec<_>>();"
+      ],
+      [
+       "c",
+       "        for field in schema.fields() {"
+      ],
+      [
+       "d",
+       "            if !kept.iter().any(|(_, alias)| *alias == field.name()) {"
+      ],
+      [
+       "a",
+       "            // An alias may reuse this name for a deferred column. Passing the"
+      ],
+      [
+       "a",
+       "            // input column through under it would return the wrong values."
+      ],
+      [
+       "a",
+       "            let is_alias = projection"
+      ],
+      [
+       "a",
+       "                .expr()"
+      ],
+      [
+       "a",
+       "                .iter()"
+      ],
+      [
+       "a",
+       "                .any(|projected| projected.alias == *field.name());"
+      ],
+      [
+       "a",
+       "            if !is_alias && field.name() != ROW_ID {"
+      ],
+      [
+       "c",
+       "                kept.push((field.name(), field.name()));"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "h",
+       "@@ -953,6 +959,42 @@"
+      ],
+      [
+       "c",
+       "        assert_eq!(run(rewritten).await, expected);"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// `other AS key` reuses the name of the sort key's source column. The"
+      ],
+      [
+       "a",
+       "    /// deferred output must come from `other`, not from the narrowed `key`."
+      ],
+      [
+       "a",
+       "    #[rstest]"
+      ],
+      [
+       "a",
+       "    #[case::renamed_sort_key(\"rank\")]"
+      ],
+      [
+       "a",
+       "    #[case::swapped_names(\"other\")]"
+      ],
+      [
+       "a",
+       "    #[tokio::test]"
+      ],
+      [
+       "a",
+       "    async fn takes_an_alias_that_reuses_the_sort_key_name("
+      ],
+      [
+       "a",
+       "        #[case] sort_alias: &str,"
+      ],
+      [
+       "a",
+       "        #[values(false, true)] is_partitioned: bool,"
+      ],
+      [
+       "a",
+       "    ) {"
+      ],
+      [
+       "a",
+       "        let dataset = dataset(true, true).await;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 43,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T11:05:37Z",
+    "updated_at": "2026-12-21T18:13:58Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 385
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Skip nested field names when naming aggregate outputs",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:30:16Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13309,
+    "url": "https://github.com/lance-format/lance/pull/13309"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-datafusion/src/substrait.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1308,6 +1308,27 @@"
+      ],
+      [
+       "c",
+       "    Ok(decode_filter(&decode_state(state)?, &extended_expr).await?)"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// The number of names Substrait lists for the struct fields inside a value of"
+      ],
+      [
+       "a",
+       "/// `data_type`, not counting the name of the value itself."
+      ],
+      [
+       "a",
+       "fn nested_name_count(data_type: &DataType) -> usize {"
+      ],
+      [
+       "a",
+       "    match data_type {"
+      ],
+      [
+       "a",
+       "        DataType::Struct(fields) => fields"
+      ],
+      [
+       "a",
+       "            .iter()"
+      ],
+      [
+       "a",
+       "            .map(|field| 1 + nested_name_count(field.data_type()))"
+      ],
+      [
+       "a",
+       "            .sum(),"
+      ],
+      [
+       "a",
+       "        DataType::List(item) | DataType::LargeList(item) => nested_name_count(item.data_type()),"
+      ],
+      [
+       "a",
+       "        // The key and value are not named, only the struct fields inside them."
+      ],
+      [
+       "a",
+       "        DataType::Map(entries, _) => match entries.data_type() {"
+      ],
+      [
+       "a",
+       "            DataType::Struct(key_value) => key_value"
+      ],
+      [
+       "a",
+       "                .iter()"
+      ],
+      [
+       "a",
+       "                .map(|field| nested_name_count(field.data_type()))"
+      ],
+      [
+       "a",
+       "                .sum(),"
+      ],
+      [
+       "a",
+       "            _ => 0,"
+      ],
+      [
+       "a",
+       "        },"
+      ],
+      [
+       "a",
+       "        _ => 0,"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "/// Parse Substrait Plan bytes containing an AggregateRel."
+      ],
+      [
+       "c",
+       "pub async fn parse_substrait_aggregate("
+      ],
+      [
+       "c",
+       "    bytes: &[u8],"
+      ],
+      [
+       "h",
+       "@@ -1318,24 +1339,23 @@"
+      ],
+      [
+       "c",
+       "    let (aggregate_rel, output_names) = extract_aggregate_from_plan(&plan)?;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 79,
+     "deletions": 13
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T10:18:25Z",
+    "updated_at": "2026-12-21T18:11:42Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 384
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Accept sliced nested structs in writes",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:29:36Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13308,
+    "url": "https://github.com/lance-format/lance/pull/13308"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/dataset.py",
+     "lines": [
+      [
+       "h",
+       "@@ -7741,7 +7741,7 @@"
+      ],
+      [
+       "c",
+       "        if data_obj.num_rows > 1:"
+      ],
+      [
+       "c",
+       "            partition_size = -(-data_obj.num_rows // n_jobs)"
+      ],
+      [
+       "c",
+       "            partition_readers = ["
+      ],
+      [
+       "d",
+       "                data_obj.slice(offset, partition_size).to_reader()"
+      ],
+      [
+       "a",
+       "                _coerce_reader(data_obj.slice(offset, partition_size))"
+      ],
+      [
+       "c",
+       "                for offset in range(0, data_obj.num_rows, partition_size)"
+      ],
+      [
+       "c",
+       "            ]"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
+    },
+    {
+     "path": "python/python/lance/file.py",
+     "lines": [
+      [
+       "h",
+       "@@ -24,6 +24,7 @@"
+      ],
+      [
+       "c",
+       "from .lance import ("
+      ],
+      [
+       "c",
+       "    LanceFileWriter as _LanceFileWriter,"
+      ],
+      [
+       "c",
+       ")"
+      ],
+      [
+       "a",
+       "from .types import _rebase_nested_structs"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "if TYPE_CHECKING:"
+      ],
+      [
+       "c",
+       "    from .blob import DedicatedBlobWriter, ManagedBlobWriter, PackedBlobWriter"
+      ],
+      [
+       "h",
+       "@@ -650,10 +651,10 @@"
+      ],
+      [
+       "c",
+       "                # a writer that has none yet, or the file cannot be created."
+      ],
+      [
+       "c",
+       "                batches = [pa.RecordBatch.from_pylist([], schema=batch.schema)]"
+      ],
+      [
+       "c",
+       "            for record_batch in batches:"
+      ],
+      [
+       "d",
+       "                self._writer.write_batch(record_batch)"
+      ],
+      [
+       "a",
+       "                self._writer.write_batch(_rebase_nested_structs(record_batch))"
+      ],
+      [
+       "c",
+       "                self._schema_known = True"
+      ],
+      [
+       "c",
+       "        else:"
+      ],
+      [
+       "d",
+       "            self._writer.write_batch(batch)"
+      ],
+      [
+       "a",
+       "            self._writer.write_batch(_rebase_nested_structs(batch))"
+      ],
+      [
+       "c",
+       "            self._schema_known = True"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    def close(self) -> Optional[int]:"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 2
+    },
+    {
+     "path": "python/python/lance/types.py",
+     "lines": [
+      [
+       "h",
+       "@@ -86,6 +86,63 @@"
+      ],
+      [
+       "c",
+       "        yield batch"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def _is_struct(dt: pa.DataType) -> bool:"
+      ],
+      [
+       "a",
+       "    if isinstance(dt, pa.ExtensionType):"
+      ],
+      [
+       "a",
+       "        dt = dt.storage_type"
+      ],
+      [
+       "a",
+       "    return pa.types.is_struct(dt)"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "def _nests_struct(dt: pa.DataType) -> bool:"
+      ],
+      [
+       "a",
+       "    \"\"\"Whether slicing an array of this type also slices a struct inside it."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    That holds for a struct inside a struct or a fixed-size list. The offsets of"
+      ],
+      [
+       "a",
+       "    a list or map keep a slice from reaching its values."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    if isinstance(dt, pa.ExtensionType):"
+      ],
+      [
+       "a",
+       "        return _nests_struct(dt.storage_type)"
+      ],
+      [
+       "a",
+       "    if pa.types.is_struct(dt):"
+      ],
+      [
+       "a",
+       "        children = [dt.field(i).type for i in range(dt.num_fields)]"
+      ],
+      [
+       "a",
+       "    elif pa.types.is_fixed_size_list(dt):"
+      ],
+      [
+       "a",
+       "        children = [dt.value_type]"
+      ],
+      [
+       "a",
+       "    else:"
+      ],
+      [
+       "a",
+       "        return False"
+      ],
+      [
+       "a",
+       "    return any(_is_struct(child) or _nests_struct(child) for child in children)"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "def _rebase_array(array: pa.Array) -> pa.Array:"
+      ],
+      [
+       "a",
+       "    if isinstance(array, pa.ExtensionArray):"
+      ],
+      [
+       "a",
+       "        return pa.ExtensionArray.from_storage(array.type, _rebase_array(array.storage))"
+      ]
+     ],
+     "truncated": true,
+     "additions": 61,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T13:17:23Z",
+    "updated_at": "2026-12-21T18:25:23Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 383
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Filter narrow columns with wider PyArrow literals",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:28:57Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13307,
+    "url": "https://github.com/lance-format/lance/pull/13307"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/_dataset/scanner.py",
+     "lines": [
+      [
+       "h",
+       "@@ -445,6 +445,26 @@"
+      ],
+      [
+       "c",
+       "    return False"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def _widen_for_substrait(t: pa.DataType) -> pa.DataType:"
+      ],
+      [
+       "a",
+       "    \"\"\"Return the type to bind a column of type *t* as when PyArrow would"
+      ],
+      [
+       "a",
+       "    otherwise cast the column to compare it with a literal."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    The result holds every value of *t*, except for ``uint64`` values above the"
+      ],
+      [
+       "a",
+       "    ``int64`` range. That only limits which literals PyArrow accepts, because"
+      ],
+      [
+       "a",
+       "    Lance evaluates the filter with the stored column types."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    if pa.types.is_integer(t):"
+      ],
+      [
+       "a",
+       "        return pa.int64()"
+      ],
+      [
+       "a",
+       "    if pa.types.is_float32(t):"
+      ],
+      [
+       "a",
+       "        return pa.float64()"
+      ],
+      [
+       "a",
+       "    if pa.types.is_fixed_size_binary(t):"
+      ],
+      [
+       "a",
+       "        return pa.binary()"
+      ],
+      [
+       "a",
+       "    if pa.types.is_struct(t):"
+      ],
+      [
+       "a",
+       "        fields = [t.field(i) for i in range(t.num_fields)]"
+      ],
+      [
+       "a",
+       "        return pa.struct([f.with_type(_widen_for_substrait(f.type)) for f in fields])"
+      ],
+      [
+       "a",
+       "    return t"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "def _serialize_expression("
+      ],
+      [
+       "c",
+       "    expression: pa.compute.Expression, schema: pa.Schema"
+      ],
+      [
+       "c",
+       ") -> bytes:"
+      ],
+      [
+       "h",
+       "@@ -462,7 +482,23 @@"
+      ],
+      [
+       "c",
+       "            for i, field in enumerate(schema)"
+      ],
+      [
+       "c",
+       "        ]"
+      ]
+     ],
+     "truncated": true,
+     "additions": 37,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T14:39:45Z",
+    "updated_at": "2026-12-21T18:16:26Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 382
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Send the actions of namespace alter_transaction requests",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:28:12Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13306,
+    "url": "https://github.com/lance-format/lance/pull/13306"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/namespace.py",
+     "lines": [
+      [
+       "h",
+       "@@ -841,7 +841,8 @@"
+      ],
+      [
+       "c",
+       "        AlterTransactionResponse"
+      ],
+      [
+       "c",
+       "            Response confirming the action"
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "d",
+       "        response_dict = self._inner.alter_transaction(request.model_dump())"
+      ],
+      [
+       "a",
+       "        # The native request reads each action by its wire name (setStatusAction)."
+      ],
+      [
+       "a",
+       "        response_dict = self._inner.alter_transaction(request.model_dump(by_alias=True))"
+      ],
+      [
+       "c",
+       "        return AlterTransactionResponse.from_dict(response_dict)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    # Additional index operations"
+      ],
+      [
+       "h",
+       "@@ -1491,7 +1492,8 @@"
+      ],
+      [
+       "c",
+       "        AlterTransactionResponse"
+      ],
+      [
+       "c",
+       "            Response confirming the action"
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "d",
+       "        response_dict = self._inner.alter_transaction(request.model_dump())"
+      ],
+      [
+       "a",
+       "        # The native request reads each action by its wire name (setStatusAction)."
+      ],
+      [
+       "a",
+       "        response_dict = self._inner.alter_transaction(request.model_dump(by_alias=True))"
+      ],
+      [
+       "c",
+       "        return AlterTransactionResponse.from_dict(response_dict)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    # Additional index operations"
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T09:21:02Z",
+    "updated_at": "2026-12-21T18:25:06Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 381
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Keep other config keys in Dataset.updateConfig",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:27:23Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13305,
+    "url": "https://github.com/lance-format/lance/pull/13305"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "java/src/main/java/org/lance/Dataset.java",
+     "lines": [
+      [
+       "h",
+       "@@ -2797,7 +2797,7 @@"
+      ],
+      [
+       "c",
+       "    if (ContextIndexBuildProgress.isActive(this)) {"
+      ],
+      [
+       "c",
+       "      throw new IllegalStateException(\"Dataset is busy in an index progress callback\");"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "d",
+       "    commitConfigUpdate(UpdateMap.builder().updates(tableConfig).replace(true).build());"
+      ],
+      [
+       "a",
+       "    commitConfigUpdate(UpdateMap.builder().updates(tableConfig).replace(false).build());"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  /**"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T12:13:56Z",
+    "updated_at": "2026-12-21T17:59:37Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 380
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Load namespace classes with the Lance class loader",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:26:52Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13304,
+    "url": "https://github.com/lance-format/lance/pull/13304"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "java/lance-jni/src/namespace.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -7,7 +7,7 @@"
+      ],
+      [
+       "c",
+       "use async_trait::async_trait;"
+      ],
+      [
+       "c",
+       "use bytes::Bytes;"
+      ],
+      [
+       "c",
+       "use jni::JNIEnv;"
+      ],
+      [
+       "d",
+       "use jni::objects::{GlobalRef, JByteArray, JMap, JObject, JString, JValue};"
+      ],
+      [
+       "a",
+       "use jni::objects::{GlobalRef, JByteArray, JClass, JMap, JObject, JString, JValue};"
+      ],
+      [
+       "c",
+       "use jni::sys::{jbyteArray, jlong, jobject, jstring};"
+      ],
+      [
+       "c",
+       "use lance_namespace::LanceNamespace as LanceNamespaceTrait;"
+      ],
+      [
+       "c",
+       "use lance_namespace::compat::merge_insert_request_from_json;"
+      ],
+      [
+       "h",
+       "@@ -162,6 +162,10 @@"
+      ],
+      [
+       "c",
+       "pub struct JavaLanceNamespace {"
+      ],
+      [
+       "c",
+       "    java_namespace: GlobalRef,"
+      ],
+      [
+       "c",
+       "    jvm: Arc<jni::JavaVM>,"
+      ],
+      [
+       "a",
+       "    /// Loader of the Lance classes. Calls run on native threads, where"
+      ],
+      [
+       "a",
+       "    /// `FindClass` searches only the system class loader and misses classes"
+      ],
+      [
+       "a",
+       "    /// loaded by Spark, a web container or any other application loader."
+      ],
+      [
+       "a",
+       "    class_loader: GlobalRef,"
+      ],
+      [
+       "c",
+       "    namespace_id: String,"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -179,14 +183,41 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        // Cache namespace_id since it's called frequently and won't change"
+      ],
+      [
+       "c",
+       "        let namespace_id = Self::call_namespace_id_internal(env, &java_namespace)?;"
+      ],
+      [
+       "a",
+       "        let class_loader = Self::lance_class_loader(env)?;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        Ok(Self {"
+      ],
+      [
+       "c",
+       "            java_namespace,"
+      ],
+      [
+       "c",
+       "            jvm,"
+      ],
+      [
+       "a",
+       "            class_loader,"
+      ]
+     ],
+     "truncated": true,
+     "additions": 109,
+     "deletions": 34
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T12:26:12Z",
+    "updated_at": "2026-12-21T18:04:43Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 379
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Keep timestamps without a timezone in LanceSchema",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:26:08Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13303,
+    "url": "https://github.com/lance-format/lance/pull/13303"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "java/lance-jni/src/schema.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -325,8 +325,11 @@"
+      ],
+      [
+       "c",
+       "        )?"
+      ],
+      [
+       "c",
+       "        .l()?;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    let timezone_str = timezone.unwrap_or(\"-\");"
+      ],
+      [
+       "d",
+       "    let j_timezone = env.new_string(timezone_str)?;"
+      ],
+      [
+       "a",
+       "    // Arrow Java represents a timestamp without a timezone with a null timezone."
+      ],
+      [
+       "a",
+       "    let j_timezone = match timezone {"
+      ],
+      [
+       "a",
+       "        Some(timezone) => env.new_string(timezone)?.into(),"
+      ],
+      [
+       "a",
+       "        None => JObject::null(),"
+      ],
+      [
+       "a",
+       "    };"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    Ok(env.new_object("
+      ],
+      [
+       "c",
+       "        class,"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T15:25:37Z",
+    "updated_at": "2026-12-21T17:59:23Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 378
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Keep dataset field IDs when merging added columns",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:24:59Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13302,
+    "url": "https://github.com/lance-format/lance/pull/13302"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "java/lance-jni/src/transaction.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1778,6 +1778,12 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "type DataFileIdentity = (Option<u32>, String);"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// Map positional field IDs in newly written files to the dataset's field IDs."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// Files staged through the fragment API already carry the dataset's field IDs."
+      ],
+      [
+       "a",
+       "/// `field_id_remap` maps positional IDs, so an ID that appears only among its"
+      ],
+      [
+       "a",
+       "/// targets cannot be positional: the files already use the dataset's IDs and"
+      ],
+      [
+       "a",
+       "/// must stay as they are."
+      ],
+      [
+       "c",
+       "fn remap_fragment_field_ids("
+      ],
+      [
+       "c",
+       "    fragments: &mut [Fragment],"
+      ],
+      [
+       "c",
+       "    field_id_remap: &HashMap<i32, i32>,"
+      ],
+      [
+       "h",
+       "@@ -1786,6 +1792,20 @@"
+      ],
+      [
+       "c",
+       "    if field_id_remap.is_empty() {"
+      ],
+      [
+       "c",
+       "        return;"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "a",
+       "    let assigned_ids: HashSet<i32> = field_id_remap"
+      ],
+      [
+       "a",
+       "        .values()"
+      ],
+      [
+       "a",
+       "        .copied()"
+      ],
+      [
+       "a",
+       "        .filter(|id| !field_id_remap.contains_key(id))"
+      ],
+      [
+       "a",
+       "        .collect();"
+      ],
+      [
+       "a",
+       "    let has_assigned_ids = fragments"
+      ],
+      [
+       "a",
+       "        .iter()"
+      ],
+      [
+       "a",
+       "        .flat_map(|fragment| fragment.referenced_lance_files())"
+      ],
+      [
+       "a",
+       "        .filter(|file| !retained_files.contains(&(file.base_id, file.path.clone())))"
+      ],
+      [
+       "a",
+       "        .flat_map(|file| file.fields.iter())"
+      ],
+      [
+       "a",
+       "        .any(|field_id| assigned_ids.contains(field_id));"
+      ],
+      [
+       "a",
+       "    if has_assigned_ids {"
+      ],
+      [
+       "a",
+       "        return;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 131,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T12:13:53Z",
+    "updated_at": "2026-12-21T17:39:48Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 377
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Convert struct, timestamp and binary fixed-size list items",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:23:58Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13301,
+    "url": "https://github.com/lance-format/lance/pull/13301"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "java/src/main/java/org/lance/schema/LanceField.java",
+     "lines": [
+      [
+       "h",
+       "@@ -149,7 +149,7 @@"
+      ],
+      [
+       "c",
+       "    List<Field> arrowChildren ="
+      ],
+      [
+       "c",
+       "        children.stream().map(LanceField::asArrowField).collect(Collectors.toList());"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    if (type instanceof ArrowType.FixedSizeList) {"
+      ],
+      [
+       "a",
+       "    if (type instanceof ArrowType.FixedSizeList && children.isEmpty()) {"
+      ],
+      [
+       "c",
+       "      arrowChildren.addAll(childrenForFixedSizeList());"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -161,7 +161,7 @@"
+      ],
+      [
+       "c",
+       "    List<Field> arrowChildren ="
+      ],
+      [
+       "c",
+       "        children.stream().map(LanceField::asArrowFieldWithFieldIds).collect(Collectors.toList());"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    if (type instanceof ArrowType.FixedSizeList) {"
+      ],
+      [
+       "a",
+       "    if (type instanceof ArrowType.FixedSizeList && children.isEmpty()) {"
+      ],
+      [
+       "c",
+       "      arrowChildren.addAll(childrenForFixedSizeList());"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -296,10 +296,48 @@"
+      ],
+      [
+       "c",
+       "        if (logicalType.startsWith(\"decimal:\")) {"
+      ],
+      [
+       "c",
+       "          return decimalTypeFromLogicalType(logicalType);"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "a",
+       "        if (logicalType.startsWith(\"timestamp:\")) {"
+      ],
+      [
+       "a",
+       "          return timestampTypeFromLogicalType(logicalType);"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "a",
+       "        if (logicalType.startsWith(\"fixed_size_binary:\")) {"
+      ],
+      [
+       "a",
+       "          return fixedSizeBinaryTypeFromLogicalType(logicalType);"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "c",
+       "        throw new IllegalArgumentException(\"Unsupported logical type: \" + logicalType);"
+      ],
+      [
+       "c",
+       "    }"
+      ]
+     ],
+     "truncated": true,
+     "additions": 40,
+     "deletions": 2
+    },
+    {
+     "path": "java/src/main/java/org/lance/schema/LanceSchema.java",
+     "lines": [
+      [
+       "h",
+       "@@ -164,6 +164,11 @@"
+      ],
+      [
+       "c",
+       "            + itemLogicalType(item, path + \".\" + item.getName())"
+      ],
+      [
+       "c",
+       "            + \":\""
+      ],
+      [
+       "c",
+       "            + ((ArrowType.FixedSizeList) field.getType()).getListSize();"
+      ],
+      [
+       "a",
+       "    // A struct item is stored as a child field with its own ID. Other items are not."
+      ],
+      [
+       "a",
+       "    List<LanceField> children ="
+      ],
+      [
+       "a",
+       "        item.getType() instanceof ArrowType.Struct"
+      ],
+      [
+       "a",
+       "            ? Collections.singletonList(fromArrowField(item, path + \".\" + item.getName()))"
+      ],
+      [
+       "a",
+       "            : Collections.emptyList();"
+      ],
+      [
+       "c",
+       "    return new LanceField("
+      ],
+      [
+       "c",
+       "        fieldId,"
+      ],
+      [
+       "c",
+       "        -1,"
+      ],
+      [
+       "h",
+       "@@ -173,7 +178,7 @@"
+      ],
+      [
+       "c",
+       "        field.getType(),"
+      ],
+      [
+       "c",
+       "        field.getDictionary(),"
+      ],
+      [
+       "c",
+       "        metadata,"
+      ],
+      [
+       "d",
+       "        Collections.emptyList(),"
+      ],
+      [
+       "a",
+       "        children,"
+      ],
+      [
+       "c",
+       "        false,"
+      ],
+      [
+       "c",
+       "        0,"
+      ],
+      [
+       "c",
+       "        false,"
+      ],
+      [
+       "h",
+       "@@ -241,6 +246,14 @@"
+      ],
+      [
+       "c",
+       "      ArrowType.Time time = (ArrowType.Time) type;"
+      ],
+      [
+       "c",
+       "      return \"time\" + time.getBitWidth() + \":\" + timeUnitSuffix(time.getUnit());"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "a",
+       "    if (type instanceof ArrowType.Timestamp) {"
+      ],
+      [
+       "a",
+       "      ArrowType.Timestamp timestamp = (ArrowType.Timestamp) type;"
+      ],
+      [
+       "a",
+       "      String timezone = timestamp.getTimezone();"
+      ],
+      [
+       "a",
+       "      return \"timestamp:\""
+      ],
+      [
+       "a",
+       "          + timeUnitSuffix(timestamp.getUnit())"
+      ]
+     ],
+     "truncated": true,
+     "additions": 14,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T12:13:59Z",
+    "updated_at": "2026-12-21T17:59:09Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 376
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Write formatted Hugging Face IterableDatasets from their stored rows",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:21:08Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13300,
+    "url": "https://github.com/lance-format/lance/pull/13300"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/types.py",
+     "lines": [
+      [
+       "h",
+       "@@ -9,7 +9,16 @@"
+      ],
+      [
+       "c",
+       "import math"
+      ],
+      [
+       "c",
+       "from dataclasses import dataclass"
+      ],
+      [
+       "c",
+       "from functools import singledispatch"
+      ],
+      [
+       "d",
+       "from typing import TYPE_CHECKING, Any, Callable, Iterable, Literal, Optional, Union"
+      ],
+      [
+       "a",
+       "from typing import ("
+      ],
+      [
+       "a",
+       "    TYPE_CHECKING,"
+      ],
+      [
+       "a",
+       "    Any,"
+      ],
+      [
+       "a",
+       "    Callable,"
+      ],
+      [
+       "a",
+       "    Iterable,"
+      ],
+      [
+       "a",
+       "    Iterator,"
+      ],
+      [
+       "a",
+       "    Literal,"
+      ],
+      [
+       "a",
+       "    Optional,"
+      ],
+      [
+       "a",
+       "    Union,"
+      ],
+      [
+       "a",
+       ")"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "import pyarrow as pa"
+      ],
+      [
+       "c",
+       "import pyarrow.dataset"
+      ],
+      [
+       "h",
+       "@@ -360,7 +369,7 @@"
+      ],
+      [
+       "c",
+       "            \"`write_dataset`. \""
+      ],
+      [
+       "c",
+       "        )"
+      ],
+      [
+       "c",
+       "    if isinstance(data_obj, hf_datasets.IterableDataset):"
+      ],
+      [
+       "d",
+       "        rows = iter(_undecoded_iterable(data_obj))"
+      ],
+      [
+       "a",
+       "        rows = _iterable_rows(data_obj)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        def batch_iter(batch_schema, inferred=False):"
+      ],
+      [
+       "c",
+       "            # Callers can supply their own reader to control the batch size."
+      ],
+      [
+       "h",
+       "@@ -520,6 +529,37 @@"
+      ],
+      [
+       "c",
+       "_NUMBERS = (int, float, decimal.Decimal)"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 42,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T08:52:17Z",
+    "updated_at": "2026-12-21T17:56:43Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 375
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Respect document_granularity in an FTS IndexConfig",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:18:21Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13299,
+    "url": "https://github.com/lance-format/lance/pull/13299"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/dataset.py",
+     "lines": [
+      [
+       "h",
+       "@@ -4440,7 +4440,7 @@"
+      ],
+      [
+       "c",
+       "        index_uuid: Optional[str] = None,"
+      ],
+      [
+       "c",
+       "        progress_callback: Optional[Callable[[IndexProgress], None]] = None,"
+      ],
+      [
+       "c",
+       "        format_version: Optional[Union[int, str]] = None,"
+      ],
+      [
+       "d",
+       "        document_granularity: DocumentGranularity = DocumentGranularity.ROW,"
+      ],
+      [
+       "a",
+       "        document_granularity: Optional[DocumentGranularity] = None,"
+      ],
+      [
+       "c",
+       "        covering_columns: Optional[list[str]] = None,"
+      ],
+      [
+       "c",
+       "        commit_message: Optional[str] = None,"
+      ],
+      [
+       "c",
+       "        **kwargs: Any,"
+      ],
+      [
+       "h",
+       "@@ -4579,10 +4579,12 @@"
+      ],
+      [
+       "c",
+       "            that projects these columns can read them from the index. For example,"
+      ],
+      [
+       "c",
+       "            use ``covering_columns=[\"id\", \"tenant\"]`` to carry both fields."
+      ],
+      [
+       "c",
+       "            The default and an empty list create an ordinary FTS index."
+      ],
+      [
+       "d",
+       "        document_granularity: DocumentGranularity, default ROW"
+      ],
+      [
+       "a",
+       "        document_granularity: DocumentGranularity, optional"
+      ],
+      [
+       "c",
+       "            This is for the ``INVERTED`` / ``FTS`` index. ``ROW`` treats all"
+      ],
+      [
+       "c",
+       "            selected text in one dataset row as one document. ``LIST_ELEMENT``"
+      ],
+      [
+       "c",
+       "            treats each element of the deepest list on ``column`` as one document."
+      ],
+      [
+       "a",
+       "            If unset, uses the ``document_granularity`` parameter of an"
+      ],
+      [
+       "a",
+       "            ``IndexConfig``, or ``ROW`` when there is none."
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        with_position: bool, default False"
+      ],
+      [
+       "c",
+       "            This is for the ``INVERTED`` index. If True, the index will store the"
+      ],
+      [
+       "h",
+       "@@ -4720,13 +4722,14 @@"
+      ],
+      [
+       "c",
+       "        ``MaterializeIndex`` operator."
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "d",
+       "        if not isinstance(document_granularity, DocumentGranularity):"
+      ],
+      [
+       "d",
+       "            raise TypeError("
+      ],
+      [
+       "d",
+       "                \"document_granularity must be a lance.query.DocumentGranularity\""
+      ]
+     ],
+     "truncated": true,
+     "additions": 10,
+     "deletions": 7
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T08:57:47Z",
+    "updated_at": "2026-12-21T18:05:23Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 374
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Compare computed decimals with fractional literals exactly",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:16:47Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13298,
+    "url": "https://github.com/lance-format/lance/pull/13298"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-datafusion/src/numeric_coercion.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -937,6 +937,7 @@"
+      ],
+      [
+       "c",
+       "    const WHOLE: DataType = DataType::Decimal128(20, 0);"
+      ],
+      [
+       "c",
+       "    const PRICE32: DataType = DataType::Decimal32(9, 2);"
+      ],
+      [
+       "c",
+       "    const PRICE64: DataType = DataType::Decimal64(18, 2);"
+      ],
+      [
+       "a",
+       "    const WIDE_PRICE: DataType = DataType::Decimal256(40, 2);"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    #[rstest]"
+      ],
+      [
+       "c",
+       "    #[case::eq(PRICE, \"d = 0.05\", 5, Some(true))]"
+      ],
+      [
+       "h",
+       "@@ -1060,6 +1061,39 @@"
+      ],
+      [
+       "c",
+       "        assert_eq!(result.as_boolean(), &expected, \"{sql}\");"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// A computed decimal compares with a fractional number as exactly as a"
+      ],
+      [
+       "a",
+       "    /// column does. As a double, 8.55 becomes 8.550000000000001. `d` holds 8.55"
+      ],
+      [
+       "a",
+       "    /// and a NULL."
+      ],
+      [
+       "a",
+       "    #[rstest]"
+      ],
+      [
+       "a",
+       "    #[case::eq(\"d * 1 = 8.55\", true)]"
+      ],
+      [
+       "a",
+       "    #[case::ne(\"d * 1 != 8.55\", false)]"
+      ],
+      [
+       "a",
+       "    #[case::gte(\"d * 1 >= 8.55\", true)]"
+      ],
+      [
+       "a",
+       "    #[case::lt(\"d * 1 < 8.55\", false)]"
+      ],
+      [
+       "a",
+       "    #[case::reversed(\"8.55 <= d * 1\", true)]"
+      ],
+      [
+       "a",
+       "    #[case::column_operand(\"d + d = 17.1\", true)]"
+      ],
+      [
+       "a",
+       "    #[case::more_digits(\"d * 1 < 8.551\", true)]"
+      ],
+      [
+       "a",
+       "    #[case::negated(\"-d = -8.55\", true)]"
+      ],
+      [
+       "a",
+       "    #[case::function(\"abs(d) = 8.55\", true)]"
+      ],
+      [
+       "a",
+       "    #[case::between(\"d * 1 BETWEEN 8.55 AND 9.5\", true)]"
+      ],
+      [
+       "a",
+       "    #[case::in_list(\"d * 1 IN (1.5, 8.55)\", true)]"
+      ],
+      [
+       "a",
+       "    #[case::not_in(\"d * 1 NOT IN (1.5, 8.55)\", false)]"
+      ],
+      [
+       "a",
+       "    #[case::not_distinct(\"(d * 1 IS NOT DISTINCT FROM 8.55) AND d > 0\", true)]"
+      ],
+      [
+       "a",
+       "    #[case::exponent(\"d * 1 < 1e5\", true)]"
+      ]
+     ],
+     "truncated": true,
+     "additions": 34,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance-datafusion/src/planner.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -620,10 +620,18 @@"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// Whether `expr` computes a decimal, such as `price * 2` on a decimal column."
+      ],
+      [
+       "a",
+       "    fn is_decimal_expr(&self, expr: &Expr) -> bool {"
+      ],
+      [
+       "a",
+       "        DFSchema::try_from(self.schema.as_ref().clone())"
+      ],
+      [
+       "a",
+       "            .and_then(|schema| expr.get_type(&schema))"
+      ],
+      [
+       "a",
+       "            .is_ok_and(|data_type| data_type.is_decimal())"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "    /// `operand` as an exact decimal literal when it is a fractional number"
+      ],
+      [
+       "d",
+       "    /// such as `0.05` and `column` is a decimal column. Parsed as a float, its"
+      ],
+      [
+       "d",
+       "    /// digits would no longer be known, so a comparison with the column could"
+      ],
+      [
+       "d",
+       "    /// neither be exact nor use an index on it."
+      ],
+      [
+       "a",
+       "    /// such as `0.05` and `column` is a decimal column, or an expression that"
+      ],
+      [
+       "a",
+       "    /// computes a decimal. Parsed as a float, its digits would no longer be"
+      ],
+      [
+       "a",
+       "    /// known, so a comparison with the column could neither be exact nor use an"
+      ],
+      [
+       "a",
+       "    /// index on it."
+      ],
+      [
+       "c",
+       "    fn decimal_operand(&self, operand: &SQLExpr, column: &Expr) -> Result<Option<Expr>> {"
+      ],
+      [
+       "c",
+       "        let (number, negative) = match operand {"
+      ],
+      [
+       "c",
+       "            SQLExpr::Value(ValueWithSpan {"
+      ],
+      [
+       "h",
+       "@@ -651,15 +659,16 @@"
+      ],
+      [
+       "c",
+       "        if is_integer {"
+      ],
+      [
+       "c",
+       "            return Ok(None);"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "d",
+       "        if !matches!("
+      ],
+      [
+       "d",
+       "            self.column_type(column),"
+      ],
+      [
+       "d",
+       "            Some("
+      ],
+      [
+       "d",
+       "                ArrowDataType::Decimal32(..)"
+      ]
+     ],
+     "truncated": true,
+     "additions": 21,
+     "deletions": 12
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T09:48:41Z",
+    "updated_at": "2026-12-21T17:26:32Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 373
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Shard only the saved scan's rows in ShardedBatchSampler",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:15:20Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13297,
+    "url": "https://github.com/lance-format/lance/pull/13297"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/sampler.py",
+     "lines": [
+      [
+       "h",
+       "@@ -242,6 +242,15 @@"
+      ],
+      [
+       "c",
+       "        yield from result.to_batches(max_chunksize=batch_size)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def _has_saved_row_selection(dataset: lance.LanceDataset) -> bool:"
+      ],
+      [
+       "a",
+       "    \"\"\"Whether the default scan options select a subset of the dataset's rows.\"\"\""
+      ],
+      [
+       "a",
+       "    defaults = getattr(dataset, \"_default_scan_options\", None) or {}"
+      ],
+      [
+       "a",
+       "    return any("
+      ],
+      [
+       "a",
+       "        defaults.get(key) is not None"
+      ],
+      [
+       "a",
+       "        for key in (\"filter\", \"fragments\", \"fragment_slices\", \"limit\", \"offset\")"
+      ],
+      [
+       "a",
+       "    )"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "def maybe_sample("
+      ],
+      [
+       "c",
+       "    dataset: Union[str, Path, lance.LanceDataset],"
+      ],
+      [
+       "c",
+       "    n: int,"
+      ],
+      [
+       "h",
+       "@@ -310,11 +319,7 @@"
+      ],
+      [
+       "c",
+       "        columns = [columns]"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    full_scan = n >= len(dataset)"
+      ],
+      [
+       "d",
+       "    defaults = getattr(dataset, \"_default_scan_options\", None) or {}"
+      ],
+      [
+       "d",
+       "    scoped_sample = filt is None and any("
+      ],
+      [
+       "d",
+       "        defaults.get(key) is not None"
+      ],
+      [
+       "d",
+       "        for key in (\"filter\", \"fragments\", \"fragment_slices\", \"limit\", \"offset\")"
+      ],
+      [
+       "d",
+       "    )"
+      ],
+      [
+       "a",
+       "    scoped_sample = filt is None and _has_saved_row_selection(dataset)"
+      ],
+      [
+       "c",
+       "    if full_scan or scoped_sample:"
+      ],
+      [
+       "c",
+       "        batches = dataset.to_batches("
+      ],
+      [
+       "c",
+       "            columns=columns,"
+      ],
+      [
+       "h",
+       "@@ -607,6 +612,10 @@"
+      ]
+     ],
+     "truncated": true,
+     "additions": 56,
+     "deletions": 17
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-21T18:00:21Z",
+      "url": "https://github.com/lance-format/lance/pull/13297#discussion_r5005650159",
+      "maintainer": true,
+      "path": "python/python/lance/sampler.py",
+      "text": "[AI-assisted review] Based on static analysis, this helper omits `row_addr_allowlist` and `row_addr_blocklist` in `default_scan_options`. When only these masks are set, `ShardedBatchSampler(0, 1)` still uses `_sample_all`, unfiltered `count_rows`, and `take_scan`, and emits excluded rows. In https://github.com/lance-f…",
+      "answered": false
+     }
+    ],
+    "stage": 4,
+    "checks": "passing",
+    "review": "commented",
+    "approved_by": [],
+    "last_push": "2026-12-21T08:51:12Z",
+    "updated_at": "2026-12-21T18:00:21Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Xuanwo left review comments. Reply or update the PR"
+   },
+   "id": 372
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Let base-scoped options override aliases of the same option",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T17:13:23Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13296,
+    "url": "https://github.com/lance-format/lance/pull/13296"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-io/src/object_store/storage_options.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -12,6 +12,8 @@"
+      ],
+      [
+       "c",
+       "use std::borrow::Cow;"
+      ],
+      [
+       "c",
+       "use std::collections::{HashMap, HashSet};"
+      ],
+      [
+       "c",
+       "use std::fmt;"
+      ],
+      [
+       "a",
+       "#[cfg(any(feature = \"aws\", feature = \"azure\", feature = \"gcp\"))]"
+      ],
+      [
+       "a",
+       "use std::str::FromStr;"
+      ],
+      [
+       "c",
+       "use std::sync::Arc;"
+      ],
+      [
+       "c",
+       "use std::time::Duration;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -24,6 +26,12 @@"
+      ],
+      [
+       "c",
+       "use lance_derive::async_trait;"
+      ],
+      [
+       "c",
+       "use lance_namespace::LanceNamespace;"
+      ],
+      [
+       "c",
+       "use lance_namespace::models::DescribeTableRequest;"
+      ],
+      [
+       "a",
+       "#[cfg(feature = \"aws\")]"
+      ],
+      [
+       "a",
+       "use object_store::aws::AmazonS3ConfigKey;"
+      ],
+      [
+       "a",
+       "#[cfg(feature = \"azure\")]"
+      ],
+      [
+       "a",
+       "use object_store::azure::AzureConfigKey;"
+      ],
+      [
+       "a",
+       "#[cfg(feature = \"gcp\")]"
+      ],
+      [
+       "a",
+       "use object_store::gcp::GoogleConfigKey;"
+      ],
+      [
+       "c",
+       "use tokio::sync::{Mutex, RwLock};"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use crate::{Error, Result};"
+      ],
+      [
+       "h",
+       "@@ -202,8 +210,10 @@"
+      ],
+      [
+       "c",
+       "///"
+      ],
+      [
+       "c",
+       "/// All base-scoped keys are removed from the result. When `base_id` is"
+      ],
+      [
+       "c",
+       "/// `Some(id)`, entries scoped to that id are overlaid on the unscoped options,"
+      ],
+      [
+       "d",
+       "/// adding or overriding keys. `None` resolves the default scope (the primary"
+      ],
+      [
+       "d",
+       "/// dataset base), which simply drops every base-scoped entry."
+      ],
+      [
+       "a",
+       "/// adding or overriding keys. An override also replaces unscoped spellings of"
+      ],
+      [
+       "a",
+       "/// the same S3, Azure or GCS option: `base_1.access_key_id` replaces"
+      ]
+     ],
+     "truncated": true,
+     "additions": 107,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T09:43:41Z",
+    "updated_at": "2026-12-21T17:20:31Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 371
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Refuse to start when server.properties cannot be read",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T16:08:50Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2713,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2713"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/utils/ServerProperties.java",
+     "lines": [
+      [
+       "h",
+       "@@ -515,7 +515,9 @@"
+      ],
+      [
+       "c",
+       "                entry -> entry.getValue() == null || entry.getValue().toString().trim().isEmpty());"
+      ],
+      [
+       "c",
+       "        LOGGER.debug(\"Server properties loaded successfully: {}\", path);"
+      ],
+      [
+       "c",
+       "      } catch (IOException ex) {"
+      ],
+      [
+       "d",
+       "        LOGGER.error(\"Exception during loading properties\", ex);"
+      ],
+      [
+       "a",
+       "        // The defaults would start the server with authorization disabled."
+      ],
+      [
+       "a",
+       "        throw new IllegalStateException("
+      ],
+      [
+       "a",
+       "            \"Cannot read the server properties file \" + path.toAbsolutePath() + \": \" + ex, ex);"
+      ],
+      [
+       "c",
+       "      }"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "  }"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T10:07:37Z",
+    "updated_at": "2026-12-21T18:47:21Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 370
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Leave non-UC sources out of view dependencies",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T16:08:43Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2712,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2712"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCViewDependencies.scala",
+     "lines": [
+      [
+       "h",
+       "@@ -8,6 +8,7 @@"
+      ],
+      [
+       "c",
+       "import org.apache.spark.sql.SparkSession"
+      ],
+      [
+       "c",
+       "import org.apache.spark.sql.catalyst.analysis.UnresolvedRelation"
+      ],
+      [
+       "c",
+       "import org.apache.spark.sql.catalyst.plans.logical.{LogicalPlan, UnresolvedWith}"
+      ],
+      [
+       "a",
+       "import org.apache.spark.sql.connector.catalog.Identifier"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "/**"
+      ],
+      [
+       "c",
+       " * Derives the base-table dependency list of a view from its query text, for plain views."
+      ],
+      [
+       "h",
+       "@@ -32,9 +33,14 @@"
+      ],
+      [
+       "c",
+       "    try {"
+      ],
+      [
+       "c",
+       "      val spark = SparkSession.active"
+      ],
+      [
+       "c",
+       "      val parsed = spark.sessionState.sqlParser.parsePlan(queryText)"
+      ],
+      [
+       "a",
+       "      val catalogManager = spark.sessionState.catalogManager"
+      ],
+      [
+       "c",
+       "      Some("
+      ],
+      [
+       "c",
+       "        collectTableDependencies("
+      ],
+      [
+       "d",
+       "          parsed, currentCatalog, currentNamespace, spark.sessionState.conf.caseSensitiveAnalysis))"
+      ],
+      [
+       "a",
+       "          parsed,"
+      ],
+      [
+       "a",
+       "          currentCatalog,"
+      ],
+      [
+       "a",
+       "          currentNamespace,"
+      ],
+      [
+       "a",
+       "          spark.sessionState.conf.caseSensitiveAnalysis,"
+      ],
+      [
+       "a",
+       "          name => catalogManager.catalog(name).isInstanceOf[UCSingleCatalog]))"
+      ],
+      [
+       "c",
+       "    } catch {"
+      ],
+      [
+       "c",
+       "      case NonFatal(e) =>"
+      ],
+      [
+       "c",
+       "        logWarning("
+      ],
+      [
+       "h",
+       "@@ -45,18 +51,29 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * Returns the UC tables `parsed` reads. The server rejects a view with a dependency it cannot"
+      ]
+     ],
+     "truncated": true,
+     "additions": 20,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T05:48:30Z",
+    "updated_at": "2026-12-21T18:47:19Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 369
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Reject generated and identity columns on non-Delta tables",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T16:08:37Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2711,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2711"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "connectors/spark/src/main/scala/io/unitycatalog/spark/UCSingleCatalog.scala",
+     "lines": [
+      [
+       "h",
+       "@@ -308,6 +308,7 @@"
+      ],
+      [
+       "c",
+       "      properties: util.Map[String, String]): Table = {"
+      ],
+      [
+       "c",
+       "    val schema = CatalogV2UtilWithColumnMetadata.v2ColumnsToStructType(columns)"
+      ],
+      [
+       "c",
+       "    UCSingleCatalog.checkSingleLevelNamespace(ident)"
+      ],
+      [
+       "a",
+       "    if (!hasDeltaProvider(properties)) rejectGeneratedColumns(ident, columns)"
+      ],
+      [
+       "c",
+       "    val hasExternalClause = properties.containsKey(TableCatalog.PROP_EXTERNAL)"
+      ],
+      [
+       "c",
+       "    val hasLocationClause = properties.containsKey(TableCatalog.PROP_LOCATION)"
+      ],
+      [
+       "c",
+       "    if (hasExternalClause && !hasLocationClause) {"
+      ],
+      [
+       "h",
+       "@@ -335,6 +336,23 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * Rejects generated and identity columns, which only Delta computes. Spark lets them through for"
+      ],
+      [
+       "a",
+       "   * every format because DeltaCatalog declares support for them, and other formats would then never"
+      ],
+      [
+       "a",
+       "   * compute these columns."
+      ],
+      [
+       "a",
+       "   */"
+      ],
+      [
+       "a",
+       "  private def rejectGeneratedColumns(ident: Identifier, columns: Array[Column]): Unit = {"
+      ],
+      [
+       "a",
+       "    val generated = columns.filter { column =>"
+      ],
+      [
+       "a",
+       "      column.generationExpression() != null || column.identityColumnSpec() != null"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       "    if (generated.nonEmpty) {"
+      ],
+      [
+       "a",
+       "      throw new ApiException("
+      ],
+      [
+       "a",
+       "        s\"Generated and identity columns are only supported for Delta tables, but \" +"
+      ],
+      [
+       "a",
+       "          s\"${UCSingleCatalog.fullTableNameForApi(name(), ident)} is not one: \" +"
+      ],
+      [
+       "a",
+       "          generated.map(_.name()).mkString(\", \"))"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       "  }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "  /** Prepares properties for managed table creation (staging table + credentials). */"
+      ]
+     ],
+     "truncated": true,
+     "additions": 18,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T07:47:05Z",
+    "updated_at": "2026-12-21T18:47:17Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 368
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Read CSV tables that have CHAR or VARCHAR columns",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T16:08:31Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2710,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2710"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "connectors/spark/src/main/scala/io/unitycatalog/spark/UCSingleCatalog.scala",
+     "lines": [
+      [
+       "h",
+       "@@ -1230,7 +1230,8 @@"
+      ],
+      [
+       "c",
+       "    val sortedPartitionCols = partitionCols.sortBy(_.getPartitionIndex.intValue)"
+      ],
+      [
+       "c",
+       "    // Spark's file sources read and write a table as its data columns followed by its partition"
+      ],
+      [
+       "c",
+       "    // columns, the order Spark's own catalog stores. Other formats keep the declared order."
+      ],
+      [
+       "d",
+       "    val fields = (if (UCSingleCatalog.FILE_SOURCE_FORMATS.contains(t.getDataSourceFormat)) {"
+      ],
+      [
+       "a",
+       "    val isFileSource = UCSingleCatalog.FILE_SOURCE_FORMATS.contains(t.getDataSourceFormat)"
+      ],
+      [
+       "a",
+       "    val fields = (if (isFileSource) {"
+      ],
+      [
+       "c",
+       "      dataCols ++ sortedPartitionCols"
+      ],
+      [
+       "c",
+       "    } else {"
+      ],
+      [
+       "c",
+       "      columns"
+      ],
+      [
+       "h",
+       "@@ -1301,7 +1302,7 @@"
+      ],
+      [
+       "c",
+       "    // Spark separates table lookup and data source resolution. To support Spark native data"
+      ],
+      [
+       "c",
+       "    // sources, here we return the `V1Table` which only contains the table metadata. Spark will"
+      ],
+      [
+       "c",
+       "    // resolve the data source and create scan node later."
+      ],
+      [
+       "d",
+       "    asV1Table(sparkTable)"
+      ],
+      [
+       "a",
+       "    if (isFileSource) V1TableWithCharVarchar(sparkTable) else asV1Table(sparkTable)"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  private[spark] def toStructField(col: ColumnInfo): StructField ="
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 2
+    },
+    {
+     "path": "connectors/spark/src/main/scala/org/apache/spark/sql/connector/catalog/V1TableWithCharVarchar.scala",
+     "lines": [
+      [
+       "h",
+       "@@ -0,0 +1,21 @@"
+      ],
+      [
+       "a",
+       "package org.apache.spark.sql.connector.catalog"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "import org.apache.spark.sql.catalyst.catalog.CatalogTable"
+      ],
+      [
+       "a",
+       "import org.apache.spark.sql.catalyst.util.CharVarcharUtils"
+      ],
+      [
+       "a",
+       "import org.apache.spark.sql.types.StructType"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "/**"
+      ],
+      [
+       "a",
+       " * A [[V1Table]] whose [[CatalogTable]] holds CHAR and VARCHAR columns the way Spark's session"
+      ],
+      [
+       "a",
+       " * catalog returns them: as STRING, with the declared type in the column metadata. Spark's data"
+      ],
+      [
+       "a",
+       " * sources expect that form, and its CSV reader fails on any other. `schema` keeps the declared"
+      ],
+      [
+       "a",
+       " * types, for example for DESCRIBE TABLE."
+      ],
+      [
+       "a",
+       " */"
+      ],
+      [
+       "a",
+       "private class V1TableWithCharVarchar(table: CatalogTable)"
+      ],
+      [
+       "a",
+       "  extends V1Table("
+      ],
+      [
+       "a",
+       "    table.copy(schema = CharVarcharUtils.replaceCharVarcharWithStringInSchema(table.schema))) {"
+      ],
+      [
+       "a",
+       "  override lazy val schema: StructType = table.schema"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "object V1TableWithCharVarchar {"
+      ],
+      [
+       "a",
+       "  def apply(table: CatalogTable): Table = new V1TableWithCharVarchar(table)"
+      ],
+      [
+       "a",
+       "}"
+      ]
+     ],
+     "truncated": false,
+     "additions": 21,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T06:00:54Z",
+    "updated_at": "2026-12-21T18:47:14Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 367
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Delete S3 volume files with ? or # in their names during storage cleanup",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T16:08:25Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2709,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2709"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/utils/FileOperationsImpl.java",
+     "lines": [
+      [
+       "h",
+       "@@ -26,6 +26,7 @@"
+      ],
+      [
+       "c",
+       "import java.util.UUID;"
+      ],
+      [
+       "c",
+       "import java.util.function.Supplier;"
+      ],
+      [
+       "c",
+       "import org.apache.iceberg.aws.AwsClientProperties;"
+      ],
+      [
+       "a",
+       "import org.apache.iceberg.aws.s3.S3FileIO;"
+      ],
+      [
+       "c",
+       "import org.apache.iceberg.aws.s3.S3FileIOProperties;"
+      ],
+      [
+       "c",
+       "import org.apache.iceberg.azure.AzureProperties;"
+      ],
+      [
+       "c",
+       "import org.apache.iceberg.azure.adlsv2.ADLSFileIO;"
+      ],
+      [
+       "h",
+       "@@ -124,7 +125,15 @@"
+      ],
+      [
+       "c",
+       "      NormalizedURL rootPath, UUID resourceId, CooperativeDeadline deadline) {"
+      ],
+      [
+       "c",
+       "    return switch (UriScheme.fromURI(rootPath.toUri())) {"
+      ],
+      [
+       "c",
+       "      case FILE, NULL -> new SimpleLocalFileIO(Paths.get(rootPath.toUri()), deadline);"
+      ],
+      [
+       "d",
+       "      case S3, GS -> {"
+      ],
+      [
+       "a",
+       "      case S3 -> {"
+      ],
+      [
+       "a",
+       "        // Not a ResolvingFileIO: deleting objects by their exact keys needs the S3FileIO's client."
+      ],
+      [
+       "a",
+       "        S3FileIO fileIO = new S3FileIO();"
+      ],
+      [
+       "a",
+       "        fileIO.initialize("
+      ],
+      [
+       "a",
+       "            serverFileIOConfig("
+      ],
+      [
+       "a",
+       "                rootPath, CredentialContext.READ_WRITE, CredentialUse.cleanup(resourceId)));"
+      ],
+      [
+       "a",
+       "        yield new InterruptiblePrefixOperations(fileIO, rootPath + \"/\", deadline);"
+      ],
+      [
+       "a",
+       "      }"
+      ],
+      [
+       "a",
+       "      case GS -> {"
+      ],
+      [
+       "c",
+       "        ResolvingFileIO fileIO = new ResolvingFileIO();"
+      ],
+      [
+       "c",
+       "        fileIO.initialize("
+      ],
+      [
+       "c",
+       "            serverFileIOConfig("
+      ]
+     ],
+     "truncated": false,
+     "additions": 10,
+     "deletions": 1
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/utils/InterruptiblePrefixOperations.java",
+     "lines": [
+      [
+       "h",
+       "@@ -7,11 +7,15 @@"
+      ],
+      [
+       "c",
+       "import java.util.Map;"
+      ],
+      [
+       "c",
+       "import java.util.Objects;"
+      ],
+      [
+       "c",
+       "import java.util.concurrent.CancellationException;"
+      ],
+      [
+       "a",
+       "import org.apache.iceberg.aws.s3.S3FileIO;"
+      ],
+      [
+       "a",
+       "import org.apache.iceberg.io.BulkDeletionFailureException;"
+      ],
+      [
+       "c",
+       "import org.apache.iceberg.io.DelegateFileIO;"
+      ],
+      [
+       "c",
+       "import org.apache.iceberg.io.FileInfo;"
+      ],
+      [
+       "c",
+       "import org.apache.iceberg.io.InputFile;"
+      ],
+      [
+       "c",
+       "import org.apache.iceberg.io.OutputFile;"
+      ],
+      [
+       "c",
+       "import org.apache.iceberg.io.SupportsPrefixOperations;"
+      ],
+      [
+       "a",
+       "import software.amazon.awssdk.services.s3.model.DeleteObjectsResponse;"
+      ],
+      [
+       "a",
+       "import software.amazon.awssdk.services.s3.model.ObjectIdentifier;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "/** Deletes one bound location in batches with cooperative cancellation checks. */"
+      ],
+      [
+       "c",
+       "public final class InterruptiblePrefixOperations implements SupportsPrefixOperations {"
+      ],
+      [
+       "h",
+       "@@ -86,7 +90,35 @@"
+      ],
+      [
+       "c",
+       "      if (batch.isEmpty()) {"
+      ],
+      [
+       "c",
+       "        return;"
+      ],
+      [
+       "c",
+       "      }"
+      ],
+      [
+       "d",
+       "      delegate.deleteFiles(batch);"
+      ],
+      [
+       "a",
+       "      if (delegate instanceof S3FileIO s3FileIO) {"
+      ],
+      [
+       "a",
+       "        deleteS3Objects(s3FileIO, batch);"
+      ],
+      [
+       "a",
+       "      } else {"
+      ],
+      [
+       "a",
+       "        delegate.deleteFiles(batch);"
+      ],
+      [
+       "a",
+       "      }"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       "  }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ]
+     ],
+     "truncated": true,
+     "additions": 33,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T04:29:42Z",
+    "updated_at": "2026-12-21T18:47:12Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 366
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Use HTTP/1.1 for plain http servers so large responses are not corrupted",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T16:08:19Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2708,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2708"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "high",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "clients/java/src/main/java/io/unitycatalog/client/ApiClientBuilder.java",
+     "lines": [
+      [
+       "h",
+       "@@ -8,6 +8,7 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.client.retry.JitterDelayRetryPolicy;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.client.retry.RetryPolicy;"
+      ],
+      [
+       "c",
+       "import java.net.URI;"
+      ],
+      [
+       "a",
+       "import java.net.http.HttpClient;"
+      ],
+      [
+       "c",
+       "import java.net.http.HttpRequest;"
+      ],
+      [
+       "c",
+       "import java.util.LinkedHashMap;"
+      ],
+      [
+       "c",
+       "import java.util.Map;"
+      ],
+      [
+       "h",
+       "@@ -179,6 +180,11 @@"
+      ],
+      [
+       "c",
+       "    // Set the scheme, host, port and base path, for the Api client."
+      ],
+      [
+       "c",
+       "    Preconditions.checkNotNull(uri, \"The unitycatalog uri cannot be null\");"
+      ],
+      [
+       "c",
+       "    ApiClient apiClient = new RetryingApiClient(retryPolicy);"
+      ],
+      [
+       "a",
+       "    // On plain http the JDK client would try the h2c upgrade, which can corrupt a large response."
+      ],
+      [
+       "a",
+       "    // Over https it keeps negotiating HTTP/2."
+      ],
+      [
+       "a",
+       "    if (!\"https\".equalsIgnoreCase(uri.getScheme())) {"
+      ],
+      [
+       "a",
+       "      apiClient.setHttpClientBuilder(HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1));"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "c",
+       "    // getObjectMapper() returns a copy, so we must get it, mutate,"
+      ],
+      [
+       "c",
+       "    // and set it back for the module to take effect."
+      ],
+      [
+       "c",
+       "    ObjectMapper mapper = apiClient.getObjectMapper();"
+      ]
+     ],
+     "truncated": false,
+     "additions": 6,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T04:04:47Z",
+    "updated_at": "2026-12-21T18:47:09Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 365
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Send None arguments as SQL NULL in the Databricks function client",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T16:08:12Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2707,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2707"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/databricks.py",
+     "lines": [
+      [
+       "h",
+       "@@ -985,7 +985,10 @@"
+      ],
+      [
+       "c",
+       "                if use_named_args:"
+      ],
+      [
+       "c",
+       "                    arg_clause += f\"{param_info.name} => \""
+      ],
+      [
+       "c",
+       "                param_value = parameters[param_info.name]"
+      ],
+      [
+       "d",
+       "                if param_info.type_name in ("
+      ],
+      [
+       "a",
+       "                if param_value is None:"
+      ],
+      [
+       "a",
+       "                    # The branches below format a value by its type and have no form for None."
+      ],
+      [
+       "a",
+       "                    arg_clause += \"NULL\""
+      ],
+      [
+       "a",
+       "                elif param_info.type_name in ("
+      ],
+      [
+       "c",
+       "                    ColumnTypeName.ARRAY,"
+      ],
+      [
+       "c",
+       "                    ColumnTypeName.MAP,"
+      ],
+      [
+       "c",
+       "                    ColumnTypeName.STRUCT,"
+      ],
+      [
+       "h",
+       "@@ -1080,7 +1083,10 @@"
+      ],
+      [
+       "c",
+       "                if use_named_args:"
+      ],
+      [
+       "c",
+       "                    arg_clause += f\"{param_info.name} => \""
+      ],
+      [
+       "c",
+       "                param_value = parameters[param_info.name]"
+      ],
+      [
+       "d",
+       "                if param_info.type_name in ("
+      ],
+      [
+       "a",
+       "                if param_value is None:"
+      ],
+      [
+       "a",
+       "                    # The branches below format a value by its type and have no form for None."
+      ],
+      [
+       "a",
+       "                    arg_clause += \"NULL\""
+      ],
+      [
+       "a",
+       "                elif param_info.type_name in ("
+      ],
+      [
+       "c",
+       "                    ColumnTypeName.ARRAY,"
+      ],
+      [
+       "c",
+       "                    ColumnTypeName.MAP,"
+      ],
+      [
+       "c",
+       "                    ColumnTypeName.STRUCT,"
+      ]
+     ],
+     "truncated": false,
+     "additions": 8,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T03:15:26Z",
+    "updated_at": "2026-12-21T18:47:07Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 364
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Create a SCIM user as disabled when the request sets active to false",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T15:53:37Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2706,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2706"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/UserRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -38,7 +38,10 @@"
+      ],
+      [
+       "c",
+       "            .name(createUser.getName())"
+      ],
+      [
+       "c",
+       "            .email(createUser.getEmail())"
+      ],
+      [
+       "c",
+       "            .externalId(createUser.getExternalId())"
+      ],
+      [
+       "d",
+       "            .state(User.StateEnum.ENABLED)"
+      ],
+      [
+       "a",
+       "            .state("
+      ],
+      [
+       "a",
+       "                Boolean.FALSE.equals(createUser.getActive())"
+      ],
+      [
+       "a",
+       "                    ? User.StateEnum.DISABLED"
+      ],
+      [
+       "a",
+       "                    : User.StateEnum.ENABLED)"
+      ],
+      [
+       "c",
+       "            .createdAt(System.currentTimeMillis());"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    return TransactionManager.executeWithTransaction("
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T10:07:37Z",
+    "updated_at": "2026-12-21T18:47:05Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 363
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Write the properties of an external Delta table to its Delta log",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T15:53:27Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2705,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2705"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "low",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "examples/cli/src/main/java/io/unitycatalog/cli/delta/DeltaKernelUtils.java",
+     "lines": [
+      [
+       "h",
+       "@@ -124,9 +124,18 @@"
+      ],
+      [
+       "c",
+       "      } else {"
+      ],
+      [
+       "c",
+       "        // External table: write Delta log directly to storage, no UC commit coordination needed."
+      ],
+      [
+       "c",
+       "        // commit() throws on failure, so no explicit version check is needed."
+      ],
+      [
+       "d",
+       "        commitResult ="
+      ],
+      [
+       "a",
+       "        CreateTableTransactionBuilder txBuilder ="
+      ],
+      [
+       "c",
+       "            TableManager.buildCreateTableTransaction("
+      ],
+      [
+       "d",
+       "                    toKernelPath(tablePath), tableSchema, ENGINE_INFO)"
+      ],
+      [
+       "a",
+       "                toKernelPath(tablePath), tableSchema, ENGINE_INFO);"
+      ],
+      [
+       "a",
+       "        if (userProperties != null) {"
+      ],
+      [
+       "a",
+       "          // Reports a table already at the path, which table create only registers, before Kernel"
+      ],
+      [
+       "a",
+       "          // checks the properties: that table can have delta.* properties Kernel does not know."
+      ],
+      [
+       "a",
+       "          txBuilder.build(engine);"
+      ],
+      [
+       "a",
+       "          // Engines read properties such as delta.appendOnly from the Delta log, not Unity Catalog."
+      ],
+      [
+       "a",
+       "          txBuilder.withTableProperties(userProperties);"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "a",
+       "        commitResult ="
+      ],
+      [
+       "a",
+       "            txBuilder"
+      ],
+      [
+       "c",
+       "                .build(engine)"
+      ],
+      [
+       "c",
+       "                .commit(engine, CloseableIterable.emptyIterable() /* dataActions */);"
+      ],
+      [
+       "c",
+       "        LOGGER.info("
+      ]
+     ],
+     "truncated": false,
+     "additions": 11,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T04:04:50Z",
+    "updated_at": "2026-12-21T18:47:02Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 362
+  },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
@@ -2371,7 +7176,7 @@
     "approved_by": [],
     "last_push": "2026-12-21T05:07:19Z",
     "updated_at": "2026-12-21T06:37:04Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -3510,7 +8315,7 @@
       ],
       [
        "h",
-       "@@ -947,6 +950,84 @@"
+       "@@ -947,6 +950,96 @@"
       ],
       [
        "c",
@@ -3526,7 +8331,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 82,
+     "additions": 94,
      "deletions": 1
     }
    ],
@@ -3597,8 +8402,8 @@
     "checks": "passing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-19T03:29:23Z",
-    "updated_at": "2026-12-21T08:04:32Z",
+    "last_push": "2026-12-21T17:14:43Z",
+    "updated_at": "2026-12-21T18:47:00Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -3962,11 +8767,11 @@
       ],
       [
        "h",
-       "@@ -164,6 +172,13 @@"
+       "@@ -164,6 +172,18 @@"
       ]
      ],
      "truncated": true,
-     "additions": 140,
+     "additions": 146,
      "deletions": 44
     }
    ],
@@ -4033,17 +8838,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-18T22:29:33Z",
-    "updated_at": "2026-12-19T01:36:54Z",
+    "last_push": "2026-12-21T17:23:42Z",
+    "updated_at": "2026-12-21T18:46:55Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 343
   },
@@ -17622,7 +22427,7 @@
       ],
       [
        "h",
-       "@@ -23,13 +27,162 @@"
+       "@@ -23,13 +27,209 @@"
       ],
       [
        "c",
@@ -17670,7 +22475,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 234,
+     "additions": 301,
      "deletions": 42
     },
     {
@@ -17837,8 +22642,8 @@
     "checks": "passing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-19T04:30:45Z",
-    "updated_at": "2026-12-21T08:04:15Z",
+    "last_push": "2026-12-21T17:25:52Z",
+    "updated_at": "2026-12-21T18:46:57Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -44310,11 +49115,11 @@
     "approved_by": [],
     "last_push": "2026-11-23T03:33:59Z",
     "updated_at": "2026-11-23T03:57:30Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "The branch conflicts with main. Rebase it"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. A maintainer's approval is required before it can merge"
    },
    "id": 154
   },
