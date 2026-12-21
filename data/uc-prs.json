@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T11:06:58Z",
+ "generated_at": "2026-12-21T12:07:23Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -1485,7 +1485,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2318",
    "state": "merged",
    "createdAt": "2026-11-20T04:09:28Z",
-   "mergedAt": "2026-11-20T09:10:57Z"
+   "mergedAt": "2026-11-20T09:10:57Z",
+   "explain": {
+    "broken": "In Spark, `CREATE TABLE IF NOT EXISTS` could fail with a raw server error when the table name had just been taken.",
+    "impact": "Two pipelines creating the same table at nearly the same time could break: the second one failed instead of carrying on.",
+    "fix": "The Spark connector now recognises the server's \"table already exists\" answer, so the command does nothing, as intended. A plain `CREATE TABLE` now gives Spark's usual \"already exists\" error. Two creates at exactly the same moment can still fail, and `CREATE TABLE ... AS SELECT` still reports an error."
+   }
   },
   {
    "number": 2317,
@@ -1493,7 +1498,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2317",
    "state": "merged",
    "createdAt": "2026-11-20T03:21:50Z",
-   "mergedAt": "2026-11-23T09:10:45Z"
+   "mergedAt": "2026-11-23T09:10:45Z",
+   "explain": {
+    "broken": "The command-line tool ignored the path part of the `--server` address.",
+    "impact": "If the server sat behind a gateway at an address like `https://gateway.example.com/uc`, every command, including login, went to the wrong place.",
+    "fix": "The path is now kept for all commands. Addresses with a trailing slash, or that already end in the API path, also work. Managed table creation still builds one address incorrectly; that was left for a follow-up."
+   }
   },
   {
    "number": 2316,
@@ -1501,7 +1511,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2316",
    "state": "merged",
    "createdAt": "2026-11-20T02:02:41Z",
-   "mergedAt": "2026-11-20T21:41:53Z"
+   "mergedAt": "2026-11-20T21:41:53Z",
+   "explain": {
+    "broken": "When saving an Iceberg table change ended in an unclear error, the server deleted the new metadata file even though the change might already have been saved.",
+    "impact": "The table could then point to a file that no longer existed, so every later read and write of it failed.",
+    "fix": "The server now deletes the file only when it knows the change was refused. Otherwise it keeps the file and logs a warning. The cost is an occasional unused file, which is harmless and can be cleaned up with Iceberg's own tool."
+   }
   },
   {
    "number": 2314,
@@ -1517,7 +1532,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2312",
    "state": "merged",
    "createdAt": "2026-11-20T00:41:38Z",
-   "mergedAt": "2026-11-22T10:51:06Z"
+   "mergedAt": "2026-11-22T10:51:06Z",
+   "explain": {
+    "broken": "The Java client waited once more after its last retry, although no further attempt would follow.",
+    "impact": "Every request that ended in failure took about 2 extra seconds with the default settings, and far longer with more retries. The Spark connector was affected too.",
+    "fix": "The client now waits only when another attempt will follow. The number of attempts is unchanged, and the documentation now says that the first attempt counts."
+   }
   },
   {
    "number": 2310,
@@ -1525,7 +1545,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2310",
    "state": "merged",
    "createdAt": "2026-11-19T23:01:10Z",
-   "mergedAt": "2026-11-22T10:49:55Z"
+   "mergedAt": "2026-11-22T10:49:55Z",
+   "explain": {
+    "broken": "Gemini sends every number as a decimal, so 5 arrives as 5.0, and functions that expect whole numbers refused it.",
+    "impact": "Any function with a whole-number parameter failed when Gemini called it.",
+    "fix": "Whole numbers are now turned back into integers where the function expects them, including inside lists, maps and structs. Real fractions, and numbers too large to be exact, are left as they were."
+   }
   },
   {
    "number": 2306,
@@ -1533,7 +1558,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2306",
    "state": "merged",
    "createdAt": "2026-11-19T18:25:57Z",
-   "mergedAt": "2026-11-19T23:56:57Z"
+   "mergedAt": "2026-11-19T23:56:57Z",
+   "explain": {
+    "broken": "Spark kept using its remembered copy of a Parquet, CSV or JSON table after the table was dropped and created again somewhere else.",
+    "impact": "Queries silently returned the old data, and `REFRESH TABLE` did not help. Delta tables were not affected.",
+    "fix": "The remembered copy is now cleared when a table is dropped, created or refreshed. Another session that is already open still needs to run `REFRESH TABLE`, which now works."
+   }
   },
   {
    "number": 2305,
@@ -1541,7 +1571,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2305",
    "state": "merged",
    "createdAt": "2026-11-19T18:14:27Z",
-   "mergedAt": "2026-11-19T20:58:45Z"
+   "mergedAt": "2026-11-19T20:58:45Z",
+   "explain": {
+    "broken": "With automatic credential renewal turned off, later loads of a table kept using the storage credential from the first load.",
+    "impact": "Once that credential expired, after about an hour, every query on the table failed, usually until the program was restarted.",
+    "fix": "Each new credential now gets its own storage connection, and loads that share a credential still share one. Credentials are told apart by a hash, so the secret itself is not stored in the new setting."
+   }
   },
   {
    "number": 2304,
@@ -1549,7 +1584,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2304",
    "state": "merged",
    "createdAt": "2026-11-19T18:09:27Z",
-   "mergedAt": "2026-11-19T22:25:37Z"
+   "mergedAt": "2026-11-19T22:25:37Z",
+   "explain": {
+    "broken": "The command-line tool's `table write` command always failed on external tables stored in S3.",
+    "impact": "It tried to create a table that `table create` had already set up. Local folders without a Delta log failed too.",
+    "fix": "The command now checks whether the table already exists, then adds to it or creates it, for every kind of storage. Writing to catalog-managed tables is still not supported."
+   }
   },
   {
    "number": 2296,
@@ -1557,7 +1597,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2296",
    "state": "merged",
    "createdAt": "2026-11-19T01:27:46Z",
-   "mergedAt": "2026-11-19T05:00:39Z"
+   "mergedAt": "2026-11-19T05:00:39Z",
+   "explain": {
+    "broken": "A test for registered models updated a model twice and expected two different times, but both updates could happen within the same millisecond.",
+    "impact": "The test sometimes failed on pull requests that had nothing to do with it. Users of the product were not affected.",
+    "fix": "The test now waits for the clock to move before each update and checks that the new time is later. Only the test changed."
+   }
   },
   {
    "number": 2274,
