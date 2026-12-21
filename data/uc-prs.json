@@ -1,7 +1,119 @@
 {
- "generated_at": "2026-12-21T16:07:48Z",
+ "generated_at": "2026-12-21T17:06:59Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
+  {
+   "number": 2713,
+   "title": "[Server] Refuse to start when server.properties cannot be read",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2713",
+   "state": "open",
+   "createdAt": "2026-12-21T16:08:50Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "When the server could not read its settings file, it logged an error and started anyway with the default settings. The default is authorization off.",
+    "impact": "An operator who turned authorization on in a server.properties file the server user cannot read gets a running server with authorization off, open to anyone who can reach it. It takes a file permission mistake, such as mode 0600 on a file mounted into the container.",
+    "fix": "The server now stops with an error that names the file. A missing file still gives the defaults."
+   }
+  },
+  {
+   "number": 2712,
+   "title": "[Spark] Leave non-UC sources out of view dependencies",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2712",
+   "state": "open",
+   "createdAt": "2026-12-21T16:08:43Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "The connector sent every table a view reads to the server as a dependency, and the server rejects names it does not know.",
+    "impact": "Spark 4.2 users cannot create a view in Unity Catalog that also reads a table of another catalog, such as spark_catalog, or files by path. The statement fails with a 404 and the view SQL offers no way around it.",
+    "fix": "The connector sends only the Unity Catalog tables the view reads."
+   }
+  },
+  {
+   "number": 2711,
+   "title": "[Spark] Reject generated and identity columns on non-Delta tables",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2711",
+   "state": "open",
+   "createdAt": "2026-12-21T16:08:37Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "The connector accepted generated and identity columns for every table format, but only Delta computes them.",
+    "impact": "Spark users who declare a generated column on a Parquet or other non-Delta table get NULL in that column with no error at any point. Spark's own catalog rejects the statement. How common this is, is unknown.",
+    "fix": "CREATE TABLE now fails with a clear error when the table is not a Delta table."
+   }
+  },
+  {
+   "number": 2710,
+   "title": "[Spark] Read CSV tables that have CHAR or VARCHAR columns",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2710",
+   "state": "open",
+   "createdAt": "2026-12-21T16:08:31Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "The connector gave Spark the raw CHAR and VARCHAR types, and Spark's CSV reader only accepts them as STRING with extra metadata.",
+    "impact": "Spark users can create and fill a CSV table with a CHAR or VARCHAR column in Unity Catalog, but every read of it then fails. The same table works in Spark's own catalog. JSON, ORC and Parquet tables are not affected.",
+    "fix": "The connector hands file tables to Spark in the form Spark's own catalog uses. DESCRIBE still shows the declared types."
+   }
+  },
+  {
+   "number": 2709,
+   "title": "[Server] Delete S3 volume files with ? or # in their names during storage cleanup",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2709",
+   "state": "open",
+   "createdAt": "2026-12-21T16:08:25Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "The cleanup treated each S3 file name as a web address and cut it at the first ? or #, so it deleted the wrong key and the file stayed.",
+    "impact": "Dropping a managed S3 volume that holds a file such as 'report #1.csv' leaves that file in the bucket: the cleanup fails and is retried without end, and the pending cleanup also blocks deleting the external location without force. It only affects volumes with such file names, and no live data is lost.",
+    "fix": "The cleanup deletes S3 files by their exact names and fails if S3 reports an error."
+   }
+  },
+  {
+   "number": 2708,
+   "title": "[Client] Use HTTP/1.1 for plain http servers so large responses are not corrupted",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2708",
+   "state": "open",
+   "createdAt": "2026-12-21T16:08:19Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "On a plain http address the Java client tries to switch to HTTP/2, and the JDK sometimes misreads a large response during that switch.",
+    "impact": "Java client, Spark and Hadoop connector users whose server address is plain http occasionally get 'IOException: closed' on a large response. The server has already done the work, so a create can succeed while the caller sees a failure. It is rare: 6 of about 16,400 calls failed in the two runs that showed it.",
+    "fix": "The client uses HTTP/1.1 for plain http. https still uses HTTP/2."
+   }
+  },
+  {
+   "number": 2707,
+   "title": "[Python] Send None arguments as SQL NULL in the Databricks function client",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2707",
+   "state": "open",
+   "createdAt": "2026-12-21T16:08:12Z",
+   "mergedAt": null,
+   "checks": "passing",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "An explicit None argument was formatted as if it were a real value of the parameter's type.",
+    "impact": "Agents that call a Databricks function with a DEFAULT NULL parameter fail or pass a wrong value when the model sends null, which the tool schemas allow and OpenAI strict mode encourages. DATE, TIMESTAMP and INTERVAL parameters raise, and BINARY parameters silently receive three garbage bytes on serverless.",
+    "fix": "None is now written as SQL NULL for every parameter type, on serverless and on SQL warehouses."
+   }
+  },
   {
    "number": 2706,
    "title": "[Server] Create a SCIM user as disabled when the request sets active to false",
@@ -2170,7 +2282,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2012",
    "state": "merged",
    "createdAt": "2026-10-18T17:54:23Z",
-   "mergedAt": "2026-10-19T19:57:16Z"
+   "mergedAt": "2026-10-19T19:57:16Z",
+   "explain": {
+    "broken": "Whether a tool was marked 'strict' for OpenAI depended only on the function's last parameter, and an empty parameter list caused a crash.",
+    "impact": "A tool could be marked strict even though one of its parameters, such as a date, does not support that. Changing the order of the parameters changed the outcome.",
+    "fix": "Every parameter now counts, so a tool is strict only when all its parameters support it. Functions without parameters work too."
+   }
   },
   {
    "number": 2011,
@@ -2178,7 +2295,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2011",
    "state": "merged",
    "createdAt": "2026-10-18T17:53:43Z",
-   "mergedAt": "2026-10-19T19:56:28Z"
+   "mergedAt": "2026-10-19T19:56:28Z",
+   "explain": {
+    "broken": "Creating a function from Python code refused optional parameters written the modern way, 'str | None', but accepted the older 'Optional[str]'.",
+    "impact": "People using the normal style of current Python got an error for a valid function.",
+    "fix": "Both styles now give the same result. Real mixtures of types, such as 'int | str', are still refused with a clear error."
+   }
   },
   {
    "number": 1988,
@@ -2186,7 +2308,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/1988",
    "state": "merged",
    "createdAt": "2026-10-13T14:54:34Z",
-   "mergedAt": "2026-10-20T18:06:43Z"
+   "mergedAt": "2026-10-20T18:06:43Z",
+   "explain": {
+    "broken": "Creating a function from Python code worked out the wrong type name for Decimal and timedelta (a length of time) values.",
+    "impact": "Any function using these types as a parameter or result could not be created in the open source client, and timedelta functions would also have failed when called.",
+    "fix": "The type names are now worked out correctly, and the check on time intervals ignores upper and lower case."
+   }
   },
   {
    "number": 1987,
@@ -2194,7 +2321,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/1987",
    "state": "merged",
    "createdAt": "2026-10-13T14:53:15Z",
-   "mergedAt": "2026-10-21T18:58:57Z"
+   "mergedAt": "2026-10-21T18:58:57Z",
+   "explain": {
+    "broken": "AI models send dates, binary data and decimals as plain text or numbers, but the open source client did not convert them.",
+    "impact": "Calls with DATE, BINARY or DECIMAL arguments were refused, and functions expecting a timestamp received plain text instead.",
+    "fix": "These values are now converted to the right type before the function runs. Invalid input gives an error that names the parameter."
+   }
   },
   {
    "number": 1975,
@@ -2202,7 +2334,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/1975",
    "state": "merged",
    "createdAt": "2026-10-09T21:49:13Z",
-   "mergedAt": "2026-10-24T23:21:34Z"
+   "mergedAt": "2026-10-24T23:21:34Z",
+   "explain": {
+    "broken": "The Python client opened its network session the moment it was created, which newer versions of the aiohttp library do not allow in an ordinary script.",
+    "impact": "The quickstart example in the README failed with 'no running event loop'.",
+    "fix": "The session is now opened on the first request, so the client can be created anywhere."
+   }
   },
   {
    "number": 1971,
@@ -2210,7 +2347,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/1971",
    "state": "merged",
    "createdAt": "2026-10-09T15:38:16Z",
-   "mergedAt": "2026-10-19T08:43:06Z"
+   "mergedAt": "2026-10-19T08:43:06Z",
+   "explain": {
+    "broken": "The open source client remembered loaded functions by their short name only, and also remembered their results.",
+    "impact": "Two functions with the same name in different schemas could run each other's code, functions taking lists failed on the second call, and functions that depend on time or outside data could return old results.",
+    "fix": "Functions are now remembered by their full name and kept apart from each other, and they run again on every call."
+   }
   },
   {
    "number": 1970,
@@ -2218,7 +2360,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/1970",
    "state": "merged",
    "createdAt": "2026-10-09T13:59:18Z",
-   "mergedAt": "2026-10-09T20:13:18Z"
+   "mergedAt": "2026-10-09T20:13:18Z",
+   "explain": {
+    "broken": "Number parameters that allow decimals refused whole numbers, so 2 was rejected where 2.0 was accepted.",
+    "impact": "AI models often send whole numbers, so valid tool calls failed with a type error.",
+    "fix": "Whole numbers are now accepted for FLOAT, DOUBLE and DECIMAL parameters in both clients. True and False are still refused."
+   }
   },
   {
    "number": 1969,
@@ -2226,7 +2373,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/1969",
    "state": "merged",
    "createdAt": "2026-10-09T13:59:16Z",
-   "mergedAt": "2026-11-03T21:21:28Z"
+   "mergedAt": "2026-11-03T21:21:28Z",
+   "explain": {
+    "broken": "When a function returned False, 0, an empty text or an empty list, the open source client treated it as if nothing had been returned.",
+    "impact": "The AI model was told that no output was produced instead of getting the real answer, for example that a number is not prime.",
+    "fix": "Only a function that really returns nothing now gets the no-output message. All other results are passed on as they are."
+   }
   },
   {
    "number": 1967,
@@ -2234,7 +2386,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/1967",
    "state": "merged",
    "createdAt": "2026-10-08T22:06:02Z",
-   "mergedAt": "2026-10-20T18:28:10Z"
+   "mergedAt": "2026-10-20T18:28:10Z",
+   "explain": {
+    "broken": "The unitycatalog-ai package loaded a component that only exists on Linux and macOS as soon as its client was imported.",
+    "impact": "Windows users could not import the client, or the LiteLLM, Gemini and DSPy toolkits, at all.",
+    "fix": "The package now loads on Windows and skips the resource limits there. The sandbox mode, which cannot work on Windows, now gives a clear message suggesting local mode."
+   }
   },
   {
    "number": 1966,
