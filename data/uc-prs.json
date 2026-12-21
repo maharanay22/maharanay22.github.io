@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T01:38:17Z",
+ "generated_at": "2026-12-21T03:10:31Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -125,7 +125,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review"
+   "status": "Updating after review"
   },
   {
    "number": 2672,
@@ -166,7 +166,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2669",
    "state": "merged",
    "createdAt": "2026-12-17T19:57:07Z",
-   "mergedAt": "2026-12-18T01:29:37Z"
+   "mergedAt": "2026-12-18T01:29:37Z",
+   "explain": {
+    "broken": "The server accepted any version number as the first commit to a newly created managed Delta table, for example version 5 when versions 1 to 4 did not exist.",
+    "impact": "Anyone reading the table through the catalog could see a history with missing versions.",
+    "fix": "For a table created through the normal create flow, the first commit must now be version 1; anything else is rejected with a clear error. Tables without that creation record can still join at a later version."
+   }
   },
   {
    "number": 2668,
@@ -187,7 +192,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2667",
    "state": "merged",
    "createdAt": "2026-12-17T19:22:01Z",
-   "mergedAt": "2026-12-18T01:49:17Z"
+   "mergedAt": "2026-12-18T01:49:17Z",
+   "explain": {
+    "broken": "When a Unity Catalog AI function ran in local mode and its arguments could not be written to a temporary file, for example because the disk was full, the call crashed with a raw system error.",
+    "impact": "People running functions locally got an unexpected exception instead of the normal error result their code is written to handle.",
+    "fix": "A failed write is now returned as a normal error result with a clear message. The change also removes an unused import and explains in a comment why a file is used."
+   }
   },
   {
    "number": 2663,
@@ -195,7 +205,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2663",
    "state": "merged",
    "createdAt": "2026-12-17T18:55:30Z",
-   "mergedAt": "2026-12-18T07:19:08Z"
+   "mergedAt": "2026-12-18T07:19:08Z",
+   "explain": {
+    "broken": "After a managed table was dropped, its old ID could still be looked up through a leftover 'staging' record when the server built input for the OPA permission checker. The matching rule in the main lookup also had no direct test.",
+    "impact": "In practice an earlier check already stopped these requests, so this was a safeguard: without it, the two permission paths could drift apart and one might treat a dropped table as if it still existed.",
+    "fix": "The OPA input builder now answers 'not found' for a dropped table's ID, and re-reads the table in case it was created at that very moment. New tests pin the rule in both places."
+   }
   },
   {
    "number": 2662,
@@ -214,7 +229,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2660",
    "state": "merged",
    "createdAt": "2026-12-17T17:40:48Z",
-   "mergedAt": "2026-12-17T20:12:09Z"
+   "mergedAt": "2026-12-17T20:12:09Z",
+   "explain": {
+    "broken": "An earlier fix left out complex-number defaults with an infinite part, but its tests covered only one half of the number and the documentation did not mention the case.",
+    "impact": "Nothing was broken for users, but a later mistake in that check could have gone unnoticed.",
+    "fix": "Adds the missing test case and documents this and a known limitation with nested quotes. Tests, docs and a comment only; behaviour is unchanged."
+   }
   },
   {
    "number": 2658,
@@ -230,7 +250,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2646",
    "state": "merged",
    "createdAt": "2026-12-17T04:04:36Z",
-   "mergedAt": "2026-12-17T23:26:38Z"
+   "mergedAt": "2026-12-17T23:26:38Z",
+   "explain": {
+    "broken": "The Delta API gave out storage credentials for a staging table (a table still being created) after checking only that the caller owned it, not that they could still use its catalog and schema.",
+    "impact": "Someone whose access to the schema or catalog had been revoked could keep getting read and write access to the table's files.",
+    "fix": "The Delta API now also requires usage rights on the catalog and schema, as the regular API already did. Tests check that access stops when a right is revoked and returns when it is granted back."
+   }
   },
   {
    "number": 2644,
@@ -246,7 +271,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2641",
    "state": "merged",
    "createdAt": "2026-12-17T03:37:44Z",
-   "mergedAt": "2026-12-17T23:29:18Z"
+   "mergedAt": "2026-12-17T23:29:18Z",
+   "explain": {
+    "broken": "Updating a catalog, schema, volume, model, credential or external location failed with 'already exists' if the request included the object's current name, because the server found the object itself and saw a conflict.",
+    "impact": "Tools that always send the full settings, such as Terraform-style tools, could not update any other field of these objects.",
+    "fix": "Sending the current name no longer counts as a rename, so the rest of the update goes through. Tables already worked this way."
+   }
   },
   {
    "number": 2640,
@@ -262,7 +292,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2639",
    "state": "merged",
    "createdAt": "2026-12-17T03:37:39Z",
-   "mergedAt": "2026-12-17T23:27:58Z"
+   "mergedAt": "2026-12-17T23:27:58Z",
+   "explain": {
+    "broken": "Asking for temporary credentials for a model version without giving the version or the operation crashed inside the server and returned a generic 500 error.",
+    "impact": "Callers were told the server had failed when their own request was incomplete, which made the mistake hard to find.",
+    "fix": "The server now checks both fields first and answers 400 with 'version is required.' or 'operation is required.'."
+   }
   },
   {
    "number": 2638,
@@ -270,7 +305,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2638",
    "state": "merged",
    "createdAt": "2026-12-17T03:37:36Z",
-   "mergedAt": "2026-12-17T23:33:42Z"
+   "mergedAt": "2026-12-17T23:33:42Z",
+   "explain": {
+    "broken": "Ordinary Python functions could not be registered if they used a whole number as the default for a decimal parameter ('rate: float = 0'), a variable-length tuple, or a list with optional items.",
+    "impact": "Users had to rewrite correct code, and the error message suggested a tuple form that was itself rejected.",
+    "fix": "These forms are now accepted and mapped to the right SQL types. Mixed-type tuples and map keys that can be empty are still rejected, with messages that explain why."
+   }
   },
   {
    "number": 2637,
@@ -289,7 +329,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2636",
    "state": "merged",
    "createdAt": "2026-12-17T03:37:30Z",
-   "mergedAt": "2026-12-17T23:31:47Z"
+   "mergedAt": "2026-12-17T23:31:47Z",
+   "explain": {
+    "broken": "Every update to an AWS role credential generated a new external ID, the shared value AWS checks before letting Unity Catalog use the role, even when the role had not changed.",
+    "impact": "Re-applying the same settings, for example from Terraform, silently broke access to storage until someone edited the AWS trust policy by hand.",
+    "fix": "The external ID is now kept when the update repeats the same role. A new one is generated only for a different role, a change of credential type, or an old record that has none."
+   }
   },
   {
    "number": 2635,
@@ -305,7 +350,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2634",
    "state": "merged",
    "createdAt": "2026-12-17T03:37:11Z",
-   "mergedAt": "2026-12-17T23:42:23Z"
+   "mergedAt": "2026-12-17T23:42:23Z",
+   "explain": {
+    "broken": "Unity Catalog AI could register a function with a parameter named like '_id' or 'model_config', but building an AI tool for it failed, because the validation library (pydantic) does not allow those names.",
+    "impact": "One such function also broke every toolkit that loaded all functions in its schema, so unrelated functions became unusable too.",
+    "fix": "Those parameters now get a safe internal name, while the AI model and the function still see the original one. This works for the LangChain, AutoGen, CrewAI and Gemini tools, among others."
+   }
   },
   {
    "number": 2633,
@@ -327,9 +377,9 @@
    "state": "open",
    "createdAt": "2026-12-17T03:37:02Z",
    "mergedAt": null,
-   "checks": "passing",
+   "checks": "running",
    "review": "CHANGES_REQUESTED",
-   "status": "Updating after review"
+   "status": "In review"
   },
   {
    "number": 2631,
