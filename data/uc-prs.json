@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T06:06:58Z",
+ "generated_at": "2026-12-21T07:08:11Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -832,7 +832,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2477",
    "state": "merged",
    "createdAt": "2026-12-08T14:30:45Z",
-   "mergedAt": "2026-12-10T19:44:25Z"
+   "mergedAt": "2026-12-10T19:44:25Z",
+   "explain": {
+    "broken": "The server accepted a hand-written table commit whose properties section was present but empty (null), without checking it.",
+    "impact": "Such a request deleted all of the table's stored properties, including its ID. Normal clients never send this, so only hand-written requests could cause it.",
+    "fix": "The table ID is now checked whenever the properties section is present, so the request gets a 400 error and nothing is changed."
+   }
   },
   {
    "number": 2476,
@@ -853,7 +858,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2475",
    "state": "merged",
    "createdAt": "2026-12-08T14:24:36Z",
-   "mergedAt": "2026-12-11T22:07:53Z"
+   "mergedAt": "2026-12-11T22:07:53Z",
+   "explain": {
+    "broken": "In sandbox mode, the block on modules such as `sys` also applied to imports made inside ordinary libraries.",
+    "impact": "Functions using `statistics`, `gzip`, `numpy`, `pandas` or `requests` could fail with \"import of module 'sys' is restricted\", although they never imported it. The same function could work in one app and fail in another.",
+    "fix": "The check now applies only to the function's own code, so libraries can load what they need. The docs now say clearly that this check is not a security boundary."
+   }
   },
   {
    "number": 2474,
@@ -861,7 +871,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2474",
    "state": "merged",
    "createdAt": "2026-12-08T14:24:27Z",
-   "mergedAt": "2026-12-11T22:29:40Z"
+   "mergedAt": "2026-12-11T22:29:40Z",
+   "explain": {
+    "broken": "In Spark, running `DROP TABLE` on a Unity Catalog view could report success without removing the view.",
+    "impact": "Users believed the view was gone while it stayed in place and readable.",
+    "fix": "Spark now reports an error instead: wrong command for a view, or table not found for view kinds that Spark version cannot load. Dropping real tables is unchanged."
+   }
   },
   {
    "number": 2473,
@@ -869,7 +884,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2473",
    "state": "merged",
    "createdAt": "2026-12-08T14:24:22Z",
-   "mergedAt": "2026-12-10T19:54:56Z"
+   "mergedAt": "2026-12-10T19:54:56Z",
+   "explain": {
+    "broken": "Gemini tools could not be built for functions with date, timestamp, interval or decimal parameters, including inside lists and structs.",
+    "impact": "Creating the toolkit failed, and one such function in a schema made every other function in that schema unavailable too.",
+    "fix": "These parameters are now described to Gemini as text, and decimals as numbers. Decimals with more than about 15 digits can still lose precision."
+   }
   },
   {
    "number": 2472,
@@ -877,7 +897,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2472",
    "state": "merged",
    "createdAt": "2026-12-08T14:24:16Z",
-   "mergedAt": "2026-12-10T00:57:19Z"
+   "mergedAt": "2026-12-10T00:57:19Z",
+   "explain": {
+    "broken": "A text default containing a line break or another control character was stored in a form that could not be read back.",
+    "impact": "Calling the function without that argument gave it the wrong text, with extra quote marks around the value.",
+    "fix": "Control characters are now stored as escapes such as `\\n`, so the function receives exactly the default that was declared."
+   }
   },
   {
    "number": 2471,
@@ -885,7 +910,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2471",
    "state": "merged",
    "createdAt": "2026-12-08T14:24:11Z",
-   "mergedAt": "2026-12-10T00:50:39Z"
+   "mergedAt": "2026-12-10T00:50:39Z",
+   "explain": {
+    "broken": "When an argument was left out, the Databricks client's serverless and local modes could send the source text of a calculated default, such as `current_date()`, as the value. AutoGen tools did the same in every mode.",
+    "impact": "Calls failed, or the function silently received the wrong text. Results depended on which mode was used.",
+    "fix": "Serverless mode now lets Databricks work out defaults, and AutoGen sends only the arguments the model passed. Local mode cannot calculate them, so it gives an error naming the parameter."
+   }
   },
   {
    "number": 2470,
@@ -893,7 +923,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2470",
    "state": "merged",
    "createdAt": "2026-12-08T14:23:40Z",
-   "mergedAt": "2026-12-12T07:58:05Z"
+   "mergedAt": "2026-12-12T07:58:05Z",
+   "explain": {
+    "broken": "Large or very precise decimal values were converted to ordinary floating-point numbers on the way to a function.",
+    "impact": "Digits were lost: a default of `12345678901234567.89` arrived as `12345678901234568`. Everyday amounts such as `19.99` were not affected.",
+    "fix": "Decimal arguments and defaults now keep their exact digits, and local mode also returns decimal results exactly."
+   }
   },
   {
    "number": 2469,
@@ -901,7 +936,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2469",
    "state": "merged",
    "createdAt": "2026-12-08T14:23:32Z",
-   "mergedAt": "2026-12-10T00:41:10Z"
+   "mergedAt": "2026-12-10T00:41:10Z",
+   "explain": {
+    "broken": "Parameters whose default is NULL were described to AI models as not allowing null.",
+    "impact": "LangChain rejected an explicit null, and with OpenAI's strict mode the model had to make up a value, which could quietly change the result.",
+    "fix": "These parameters are now marked as allowing null in every integration, and both function clients accept null however the default is written (`NULL`, `null`)."
+   }
   },
   {
    "number": 2468,
@@ -909,7 +949,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2468",
    "state": "merged",
    "createdAt": "2026-12-08T14:23:26Z",
-   "mergedAt": "2026-12-10T00:32:05Z"
+   "mergedAt": "2026-12-10T00:32:05Z",
+   "explain": {
+    "broken": "Running two or more function calls at the same time on one event loop made them wait for each other forever.",
+    "impact": "Agents that run tool calls in parallel froze without any error message.",
+    "fix": "The async call no longer takes the lock that caused this, and the normal call holds it only while the function runs. Calls from separate threads still run one at a time."
+   }
   },
   {
    "number": 2452,
@@ -917,7 +962,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2452",
    "state": "merged",
    "createdAt": "2026-12-04T03:21:14Z",
-   "mergedAt": "2026-12-05T01:24:47Z"
+   "mergedAt": "2026-12-05T01:24:47Z",
+   "explain": {
+    "broken": "When a table's stored Iceberg metadata was itself damaged, the server blamed the caller's request with a 400 error.",
+    "impact": "Users were told their request was wrong when the real problem was the file stored on the server side.",
+    "fix": "The server now answers 500 with a general message and keeps the internal details in its log. Nothing is written in this case."
+   }
   },
   {
    "number": 2451,
