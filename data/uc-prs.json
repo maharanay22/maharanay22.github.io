@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T08:06:54Z",
+ "generated_at": "2026-12-21T09:07:22Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -56,8 +56,8 @@
    "createdAt": "2026-12-18T04:14:58Z",
    "mergedAt": null,
    "checks": "passing",
-   "review": "REVIEW_REQUIRED",
-   "status": "In review"
+   "review": "APPROVED",
+   "status": "Approved, waiting to merge"
   },
   {
    "number": 2683,
@@ -101,7 +101,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review"
+   "status": "Updating after review"
   },
   {
    "number": 2674,
@@ -527,7 +527,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review"
+   "status": "Updating after review"
   },
   {
    "number": 2613,
@@ -1105,7 +1105,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2385",
    "state": "merged",
    "createdAt": "2026-11-26T00:52:17Z",
-   "mergedAt": "2026-12-02T21:56:21Z"
+   "mergedAt": "2026-12-02T21:56:21Z",
+   "explain": {
+    "broken": "When automatic credential renewal was turned off, the Spark/Hadoop connector could reuse a cached storage credential until 30 seconds before it expired.",
+    "impact": "A query could start with only seconds of access left and fail partway with an expired token or a 403 error.",
+    "fix": "Without renewal, a cached credential is now reused only while at least half of the lifetime it had when received remains. With renewal on, nothing changes. A job without renewal that runs longer than the remaining time can still fail."
+   }
   },
   {
    "number": 2384,
@@ -1113,7 +1118,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2384",
    "state": "merged",
    "createdAt": "2026-11-26T00:52:13Z",
-   "mergedAt": "2026-12-03T08:15:36Z"
+   "mergedAt": "2026-12-03T08:15:36Z",
+   "explain": {
+    "broken": "When Iceberg rejected a table commit, for example because another writer had committed first, the server answered with a 500 error.",
+    "impact": "Iceberg clients read a 500 on commit as \"outcome unknown\", so they neither retried nor cleaned up the files they had written.",
+    "fix": "Commits that lost a race now get a 409, which makes the client refresh and retry. Invalid requests get a 400 with the reason. Problems in the server's own stored metadata still give a 500."
+   }
   },
   {
    "number": 2383,
@@ -1121,7 +1131,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2383",
    "state": "merged",
    "createdAt": "2026-11-26T00:52:09Z",
-   "mergedAt": "2026-12-02T21:55:29Z"
+   "mergedAt": "2026-12-02T21:55:29Z",
+   "explain": {
+    "broken": "The server ignored the Iceberg table setting that says old metadata files should be deleted after each commit.",
+    "impact": "Tables that commit often kept every metadata file they ever wrote, so storage grew without limit even with the setting on.",
+    "fix": "After a successful commit, the server now deletes the metadata files that dropped out of the table's log, if the setting is on. It deletes only metadata files inside the table's folder, and a failed delete never fails the commit."
+   }
   },
   {
    "number": 2382,
@@ -1129,7 +1144,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2382",
    "state": "merged",
    "createdAt": "2026-11-26T00:52:05Z",
-   "mergedAt": "2026-12-02T21:55:49Z"
+   "mergedAt": "2026-12-02T21:55:49Z",
+   "explain": {
+    "broken": "The Helm job that creates users read only the first 50 users when checking who already exists. It also put its whole script on the command line once per user.",
+    "impact": "With more than 50 users, `helm upgrade` could fail and later users missed their permission grants. With about 125 users in the configuration, the job could not start at all.",
+    "fix": "The job now looks up each user by email, treats \"already exists\" as fine, and reads its script and user list from mounted files. Users with a missing email or a wrongly typed setting are now refused with a clear error."
+   }
   },
   {
    "number": 2381,
@@ -1137,7 +1157,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2381",
    "state": "merged",
    "createdAt": "2026-11-26T00:39:45Z",
-   "mergedAt": "2026-11-30T07:24:44Z"
+   "mergedAt": "2026-11-30T07:24:44Z",
+   "explain": {
+    "broken": "The changelog for the Python AI packages was missing the entry for an earlier fix (#2345).",
+    "impact": "The software itself was not affected; readers of the changelog would not see that fix listed.",
+    "fix": "The missing line was added. Nothing else changed."
+   }
   },
   {
    "number": 2378,
@@ -1145,7 +1170,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2378",
    "state": "merged",
    "createdAt": "2026-11-25T18:19:35Z",
-   "mergedAt": "2026-12-15T18:22:44Z"
+   "mergedAt": "2026-12-15T18:22:44Z",
+   "explain": {
+    "broken": "The server accepted storage locations that were too long, or that broke the cloud provider's own limits, for the files and credentials needed under them.",
+    "impact": "Creating the catalog, schema or table could succeed, and the problem showed up only later, when data was written or access was requested.",
+    "fix": "Locations are now checked before anything is saved, and a bad one gets a clear 400 error; for a storage root that is too long, it says how long it may be. Some Iceberg locations very close to the cloud limits that used to be accepted are now refused."
+   }
   },
   {
    "number": 2351,
@@ -1153,7 +1183,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2351",
    "state": "merged",
    "createdAt": "2026-11-23T17:59:00Z",
-   "mergedAt": "2026-11-30T07:14:15Z"
+   "mergedAt": "2026-11-30T07:14:15Z",
+   "explain": {
+    "broken": "The Helm chart put all extra PostgreSQL connection settings into the connection URL as one garbled parameter.",
+    "impact": "Settings such as the application name never reached the database driver.",
+    "fix": "Each setting is now its own URL parameter with its value encoded. Names that clash with the chart's SSL settings, change the host, port or database, or contain unsafe characters now stop the install with a clear message."
+   }
   },
   {
    "number": 2350,
@@ -1161,7 +1196,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2350",
    "state": "merged",
    "createdAt": "2026-11-23T17:58:58Z",
-   "mergedAt": "2026-11-25T21:04:07Z"
+   "mergedAt": "2026-11-25T21:04:07Z",
+   "explain": {
+    "broken": "The Helm chart mounted Google Cloud key files in one folder but told the server to look in another.",
+    "impact": "Every request for Google Cloud Storage credentials failed, because the key file could not be found.",
+    "fix": "The mount and the server setting now take the path from one shared definition, and a test checks that they match."
+   }
   },
   {
    "number": 2349,
@@ -1169,7 +1209,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2349",
    "state": "merged",
    "createdAt": "2026-11-23T17:58:55Z",
-   "mergedAt": "2026-11-25T08:46:44Z"
+   "mergedAt": "2026-11-25T08:46:44Z",
+   "explain": {
+    "broken": "Gemini tools were declared by the function's short name only, so `catalog.sales.test` and `catalog.hr.test` were both called `test`.",
+    "impact": "Putting two such functions in one toolkit made building the Gemini model fail, so none of the tools could be used.",
+    "fix": "Tools are now declared by their full tool name, such as `catalog__sales__test`, and any remaining clash gets a short unique ending. Code that compares the called name with the short function name must now compare it with `tool.name`."
+   }
   },
   {
    "number": 2348,
@@ -1177,7 +1222,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2348",
    "state": "merged",
    "createdAt": "2026-11-23T17:58:52Z",
-   "mergedAt": "2026-11-24T21:40:33Z"
+   "mergedAt": "2026-11-24T21:40:33Z",
+   "explain": {
+    "broken": "A Delta commit with a badly written or out-of-range `converted_delta_timestamp` got a 500 error.",
+    "impact": "The client could not tell that its request was wrong, and could think the commit's outcome was unknown.",
+    "fix": "Such values now get a 400 error that names the field, the rule and the bad value. Dates outside years 1000 to 9999 are now refused on every database, because MySQL cannot store them."
+   }
   },
   {
    "number": 2347,
