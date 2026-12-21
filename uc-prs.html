@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unity Catalog PRs · Maha Rana Yadavalli</title>
+<meta name="description" content="Every Unity Catalog pull request by Maha Rana Yadavalli: what is open, what is merged, and what each merged fix changed.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.page-head { padding-block: 48px 8px; }
+.page-head h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(2rem, 4vw, 2.6rem); line-height: 1.15; letter-spacing: -0.01em; margin-top: 6px; }
+.page-head p { color: var(--text-2); margin-top: 8px; max-width: 70ch; }
+.page-head .updated { color: var(--muted); font-size: 0.88rem; margin-top: 6px; }
+.tracker { padding-block: 28px 64px; display: flex; flex-direction: column; gap: 28px; }
+button.stat { font: inherit; color: var(--text); text-align: left; cursor: pointer; box-shadow: var(--shadow); }
+button.stat:hover { border-color: var(--line-strong); }
+button.stat[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.stat.is-warn b { color: var(--warn); }
+.list { list-style: none; margin: 0; padding: 0; }
+.pr { padding: 16px 20px; border-top: 1px solid var(--line); }
+.pr:first-child { border-top: 0; }
+.pr-title { color: var(--text); font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
+.pr-title:hover { color: var(--accent); text-decoration: underline; }
+.pr-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--muted); font-size: 0.82rem; margin-bottom: 4px; }
+.pr-meta strong { color: var(--text-2); font-weight: 600; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.explain { margin-top: 10px; display: grid; gap: 6px; font-size: 0.9rem; color: var(--text-2); border-left: 2px solid var(--line); padding-left: 12px; }
+.explain b { color: var(--text); font-weight: 600; }
+details.more { margin-top: 8px; font-size: 0.88rem; }
+details.more summary { cursor: pointer; color: var(--accent); width: max-content; max-width: 100%; }
+code { font-size: 0.85em; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+.controls { align-items: center; }
+.controls .select { flex: 0 1 220px; }
+.card.flush { padding: 0; }
+.list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.list-head small { color: var(--muted); font-size: 0.85rem; }
+.empty { padding: 28px; text-align: center; color: var(--muted); }
+.more-btn { display: block; margin: 12px auto 0; }
+@media (max-width: 760px) {
+  .page-head { padding-block: 32px 0; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { padding: 14px 16px; }
+  .stat b { font-size: 1.6rem; }
+  .pr { padding: 14px 16px; }
+  .controls .select { flex: 1 1 160px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="container"><a class="brand" href="index.html"><strong>Maha Rana Yadavalli</strong><span>Data &amp; AI Architect</span></a><nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="bugs.html">Open-source fixes</a><a href="status.html">Fix tracker</a><a href="uc-prs.html" aria-current="page">Unity Catalog PRs</a><button class="theme-toggle" type="button" id="themeToggle">Theme</button></nav></div></header>
+
+<main>
+  <div class="container page-head">
+    <span class="eyebrow">Open source · Unity Catalog</span>
+    <h1>Unity Catalog pull requests</h1>
+    <p id="summary">Every pull request I have sent to Unity Catalog, what is still in review, and what each merged fix changed</p>
+    <p class="updated">Last updated <time id="updated">loading</time></p>
+  </div>
+
+  <div class="container tracker">
+    <div class="stats" id="stats" role="group" aria-label="Filter pull requests"></div>
+
+    <section aria-labelledby="list-title">
+      <div class="list-head">
+        <h2 class="section-title" id="list-title">All pull requests</h2>
+        <small id="count"></small>
+      </div>
+      <div class="controls" style="margin-bottom:16px">
+        <input class="input" id="q" type="search" placeholder="Search titles, areas or PR numbers" aria-label="Search pull requests">
+        <select class="select" id="area" aria-label="Area"><option value="">All areas</option></select>
+      </div>
+      <div class="card flush"><ul class="list" id="list"><li class="empty">Loading</li></ul></div>
+      <button class="btn more-btn" type="button" id="more" hidden>Show more</button>
+    </section>
+  </div>
+</main>
+
+<footer class="footer"><div class="container"><span>&copy; 2026 Maha Rana Yadavalli</span><span>Data refreshed <time id="generated"></time> from GitHub</span></div></footer>
+
+<script>
+const PAGE = 40;
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+function withCode(tag, cls, text) {
+  const n = el(tag, cls);
+  String(text || '').split('`').forEach((p, i) => n.append(i % 2 ? el('code', null, p) : document.createTextNode(p)));
+  return n;
+}
+function badge(cls, text) { return el('span', 'badge ' + cls, text); }
+function ago(iso) {
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (m < 60) return m + 'm ago';
+  const h = Math.round(m / 60);
+  return h < 48 ? h + 'h ago' : Math.round(h / 24) + 'd ago';
+}
+function day(iso) { return iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''; }
+function setTime(node, iso) {
+  node.dateTime = iso;
+  node.textContent = new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' (' + ago(iso) + ')';
+}
+function area(title) { const m = /^\[([^\]]+)\]/.exec(title || ''); return m ? m[1] : 'Other'; }
+function bare(title) { return String(title || '').replace(/^\[[^\]]+\]\s*/, ''); }
+
+const CHECKS = { passing: ['badge-merged', 'Tests passing'], failing: ['badge-bad', 'Tests failing'], running: ['badge-review', 'Tests running'] };
+
+function prItem(p) {
+  const li = el('li', 'pr');
+  const meta = el('div', 'pr-meta');
+  meta.append(el('strong', null, '#' + p.number), el('span', 'tag', area(p.title)));
+  if (p.state === 'merged') meta.append(el('span', null, 'Merged ' + day(p.mergedAt)));
+  else if (p.state === 'closed') meta.append(el('span', null, 'Closed'));
+  else meta.append(el('span', null, 'Opened ' + day(p.createdAt)));
+  const a = el('a', 'pr-title');
+  a.href = p.url; a.target = '_blank'; a.rel = 'noopener';
+  a.append(withCode('span', null, bare(p.title)));
+  li.append(meta, a);
+
+  const badges = el('div', 'badges');
+  if (p.state === 'merged') badges.append(badge('badge-merged', 'Merged'));
+  else if (p.state === 'closed') badges.append(badge('badge-closed', 'Closed'));
+  else {
+    if (p.status) badges.append(badge(p.review === 'APPROVED' ? 'badge-merged' : 'badge-review', p.status));
+    if (p.checks && CHECKS[p.checks]) badges.append(badge(...CHECKS[p.checks]));
+  }
+  li.append(badges);
+
+  if (p.explain) {
+    const d = el('details', 'more');
+    d.append(el('summary', null, 'What this fixed'));
+    const box = el('div', 'explain');
+    [['What was wrong', p.explain.broken], ['Who it affected', p.explain.impact], ['The fix', p.explain.fix]].forEach(([k, v]) => {
+      const row = el('div');
+      row.append(el('b', null, k + ': '));
+      v.split('`').forEach((part, i) => row.append(i % 2 ? el('code', null, part) : document.createTextNode(part)));
+      box.append(row);
+    });
+    d.append(box);
+    li.append(d);
+  }
+  return li;
+}
+
+function render(data) {
+  const items = data.items || [];
+  setTime($('updated'), data.generated_at);
+  setTime($('generated'), data.generated_at);
+  const open = items.filter((p) => p.state === 'open');
+  const merged = items.filter((p) => p.state === 'merged');
+  $('summary').textContent = items.length + ' pull requests sent to Unity Catalog: ' + merged.length + ' merged and ' + open.length + ' in review. Open the merged ones to read what each fix changed';
+
+  const filters = {
+    merged: { label: 'Merged', cls: 'is-good', test: (p) => p.state === 'merged' },
+    open: { label: 'Open', cls: 'is-accent', test: (p) => p.state === 'open' },
+    approved: { label: 'Approved, waiting to merge', cls: 'is-good', test: (p) => p.state === 'open' && p.review === 'APPROVED' },
+    review: { label: 'In review', cls: 'is-warn', test: (p) => p.state === 'open' && p.review !== 'APPROVED' },
+    all: { label: 'All', cls: '', test: () => true }
+  };
+  const state = { k: 'all', q: '', area: '', shown: PAGE };
+  const stats = $('stats');
+  stats.replaceChildren(...Object.entries(filters).map(([k, f]) => {
+    const b = el('button', 'stat ' + f.cls);
+    b.type = 'button'; b.dataset.k = k;
+    b.append(el('b', null, String(items.filter(f.test).length)), el('span', null, f.label));
+    b.addEventListener('click', () => { state.k = state.k === k ? 'all' : k; state.shown = PAGE; draw(); });
+    return b;
+  }));
+
+  const areas = {};
+  items.forEach((p) => { const a = area(p.title); areas[a] = (areas[a] || 0) + 1; });
+  Object.keys(areas).sort().forEach((a) => { const o = el('option', null, a + ' (' + areas[a] + ')'); o.value = a; $('area').append(o); });
+  $('q').addEventListener('input', (e) => { state.q = e.target.value.trim().toLowerCase(); state.shown = PAGE; draw(); });
+  $('area').addEventListener('change', (e) => { state.area = e.target.value; state.shown = PAGE; draw(); });
+  $('more').addEventListener('click', () => { state.shown += PAGE; draw(); });
+
+  function draw() {
+    stats.querySelectorAll('button.stat').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === state.k)));
+    const f = filters[state.k];
+    $('list-title').textContent = state.k === 'all' ? 'All pull requests' : f.label;
+    const rank = (p) => (p.state === 'open' ? 0 : 1);
+    const list = items.filter((p) => f.test(p)
+      && (!state.area || area(p.title) === state.area)
+      && (!state.q || (p.title + ' #' + p.number + ' ' + (p.explain ? Object.values(p.explain).join(' ') : '')).toLowerCase().includes(state.q)))
+      .sort((a, b) => rank(a) - rank(b) || String(b.mergedAt || b.createdAt).localeCompare(String(a.mergedAt || a.createdAt)));
+    $('count').textContent = list.length + ' pull request' + (list.length === 1 ? '' : 's');
+    $('list').replaceChildren(...(list.length ? list.slice(0, state.shown).map(prItem) : [el('li', 'empty', 'No pull requests match')]));
+    $('more').hidden = list.length <= state.shown;
+  }
+  draw();
+}
+
+fetch('data/uc-prs.json', { cache: 'no-cache' })
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(render)
+  .catch(() => {
+    $('updated').textContent = 'unavailable';
+    $('list').replaceChildren(el('li', 'empty', 'Could not load the latest data. Refresh the page to try again'));
+  });
+</script>
+<script>
+(function () {
+  const btn = document.getElementById('themeToggle');
+  const order = ['system', 'dark', 'light'];
+  const names = { system: 'System', dark: 'Dark', light: 'Light' };
+  let current = 'system';
+  try { current = localStorage.getItem('theme') || 'system'; } catch (e) {}
+  if (!order.includes(current)) current = 'system';
+  function apply(mode) {
+    if (mode === 'system') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', mode);
+    btn.textContent = 'Theme: ' + names[mode];
+  }
+  apply(current);
+  btn.addEventListener('click', function () {
+    current = order[(order.indexOf(current) + 1) % order.length];
+    try { localStorage.setItem('theme', current); } catch (e) {}
+    apply(current);
+  });
+})();
+</script>
+</body>
+</html>
