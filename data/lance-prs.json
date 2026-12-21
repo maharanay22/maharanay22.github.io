@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T05:37:37Z",
+ "generated_at": "2026-12-21T11:05:52Z",
  "repo": "lance-format/lance",
  "items": [
   {
@@ -149,7 +149,12 @@
    "url": "https://github.com/lance-format/lance/pull/12933",
    "state": "merged",
    "createdAt": "2026-12-17T19:46:19Z",
-   "mergedAt": "2026-12-18T05:48:05Z"
+   "mergedAt": "2026-12-18T05:48:05Z",
+   "explain": {
+    "broken": "Asking a folder-based Lance catalog whether version 99 of a table exists answered yes even when that version was never written.",
+    "impact": "Programs that check for a version before using it got a wrong answer and only failed later, when they tried to open it.",
+    "fix": "The check now opens the requested version and reports 'version not found' if it is missing. Checks that name no version work as before."
+   }
   },
   {
    "number": 12932,
@@ -157,7 +162,12 @@
    "url": "https://github.com/lance-format/lance/pull/12932",
    "state": "merged",
    "createdAt": "2026-12-17T19:46:13Z",
-   "mergedAt": "2026-12-18T02:55:32Z"
+   "mergedAt": "2026-12-18T02:55:32Z",
+   "explain": {
+    "broken": "With the catalog's manifest turned off, creating a table that already exists always failed, even when the caller asked to keep or overwrite the existing one. Misspelled modes were silently accepted.",
+    "impact": "Scripts that are meant to be safe to run twice, or to replace a table, stopped with an error.",
+    "fix": "Table creation now follows the requested mode (create, keep existing, or overwrite), rejects unknown modes, reports the version really written, and refuses to reuse the place of a deregistered table."
+   }
   },
   {
    "number": 12931,
@@ -165,7 +175,12 @@
    "url": "https://github.com/lance-format/lance/pull/12931",
    "state": "merged",
    "createdAt": "2026-12-17T19:46:03Z",
-   "mergedAt": "2026-12-17T20:48:01Z"
+   "mergedAt": "2026-12-17T20:48:01Z",
+   "explain": {
+    "broken": "Reading the cluster centers of a vector index failed when the vector column sits inside a struct (like item.vec).",
+    "impact": "People with nested vector columns could search with their index but could not inspect or reuse its centers.",
+    "fix": "Lance now looks the column up by its full path instead of only its last name part, so nested columns are found."
+   }
   },
   {
    "number": 12930,
@@ -173,7 +188,12 @@
    "url": "https://github.com/lance-format/lance/pull/12930",
    "state": "merged",
    "createdAt": "2026-12-17T19:45:53Z",
-   "mergedAt": "2026-12-17T20:47:44Z"
+   "mergedAt": "2026-12-17T20:47:44Z",
+   "explain": {
+    "broken": "After writing to an already open dataset, the returned dataset forgot which catalog it came from and its storage settings.",
+    "impact": "A copy sent to another worker process (for example with Ray or Spark) could write around the catalog, so the catalog never recorded the new version, or could lose its storage credentials.",
+    "fix": "The returned dataset now keeps the catalog connection and storage settings of the dataset that was written to."
+   }
   },
   {
    "number": 12929,
@@ -181,7 +201,12 @@
    "url": "https://github.com/lance-format/lance/pull/12929",
    "state": "merged",
    "createdAt": "2026-12-17T19:45:33Z",
-   "mergedAt": "2026-12-17T20:47:22Z"
+   "mergedAt": "2026-12-17T20:47:22Z",
+   "explain": {
+    "broken": "PyArrow filters on some date and time column types (date64, time32 and nanosecond time64) failed with a 'not supported' error.",
+    "impact": "Queries from PyArrow, or from tools such as DuckDB that pass their filters to Lance, could not filter on these columns, though other date types worked.",
+    "fix": "Lance now understands how PyArrow describes these four types and their values, so the filters run."
+   }
   },
   {
    "number": 12928,
@@ -189,7 +214,12 @@
    "url": "https://github.com/lance-format/lance/pull/12928",
    "state": "merged",
    "createdAt": "2026-12-17T19:42:24Z",
-   "mergedAt": "2026-12-18T01:28:51Z"
+   "mergedAt": "2026-12-18T01:28:51Z",
+   "explain": {
+    "broken": "JSON columns whose text is stored in Arrow's 'string view' layout could not be written; Lance reported a schema mismatch.",
+    "impact": "Data from tools that use this newer text layout was refused, although the same JSON in the other text layouts worked.",
+    "fix": "Lance now converts JSON from the string view layout to its own JSON format like the other layouts, also inside structs and lists and when merging rows."
+   }
   },
   {
    "number": 12927,
@@ -197,7 +227,12 @@
    "url": "https://github.com/lance-format/lance/pull/12927",
    "state": "merged",
    "createdAt": "2026-12-17T19:42:19Z",
-   "mergedAt": "2026-12-17T20:46:49Z"
+   "mergedAt": "2026-12-17T20:46:49Z",
+   "explain": {
+    "broken": "Opening, checking out, tagging or branching a dataset version failed when the version number was a NumPy integer.",
+    "impact": "Version numbers read from NumPy arrays or pandas columns had to be converted by hand first, with a confusing error if they were not.",
+    "fix": "Lance now accepts any whole-number type as a version number. Tag names and branch pairs work as before."
+   }
   },
   {
    "number": 12926,
@@ -205,7 +240,12 @@
    "url": "https://github.com/lance-format/lance/pull/12926",
    "state": "merged",
    "createdAt": "2026-12-17T19:42:12Z",
-   "mergedAt": "2026-12-17T23:34:48Z"
+   "mergedAt": "2026-12-17T23:34:48Z",
+   "explain": {
+    "broken": "Listing all tables in a folder-based catalog left out every table inside a child namespace.",
+    "impact": "People taking an inventory of their catalog got an incomplete list without any warning.",
+    "fix": "The listing now also reads the catalog's manifest, which records the child namespace tables, and returns them with their full names."
+   }
   },
   {
    "number": 12925,
@@ -213,7 +253,12 @@
    "url": "https://github.com/lance-format/lance/pull/12925",
    "state": "merged",
    "createdAt": "2026-12-17T19:42:04Z",
-   "mergedAt": "2026-12-18T00:06:40Z"
+   "mergedAt": "2026-12-18T00:06:40Z",
+   "explain": {
+    "broken": "The step-by-step index builder refused a vector column inside a struct, although the normal index command accepts it.",
+    "impact": "People who build large indexes in stages or across machines could not do so for nested vector columns.",
+    "fix": "The builder now finds columns by their full path, like the normal command. Training on an accelerator is still not supported for nested columns and now says so clearly."
+   }
   },
   {
    "number": 12924,
@@ -221,7 +266,12 @@
    "url": "https://github.com/lance-format/lance/pull/12924",
    "state": "merged",
    "createdAt": "2026-12-17T19:42:00Z",
-   "mergedAt": "2026-12-17T20:35:43Z"
+   "mergedAt": "2026-12-17T20:35:43Z",
+   "explain": {
+    "broken": "Turning a rearranged (for example transposed) tensor array into Lance images gave images with the wrong shape and scrambled pixels.",
+    "impact": "Image data could be silently corrupted before it was stored or used, with no error shown.",
+    "fix": "Lance now puts the pixels into their real order before creating the images. Arrays that are not rearranged are handled as before."
+   }
   },
   {
    "number": 12923,
@@ -275,12 +325,9 @@
    "number": 12917,
    "title": "fix(namespace): address root tables by their raw directory name",
    "url": "https://github.com/lance-format/lance/pull/12917",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-17T19:37:13Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": "REVIEW_REQUIRED",
-   "status": "In review"
+   "mergedAt": "2026-12-21T06:35:46Z"
   },
   {
    "number": 12916,
