@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T10:06:59Z",
+ "generated_at": "2026-12-21T11:06:58Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -1360,7 +1360,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2337",
    "state": "merged",
    "createdAt": "2026-11-23T16:23:21Z",
-   "mergedAt": "2026-11-23T20:23:09Z"
+   "mergedAt": "2026-11-23T20:23:09Z",
+   "explain": {
+    "broken": "When the server address in the settings ended with a slash, the Java client built web addresses with a double slash in the middle.",
+    "impact": "Spark and Hadoop users who wrote the address with a trailing slash had every request sent to the wrong path.",
+    "fix": "Trailing slashes are now removed before the API path is added, so both spellings of the address give the same result."
+   }
   },
   {
    "number": 2336,
@@ -1368,7 +1373,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2336",
    "state": "merged",
    "createdAt": "2026-11-23T16:23:18Z",
-   "mergedAt": "2026-11-23T20:20:44Z"
+   "mergedAt": "2026-11-23T20:20:44Z",
+   "explain": {
+    "broken": "When the command-line tool created a managed Delta table, it gave Delta's client an address that already included the API path. The client added that path a second time.",
+    "impact": "Creating a table still worked, because that step does not contact the server through this client. Any call that did, such as a commit, would have gone to a wrong address.",
+    "fix": "The tool now passes the plain server address, so the API path is added only once. The note in the docs about this exception was removed."
+   }
   },
   {
    "number": 2326,
@@ -1376,7 +1386,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2326",
    "state": "merged",
    "createdAt": "2026-11-20T18:45:03Z",
-   "mergedAt": "2026-11-20T21:38:25Z"
+   "mergedAt": "2026-11-20T21:38:25Z",
+   "explain": {
+    "broken": "A shared server helper found the method for setting an object's properties by name while running. A mismatch was not noticed when the code was built.",
+    "impact": "This is how transferring ownership of a function came to fail (fixed in #2319). A similar mistake could have reached users again.",
+    "fix": "Callers now pass the method directly, so that mistake stops the build. A repeated step when reading a schema was also removed. API responses do not change."
+   }
   },
   {
    "number": 2325,
@@ -1384,7 +1399,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2325",
    "state": "merged",
    "createdAt": "2026-11-20T18:38:46Z",
-   "mergedAt": "2026-11-22T10:47:33Z"
+   "mergedAt": "2026-11-22T10:47:33Z",
+   "explain": {
+    "broken": "Two behaviors of the earlier fix for creating a table whose name is taken (#2318) had no tests.",
+    "impact": "Users saw no bug. But a later change could have reported an unrelated error as 'table already exists' without anyone noticing.",
+    "fix": "Adds two tests: one checks that unrelated errors are passed on unchanged, the other checks the taken-name case against a real server. No product code changed."
+   }
   },
   {
    "number": 2324,
@@ -1392,7 +1412,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2324",
    "state": "merged",
    "createdAt": "2026-11-20T07:28:06Z",
-   "mergedAt": "2026-12-01T07:07:56Z"
+   "mergedAt": "2026-12-01T07:07:56Z",
+   "explain": {
+    "broken": "For non-Delta tables in Spark, a reader option with the same name as a built-in table property was silently dropped. The main example is the CSV 'comment' option.",
+    "impact": "Comment lines in a CSV file were returned as rows of data, so queries gave wrong results without an error.",
+    "fix": "Such options are now saved and used. External tables created with 0.7.0 need to be dropped and created again with the same location and options to get the option back."
+   }
   },
   {
    "number": 2323,
@@ -1400,7 +1425,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2323",
    "state": "merged",
    "createdAt": "2026-11-20T06:24:56Z",
-   "mergedAt": "2026-11-23T08:53:07Z"
+   "mergedAt": "2026-11-23T08:53:07Z",
+   "explain": {
+    "broken": "With credential renewal turned off, the Google Cloud Storage connector never used the access token that Unity Catalog supplied.",
+    "impact": "Reads failed on a laptop. On a Google Cloud machine they silently ran with the machine's own identity instead of the token limited to that table.",
+    "fix": "The supplied token is now used until it expires. After that, a clear error says to load the table again or turn on renewal."
+   }
   },
   {
    "number": 2322,
@@ -1408,7 +1438,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2322",
    "state": "merged",
    "createdAt": "2026-11-20T06:23:24Z",
-   "mergedAt": "2026-11-24T07:46:36Z"
+   "mergedAt": "2026-11-24T07:46:36Z",
+   "explain": {
+    "broken": "Turning a stored function back into Python code gave code that would not load if it used date, timestamp, decimal, fixed-length text or day-time interval types.",
+    "impact": "Developers using get_function_as_callable or get_function_source got errors such as \"name 'date' is not defined\" for functions with these common types.",
+    "fix": "The generated code now uses valid Python types and includes the imports they need. Year-month intervals still do not load."
+   }
   },
   {
    "number": 2321,
@@ -1424,7 +1459,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2320",
    "state": "merged",
    "createdAt": "2026-11-20T06:03:17Z",
-   "mergedAt": "2026-11-20T09:14:48Z"
+   "mergedAt": "2026-11-20T09:14:48Z",
+   "explain": {
+    "broken": "When a toolkit was built from all functions in a schema with the setting to skip inaccessible ones, those functions left empty entries in the tool list. The LiteLLM toolkit ignored the setting.",
+    "impact": "One function without access could make the whole toolkit fail or send bad data to the model.",
+    "fix": "Inaccessible functions are now left out, and LiteLLM follows the setting. This works with the Databricks client; the setting still has no effect with the open source client."
+   }
   },
   {
    "number": 2319,
@@ -1432,7 +1472,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2319",
    "state": "merged",
    "createdAt": "2026-11-20T05:49:55Z",
-   "mergedAt": "2026-11-20T09:14:04Z"
+   "mergedAt": "2026-11-20T09:14:04Z",
+   "explain": {
+    "broken": "Transferring ownership of a function that had properties failed with a server error (500).",
+    "impact": "The function stayed with its old owner and could not be transferred while it had properties. Functions without properties were not affected.",
+    "fix": "The transfer now works, and the reply shows the same properties as a normal read of the function."
+   }
   },
   {
    "number": 2318,
