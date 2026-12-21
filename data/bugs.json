@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-21T02:09:49Z",
+ "generated_at": "2026-12-21T02:44:00Z",
  "stages": [
   "reported",
   "fix sent",
@@ -21,7 +21,7 @@
     "Tool Calling",
     "Windows"
    ],
-   "stars": 4322,
+   "stars": 4323,
    "forks": 786,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
@@ -50,7 +50,7 @@
     "AI data"
    ],
    "stars": 7467,
-   "forks": 1021,
+   "forks": 1022,
    "package": "pylance",
    "impact": null,
    "downloads_month": 3115414,
@@ -61,9 +61,9 @@
    "contributors_checked": "2026-12-21",
    "period_rank": 10,
    "period_commits": 96,
-   "period_total": 79,
+   "period_total": 80,
    "period_since": "2026-07-18",
-   "period_checked": "2026-12-20"
+   "period_checked": "2026-12-21"
   },
   {
    "full": "delta-io/delta-rs",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29308,
+   "stars": 29309,
    "forks": 6769,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65403,
+   "stars": 65404,
    "forks": 14250,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -312,7 +312,7 @@
     "CLI"
    ],
    "stars": 1518,
-   "forks": 298,
+   "forks": 299,
    "package": "pydantic-settings",
    "impact": "Settings read field names correctly when validate_by_alias=False is used with pydantic 2.14.",
    "downloads_month": 571004697,
@@ -2359,7 +2359,7 @@
     "approved_by": [],
     "last_push": "2026-12-19T20:35:21Z",
     "updated_at": "2026-12-19T23:04:27Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -14719,7 +14719,39 @@
      "lines": [
       [
        "h",
-       "@@ -281,11 +281,16 @@"
+       "@@ -30,6 +30,7 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.utils.ValidationUtils;"
+      ],
+      [
+       "c",
+       "import java.sql.Connection;"
+      ],
+      [
+       "c",
+       "import java.util.ArrayList;"
+      ],
+      [
+       "a",
+       "import java.util.Collection;"
+      ],
+      [
+       "c",
+       "import java.util.Date;"
+      ],
+      [
+       "c",
+       "import java.util.HashMap;"
+      ],
+      [
+       "c",
+       "import java.util.LinkedHashSet;"
+      ],
+      [
+       "h",
+       "@@ -281,37 +282,75 @@"
       ],
       [
        "c",
@@ -14751,7 +14783,51 @@
       ],
       [
        "a",
+       "   * <p>{@code locationKey} names the key that stands for the schema's storage root, which managed"
+      ],
+      [
+       "a",
+       "   * tables are stored under and which cannot be moved: setting it, or removing it from a schema"
+      ],
+      [
+       "a",
+       "   * that has a storage root, fails with {@link ErrorCode#UNIMPLEMENTED}. A schema without a storage"
+      ],
+      [
+       "a",
+       "   * root may still hold a plain property of that name from before, which can be removed like any"
+      ],
+      [
+       "a",
+       "   * other. The check runs on the schema read in this transaction, so a missing schema is reported"
+      ],
+      [
+       "a",
+       "   * first."
+      ],
+      [
+       "a",
+       "   *"
+      ],
+      [
+       "a",
+       "   * <p>The property rows are deleted before the schema row is written, whether or not the comment"
+      ],
+      [
+       "a",
+       "   * changes, so two patches of one schema take their row locks in the same order."
+      ],
+      [
+       "a",
+       "   *"
+      ],
+      [
+       "a",
        "   * @param commentKey the key that is the schema's comment rather than a property"
+      ],
+      [
+       "a",
+       "   * @param locationKey the key that is the schema's storage root rather than a property"
       ],
       [
        "c",
@@ -14760,86 +14836,10 @@
       [
        "c",
        "   *     that the schema did not have"
-      ],
-      [
-       "c",
-       "   */"
-      ],
-      [
-       "c",
-       "  public PropertyChanges applyPropertyChanges("
-      ],
-      [
-       "d",
-       "      String fullName, Map<String, String> updates, Set<String> removals) {"
-      ],
-      [
-       "a",
-       "      String fullName, Map<String, String> updates, Set<String> removals, String commentKey) {"
-      ],
-      [
-       "c",
-       "    String callerId = IdentityUtils.findPrincipalEmailAddress();"
-      ],
-      [
-       "c",
-       "    return TransactionManager.executeWithTransaction("
-      ],
-      [
-       "c",
-       "        sessionFactory,"
-      ],
-      [
-       "h",
-       "@@ -295,17 +300,26 @@"
-      ],
-      [
-       "c",
-       "          PropertyRepository.findProperties(session, schemaInfoDAO.getId(), Constants.SCHEMA)"
-      ],
-      [
-       "c",
-       "              .forEach(property -> properties.put(property.getKey(), property.getValue()));"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "a",
-       "          // Split the comment key off the patch once; what is left are plain property changes."
-      ],
-      [
-       "a",
-       "          Map<String, String> propertyUpdates = new HashMap<>(updates);"
-      ],
-      [
-       "a",
-       "          Set<String> propertyRemovals = new LinkedHashSet<>(removals);"
-      ],
-      [
-       "a",
-       "          boolean setsComment = propertyUpdates.containsKey(commentKey);"
-      ],
-      [
-       "a",
-       "          String comment = propertyUpdates.remove(commentKey);"
-      ],
-      [
-       "a",
-       "          boolean removesComment = propertyRemovals.remove(commentKey);"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "c",
-       "          Set<String> removed = new LinkedHashSet<>();"
       ]
      ],
      "truncated": true,
-     "additions": 24,
+     "additions": 49,
      "deletions": 10
     },
     {
@@ -14871,7 +14871,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 62,
+     "additions": 52,
      "deletions": 9
     }
    ],
@@ -14885,7 +14885,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks for the work on this; the comment handling and the 501 status now read clearly. Before approval, the lock order in `applyPropertyChanges` and the five new server tests in `IcebergRestCatalogTest` would need a change, and three small nits are inline.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -14895,7 +14895,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/SchemaRepository.java",
       "text": "[AI Assisted] Two concurrent updates of one namespace can take the row locks in opposite orders: a patch that changes the `comment` dirties the schema row before the property rows are deleted, while a property-only patch deletes them first. This is read from the code, not reproduced. One way to use the same order in b…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -14905,7 +14905,7 @@
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/service/IcebergRestCatalogTest.java",
       "text": "[AI Assisted] The five new methods each start a server and check one area: `testUpdateNamespaceComment`, `testUpdateNamespaceLegacyCommentProperty`, `testUpdateNamespaceLocationIsUnsupported`, `testUpdateNamespaceRejectsNulls` and `testManagedTableIsStoredUnderTheNamespaceLocation`. Could they be folded into one scena…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -14915,7 +14915,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
       "text": "[AI Assisted] nit: a `location` update on a namespace that does not exist returns 501 here, because no lookup runs before the throw, while a `location` removal reads the schema first and returns 404. Could the schema be read once after the null checks, and the `location` checks applied to it?",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -14925,7 +14925,7 @@
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/service/IcebergRestCatalogTest.java",
       "text": "[AI Assisted] nit: `updateNamespacePropertiesRejectsNulls` in `IcebergRestCatalogServiceTest` already covers these null bodies at unit level, so this method repeats it. Could it be dropped, or folded into the scenario method above?",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -14935,20 +14935,20 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
       "text": "[AI Assisted] nit: the removal set is copied here with `new LinkedHashSet<>(request.removals())`, and `applyPropertyChanges` copies it again (`SchemaRepository.java` line 305). One copy is enough. The schema is also read twice on the removal path, here and inside `applyPropertyChanges`.",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-18T03:07:28Z",
-    "updated_at": "2026-12-18T08:34:14Z",
+    "last_push": "2026-12-20T22:48:08Z",
+    "updated_at": "2026-12-21T02:22:23Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 294
   },
@@ -44296,11 +44296,11 @@
     "approved_by": [],
     "last_push": "2026-11-23T03:33:59Z",
     "updated_at": "2026-11-23T03:57:30Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. A maintainer's approval is required before it can merge"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 154
   },
