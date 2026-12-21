@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T07:08:11Z",
+ "generated_at": "2026-12-21T08:06:54Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -975,7 +975,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2451",
    "state": "merged",
    "createdAt": "2026-12-04T03:03:51Z",
-   "mergedAt": "2026-12-08T19:28:46Z"
+   "mergedAt": "2026-12-08T19:28:46Z",
+   "explain": {
+    "broken": "When a function returned a date, timestamp, decimal, binary or interval value, the AI tool integrations could not turn it into JSON.",
+    "impact": "The function ran, but the tool call then failed with an error such as \"Object of type date is not JSON serializable\", so the model never got the result.",
+    "fix": "These values are now converted to text when the result is sent, including inside lists and dictionaries, and every integration sends the same form. Code that calls the function directly still gets the original Python values."
+   }
   },
   {
    "number": 2446,
@@ -983,7 +988,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2446",
    "state": "merged",
    "createdAt": "2026-12-04T01:19:47Z",
-   "mergedAt": "2026-12-16T20:30:43Z"
+   "mergedAt": "2026-12-16T20:30:43Z",
+   "explain": {
+    "broken": "Helper functions bundled into a wrapped function were placed above the imports they needed.",
+    "impact": "A helper with a type hint such as `List[int]`, or a default value or decorator using an imported name, made every call fail, although creating the function had succeeded.",
+    "fix": "Helpers are now placed after the function's opening imports, and type hints that still cannot be resolved at that point are stored as text so the helper loads."
+   }
   },
   {
    "number": 2445,
@@ -991,7 +1001,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2445",
    "state": "merged",
    "createdAt": "2026-12-04T01:19:42Z",
-   "mergedAt": "2026-12-11T07:06:25Z"
+   "mergedAt": "2026-12-11T07:06:25Z",
+   "explain": {
+    "broken": "The open source function client converted dates, timestamps, decimals and binary values only when they were top-level arguments, not inside lists, maps or structs.",
+    "impact": "A function taking a list of dates received plain text instead and could fail, even when the model had sent exactly what the tool description asked for.",
+    "fix": "Nested values are now converted at any depth, and errors say where the bad value is. Two map keys that turn into the same key now give an error instead of one entry being silently lost."
+   }
   },
   {
    "number": 2444,
@@ -999,7 +1014,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2444",
    "state": "merged",
    "createdAt": "2026-12-04T01:19:38Z",
-   "mergedAt": "2026-12-04T20:43:54Z"
+   "mergedAt": "2026-12-04T20:43:54Z",
+   "explain": {
+    "broken": "Two requests creating overlapping external locations at the same moment, such as `s3://bucket/a` and `s3://bucket/a/b`, could both succeed because neither saw the other.",
+    "impact": "Every credential request under the overlapping path then failed until an admin deleted one of the locations. Parallel Terraform runs could trigger this.",
+    "fix": "Creating an external location or updating its URL now happens one at a time, so the second request is refused with the usual overlap error."
+   }
   },
   {
    "number": 2443,
@@ -1007,7 +1027,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2443",
    "state": "merged",
    "createdAt": "2026-12-04T01:19:33Z",
-   "mergedAt": "2026-12-10T19:18:51Z"
+   "mergedAt": "2026-12-10T19:18:51Z",
+   "explain": {
+    "broken": "The Docker Compose file attached its configuration and data folders to a path the server image does not use.",
+    "impact": "Configuration edits on the host had no effect, and catalogs were lost after `docker compose down` and `up`.",
+    "fix": "The configuration files, data and database are now attached at the right paths, so edits apply and data is kept. Compose also builds the server from the checkout so that the server and its configuration match."
+   }
   },
   {
    "number": 2442,
@@ -1015,7 +1040,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2442",
    "state": "merged",
    "createdAt": "2026-12-04T01:19:29Z",
-   "mergedAt": "2026-12-07T22:50:48Z"
+   "mergedAt": "2026-12-07T22:50:48Z",
+   "explain": {
+    "broken": "Databases first created by release 0.1.0, and the sample databases shipped up to 0.7.0, allowed empty names in four tables, which the new upgrade check does not accept.",
+    "impact": "The upgrade was refused and the server would not start, and the documentation gave no way out.",
+    "fix": "The documented H2 repair now fixes those columns and explains how to handle rows without a name and one leftover index. Tests run the repair and upgrade on the real sample databases."
+   }
   },
   {
    "number": 2434,
@@ -1023,7 +1053,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2434",
    "state": "merged",
    "createdAt": "2026-12-03T04:07:40Z",
-   "mergedAt": "2026-12-08T01:07:18Z"
+   "mergedAt": "2026-12-08T01:07:18Z",
+   "explain": {
+    "broken": "When the Helm job that creates users failed to look up a user, its log showed only an exit code. The API description also gave the wrong success code for creating a user (200 instead of 201).",
+    "impact": "Admins could not see why the job failed, and readers of the API description were misinformed.",
+    "fix": "The job now logs the server's response, and the API description says 201. New tests cover finding users across several pages."
+   }
   },
   {
    "number": 2433,
@@ -1031,7 +1066,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2433",
    "state": "merged",
    "createdAt": "2026-12-03T03:54:23Z",
-   "mergedAt": "2026-12-03T18:19:39Z"
+   "mergedAt": "2026-12-03T18:19:39Z",
+   "explain": {
+    "broken": "This was a clean-up after the review of the Iceberg metadata clean-up change (#2383). The code read the same log entry several times, and the docs were imprecise about paths containing `./`.",
+    "impact": "Users were not affected; the server behaves the same.",
+    "fix": "Each log entry is now read once, the docs describe those paths correctly, and the tests catch more mistakes."
+   }
   },
   {
    "number": 2387,
@@ -1039,7 +1079,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2387",
    "state": "merged",
    "createdAt": "2026-11-26T00:52:25Z",
-   "mergedAt": "2026-11-30T08:57:26Z"
+   "mergedAt": "2026-11-30T08:57:26Z",
+   "explain": {
+    "broken": "A permissions update saved each change before checking the next one.",
+    "impact": "If a later entry had a mistyped user or a missing value, the request returned an error although the earlier grants had already been saved. Some missing values also caused a 500 error.",
+    "fix": "The whole request is now checked first, so a request with invalid values or an unknown user changes nothing and gets a clear error. A storage failure partway through a valid request can still leave it partly applied."
+   }
   },
   {
    "number": 2386,
@@ -1047,7 +1092,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2386",
    "state": "merged",
    "createdAt": "2026-11-26T00:52:21Z",
-   "mergedAt": "2026-12-07T20:35:31Z"
+   "mergedAt": "2026-12-07T20:35:31Z",
+   "explain": {
+    "broken": "The documented `principal` option for listing permissions was ignored.",
+    "impact": "Asking for one user's permissions returned everyone's grants on that object.",
+    "fix": "The list is now limited to the named user. An unknown user gives a 404 error, and a caller who may see only their own grants gets a 403 when naming someone else."
+   }
   },
   {
    "number": 2385,
