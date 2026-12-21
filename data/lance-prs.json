@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T13:36:27Z",
+ "generated_at": "2026-12-21T14:36:21Z",
  "repo": "lance-format/lance",
  "items": [
   {
@@ -656,7 +656,12 @@
    "url": "https://github.com/lance-format/lance/pull/12287",
    "state": "merged",
    "createdAt": "2026-12-10T03:59:46Z",
-   "mergedAt": "2026-12-11T02:04:27Z"
+   "mergedAt": "2026-12-11T02:04:27Z",
+   "explain": {
+    "broken": "Marking a list or map column as \"packed\" confused the reader. Only struct columns can be packed, so the writer ignored the mark, but the reader still counted the column as packed and lost track of which stored column was which.",
+    "impact": "In 2.1 and newer files, reading the whole file failed, and reading a single later column could silently return a different column's values.",
+    "fix": "The reader now ignores the mark on anything that is not a struct, the same as the writer does."
+   }
   },
   {
    "number": 12286,
@@ -664,7 +669,12 @@
    "url": "https://github.com/lance-format/lance/pull/12286",
    "state": "merged",
    "createdAt": "2026-12-10T03:59:41Z",
-   "mergedAt": "2026-12-10T04:43:52Z"
+   "mergedAt": "2026-12-10T04:43:52Z",
+   "explain": {
+    "broken": "Filters that combined the row's position (_rowoffset) with a data column using OR or NOT failed when that data column was not among the requested columns.",
+    "impact": "Valid queries stopped with a \"No field named x\" error, and counting rows with such a filter always failed.",
+    "fix": "The scan now also loads the columns the filter needs, even when they are not part of the result."
+   }
   },
   {
    "number": 12285,
@@ -672,7 +682,12 @@
    "url": "https://github.com/lance-format/lance/pull/12285",
    "state": "merged",
    "createdAt": "2026-12-10T03:59:38Z",
-   "mergedAt": "2026-12-14T00:38:29Z"
+   "mergedAt": "2026-12-14T00:38:29Z",
+   "explain": {
+    "broken": "Loading a vector index prepared in separate steps marked all of the table's data as indexed, including data the prepared files did not contain.",
+    "impact": "Rows added while the index was being prepared never showed up in vector search, and the statistics said nothing was missing.",
+    "fix": "Only the parts of the table whose rows are really in the prepared files are marked as indexed. Search scans the rest directly."
+   }
   },
   {
    "number": 12284,
@@ -680,7 +695,12 @@
    "url": "https://github.com/lance-format/lance/pull/12284",
    "state": "merged",
    "createdAt": "2026-12-10T03:59:34Z",
-   "mergedAt": "2026-12-10T04:50:45Z"
+   "mergedAt": "2026-12-10T04:50:45Z",
+   "explain": {
+    "broken": "With the dot-product metric and a codebook supplied by the user, two ways of building a compressed (PQ) vector index matched vectors to the wrong codebook entries.",
+    "impact": "Search results were much worse: in one test only 17% of the true top 10 were found, against 61% when the codebook was not supplied.",
+    "fix": "Vectors are now matched to the closest codebook entry, as every other index build already does. The metric used for searching is unchanged."
+   }
   },
   {
    "number": 12283,
@@ -688,7 +708,12 @@
    "url": "https://github.com/lance-format/lance/pull/12283",
    "state": "merged",
    "createdAt": "2026-12-10T03:59:31Z",
-   "mergedAt": "2026-12-10T04:44:39Z"
+   "mergedAt": "2026-12-10T04:44:39Z",
+   "explain": {
+    "broken": "Some older tags name their branch as \"main\" explicitly. Cleanup did not recognize that as the default branch, so it treated those tags as belonging to another branch.",
+    "impact": "Cleaning up old versions could delete a version that was tagged to be kept, without any warning.",
+    "fix": "\"main\" is now read as the default branch whenever a tag is loaded, so cleanup protects these versions."
+   }
   },
   {
    "number": 12282,
@@ -696,7 +721,12 @@
    "url": "https://github.com/lance-format/lance/pull/12282",
    "state": "merged",
    "createdAt": "2026-12-10T03:59:26Z",
-   "mergedAt": "2026-12-10T04:43:37Z"
+   "mergedAt": "2026-12-10T04:43:37Z",
+   "explain": {
+    "broken": "Creating a table in a directory namespace returned the namespace's own storage settings to the caller, including its secret keys.",
+    "impact": "Anyone allowed to create a table, including users of the REST service, could receive credentials for the whole storage area.",
+    "fix": "Creating a table now returns the same as describing one: credentials limited to that table if that is set up, the configured settings only if sharing them was turned on, and otherwise nothing."
+   }
   },
   {
    "number": 12281,
@@ -704,7 +734,12 @@
    "url": "https://github.com/lance-format/lance/pull/12281",
    "state": "merged",
    "createdAt": "2026-12-10T03:59:21Z",
-   "mergedAt": "2026-12-10T04:42:54Z"
+   "mergedAt": "2026-12-10T04:42:54Z",
+   "explain": {
+    "broken": "Temporary Azure access tokens were signed for the encoded form of a table's path (such as my%20data) instead of its real name (my data).",
+    "impact": "For tables with a space or a non-English character in the path, Azure denied every read and write made with those tokens.",
+    "fix": "The path is decoded before the token is signed, so it matches the files Lance really uses."
+   }
   },
   {
    "number": 12280,
@@ -720,7 +755,12 @@
    "url": "https://github.com/lance-format/lance/pull/12279",
    "state": "merged",
    "createdAt": "2026-12-10T03:59:10Z",
-   "mergedAt": "2026-12-10T04:41:55Z"
+   "mergedAt": "2026-12-10T04:41:55Z",
+   "explain": {
+    "broken": "write_dataset ignored the schema you asked for when the input was another Lance dataset or a scan of one.",
+    "impact": "The data was silently written with the old column types, for example 64-bit numbers instead of the requested 32-bit ones. Other functions that take a schema had the same problem.",
+    "fix": "These inputs are now converted to the requested schema like all others, and values that do not fit raise an error."
+   }
   },
   {
    "number": 12278,
@@ -728,7 +768,12 @@
    "url": "https://github.com/lance-format/lance/pull/12278",
    "state": "merged",
    "createdAt": "2026-12-10T03:59:05Z",
-   "mergedAt": "2026-12-10T04:46:08Z"
+   "mergedAt": "2026-12-10T04:46:08Z",
+   "explain": {
+    "broken": "Building a vector index with an accelerator (such as a GPU) failed when the vector column's name had a space or hyphen, because the name was put into a filter without quotes.",
+    "impact": "Columns with names like \"vec-1\" or \"my vector\" could not be indexed this way, although the normal build worked.",
+    "fix": "The column name is now quoted in those filters."
+   }
   },
   {
    "number": 12277,
@@ -736,7 +781,12 @@
    "url": "https://github.com/lance-format/lance/pull/12277",
    "state": "merged",
    "createdAt": "2026-12-10T03:59:00Z",
-   "mergedAt": "2026-12-10T04:47:41Z"
+   "mergedAt": "2026-12-10T04:47:41Z",
+   "explain": {
+    "broken": "When PyTorch's distributed mode was on, an accelerated index build read only one process's share of the table, but still marked every row as indexed.",
+    "impact": "Vector search silently missed rows. With two processes, half of the table never came back.",
+    "fix": "The build now always reads the whole table, whether or not distributed mode is on."
+   }
   },
   {
    "number": 12276,
