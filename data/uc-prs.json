@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T12:07:23Z",
+ "generated_at": "2026-12-21T13:07:44Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -1610,7 +1610,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2274",
    "state": "merged",
    "createdAt": "2026-11-17T19:13:10Z",
-   "mergedAt": "2026-11-17T21:16:48Z"
+   "mergedAt": "2026-11-17T21:16:48Z",
+   "explain": {
+    "broken": "When the command line tool could not delete a temporary error file, its debug log named the file but not the reason. Two related tests were also loose enough to pass for the wrong reason.",
+    "impact": "Small: someone debugging leftover temporary files had no clue why they stayed. Normal use was not affected.",
+    "fix": "The log now includes the reason, and the tests check the exact error and the folder being used."
+   }
   },
   {
    "number": 2253,
@@ -1618,7 +1623,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2253",
    "state": "merged",
    "createdAt": "2026-11-16T20:44:29Z",
-   "mergedAt": "2026-11-17T06:52:48Z"
+   "mergedAt": "2026-11-17T06:52:48Z",
+   "explain": {
+    "broken": "If the command line tool failed to delete a temporary error file, nothing recorded it. The cleanup test also looked in the computer's shared temp folder, where other programs' files could confuse it.",
+    "impact": "Leftover files were hard to trace, and the test could fail at random or pass without checking anything.",
+    "fix": "The tool now logs the file's path at debug level, the test uses its own private folder, and the docs describe the error length limit correctly."
+   }
   },
   {
    "number": 2252,
@@ -1626,7 +1636,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2252",
    "state": "merged",
    "createdAt": "2026-11-16T20:31:05Z",
-   "mergedAt": "2026-11-19T06:04:25Z"
+   "mergedAt": "2026-11-19T06:04:25Z",
+   "explain": {
+    "broken": "Deleting an external location, or changing its URL, while old files there were still being cleaned up was refused with a 'permission denied' (403) error.",
+    "impact": "People who were allowed to do it went looking for a permissions problem that did not exist.",
+    "fix": "The server now answers with a 'not possible in the current state' error (FAILED_PRECONDITION, 400). A forced delete still works. Programs that checked for 403 in this case will now see 400."
+   }
   },
   {
    "number": 2251,
@@ -1634,7 +1649,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2251",
    "state": "merged",
    "createdAt": "2026-11-16T17:06:59Z",
-   "mergedAt": "2026-11-17T06:14:19Z"
+   "mergedAt": "2026-11-17T06:14:19Z",
+   "explain": {
+    "broken": "One Gemini test compared raw text, so harmless changes in spacing or order could break it, and one error case had no test.",
+    "impact": "Only developers were affected: the test was fragile and a mistake in the error case could go unnoticed.",
+    "fix": "The test now compares the actual values, and a new test covers the error case. Only tests changed."
+   }
   },
   {
    "number": 2250,
@@ -1650,7 +1670,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2248",
    "state": "merged",
    "createdAt": "2026-11-15T22:00:26Z",
-   "mergedAt": "2026-11-18T23:17:11Z"
+   "mergedAt": "2026-11-18T23:17:11Z",
+   "explain": {
+    "broken": "In the Python client, a table structure whose list of fields was empty (null) failed with a confusing internal error. The build also relied on two generation steps running in the right order without checking it.",
+    "impact": "Users got an unhelpful message for bad input, and a build mistake would only show up later as unrelated test failures.",
+    "fix": "Bad input now gives a clear error, including inside nested structures. The build stops with a clear message if the wrong step ran last, and a new test covers sending such structures."
+   }
   },
   {
    "number": 2247,
@@ -1658,7 +1683,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2247",
    "state": "merged",
    "createdAt": "2026-11-15T16:36:35Z",
-   "mergedAt": "2026-11-16T19:26:25Z"
+   "mergedAt": "2026-11-16T19:26:25Z",
+   "explain": {
+    "broken": "After running a function, the command line tool deletes a temporary error file. If that delete failed, its error replaced the function's result or real error.",
+    "impact": "A function that worked could look as if it had failed, or the true cause of a failure could be hidden.",
+    "fix": "A failed delete no longer affects the call; the file is removed when the program exits instead. Tests for more edge cases and a docs note were added."
+   }
   },
   {
    "number": 2246,
@@ -1666,7 +1696,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2246",
    "state": "merged",
    "createdAt": "2026-11-15T06:43:59Z",
-   "mergedAt": "2026-11-17T21:11:43Z"
+   "mergedAt": "2026-11-17T21:11:43Z",
+   "explain": {
+    "broken": "In Spark, replacing a table while giving it a storage location is not supported, but the request failed in different, confusing ways. In some setups it did not fail and ignored the chosen location.",
+    "impact": "Users could end up with a table stored somewhere other than where they asked, a leftover unfinished table, or a misleading error.",
+    "fix": "These requests are now rejected at the start with one clear error, before anything is created. Delta or Iceberg tables addressed directly by path are passed on to Spark's own handling."
+   }
   },
   {
    "number": 2245,
@@ -1674,7 +1709,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2245",
    "state": "merged",
    "createdAt": "2026-11-15T06:06:40Z",
-   "mergedAt": "2026-11-16T09:34:11Z"
+   "mergedAt": "2026-11-16T09:34:11Z",
+   "explain": {
+    "broken": "The Gemini and DSPy integrations crashed when building a tool for a function that takes no parameters.",
+    "impact": "One such function in a schema made the whole schema unusable with Gemini or DSPy when all its functions were loaded together.",
+    "fix": "Both integrations now treat such a function as having an empty parameter list, so the tool builds and runs."
+   }
   },
   {
    "number": 2244,
@@ -1682,7 +1722,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2244",
    "state": "merged",
    "createdAt": "2026-11-15T06:06:36Z",
-   "mergedAt": "2026-11-19T22:14:45Z"
+   "mergedAt": "2026-11-19T22:14:45Z",
+   "explain": {
+    "broken": "Five AI tool integrations (LangChain, DSPy, CrewAI, AutoGen and Gemini) garbled some structured (STRUCT) or binary values before passing them to the function.",
+    "impact": "Most of these calls failed with an error. With AutoGen, the function ran on the wrong binary data without any warning.",
+    "fix": "Structured values and top-level binary values now reach the function in the right form. Binary values nested inside lists, maps or structures are still not decoded."
+   }
   },
   {
    "number": 2243,
@@ -1690,7 +1735,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2243",
    "state": "merged",
    "createdAt": "2026-11-15T05:48:42Z",
-   "mergedAt": "2026-11-19T06:23:49Z"
+   "mergedAt": "2026-11-19T06:23:49Z",
+   "explain": {
+    "broken": "When Iceberg support (UniForm) was turned off for a managed Delta table, the server kept the old Iceberg information.",
+    "impact": "Iceberg readers could still open the table and saw old data that never updated, while Delta clients were told that Iceberg support was still on.",
+    "fix": "The server now clears the stored Iceberg information when a change to the table's properties turns Iceberg support off."
+   }
   },
   {
    "number": 2242,
