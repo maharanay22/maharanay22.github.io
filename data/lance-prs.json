@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T11:05:52Z",
+ "generated_at": "2026-12-21T11:37:05Z",
  "repo": "lance-format/lance",
  "items": [
   {
@@ -279,7 +279,12 @@
    "url": "https://github.com/lance-format/lance/pull/12923",
    "state": "merged",
    "createdAt": "2026-12-17T19:41:56Z",
-   "mergedAt": "2026-12-17T20:31:43Z"
+   "mergedAt": "2026-12-17T20:31:43Z",
+   "explain": {
+    "broken": "When merging one Lance dataset into another, the option that says which column types to use was ignored if the source was itself a dataset.",
+    "impact": "A merge that worked with an ordinary table failed with a type mismatch error when the same data came from a dataset.",
+    "fix": "If a schema is given, the source dataset is now converted to it first, like every other kind of input."
+   }
   },
   {
    "number": 12922,
@@ -287,7 +292,12 @@
    "url": "https://github.com/lance-format/lance/pull/12922",
    "state": "merged",
    "createdAt": "2026-12-17T19:41:45Z",
-   "mergedAt": "2026-12-17T20:10:33Z"
+   "mergedAt": "2026-12-17T20:10:33Z",
+   "explain": {
+    "broken": "Simple arithmetic such as `x * 1.5` on a whole-number column was rejected when used to compute or update a column, because Lance tried to force 1.5 into a whole number.",
+    "impact": "Computed columns, added columns and updates failed for common formulas, even though the same formula worked in SQL queries and inside filters.",
+    "fix": "When the number does not fit the column's type, the calculation now uses a wider type that does. Formulas that already worked keep their result type."
+   }
   },
   {
    "number": 12921,
@@ -295,7 +305,12 @@
    "url": "https://github.com/lance-format/lance/pull/12921",
    "state": "merged",
    "createdAt": "2026-12-17T19:41:39Z",
-   "mergedAt": "2026-12-17T22:30:04Z"
+   "mergedAt": "2026-12-17T22:30:04Z",
+   "explain": {
+    "broken": "Converting a value to a decimal with more than 38 digits was given an invalid internal type, and impossible decimal sizes were accepted without complaint.",
+    "impact": "A filter using such a conversion crashed the scan, and some impossible sizes were silently changed or gave results instead of an error.",
+    "fix": "Decimals of 39 to 76 digits now use the larger decimal type, and impossible sizes give a clear error."
+   }
   },
   {
    "number": 12920,
@@ -303,7 +318,12 @@
    "url": "https://github.com/lance-format/lance/pull/12920",
    "state": "merged",
    "createdAt": "2026-12-17T19:37:39Z",
-   "mergedAt": "2026-12-17T20:06:45Z"
+   "mergedAt": "2026-12-17T20:06:45Z",
+   "explain": {
+    "broken": "Names of nested fields that start with a digit, or are `null`, `true` or `false`, were not quoted when Lance built an index, so they were misread as numbers or fixed values.",
+    "impact": "Indexes on those fields could not be built or, worse, were built on the wrong data, so later searches using them failed.",
+    "fix": "These nested names are now quoted, so the index is built on the right field."
+   }
   },
   {
    "number": 12919,
@@ -311,7 +331,12 @@
    "url": "https://github.com/lance-format/lance/pull/12919",
    "state": "merged",
    "createdAt": "2026-12-17T19:37:29Z",
-   "mergedAt": "2026-12-18T18:15:24Z"
+   "mergedAt": "2026-12-18T18:15:24Z",
+   "explain": {
+    "broken": "Streaming Hugging Face datasets could not be saved to Lance if they did not declare their columns or if they contained images.",
+    "impact": "Users got an error for data that saved fine as a regular, non-streaming dataset.",
+    "fix": "Lance now works out the columns from the first batch when they are not declared, and writes the stored image data instead of decoded image objects."
+   }
   },
   {
    "number": 12918,
@@ -319,7 +344,12 @@
    "url": "https://github.com/lance-format/lance/pull/12918",
    "state": "merged",
    "createdAt": "2026-12-17T19:37:21Z",
-   "mergedAt": "2026-12-17T20:09:09Z"
+   "mergedAt": "2026-12-17T20:09:09Z",
+   "explain": {
+    "broken": "Two writers adding different notes (metadata keys) to the same column at the same time were treated as conflicting.",
+    "impact": "The second writer's change failed, even though the two changes did not overlap.",
+    "fix": "Conflicts are now checked key by key. Only changes to the same key, or replacing all of a column's metadata, still conflict."
+   }
   },
   {
    "number": 12917,
@@ -327,7 +357,12 @@
    "url": "https://github.com/lance-format/lance/pull/12917",
    "state": "merged",
    "createdAt": "2026-12-17T19:37:13Z",
-   "mergedAt": "2026-12-21T06:35:46Z"
+   "mergedAt": "2026-12-21T06:35:46Z",
+   "explain": {
+    "broken": "Tables whose names contain accented letters or characters such as `[ ]` and `~` were saved under one folder name but looked up under another.",
+    "impact": "Such a table could be created and appeared in the list, but opening or checking it said it did not exist.",
+    "fix": "Lookups now work out the folder name the same way as the code that writes the table."
+   }
   },
   {
    "number": 12916,
@@ -335,7 +370,12 @@
    "url": "https://github.com/lance-format/lance/pull/12916",
    "state": "merged",
    "createdAt": "2026-12-17T19:37:07Z",
-   "mergedAt": "2026-12-17T20:08:06Z"
+   "mergedAt": "2026-12-17T20:08:06Z",
+   "explain": {
+    "broken": "Filters comparing a time-of-day column with a text time, such as `t > '01:30:00'`, were rejected.",
+    "impact": "Users could not filter, count or delete rows by a fixed time with a plain filter, although the same condition worked in SQL queries.",
+    "fix": "The text is now read as a time of the column's own type, as already happened for dates and timestamps."
+   }
   },
   {
    "number": 12915,
@@ -343,7 +383,12 @@
    "url": "https://github.com/lance-format/lance/pull/12915",
    "state": "merged",
    "createdAt": "2026-12-17T19:37:02Z",
-   "mergedAt": "2026-12-17T20:19:34Z"
+   "mergedAt": "2026-12-17T20:19:34Z",
+   "explain": {
+    "broken": "Writing data with a requested schema failed if the data's columns were in a different order from the schema.",
+    "impact": "Valid tables, readers and batches were rejected with a confusing error about field names.",
+    "fix": "Columns are now matched by name and put in the schema's order before their types are converted."
+   }
   },
   {
    "number": 12914,
@@ -351,7 +396,12 @@
    "url": "https://github.com/lance-format/lance/pull/12914",
    "state": "merged",
    "createdAt": "2026-12-17T19:36:56Z",
-   "mergedAt": "2026-12-18T00:59:04Z"
+   "mergedAt": "2026-12-18T00:59:04Z",
+   "explain": {
+    "broken": "Python searches on vectors stored as small whole numbers (Int8) always converted the query to decimals, which the search engine then refused.",
+    "impact": "Nearest-neighbor search on these columns failed for every ordinary way of writing the query.",
+    "fix": "The query is now converted to the column's own type. Values that are fractional or too large give an error instead of being rounded."
+   }
   },
   {
    "number": 12913,
