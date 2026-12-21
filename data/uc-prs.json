@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T14:07:18Z",
+ "generated_at": "2026-12-21T15:07:58Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -1878,7 +1878,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2230",
    "state": "merged",
    "createdAt": "2026-11-13T19:43:43Z",
-   "mergedAt": "2026-11-14T10:57:48Z"
+   "mergedAt": "2026-11-14T10:57:48Z",
+   "explain": {
+    "broken": "The command-line list commands printed only the first page of results, at most 100, and gave no hint that more existed.",
+    "impact": "Anyone with more than 100 catalogs, schemas, tables or similar objects saw an incomplete list and could believe the missing ones did not exist. Asking for more with --max_results did not help.",
+    "fix": "The list commands now keep requesting pages until everything is returned. --max_results is now a limit on the total. User listing is unchanged because it never had this problem."
+   }
   },
   {
    "number": 2229,
@@ -1886,7 +1891,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2229",
    "state": "merged",
    "createdAt": "2026-11-13T19:30:22Z",
-   "mergedAt": "2026-11-15T21:36:04Z"
+   "mergedAt": "2026-11-15T21:36:04Z",
+   "explain": {
+    "broken": "The Delta part of the published Python client could not be used: importing any Delta API class failed because the package was generated without files it needs. Some of its data models also failed to parse.",
+    "impact": "Python developers could not call the Delta table API through the official client at all.",
+    "fix": "The Delta API is now generated inside the main client package (unitycatalog.client.delta) and shares its connection code, so imports work and column types parse correctly."
+   }
   },
   {
    "number": 2228,
@@ -1894,7 +1904,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2228",
    "state": "merged",
    "createdAt": "2026-11-13T17:37:55Z",
-   "mergedAt": "2026-11-13T21:58:36Z"
+   "mergedAt": "2026-11-13T21:58:36Z",
+   "explain": {
+    "broken": "When Spark loaded a non-Delta table such as CSV or Parquet, its comment and table properties were lost, and every property was passed to the file reader and writer as an option.",
+    "impact": "Users could not see their table comments or properties in Spark. A property named like a reader option could change the data: 'header' = 'true' on a CSV table made Spark skip the first row.",
+    "fix": "The Spark connector now separates real reader options from ordinary table properties and shows the comment and properties again. Delta tables are unchanged."
+   }
   },
   {
    "number": 2223,
@@ -1902,7 +1917,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2223",
    "state": "merged",
    "createdAt": "2026-11-13T00:47:31Z",
-   "mergedAt": "2026-11-13T09:08:31Z"
+   "mergedAt": "2026-11-13T09:08:31Z",
+   "explain": {
+    "broken": "If the sandbox that runs a Python function sent back a damaged or unreadable result, the error escaped to the calling application and the sandbox process was not cleaned up properly.",
+    "impact": "Applications running AI tool functions could get an unexpected exception instead of a clear failure message.",
+    "fix": "Any problem reading the result is now returned as a normal failure with the exit code and reason, and the process is always cleaned up. The memory limit messages and docs were also clarified."
+   }
   },
   {
    "number": 2218,
@@ -1910,7 +1930,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2218",
    "state": "merged",
    "createdAt": "2026-11-12T14:43:20Z",
-   "mergedAt": "2026-11-12T21:01:31Z"
+   "mergedAt": "2026-11-12T21:01:31Z",
+   "explain": {
+    "broken": "The sandbox memory limit counted the memory the calling application already used. When the application was larger than the limit (100 MB by default), the sandbox could not send its result back.",
+    "impact": "Functions that had run fine were reported as having produced no output, and could barely allocate memory. It also made the project's automated tests fail at random.",
+    "fix": "The limit now applies only to extra memory the function uses, and results are sent in a way that needs no extra thread. Large results now arrive too, and a sandbox that exits without a result reports its exit code."
+   }
   },
   {
    "number": 2213,
@@ -1918,7 +1943,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2213",
    "state": "merged",
    "createdAt": "2026-11-12T05:36:42Z",
-   "mergedAt": "2026-11-12T23:59:38Z"
+   "mergedAt": "2026-11-12T23:59:38Z",
+   "explain": {
+    "broken": "The Python AI library accepted async functions for registration even though Unity Catalog does not support them.",
+    "impact": "Users could register a function that would not work, without being told why.",
+    "fix": "Registering an async function, or a wrapper around one, now stops immediately with a clear message asking for a regular function. Async helper functions used by a regular function are still allowed."
+   }
   },
   {
    "number": 2211,
@@ -1926,7 +1956,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2211",
    "state": "merged",
    "createdAt": "2026-11-12T05:12:50Z",
-   "mergedAt": "2026-11-13T08:28:36Z"
+   "mergedAt": "2026-11-13T08:28:36Z",
+   "explain": {
+    "broken": "When the Python AI library stored and rebuilt a function, it changed the indentation inside multi-line text strings as well as in the code.",
+    "impact": "Functions with multi-line text, such as message templates, returned text with extra spaces, and some could not be loaded back at all.",
+    "fix": "The library now tells code lines apart from lines inside strings, so string contents are restored exactly while the code is still indented correctly."
+   }
   },
   {
    "number": 2194,
@@ -1934,7 +1969,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2194",
    "state": "merged",
    "createdAt": "2026-11-12T01:50:14Z",
-   "mergedAt": "2026-11-13T04:53:12Z"
+   "mergedAt": "2026-11-13T04:53:12Z",
+   "explain": {
+    "broken": "The Python AI client kept a ready-to-run copy of each function and kept using it after the function was deleted and recreated, or replaced by someone else.",
+    "impact": "Users could silently get results from old code. For example, a tax function changed from 10% to 25% kept calculating 10%.",
+    "fix": "Before each run the client compares its saved copy with the current definition and rebuilds it if anything changed. Replacing one function no longer clears the saved copies of the others."
+   }
   },
   {
    "number": 2193,
@@ -1942,7 +1982,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2193",
    "state": "merged",
    "createdAt": "2026-11-12T01:40:38Z",
-   "mergedAt": "2026-11-12T06:29:38Z"
+   "mergedAt": "2026-11-12T06:29:38Z",
+   "explain": {
+    "broken": "The command that writes sample data to a table failed when the table had BYTE, SHORT, LONG or FLOAT columns.",
+    "impact": "Users trying out Delta tables from the command line got an error instead of sample data for these common number types.",
+    "fix": "The command now supports these four types as well as INT, DOUBLE and STRING, and the docs list exactly which types work."
+   }
   },
   {
    "number": 2187,
@@ -1950,7 +1995,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2187",
    "state": "merged",
    "createdAt": "2026-11-11T21:05:41Z",
-   "mergedAt": "2026-11-20T08:20:42Z"
+   "mergedAt": "2026-11-20T08:20:42Z",
+   "explain": {
+    "broken": "The database columns for function parameter types, return types, parameter defaults and several comments held only 255 characters.",
+    "impact": "Creating a function with a long type or a detailed parameter description failed with an internal server error. Long schema comments failed the same way.",
+    "fix": "The columns are now much larger on all three supported databases, with upgrade steps for existing installations, so long types, defaults and comments are saved."
+   }
   },
   {
    "number": 2186,
