@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T13:07:44Z",
+ "generated_at": "2026-12-21T14:07:18Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -1748,7 +1748,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2242",
    "state": "merged",
    "createdAt": "2026-11-15T05:43:54Z",
-   "mergedAt": "2026-11-23T18:57:05Z"
+   "mergedAt": "2026-11-23T18:57:05Z",
+   "explain": {
+    "broken": "The Python client for the open source server only worked from the thread or event loop it was first used on.",
+    "impact": "Agent tools run by LangGraph, LangChain or LlamaIndex often run in another thread, so their calls failed with confusing errors. The Databricks client was not affected.",
+    "fix": "All requests now go through one background event loop, so calls work from any thread or loop. After `close()`, further calls now raise an error; before, they kept working. A client also cannot be reused in a forked child process."
+   }
   },
   {
    "number": 2241,
@@ -1756,7 +1761,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2241",
    "state": "merged",
    "createdAt": "2026-11-15T03:43:33Z",
-   "mergedAt": "2026-11-15T07:49:39Z"
+   "mergedAt": "2026-11-15T07:49:39Z",
+   "explain": {
+    "broken": "When a function failed, the command-line tool put everything the function had written to its error output into the message.",
+    "impact": "A function that wrote a lot of error output produced an enormous message that buried the real problem.",
+    "fix": "The message now keeps only the last 4096 bytes, which is where the Python error appears, with `...` in front when something was cut. Short errors look the same as before."
+   }
   },
   {
    "number": 2240,
@@ -1764,7 +1774,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2240",
    "state": "merged",
    "createdAt": "2026-11-15T03:16:52Z",
-   "mergedAt": "2026-11-19T01:00:31Z"
+   "mergedAt": "2026-11-19T01:00:31Z",
+   "explain": {
+    "broken": "The server checked whether an external location was in use only when deleting it, not when changing its URL. The delete check also ignored catalogs and schemas that store data there.",
+    "impact": "Changing the URL, or deleting the location, could silently cut off tables, volumes and models from their storage credentials.",
+    "fix": "Both actions are now refused while something is stored there, including catalog and schema storage. A new `force` option on update skips the check, as it already did for delete. Requests that used to succeed on a location in use now fail without it."
+   }
   },
   {
    "number": 2239,
@@ -1772,7 +1787,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2239",
    "state": "merged",
    "createdAt": "2026-11-15T01:59:17Z",
-   "mergedAt": "2026-11-15T07:47:34Z"
+   "mergedAt": "2026-11-15T07:47:34Z",
+   "explain": {
+    "broken": "The command-line tool's tests ran from a different folder than the real tool does.",
+    "impact": "File paths that work for users did not work in the tests, so an earlier change had needed a workaround. Users were not affected.",
+    "fix": "The tests now run from the repository root, like the real tool, and the workaround was removed."
+   }
   },
   {
    "number": 2238,
@@ -1780,7 +1800,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2238",
    "state": "merged",
    "createdAt": "2026-11-14T17:15:55Z",
-   "mergedAt": "2026-11-15T04:27:32Z"
+   "mergedAt": "2026-11-15T04:27:32Z",
+   "explain": {
+    "broken": "A note about column order in partitioned Spark tables had been added inside a hidden part of the documentation page.",
+    "impact": "Readers of the published page never saw the note.",
+    "fix": "The note was moved, unchanged, to the visible section on creating tables. Only the documentation changed."
+   }
   },
   {
    "number": 2237,
@@ -1788,7 +1813,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2237",
    "state": "merged",
    "createdAt": "2026-11-14T17:15:01Z",
-   "mergedAt": "2026-11-15T01:46:54Z"
+   "mergedAt": "2026-11-15T01:46:54Z",
+   "explain": {
+    "broken": "When a function failed, the command-line tool only said \"Failed to execute function\", without the Python error. An empty function gave an error about internal details.",
+    "impact": "Users could not see from the message what went wrong in their function.",
+    "fix": "The message now includes the Python error, for example `ValueError: a must be positive`. An empty function now fails with \"the routine definition has no statements\"."
+   }
   },
   {
    "number": 2234,
@@ -1796,7 +1826,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2234",
    "state": "merged",
    "createdAt": "2026-11-13T20:38:05Z",
-   "mergedAt": "2026-11-25T21:10:56Z"
+   "mergedAt": "2026-11-25T21:10:56Z",
+   "explain": {
+    "broken": "The database only had room for 255 characters in the storage paths of catalogs, schemas, volumes and model versions.",
+    "impact": "Creating one of these with a longer path failed with a raw server error (500).",
+    "fix": "These paths can now be up to 2048 characters, the same as table paths. Existing databases get this when the server is started with `--upgrade-schema`. External location URLs still have the old limit and were left for a follow-up."
+   }
   },
   {
    "number": 2233,
@@ -1804,7 +1839,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2233",
    "state": "merged",
    "createdAt": "2026-11-13T20:04:58Z",
-   "mergedAt": "2026-11-15T07:26:51Z"
+   "mergedAt": "2026-11-15T07:26:51Z",
+   "explain": {
+    "broken": "A function's properties were shown in the reply when it was created, but never saved.",
+    "impact": "Reading or listing the function afterwards returned no properties, so that information was silently lost.",
+    "fix": "Properties are now saved with the function, returned by get and list, and removed when it is deleted. They must be a valid JSON object, so some bad values that used to be accepted and ignored now give a 400 error. Values that are not text come back as text, for example 3 as \"3\"."
+   }
   },
   {
    "number": 2232,
@@ -1812,7 +1852,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2232",
    "state": "merged",
    "createdAt": "2026-11-13T19:43:49Z",
-   "mergedAt": "2026-11-14T11:12:33Z"
+   "mergedAt": "2026-11-14T11:12:33Z",
+   "explain": {
+    "broken": "For partitioned Parquet, CSV, JSON and similar tables, Spark's `DESCRIBE TABLE` could show the columns in a different order than Spark reads and writes them.",
+    "impact": "Someone who typed insert values in the order shown could put them in the wrong columns with no error.",
+    "fix": "The connector now lists partition columns last for these formats, matching how Spark reads and writes them. Existing data is not affected, and Delta and Iceberg tables keep their declared order."
+   }
   },
   {
    "number": 2231,
@@ -1820,7 +1865,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2231",
    "state": "merged",
    "createdAt": "2026-11-13T19:43:46Z",
-   "mergedAt": "2026-11-14T11:02:56Z"
+   "mergedAt": "2026-11-14T11:02:56Z",
+   "explain": {
+    "broken": "The command-line tool could not run functions whose code had real line breaks, such as those created from Python or the REST API. When a function failed, the error was printed as if it were the result.",
+    "impact": "Multi-line functions broke, and scripts could not tell a failure from a success because the exit code was still 0.",
+    "fix": "Multi-line code now runs correctly, and functions written with `\\n` on the command line still work. A failing function now makes the command fail and shows the Python error."
+   }
   },
   {
    "number": 2230,
