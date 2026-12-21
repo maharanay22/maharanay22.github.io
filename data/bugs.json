@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-21T19:36:01Z",
+ "generated_at": "2026-12-21T23:46:12Z",
  "stages": [
   "reported",
   "fix sent",
@@ -21,7 +21,7 @@
     "Tool Calling",
     "Windows"
    ],
-   "stars": 4356,
+   "stars": 4360,
    "forks": 791,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
@@ -77,7 +77,7 @@
     "Python",
     "Data Loss"
    ],
-   "stars": 3399,
+   "stars": 3401,
    "forks": 743,
    "package": "deltalake",
    "impact": "Prevents silent data loss and wrong results: VACUUM keeps files still in use, deletion vectors and change data feed return the right rows, timestamps and decimal statistics are read and written correctly, and MERGE and ADD CONSTRAINT no longer duplicate rows or commit over violating data.",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29320,
+   "stars": 29322,
    "forks": 6777,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -133,8 +133,8 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50872,
-   "forks": 20889,
+   "stars": 50882,
+   "forks": 20887,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 740840279,
@@ -200,7 +200,7 @@
     "Lakehouse"
    ],
    "stars": 9112,
-   "forks": 2242,
+   "forks": 2243,
    "package": "delta-spark",
    "impact": "In review: replaceWhere and generated columns with BETWEEN, case-insensitive CLUSTER BY, and Python clone returning a DeltaTable.",
    "downloads_month": 25109628,
@@ -228,7 +228,7 @@
     "Arrow"
    ],
    "stars": 236,
-   "forks": 167,
+   "forks": 168,
    "package": "databricks-sql-connector",
    "impact": "In review: NaN kept distinct from NULL, no ZeroDivisionError on fast CloudFetch downloads, and faster row iteration.",
    "downloads_month": 36173164,
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65461,
-   "forks": 14265,
+   "stars": 65470,
+   "forks": 14275,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 126098976,
@@ -329,6 +329,4349 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Drop cached full-text coverage after compaction",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T23:41:51Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13376,
+    "url": "https://github.com/lance-format/lance/pull/13376"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "high",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/dataset.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -653,11 +653,23 @@"
+      ],
+      [
+       "c",
+       "    fn set_manifest(&mut self, manifest: Arc<Manifest>, manifest_location: ManifestLocation) {"
+      ],
+      [
+       "c",
+       "        self.table_state"
+      ],
+      [
+       "c",
+       "            .set_manifest(&mut self.manifest, manifest, manifest_location);"
+      ],
+      [
+       "d",
+       "        // Drop any cached live index references tied to the previous snapshot."
+      ],
+      [
+       "a",
+       "        self.reset_snapshot_caches();"
+      ],
+      [
+       "a",
+       "        self.staged_indices = None;"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    /// Adopt the snapshot `table` was advanced to, dropping state derived from"
+      ],
+      [
+       "a",
+       "    /// the previous one."
+      ],
+      [
+       "a",
+       "    pub(crate) fn set_table(&mut self, table: Table) {"
+      ],
+      [
+       "a",
+       "        (self.table_state, self.manifest, self.refs) = table.into_parts();"
+      ],
+      [
+       "a",
+       "        self.reset_snapshot_caches();"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    /// Drop cached live index references, full-text coverage proofs and the"
+      ],
+      [
+       "a",
+       "    /// filter schema, which all describe a single snapshot."
+      ],
+      [
+       "a",
+       "    fn reset_snapshot_caches(&mut self) {"
+      ],
+      [
+       "c",
+       "        self.opened_vector_indices = Arc::default();"
+      ],
+      [
+       "c",
+       "        self.fts_coverage_withdrawals = Arc::default();"
+      ],
+      [
+       "c",
+       "        self.filter_schema = Default::default();"
+      ],
+      [
+       "d",
+       "        self.staged_indices = None;"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    /// Check out the latest version of the branch."
+      ]
+     ],
+     "truncated": false,
+     "additions": 14,
+     "deletions": 2
+    },
+    {
+     "path": "rust/lance/src/dataset/optimize.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -166,7 +166,7 @@"
+      ],
+      [
+       "c",
+       "        &scope.stages(),"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       "    .await;"
+      ],
+      [
+       "d",
+       "    (dataset.table_state, dataset.manifest, dataset.refs) = table.into_parts();"
+      ],
+      [
+       "a",
+       "    dataset.set_table(table);"
+      ],
+      [
+       "c",
+       "    let metrics = result?;"
+      ],
+      [
+       "c",
+       "    scope.finish();"
+      ],
+      [
+       "c",
+       "    Ok(metrics)"
+      ],
+      [
+       "h",
+       "@@ -195,7 +195,7 @@"
+      ],
+      [
+       "c",
+       "    let result ="
+      ],
+      [
+       "c",
+       "        runtime::execute_compaction_plan_with_output_bases(&mut table, plan.0, &bindings.runtime())"
+      ],
+      [
+       "c",
+       "            .await;"
+      ],
+      [
+       "d",
+       "    (dataset.table_state, dataset.manifest, dataset.refs) = table.into_parts();"
+      ],
+      [
+       "a",
+       "    dataset.set_table(table);"
+      ],
+      [
+       "c",
+       "    result"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -242,7 +242,7 @@"
+      ],
+      [
+       "c",
+       "    let result ="
+      ],
+      [
+       "c",
+       "        runtime::execute_repack_plan_with_output_bases(&mut table, plan.0, &bindings.runtime())"
+      ],
+      [
+       "c",
+       "            .await;"
+      ],
+      [
+       "d",
+       "    (dataset.table_state, dataset.manifest, dataset.refs) = table.into_parts();"
+      ],
+      [
+       "a",
+       "    dataset.set_table(table);"
+      ],
+      [
+       "c",
+       "    result"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -313,7 +313,7 @@"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       "    .await;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 4,
+     "deletions": 4
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T17:12:41Z",
+    "updated_at": "2026-12-21T23:41:54Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 408
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Score every matching row in filtered multivector HNSW search",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T22:49:48Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13369,
+    "url": "https://github.com/lance-format/lance/pull/13369"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/index/vector/ivf/v2/tests.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -6491,6 +6491,143 @@"
+      ],
+      [
+       "c",
+       "    );"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// A filter that matches at most `k` multivector rows returns all of them, with"
+      ],
+      [
+       "a",
+       "/// the distances a flat search computes, even when the first partitions probed"
+      ],
+      [
+       "a",
+       "/// for a query vector do not hold a vector of every matching row."
+      ],
+      [
+       "a",
+       "#[rstest]"
+      ],
+      [
+       "a",
+       "#[tokio::test]"
+      ],
+      [
+       "a",
+       "async fn test_multivector_xtr_scores_rows_of_a_selective_filter("
+      ],
+      [
+       "a",
+       "    #[values(false, true)] quantized: bool,"
+      ],
+      [
+       "a",
+       "    #[values(1, 2)] num_query_vectors: usize,"
+      ],
+      [
+       "a",
+       "    #[values(None, Some(1), Some(2))] refine_factor: Option<u32>,"
+      ],
+      [
+       "a",
+       "    #[values(false, true)] bounded: bool,"
+      ],
+      [
+       "a",
+       ") {"
+      ],
+      [
+       "a",
+       "    const DIM: usize = 16;"
+      ],
+      [
+       "a",
+       "    // A unit vector in the partition of `axis`, with cosine `cos` to that axis."
+      ],
+      [
+       "a",
+       "    let near_axis = |axis: usize, cos: f32| {"
+      ],
+      [
+       "a",
+       "        let mut vector = vec![0.0_f32; DIM];"
+      ],
+      [
+       "a",
+       "        vector[axis] = cos;"
+      ],
+      [
+       "a",
+       "        vector[axis + 8] = (1.0 - cos * cos).sqrt();"
+      ],
+      [
+       "a",
+       "        vector"
+      ],
+      [
+       "a",
+       "    };"
+      ],
+      [
+       "a",
+       "    let mut near_axis_2 = vec![0.0_f32; DIM];"
+      ],
+      [
+       "a",
+       "    near_axis_2[0] = 0.1;"
+      ],
+      [
+       "a",
+       "    near_axis_2[2] = 0.99_f32.sqrt();"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    // Only rows 0 to 3 pass the filter. The first has more than `k` vectors in"
+      ],
+      [
+       "a",
+       "    // the partition nearest to the first query vector."
+      ],
+      [
+       "a",
+       "    let mut rows = vec!["
+      ]
+     ],
+     "truncated": true,
+     "additions": 137,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance/src/io/exec/knn.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -80,6 +80,7 @@"
+      ],
+      [
+       "c",
+       "use crate::dataset::{Dataset, ProjectionRequest, TakeBuilder};"
+      ],
+      [
+       "c",
+       "use crate::index::prefilter::lookup::PreparedRowAddrMask;"
+      ],
+      [
+       "c",
+       "use crate::index::prefilter::{DatasetPreFilter, mask_selects_nothing};"
+      ],
+      [
+       "a",
+       "use crate::index::vector::details::vector_index_distance_scales;"
+      ],
+      [
+       "c",
+       "use crate::index::vector::ivf::VectorQueryContract;"
+      ],
+      [
+       "c",
+       "use crate::index::vector::ivf::search_memory::{"
+      ],
+      [
+       "c",
+       "    PartitionSearchMemory, SegmentSearchMemory, admit_partitions, with_partition_memory,"
+      ],
+      [
+       "h",
+       "@@ -1864,6 +1865,12 @@"
+      ],
+      [
+       "c",
+       "struct ANNIvfEarlySearchResults {"
+      ],
+      [
+       "c",
+       "    k: usize,"
+      ],
+      [
+       "c",
+       "    initial_ids: Mutex<Vec<u64>>,"
+      ],
+      [
+       "a",
+       "    /// The rows counted so far, when the index can return a row more than once."
+      ],
+      [
+       "a",
+       "    ///"
+      ],
+      [
+       "a",
+       "    /// A multivector index stores one entry per vector of a row, all under that"
+      ],
+      [
+       "a",
+       "    /// row's id, so its hits have to be counted by distinct row: `k` hits can be"
+      ],
+      [
+       "a",
+       "    /// far fewer than `k` rows. `None` when each row has a single entry."
+      ],
+      [
+       "a",
+       "    distinct_rows: Option<Mutex<HashSet<u64>>>,"
+      ],
+      [
+       "c",
+       "    num_results_found: AtomicUsize,"
+      ],
+      [
+       "c",
+       "    deltas_remaining: AtomicUsize,"
+      ],
+      [
+       "c",
+       "    all_deltas_done: Notify,"
+      ],
+      [
+       "h",
+       "@@ -1876,15 +1883,34 @@"
+      ],
+      [
+       "c",
+       "            k,"
+      ],
+      [
+       "c",
+       "            // k can exceed the number of indexed rows. Allocate as results arrive."
+      ],
+      [
+       "c",
+       "            initial_ids: Mutex::new(Vec::new()),"
+      ],
+      [
+       "a",
+       "            distinct_rows: None,"
+      ],
+      [
+       "c",
+       "            num_results_found: AtomicUsize::new(0),"
+      ],
+      [
+       "c",
+       "            deltas_remaining: AtomicUsize::new(deltas_remaining),"
+      ],
+      [
+       "c",
+       "            all_deltas_done: Notify::new(),"
+      ],
+      [
+       "c",
+       "            took_no_rows_shortcut: AtomicBool::new(false),"
+      ]
+     ],
+     "truncated": true,
+     "additions": 139,
+     "deletions": 23
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-21T23:31:29Z",
+      "url": "https://github.com/lance-format/lance/pull/13369#discussion_r5009444115",
+      "maintainer": true,
+      "path": "rust/lance/src/io/exec/knn.rs",
+      "text": "[AI-assisted review] The per-token `SortExec` in `scanner/vector.rs` still limits raw hits to `k * DEFAULT_XTR_OVERFETCH` before `MultivectorScoringExec`. Counting distinct rows in `state` leaves duplicate IDs in the batches. With `k = 5`, two matching rows and one query token, 50 closer hits from the first row can cr…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-21T23:31:29Z",
+      "url": "https://github.com/lance-format/lance/pull/13369#discussion_r5009444127",
+      "maintainer": true,
+      "path": "rust/lance/src/index/vector/ivf/v2/tests.rs",
+      "text": "[AI-assisted review] This regression grows the module from 398 KB to 403 KB, over the 400 KB limit in [Check Rust module sizes](https://github.com/lance-format/lance/actions/runs/50918498492/job/157180977818). Moving the regression into its own test module would keep this file under the limit.",
+      "answered": false
+     }
+    ],
+    "stage": 3,
+    "checks": "failing",
+    "review": "commented",
+    "approved_by": [],
+    "last_push": "2026-12-21T11:23:26Z",
+    "updated_at": "2026-12-21T23:31:31Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Xuanwo left review comments. Reply or update the PR"
+   },
+   "id": 407
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Write wide fixed-width packed structs in 2.1 and 2.2",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T22:49:20Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13368,
+    "url": "https://github.com/lance-format/lance/pull/13368"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-encoding/src/compression.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -223,6 +223,16 @@"
+      ],
+      [
+       "c",
+       "    fn allows_byte_wide_fsl_booleans(&self) -> bool {"
+      ],
+      [
+       "c",
+       "        false"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    /// Whether a full-zip page may store a packed struct that has only"
+      ],
+      [
+       "a",
+       "    /// fixed-width children."
+      ],
+      [
+       "a",
+       "    ///"
+      ],
+      [
+       "a",
+       "    /// Lance 2.1 and 2.2 define that layout only for mini-block pages. Strategies"
+      ],
+      [
+       "a",
+       "    /// for those versions keep the default, which writes wide packed structs as"
+      ],
+      [
+       "a",
+       "    /// mini-blocks as long as a chunk can hold their rows."
+      ],
+      [
+       "a",
+       "    fn allows_fixed_packed_struct_full_zip(&self) -> bool {"
+      ],
+      [
+       "a",
+       "        false"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "pub(crate) fn compress_required_block("
+      ]
+     ],
+     "truncated": false,
+     "additions": 10,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance-encoding/src/encodings/logical/primitive/structural_encoder.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -43,8 +43,8 @@"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "c",
+       "use crate::encodings::logical::primitive::fullzip::{PerValueCompressor, PerValueDataBlock};"
+      ],
+      [
+       "c",
+       "use crate::encodings::logical::primitive::miniblock::{"
+      ],
+      [
+       "d",
+       "    MAX_LARGE_MINIBLOCK_BYTES, MiniBlockChunk, MiniBlockCompressed, MiniBlockCompressionContext,"
+      ],
+      [
+       "d",
+       "    MiniBlockCompressor, MiniBlockLevelSizer, MiniBlockLevelSizes,"
+      ],
+      [
+       "a",
+       "    MAX_LARGE_MINIBLOCK_BYTES, MAX_MINIBLOCK_BYTES, MiniBlockChunk, MiniBlockCompressed,"
+      ],
+      [
+       "a",
+       "    MiniBlockCompressionContext, MiniBlockCompressor, MiniBlockLevelSizer, MiniBlockLevelSizes,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "c",
+       "use crate::encodings::physical::value::{ValueDecompressor, ValueEncoder};"
+      ],
+      [
+       "c",
+       "use crate::format::metadata::CompressiveEncoding;"
+      ],
+      [
+       "h",
+       "@@ -790,6 +790,32 @@"
+      ],
+      [
+       "c",
+       "        Self::is_narrow(data_block)"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// Whether a packed struct with only fixed-width children has to use mini-blocks"
+      ],
+      [
+       "a",
+       "    /// because the file version cannot store it in a full-zip page."
+      ],
+      [
+       "a",
+       "    fn packed_struct_needs_miniblock("
+      ],
+      [
+       "a",
+       "        data_block: &DataBlock,"
+      ],
+      [
+       "a",
+       "        encoding_metadata: &HashMap<String, String>,"
+      ],
+      [
+       "a",
+       "        compression_strategy: &dyn CompressionStrategy,"
+      ],
+      [
+       "a",
+       "    ) -> bool {"
+      ],
+      [
+       "a",
+       "        let DataBlock::Struct(packed) = data_block else {"
+      ],
+      [
+       "a",
+       "            return false;"
+      ],
+      [
+       "a",
+       "        };"
+      ],
+      [
+       "a",
+       "        if packed.has_variable_width_child()"
+      ],
+      [
+       "a",
+       "            || compression_strategy.allows_fixed_packed_struct_full_zip()"
+      ],
+      [
+       "a",
+       "            || encoding_metadata.contains_key(STRUCTURAL_ENCODING_META_KEY)"
+      ],
+      [
+       "a",
+       "        {"
+      ],
+      [
+       "a",
+       "            return false;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 35,
+     "deletions": 3
+    },
+    {
+     "path": "rust/lance-encoding/src/testing.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -140,6 +140,10 @@"
+      ],
+      [
+       "c",
+       "        self.encoding == TestEncoding::StructuralSparse"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    fn allows_fixed_packed_struct_full_zip(&self) -> bool {"
+      ],
+      [
+       "a",
+       "        self.encoding != TestEncoding::StructuralU16"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "    fn create_dictionary_index_compressor("
+      ],
+      [
+       "c",
+       "        &self,"
+      ],
+      [
+       "c",
+       "        field: &LanceField,"
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance-file/src/versions/v2_3/compression.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -110,6 +110,10 @@"
+      ],
+      [
+       "c",
+       "        true"
+      ]
+     ],
+     "truncated": true,
+     "additions": 4,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T08:14:34Z",
+    "updated_at": "2026-12-21T23:25:43Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 406
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Read structs nested in packed structs in 2.0 files",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T22:48:51Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13367,
+    "url": "https://github.com/lance-format/lance/pull/13367"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-encoding/src/array_encoding/physical/packed_struct.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -21,6 +21,18 @@"
+      ],
+      [
+       "c",
+       "    encoder::{ArrayEncoder, EncodedArray},"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// Bytes one value takes in a packed row. A nested struct is itself packed, so it"
+      ],
+      [
+       "a",
+       "/// takes the bytes of all its children."
+      ],
+      [
+       "a",
+       "fn packed_byte_width(data_type: &DataType) -> usize {"
+      ],
+      [
+       "a",
+       "    match data_type {"
+      ],
+      [
+       "a",
+       "        DataType::Struct(fields) => fields"
+      ],
+      [
+       "a",
+       "            .iter()"
+      ],
+      [
+       "a",
+       "            .map(|field| packed_byte_width(field.data_type()))"
+      ],
+      [
+       "a",
+       "            .sum(),"
+      ],
+      [
+       "a",
+       "        _ => data_type.byte_width(),"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "#[derive(Debug)]"
+      ],
+      [
+       "c",
+       "pub struct PackedStructPageScheduler {"
+      ],
+      [
+       "c",
+       "    // We don't actually need these schedulers right now since we decode all the field bytes directly"
+      ],
+      [
+       "h",
+       "@@ -58,7 +70,7 @@"
+      ],
+      [
+       "c",
+       "        let mut total_bytes_per_row: u64 = 0;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        for field in &self.fields {"
+      ],
+      [
+       "d",
+       "            let bytes_per_field = field.data_type().byte_width() as u64;"
+      ],
+      [
+       "a",
+       "            let bytes_per_field = packed_byte_width(field.data_type()) as u64;"
+      ],
+      [
+       "c",
+       "            total_bytes_per_row += bytes_per_field;"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -106,30 +118,24 @@"
+      ],
+      [
+       "c",
+       "    total_bytes_per_row: usize,"
+      ]
+     ],
+     "truncated": true,
+     "additions": 99,
+     "deletions": 27
+    },
+    {
+     "path": "rust/lance-file/src/writer_tests.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -3052,6 +3052,37 @@"
+      ],
+      [
+       "c",
+       "        );"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// A struct nested in a packed 2.0 struct can be read back."
+      ],
+      [
+       "a",
+       "    #[tokio::test]"
+      ],
+      [
+       "a",
+       "    async fn test_v2_0_packed_struct_with_struct_child_round_trips() {"
+      ],
+      [
+       "a",
+       "        let inner = packed_struct_with_child("
+      ],
+      [
+       "a",
+       "            \"x\","
+      ],
+      [
+       "a",
+       "            Arc::new(arrow_array::Float64Array::from(vec![0.5, 1.5, 2.5])),"
+      ],
+      [
+       "a",
+       "        );"
+      ],
+      [
+       "a",
+       "        let packed = packed_struct_with_child(\"inner\", Arc::new(inner));"
+      ],
+      [
+       "a",
+       "        let field ="
+      ],
+      [
+       "a",
+       "            ArrowField::new(\"s\", packed.data_type().clone(), true).with_metadata(packed_metadata());"
+      ],
+      [
+       "a",
+       "        let schema = Arc::new(ArrowSchema::new(vec![field]));"
+      ],
+      [
+       "a",
+       "        let expected = RecordBatch::try_new(schema.clone(), vec![Arc::new(packed)]).unwrap();"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "        let fs = FsFixture::default();"
+      ],
+      [
+       "a",
+       "        crate::testing::write_lance_file("
+      ],
+      [
+       "a",
+       "            arrow_array::RecordBatchIterator::new(vec![Ok(expected.clone())], schema.clone()),"
+      ],
+      [
+       "a",
+       "            &fs,"
+      ],
+      [
+       "a",
+       "            ConcreteFileVersion::V2_0,"
+      ],
+      [
+       "a",
+       "            FileWriterOptions::default(),"
+      ],
+      [
+       "a",
+       "        )"
+      ],
+      [
+       "a",
+       "        .await;"
+      ],
+      [
+       "a",
+       "        let output = crate::testing::read_lance_file("
+      ],
+      [
+       "a",
+       "            &fs,"
+      ],
+      [
+       "a",
+       "            Arc::<DecoderPlugins>::default(),"
+      ],
+      [
+       "a",
+       "            lance_encoding::decoder::FilterExpression::no_filter(),"
+      ],
+      [
+       "a",
+       "        )"
+      ]
+     ],
+     "truncated": true,
+     "additions": 31,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T09:00:38Z",
+    "updated_at": "2026-12-21T23:13:10Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 405
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Keep NULL rows apart when a v1 page holds a single value",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T22:48:22Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13366,
+    "url": "https://github.com/lance-format/lance/pull/13366"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/io/exec/pushdown_scan.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -667,8 +667,14 @@"
+      ],
+      [
+       "c",
+       "                        }"
+      ],
+      [
+       "c",
+       "                    };"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "                    let values = Interval::try_new(min_value, max_value).unwrap();"
+      ],
+      [
+       "c",
+       "                    let batch_size = batch_sizes[batch_id];"
+      ],
+      [
+       "a",
+       "                    let has_some_nulls = null_count > 0 && null_count < batch_size as i64;"
+      ],
+      [
+       "a",
+       "                    if has_some_nulls && min_value == max_value {"
+      ],
+      [
+       "a",
+       "                        // DataFusion replaces a column whose bounds are equal with that"
+      ],
+      [
+       "a",
+       "                        // value, although the interval says that some rows are null."
+      ],
+      [
+       "a",
+       "                        continue;"
+      ],
+      [
+       "a",
+       "                    }"
+      ],
+      [
+       "a",
+       "                    let values = Interval::try_new(min_value, max_value).unwrap();"
+      ],
+      [
+       "c",
+       "                    let interval = match (null_count, batch_size) {"
+      ],
+      [
+       "c",
+       "                        (0, _) => NullableInterval::NotNull { values },"
+      ],
+      [
+       "c",
+       "                        (null_count, batch_size) if null_count == batch_size as i64 => NullableInterval::Null { datatype: field.data_type() },"
+      ],
+      [
+       "h",
+       "@@ -1125,6 +1131,53 @@"
+      ],
+      [
+       "c",
+       "        assert!(results.is_empty());"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    #[tokio::test]"
+      ],
+      [
+       "a",
+       "    async fn test_filter_page_with_one_value_and_nulls() {"
+      ],
+      [
+       "a",
+       "        // In the first page of `s` every value that is not null is the same."
+      ],
+      [
+       "a",
+       "        let batch = arrow_array::record_batch!("
+      ],
+      [
+       "a",
+       "            (\"id\", Int32, [0, 1, 2, 3, 4, 5]),"
+      ],
+      [
+       "a",
+       "            ("
+      ],
+      [
+       "a",
+       "                \"s\","
+      ],
+      [
+       "a",
+       "                Utf8,"
+      ],
+      [
+       "a",
+       "                [Some(\"b\"), None, Some(\"b\"), Some(\"a\"), None, Some(\"c\")]"
+      ],
+      [
+       "a",
+       "            )"
+      ]
+     ],
+     "truncated": true,
+     "additions": 54,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T13:03:32Z",
+    "updated_at": "2026-12-21T23:29:16Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 404
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Write to target bases with the table's storage bindings",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T22:47:47Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13365,
+    "url": "https://github.com/lance-format/lance/pull/13365"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/dataset.py",
+     "lines": [
+      [
+       "h",
+       "@@ -7501,13 +7501,15 @@"
+      ],
+      [
+       "c",
+       "        participates in the rotation as the first slot; when False, only the"
+      ],
+      [
+       "c",
+       "        registered bases are used. Cannot be combined with ``target_bases``."
+      ],
+      [
+       "c",
+       "    base_store_params : dict of str to dict, optional"
+      ],
+      [
+       "d",
+       "        Runtime-only object store parameters keyed by base path URI. Each key"
+      ],
+      [
+       "d",
+       "        is a base path URI (e.g., \"s3://bucket/path\") and each value is a dict"
+      ],
+      [
+       "d",
+       "        of storage options (credentials, endpoint, etc.) for that base. These"
+      ],
+      [
+       "d",
+       "        are not persisted to the manifest. These take precedence over"
+      ],
+      [
+       "d",
+       "        ``base_<id>.<key>`` entries in ``storage_options``. When a base has no"
+      ],
+      [
+       "d",
+       "        explicit entry here, the top-level ``storage_options`` is used as a"
+      ],
+      [
+       "d",
+       "        fallback."
+      ],
+      [
+       "a",
+       "        Runtime-only object store parameters keyed by base path URI or URI"
+      ],
+      [
+       "a",
+       "        prefix. Each key is a URI (e.g., \"s3://bucket/path\") and each value is"
+      ],
+      [
+       "a",
+       "        a dict of storage options (credentials, endpoint, etc.) for the bases"
+      ],
+      [
+       "a",
+       "        it matches; the most specific match applies. These are not persisted to"
+      ],
+      [
+       "a",
+       "        the manifest. These take precedence over ``base_<id>.<key>`` entries in"
+      ],
+      [
+       "a",
+       "        ``storage_options``. When no entry matches a base, the top-level"
+      ],
+      [
+       "a",
+       "        ``storage_options`` is used as a fallback. When writing to a"
+      ],
+      [
+       "a",
+       "        LanceDataset without ``storage_options``, each base uses the options"
+      ],
+      [
+       "a",
+       "        the dataset reads it with."
+      ],
+      [
+       "c",
+       "    external_blob_mode: {\"reference\", \"ingest\"}, default \"reference\""
+      ],
+      [
+       "c",
+       "        How external blob URIs are handled on write."
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 9,
+     "deletions": 7
+    },
+    {
+     "path": "python/python/lance/fragment.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1797,10 +1797,10 @@"
+      ],
+      [
+       "c",
+       "        **Only valid in CREATE mode**. Will raise an error if used with"
+      ],
+      [
+       "c",
+       "        APPEND/OVERWRITE modes."
+      ],
+      [
+       "c",
+       "    base_store_params : dict of str to dict, optional"
+      ],
+      [
+       "d",
+       "        Runtime-only object store parameters keyed by exact base path URI."
+      ],
+      [
+       "d",
+       "        Each value is a dict of storage options for that base. These settings"
+      ],
+      [
+       "d",
+       "        are not persisted to the manifest. When a base has no explicit entry,"
+      ],
+      [
+       "d",
+       "        top-level ``storage_options`` is used as a fallback. If ``dataset_uri``"
+      ],
+      [
+       "a",
+       "        Runtime-only object store parameters keyed by base path URI or URI"
+      ],
+      [
+       "a",
+       "        prefix. Each value is a dict of storage options for the bases it"
+      ],
+      [
+       "a",
+       "        matches; the most specific match applies. These settings are not"
+      ],
+      [
+       "a",
+       "        persisted to the manifest. When no entry matches a base, top-level ``storage_options`` is used as a fallback. If ``dataset_uri``"
+      ],
+      [
+       "c",
+       "        is a LanceDataset and this is omitted, the dataset's base store params"
+      ],
+      [
+       "c",
+       "        are inherited."
+      ],
+      [
+       "c",
+       "    external_blob_mode: {\"reference\", \"ingest\"}, default \"reference\""
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 4
+    },
+    {
+     "path": "rust/lance-table-runtime/src/write/bases.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -11,8 +11,9 @@"
+      ],
+      [
+       "c",
+       "use object_store::path::Path;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use super::{WriteMode, WriteParams, WriteParamsWithSession};"
+      ],
+      [
+       "a",
+       "use crate::base::{log_unregistered_base_scoped_options, matching_base_params};"
+      ],
+      [
+       "c",
+       "use crate::blob::{ExternalBaseCandidate, ExternalBaseResolver};"
+      ],
+      [
+       "d",
+       "use crate::{Table, TableSession, base::log_unregistered_base_scoped_options};"
+      ],
+      [
+       "a",
+       "use crate::{Table, TableSession};"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "/// Reserved base id that refers to the dataset's primary storage in"
+      ],
+      [
+       "c",
+       "/// [`WriteParams::target_bases`]. Real base ids are assigned starting from 1,"
+      ],
+      [
+       "h",
+       "@@ -255,7 +256,7 @@"
+      ],
+      [
+       "c",
+       "                ))"
+      ],
+      [
+       "c",
+       "            })?;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "            let store_params = write_store_params_for_base(params, base_path);"
+      ],
+      [
+       "a",
+       "            let store_params = write_store_params_for_base(params, base_path)?;"
+      ],
+      [
+       "c",
+       "            let (target_object_store, extracted_path) = ObjectStore::from_uri_and_params("
+      ],
+      [
+       "c",
+       "                store_registry.clone(),"
+      ],
+      [
+       "c",
+       "                &base_path.path,"
+      ],
+      [
+       "h",
+       "@@ -404,22 +405,43 @@"
+      ],
+      [
+       "c",
+       "fn write_store_params_for_base<S>("
+      ]
+     ],
+     "truncated": true,
+     "additions": 37,
+     "deletions": 15
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "failing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T12:20:58Z",
+    "updated_at": "2026-12-21T23:13:36Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
+   },
+   "id": 403
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Allow quantized refinement when only unindexed fragments are searched",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T22:47:18Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13364,
+    "url": "https://github.com/lance-format/lance/pull/13364"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/dataset/scanner/vector.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -580,24 +580,26 @@"
+      ],
+      [
+       "c",
+       "            Ok(knn_node)"
+      ],
+      [
+       "c",
+       "        } else {"
+      ],
+      [
+       "c",
+       "            if let Some(factor) = self.quantized_refine_factor {"
+      ],
+      [
+       "d",
+       "                // The chosen index, if still awaiting training, answers by flat"
+      ],
+      [
+       "d",
+       "                // search as long as it could refine once trained."
+      ],
+      [
+       "d",
+       "                let awaiting_training = chosen_index_segments"
+      ],
+      [
+       "a",
+       "                // The chosen index answers by flat search when it is still awaiting"
+      ],
+      [
+       "a",
+       "                // training or covers none of the searched fragments, as long as it"
+      ],
+      [
+       "a",
+       "                // could refine the rows it does cover."
+      ],
+      [
+       "a",
+       "                let refining_segments = chosen_index_segments"
+      ],
+      [
+       "c",
+       "                    .iter()"
+      ],
+      [
+       "c",
+       "                    .filter(|index| {"
+      ],
+      [
+       "d",
+       "                        is_definition_only_segment(index)"
+      ],
+      [
+       "d",
+       "                            && (q.metric_type.is_none()"
+      ],
+      [
+       "d",
+       "                                || q.metric_type"
+      ],
+      [
+       "d",
+       "                                    == crate::index::vector::details::metric_type_from_index_metadata(index))"
+      ],
+      [
+       "a",
+       "                        q.metric_type.is_none()"
+      ],
+      [
+       "a",
+       "                            || q.metric_type"
+      ],
+      [
+       "a",
+       "                                == crate::index::vector::details::metric_type_from_index_metadata("
+      ],
+      [
+       "a",
+       "                                    index,"
+      ],
+      [
+       "a",
+       "                                )"
+      ],
+      [
+       "c",
+       "                    })"
+      ],
+      [
+       "c",
+       "                    .cloned()"
+      ],
+      [
+       "c",
+       "                    .collect::<Vec<_>>();"
+      ],
+      [
+       "d",
+       "                if awaiting_training.is_empty() {"
+      ],
+      [
+       "a",
+       "                if refining_segments.is_empty() {"
+      ],
+      [
+       "c",
+       "                    return Err(Error::not_supported("
+      ],
+      [
+       "c",
+       "                        \"quantized refinement requires an IVF_RQ flat, IVF_SQ, or IVF_HNSW_SQ vector index\","
+      ],
+      [
+       "c",
+       "                    ));"
+      ]
+     ],
+     "truncated": true,
+     "additions": 11,
+     "deletions": 9
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T07:34:31Z",
+    "updated_at": "2026-12-21T23:25:30Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 402
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Return the requested children when projecting a packed struct",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T22:46:47Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13363,
+    "url": "https://github.com/lance-format/lance/pull/13363"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-file/src/reader.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -533,6 +533,12 @@"
+      ],
+      [
+       "c",
+       "        None"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// How this version maps a field to physical columns: whether the field has"
+      ],
+      [
+       "a",
+       "    /// its own column, and whether its children have columns."
+      ],
+      [
+       "a",
+       "    fn field_column_shape(&self) -> fn(&Field) -> (bool, bool) {"
+      ],
+      [
+       "a",
+       "        structural::field_column_shape"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "    fn read_length(&self, prepared: &PreparedProjection) -> Result<u64>;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    async fn prepare("
+      ],
+      [
+       "h",
+       "@@ -2651,10 +2657,17 @@"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "        let original = projection.unwrap_or_else(|| self.base_projection.clone());"
+      ],
+      [
+       "c",
+       "        let mut expanded = original.clone();"
+      ],
+      [
+       "d",
+       "        let output_schema = if expand_blobs {"
+      ],
+      [
+       "d",
+       "            expanded.expand_blob_descriptors(self.schema())?"
+      ],
+      [
+       "d",
+       "        } else {"
+      ],
+      [
+       "d",
+       "            None"
+      ],
+      [
+       "a",
+       "        // Without the stored file schema the reader cannot tell which children a"
+      ],
+      [
+       "a",
+       "        // packed column holds. Preparing such a projection reports that error."
+      ],
+      [
+       "a",
+       "        let output_schema = match &self.metadata_provider {"
+      ],
+      [
+       "a",
+       "            FileMetadataProvider::Indexed(index) if !index.has_stored_schema && !expand_blobs => {"
+      ],
+      [
+       "a",
+       "                None"
+      ],
+      [
+       "a",
+       "            }"
+      ],
+      [
+       "a",
+       "            _ => expanded.expand_packed_fields("
+      ],
+      [
+       "a",
+       "                self.schema(),"
+      ],
+      [
+       "a",
+       "                self.read_projection.field_column_shape(),"
+      ]
+     ],
+     "truncated": true,
+     "additions": 22,
+     "deletions": 5
+    },
+    {
+     "path": "rust/lance-file/src/reader/projection_tests.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -2234,3 +2234,138 @@"
+      ],
+      [
+       "c",
+       "    assert_eq!(blocking_tag_1.as_deref(), Some(\"v1\"));"
+      ],
+      [
+       "c",
+       "    assert_eq!(blocking_tag_2.as_deref(), Some(\"v2\"));"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "/// A packed struct is one physical column that decodes its children by position,"
+      ],
+      [
+       "a",
+       "/// so projecting some of them must not return a sibling's values."
+      ],
+      [
+       "a",
+       "#[rstest]"
+      ],
+      [
+       "a",
+       "#[case::fixed_v2_0(ConcreteFileVersion::V2_0, false)]"
+      ],
+      [
+       "a",
+       "#[case::fixed_v2_1(ConcreteFileVersion::V2_1, false)]"
+      ],
+      [
+       "a",
+       "#[case::fixed_v2_2(ConcreteFileVersion::V2_2, false)]"
+      ],
+      [
+       "a",
+       "#[case::fixed_v2_3(ConcreteFileVersion::V2_3, false)]"
+      ],
+      [
+       "a",
+       "#[case::variable_v2_2(ConcreteFileVersion::V2_2, true)]"
+      ],
+      [
+       "a",
+       "#[case::variable_v2_3(ConcreteFileVersion::V2_3, true)]"
+      ],
+      [
+       "a",
+       "#[tokio::test]"
+      ],
+      [
+       "a",
+       "async fn test_project_packed_struct_children("
+      ],
+      [
+       "a",
+       "    #[case] version: ConcreteFileVersion,"
+      ],
+      [
+       "a",
+       "    #[case] has_strings: bool,"
+      ],
+      [
+       "a",
+       "    #[values(&[\"s.b\"], &[\"s.a\"], &[\"s.c\", \"id\"], &[\"s.a\", \"s.c\"], &[\"s\"])] columns: &[&str],"
+      ],
+      [
+       "a",
+       ") {"
+      ],
+      [
+       "a",
+       "    const NUM_ROWS: i32 = 100;"
+      ],
+      [
+       "a",
+       "    let child = |base: i32| -> ArrayRef {"
+      ],
+      [
+       "a",
+       "        let values = (0..NUM_ROWS).map(move |row| base + row);"
+      ],
+      [
+       "a",
+       "        if has_strings {"
+      ],
+      [
+       "a",
+       "            Arc::new(StringArray::from_iter_values("
+      ],
+      [
+       "a",
+       "                values.map(|value| format!(\"value-{value}\")),"
+      ],
+      [
+       "a",
+       "            ))"
+      ],
+      [
+       "a",
+       "        } else {"
+      ],
+      [
+       "a",
+       "            Arc::new(Int32Array::from_iter_values(values))"
+      ],
+      [
+       "a",
+       "        }"
+      ]
+     ],
+     "truncated": true,
+     "additions": 135,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T12:37:49Z",
+    "updated_at": "2026-12-21T23:13:26Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 401
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Drop root tables that only their directory records",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T22:46:19Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13362,
+    "url": "https://github.com/lance-format/lance/pull/13362"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "high",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/dir/manifest.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -2647,7 +2647,11 @@"
+      ],
+      [
+       "c",
+       "    // Validate the recursive delete before removing the manifest row. Registrations"
+      ],
+      [
+       "c",
+       "    // can share storage across namespaces, and unsafe aliases must remain available"
+      ],
+      [
+       "c",
+       "    // for deregister_table to remove without deleting data."
+      ],
+      [
+       "d",
+       "    async fn validate_drop_location(&self, object_id: &str, location: &str) -> Result<Path> {"
+      ],
+      [
+       "a",
+       "    pub(crate) async fn validate_drop_location("
+      ],
+      [
+       "a",
+       "        &self,"
+      ],
+      [
+       "a",
+       "        object_id: &str,"
+      ],
+      [
+       "a",
+       "        location: &str,"
+      ],
+      [
+       "a",
+       "    ) -> Result<Path> {"
+      ],
+      [
+       "c",
+       "        let table_path = Self::join_location(&self.base_path, location)?;"
+      ],
+      [
+       "c",
+       "        if table_path == self.base_path {"
+      ],
+      [
+       "c",
+       "            return Err(NamespaceError::InvalidInput {"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 1
+    },
+    {
+     "path": "rust/lance-namespace-impls/src/dir/namespace.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -343,7 +343,25 @@"
+      ],
+      [
+       "c",
+       "    async fn drop_table(&self, request: DropTableRequest) -> Result<DropTableResponse> {"
+      ],
+      [
+       "c",
+       "        self.record_op(\"drop_table\");"
+      ],
+      [
+       "c",
+       "        if let Some(manifest_ns) = self.manifest_ns_for_write().await? {"
+      ],
+      [
+       "d",
+       "            return manifest_ns.drop_table(request).await;"
+      ],
+      [
+       "a",
+       "            let is_listed_root = self.table_discovery_mode.has_directory_listing()"
+      ],
+      [
+       "a",
+       "                && request.id.as_ref().is_some_and(|id| id.len() == 1);"
+      ],
+      [
+       "a",
+       "            let not_found = match manifest_ns.drop_table(request.clone()).await {"
+      ],
+      [
+       "a",
+       "                Err(e) if is_listed_root && Self::is_manifest_table_absent_error(&e) => e,"
+      ],
+      [
+       "a",
+       "                result => return result,"
+      ],
+      [
+       "a",
+       "            };"
+      ],
+      [
+       "a",
+       "            // Reads also find a root table that only its directory records, such"
+      ],
+      [
+       "a",
+       "            // as one written before the manifest existed. Drop that directory"
+      ],
+      [
+       "a",
+       "            // below, unless a table registered under another ID uses it."
+      ],
+      [
+       "a",
+       "            let Ok(table_name) = Self::table_name_from_id(&request.id) else {"
+      ],
+      [
+       "a",
+       "                return Err(not_found);"
+      ],
+      [
+       "a",
+       "            };"
+      ],
+      [
+       "a",
+       "            let status = self.check_table_status(&table_name).await?;"
+      ],
+      [
+       "a",
+       "            if !status.exists || status.is_deregistered {"
+      ],
+      [
+       "a",
+       "                return Err(not_found);"
+      ],
+      [
+       "a",
+       "            }"
+      ],
+      [
+       "a",
+       "            manifest_ns"
+      ],
+      [
+       "a",
+       "                .validate_drop_location(&table_name, &format!(\"{}.lance\", table_name))"
+      ],
+      [
+       "a",
+       "                .await?;"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        let table_name = Self::table_name_from_id(&request.id)?;"
+      ]
+     ],
+     "truncated": false,
+     "additions": 19,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T13:19:08Z",
+    "updated_at": "2026-12-21T23:15:19Z",
+    "conflicts": true,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
+   },
+   "id": 400
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Apply schema changes to directory-listed tables",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T22:45:50Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13361,
+    "url": "https://github.com/lance-format/lance/pull/13361"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/dir/namespace.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -733,11 +733,11 @@"
+      ],
+      [
+       "c",
+       "        request: AlterTableAddColumnsRequest,"
+      ],
+      [
+       "c",
+       "    ) -> Result<AlterTableAddColumnsResponse> {"
+      ],
+      [
+       "c",
+       "        Self::ensure_main_branch(request.branch.as_deref(), \"alter_table_add_columns\")?;"
+      ],
+      [
+       "d",
+       "        if let Some(manifest_ns) = self.manifest_ns_for_write().await? {"
+      ],
+      [
+       "a",
+       "        if let Some(manifest_ns) = self.manifest_ns_for_schema_change(&request.id).await? {"
+      ],
+      [
+       "c",
+       "            return manifest_ns.alter_table_add_columns(request).await;"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        // Non-manifest mode: open Dataset directly via table URI and perform the operation"
+      ],
+      [
+       "a",
+       "        // The table is found by directory listing: open it directly via its URI"
+      ],
+      [
+       "c",
+       "        let table_name = Self::table_name_from_id(&request.id)?;"
+      ],
+      [
+       "c",
+       "        let table_uri = self.table_full_uri(&table_name);"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -787,7 +787,7 @@"
+      ],
+      [
+       "c",
+       "        request: AlterTableAlterColumnsRequest,"
+      ],
+      [
+       "c",
+       "    ) -> Result<AlterTableAlterColumnsResponse> {"
+      ],
+      [
+       "c",
+       "        Self::ensure_main_branch(request.branch.as_deref(), \"alter_table_alter_columns\")?;"
+      ],
+      [
+       "d",
+       "        if let Some(manifest_ns) = self.manifest_ns_for_write().await? {"
+      ],
+      [
+       "a",
+       "        if let Some(manifest_ns) = self.manifest_ns_for_schema_change(&request.id).await? {"
+      ],
+      [
+       "c",
+       "            return manifest_ns.alter_table_alter_columns(request).await;"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -822,12 +822,10 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        let alterations = build_column_alterations(&request.alterations)?;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        dataset.alter_columns(&alterations).await.map_err(|e| {"
+      ],
+      [
+       "d",
+       "            Error::io_source(box_error(std::io::Error::other(format!("
+      ],
+      [
+       "d",
+       "                \"Failed to alter columns: {}\","
+      ]
+     ],
+     "truncated": true,
+     "additions": 12,
+     "deletions": 16
+    },
+    {
+     "path": "rust/lance-namespace-impls/src/dir/resolve.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -14,8 +14,9 @@"
+      ],
+      [
+       "c",
+       "use lance_core::{Error, Result};"
+      ],
+      [
+       "c",
+       "use lance_io::object_store::throttle::is_throttle_error;"
+      ],
+      [
+       "c",
+       "use lance_io::object_store::{ObjectStore, ObjectStoreParams, ObjectStoreRegistry, ReadDirOptions};"
+      ],
+      [
+       "a",
+       "use lance_namespace::LanceNamespace;"
+      ],
+      [
+       "c",
+       "use lance_namespace::error::NamespaceError;"
+      ],
+      [
+       "d",
+       "use lance_namespace::models::{DescribeTableRequest, Identity};"
+      ],
+      [
+       "a",
+       "use lance_namespace::models::{DescribeTableRequest, Identity, TableExistsRequest};"
+      ],
+      [
+       "c",
+       "use object_store::Error as ObjectStoreError;"
+      ],
+      [
+       "c",
+       "use object_store::path::Path;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -55,6 +56,37 @@"
+      ],
+      [
+       "c",
+       "        Ok(Some(manifest_ns.clone()))"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// The manifest namespace to run a schema change on table `id` through, or"
+      ],
+      [
+       "a",
+       "    /// `None` when reads find that table by directory listing."
+      ],
+      [
+       "a",
+       "    ///"
+      ],
+      [
+       "a",
+       "    /// Reads resolve a root table to its listed directory, either always or, in"
+      ],
+      [
+       "a",
+       "    /// migration mode, when the manifest does not have it. The change must reach"
+      ],
+      [
+       "a",
+       "    /// that same directory: the manifest may not know the table, or may register"
+      ],
+      [
+       "a",
+       "    /// its name at another location."
+      ],
+      [
+       "a",
+       "    pub(super) async fn manifest_ns_for_schema_change("
+      ],
+      [
+       "a",
+       "        &self,"
+      ],
+      [
+       "a",
+       "        id: &Option<Vec<String>>,"
+      ],
+      [
+       "a",
+       "    ) -> Result<Option<Arc<manifest::ManifestNamespace>>> {"
+      ],
+      [
+       "a",
+       "        let is_listed_root = self.table_discovery_mode.has_directory_listing()"
+      ],
+      [
+       "a",
+       "            && id.as_ref().is_some_and(|id| id.len() == 1);"
+      ],
+      [
+       "a",
+       "        if is_listed_root && !self.table_discovery_mode.uses_manifest_for_root() {"
+      ],
+      [
+       "a",
+       "            return Ok(None);"
+      ]
+     ],
+     "truncated": true,
+     "additions": 33,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T13:17:59Z",
+    "updated_at": "2026-12-21T23:29:03Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 399
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Keep nested children under their names when moving rows",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T22:45:17Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13360,
+    "url": "https://github.com/lance-format/lance/pull/13360"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/dataset/write/merge_insert/adaptive.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -32,7 +32,7 @@"
+      ],
+      [
+       "c",
+       "use datafusion::scalar::ScalarValue;"
+      ],
+      [
+       "c",
+       "use futures::{StreamExt, TryStreamExt, stream};"
+      ],
+      [
+       "c",
+       "use lance_arrow::json::convert_lance_json_to_arrow;"
+      ],
+      [
+       "d",
+       "use lance_core::datatypes::{Field, Schema, format_field_path_minimal};"
+      ],
+      [
+       "a",
+       "use lance_core::datatypes::{Field, OnMissing, OnTypeMismatch, Schema, format_field_path_minimal};"
+      ],
+      [
+       "c",
+       "use lance_core::utils::address::RowAddress;"
+      ],
+      [
+       "c",
+       "use lance_core::{Error, ROW_ADDR, Result};"
+      ],
+      [
+       "c",
+       "use lance_file::version::ConcreteFileVersion;"
+      ],
+      [
+       "h",
+       "@@ -370,14 +370,18 @@"
+      ],
+      [
+       "c",
+       "                Ok(completer.complete(*fragment_id, batch).await?)"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "c",
+       "        });"
+      ],
+      [
+       "a",
+       "    // Struct children are encoded by position, and the source may order them"
+      ],
+      [
+       "a",
+       "    // differently from the table, so write them in the source's order."
+      ],
+      [
+       "a",
+       "    let write_schema ="
+      ],
+      [
+       "a",
+       "        table.project_by_schema(output.as_ref(), OnMissing::Error, OnTypeMismatch::Error)?;"
+      ],
+      [
+       "c",
+       "    let rows: SendableRecordBatchStream = Box::pin(RecordBatchStreamAdapter::new(output, rows));"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    let (new_fragments, _) = write_fragments_internal_impl("
+      ],
+      [
+       "c",
+       "        write_version,"
+      ],
+      [
+       "c",
+       "        Some(dataset.as_ref()),"
+      ],
+      [
+       "c",
+       "        dataset.table_state.object_store.clone(),"
+      ],
+      [
+       "c",
+       "        &dataset.table_state.base,"
+      ],
+      [
+       "d",
+       "        table.clone(),"
+      ],
+      [
+       "a",
+       "        write_schema,"
+      ],
+      [
+       "c",
+       "        lance_datafusion::utils::from_datafusion_stream(rows),"
+      ],
+      [
+       "c",
+       "        write_params.clone(),"
+      ],
+      [
+       "c",
+       "        target_bases_info.clone(),"
+      ]
+     ],
+     "truncated": false,
+     "additions": 6,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T08:06:41Z",
+    "updated_at": "2026-12-21T23:30:40Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 398
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Hide values under null structs in memtable filters",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T22:44:49Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13359,
+    "url": "https://github.com/lance-format/lance/pull/13359"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/dataset/mem_wal/memtable.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -10,8 +10,12 @@"
+      ],
+      [
+       "c",
+       "use std::sync::Arc;"
+      ],
+      [
+       "c",
+       "use std::time::{Duration, Instant};"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "use arrow_array::{Array, RecordBatch, RecordBatchIterator};"
+      ],
+      [
+       "d",
+       "use arrow_schema::Schema as ArrowSchema;"
+      ],
+      [
+       "a",
+       "use arrow_array::cast::AsArray;"
+      ],
+      [
+       "a",
+       "use arrow_array::{"
+      ],
+      [
+       "a",
+       "    Array, ArrayRef, RecordBatch, RecordBatchIterator, RecordBatchOptions, StructArray,"
+      ],
+      [
+       "a",
+       "};"
+      ],
+      [
+       "a",
+       "use arrow_schema::{DataType, Schema as ArrowSchema};"
+      ],
+      [
+       "a",
+       "use lance_arrow::r#struct::StructArrayExt;"
+      ],
+      [
+       "c",
+       "use lance_core::datatypes::Schema;"
+      ],
+      [
+       "c",
+       "use lance_core::utils::bloomfilter::sbbf::Sbbf;"
+      ],
+      [
+       "c",
+       "use lance_core::{Error, Result};"
+      ],
+      [
+       "h",
+       "@@ -175,6 +179,41 @@"
+      ],
+      [
+       "c",
+       "    })"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// Make every child of a null struct null too, at any struct depth."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// Arrow lets a null struct hide valid child values, and a filter on a nested"
+      ],
+      [
+       "a",
+       "/// field reads the child array alone, so it would match the hidden values. A"
+      ],
+      [
+       "a",
+       "/// Lance file does not store them; dropping them here gives a row the same"
+      ],
+      [
+       "a",
+       "/// field values before and after its flush."
+      ],
+      [
+       "a",
+       "fn push_struct_nulls_down(batch: RecordBatch) -> Result<RecordBatch> {"
+      ],
+      [
+       "a",
+       "    fn push_down(array: &ArrayRef) -> Result<ArrayRef> {"
+      ],
+      [
+       "a",
+       "        let Some(array) = array.as_struct_opt().filter(|s| s.num_columns() > 0) else {"
+      ],
+      [
+       "a",
+       "            return Ok(array.clone());"
+      ],
+      [
+       "a",
+       "        };"
+      ]
+     ],
+     "truncated": true,
+     "additions": 47,
+     "deletions": 2
+    },
+    {
+     "path": "rust/lance/src/dataset/mem_wal/nested_btree_tests.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -506,3 +506,59 @@"
+      ],
+      [
+       "c",
+       "        .unwrap();"
+      ],
+      [
+       "c",
+       "    writer.close().await.unwrap();"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "/// Without an index on the nested field, a filter on it reads the child array"
+      ],
+      [
+       "a",
+       "/// of each in-memory batch. A value under a null struct must stay hidden there,"
+      ],
+      [
+       "a",
+       "/// as it does once the row is in a Lance file."
+      ],
+      [
+       "a",
+       "#[tokio::test]"
+      ],
+      [
+       "a",
+       "async fn test_filter_ignores_values_under_null_struct() {"
+      ],
+      [
+       "a",
+       "    let tmp = tempfile::tempdir().unwrap();"
+      ],
+      [
+       "a",
+       "    let uri = format!(\"{}/base\", tmp.path().display());"
+      ],
+      [
+       "a",
+       "    let base = rows(&[(1, true, Some(7), 0), (2, false, Some(7), 0)]);"
+      ],
+      [
+       "a",
+       "    let mut dataset = write_base(&uri, base, LanceFileVersion::V2_1).await;"
+      ],
+      [
+       "a",
+       "    dataset"
+      ],
+      [
+       "a",
+       "        .initialize_mem_wal()"
+      ],
+      [
+       "a",
+       "        .unsharded()"
+      ],
+      [
+       "a",
+       "        .maintained_indexes(Vec::<String>::new())"
+      ],
+      [
+       "a",
+       "        .execute()"
+      ],
+      [
+       "a",
+       "        .await"
+      ],
+      [
+       "a",
+       "        .unwrap();"
+      ],
+      [
+       "a",
+       "    let shard = Uuid::new_v4();"
+      ],
+      [
+       "a",
+       "    let writer = dataset.mem_wal_writer_builder(shard).open().await.unwrap();"
+      ],
+      [
+       "a",
+       "    let put = rows(&["
+      ],
+      [
+       "a",
+       "        (10, true, Some(7), 0),"
+      ],
+      [
+       "a",
+       "        (11, false, Some(7), 0),"
+      ],
+      [
+       "a",
+       "        (12, true, None, 0),"
+      ],
+      [
+       "a",
+       "        (13, true, Some(8), 0),"
+      ],
+      [
+       "a",
+       "    ]);"
+      ],
+      [
+       "a",
+       "    writer.put(vec![put]).await.unwrap();"
+      ]
+     ],
+     "truncated": true,
+     "additions": 56,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T13:20:36Z",
+    "updated_at": "2026-12-21T23:27:51Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 397
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Return row addresses from indexed scans of legacy files",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T22:44:18Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13358,
+    "url": "https://github.com/lance-format/lance/pull/13358"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/dataset/scanner/source.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1116,6 +1116,11 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        let needs_recheck = index_expr.needs_recheck();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "        // The caller may ask for `_rowaddr` to identify rows for a later step even when"
+      ],
+      [
+       "a",
+       "        // the scan's own output does not carry it."
+      ],
+      [
+       "a",
+       "        let with_row_addr ="
+      ],
+      [
+       "a",
+       "            projection.with_row_addr || self.projection_plan.physical_projection.with_row_addr;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "        // Figure out which fragments are covered by ALL indices, and which rows within"
+      ],
+      [
+       "c",
+       "        // covered fragments are stale due to data overlay files."
+      ],
+      [
+       "c",
+       "        let (relevant_frags, missing_frags, stale_rows) = self"
+      ],
+      [
+       "h",
+       "@@ -1169,6 +1174,8 @@"
+      ],
+      [
+       "c",
+       "                let refine_cols = Planner::column_names_in_expr(refine_expr);"
+      ],
+      [
+       "c",
+       "                take_projection = take_projection.union_columns(refine_cols, OnMissing::Error)?;"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "a",
+       "            // `TakeExec` cannot add an identity column; `AddRowAddrExec` adds it below."
+      ],
+      [
+       "a",
+       "            take_projection.with_row_addr = false;"
+      ],
+      [
+       "c",
+       "            log::trace!(\"need to take additional columns for scalar_indexed_scan\");"
+      ],
+      [
+       "c",
+       "            plan = self.take(plan, take_projection)?;"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "h",
+       "@@ -1187,7 +1194,7 @@"
+      ],
+      [
+       "c",
+       "            plan = Arc::new(LanceFilterExec::try_new(optimized_filter, plan)?);"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        if self.projection_plan.physical_projection.with_row_addr {"
+      ],
+      [
+       "a",
+       "        if with_row_addr {"
+      ],
+      [
+       "c",
+       "            plan = Arc::new(AddRowAddrExec::try_new(plan, self.dataset.clone(), 0)?);"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 9,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T08:30:53Z",
+    "updated_at": "2026-12-21T23:24:53Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 396
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Update and delete rows matched out of address order",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T22:43:31Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13357,
+    "url": "https://github.com/lance-format/lance/pull/13357"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-table-runtime/src/rowids.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -31,7 +31,7 @@"
+      ],
+      [
+       "c",
+       "use crate::io::deletion::read_table_deletion_file;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "#[doc(hidden)]"
+      ],
+      [
+       "d",
+       "pub use capture::{CapturedRowIds, make_rowid_capture_stream};"
+      ],
+      [
+       "a",
+       "pub use capture::{CapturedRowIds, capture_unordered_rowids, make_rowid_capture_stream};"
+      ],
+      [
+       "c",
+       "#[doc(hidden)]"
+      ],
+      [
+       "c",
+       "pub use spill::lineage_field;"
+      ],
+      [
+       "c",
+       "#[doc(hidden)]"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
+    },
+    {
+     "path": "rust/lance-table-runtime/src/rowids/capture.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -28,8 +28,13 @@"
+      ],
+      [
+       "c",
+       "    row_id_idx: usize,"
+      ],
+      [
+       "c",
+       "    created_at_idx: Option<usize>,"
+      ],
+      [
+       "c",
+       "    data_projection: &[usize],"
+      ],
+      [
+       "a",
+       "    any_order: bool,"
+      ],
+      [
+       "c",
+       ") -> Result<RecordBatch> {"
+      ],
+      [
+       "d",
+       "    row_ids.capture(u64_values(&batch, row_id_idx, \"Row ids\"))?;"
+      ],
+      [
+       "a",
+       "    let ids = u64_values(&batch, row_id_idx, \"Row ids\");"
+      ],
+      [
+       "a",
+       "    match row_ids {"
+      ],
+      [
+       "a",
+       "        CapturedRowIds::AddressStyle(addrs) if any_order => addrs.extend(ids.iter().copied()),"
+      ],
+      [
+       "a",
+       "        _ => row_ids.capture(ids)?,"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "c",
+       "    if let Some(created_at_idx) = created_at_idx {"
+      ],
+      [
+       "c",
+       "        row_ids.capture_created_at(u64_values(&batch, created_at_idx, \"Created-at versions\"));"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "h",
+       "@@ -42,9 +47,32 @@"
+      ],
+      [
+       "c",
+       "///"
+      ],
+      [
+       "c",
+       "/// A `_row_created_at_version` column, if the stream carries one, is captured"
+      ],
+      [
+       "c",
+       "/// alongside the row ids and removed from the output the same way."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// Without stable row ids, the ids must arrive in ascending order. See"
+      ],
+      [
+       "a",
+       "/// [`capture_unordered_rowids`] for streams that do not keep it."
+      ],
+      [
+       "c",
+       "pub fn make_rowid_capture_stream("
+      ],
+      [
+       "a",
+       "    target: SendableRecordBatchStream,"
+      ],
+      [
+       "a",
+       "    stable_row_ids: bool,"
+      ],
+      [
+       "a",
+       ") -> Result<(SendableRecordBatchStream, mpsc::Receiver<CapturedRowIds>)> {"
+      ],
+      [
+       "a",
+       "    capture_stream(target, stable_row_ids, false)"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "/// Like [`make_rowid_capture_stream`], for callers that only need the set of"
+      ]
+     ],
+     "truncated": true,
+     "additions": 37,
+     "deletions": 2
+    },
+    {
+     "path": "rust/lance/src/dataset/utils.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -8,7 +8,7 @@"
+      ],
+      [
+       "c",
+       "use datafusion::physical_plan::stream::RecordBatchStreamAdapter as DataFusionStreamAdapter;"
+      ],
+      [
+       "c",
+       "use futures::StreamExt;"
+      ],
+      [
+       "c",
+       "use lance_arrow::json::{convert_lance_json_to_arrow, has_json_fields, lance_json_to_arrow_json};"
+      ],
+      [
+       "d",
+       "pub use lance_table_runtime::rowids::{CapturedRowIds, make_rowid_capture_stream};"
+      ],
+      [
+       "a",
+       "pub use lance_table_runtime::rowids::{CapturedRowIds, capture_unordered_rowids};"
+      ],
+      [
+       "c",
+       "pub use lance_table_runtime::write::SchemaAdapter;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "fn requires_logical_conversion(schema: &ArrowSchemaRef) -> bool {"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
+    },
+    {
+     "path": "rust/lance/src/dataset/write/delete.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -6,7 +6,7 @@"
+      ],
+      [
+       "c",
+       "use crate::{"
+      ],
+      [
+       "c",
+       "    Dataset,"
+      ],
+      [
+       "c",
+       "    dataset::transaction::{Operation, Transaction, TransactionBuilder},"
+      ],
+      [
+       "d",
+       "    dataset::utils::make_rowid_capture_stream,"
+      ],
+      [
+       "a",
+       "    dataset::utils::capture_unordered_rowids,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "c",
+       "use datafusion::logical_expr::Expr;"
+      ],
+      [
+       "c",
+       "use datafusion::scalar::ScalarValue;"
+      ],
+      [
+       "h",
+       "@@ -336,13 +336,13 @@"
+      ],
+      [
+       "c",
+       "                // Regular predicate - scan and collect row addresses to delete"
+      ],
+      [
+       "c",
+       "                let stream = Box::pin(scanner.try_into_stream().await?);"
+      ]
+     ],
+     "truncated": true,
+     "additions": 43,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T08:30:41Z",
+    "updated_at": "2026-12-21T23:27:38Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 395
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Keep NULL and column semantics when a filter combines IN lists",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T22:43:05Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13356,
+    "url": "https://github.com/lance-format/lance/pull/13356"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-datafusion/src/membership.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -7,9 +7,9 @@"
+      ],
+      [
+       "c",
+       "use std::mem;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use datafusion::common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};"
+      ],
+      [
+       "d",
+       "use datafusion::common::{Column, Result};"
+      ],
+      [
+       "a",
+       "use datafusion::common::{Column, DFSchema, Result};"
+      ],
+      [
+       "c",
+       "use datafusion::logical_expr::expr::InList;"
+      ],
+      [
+       "d",
+       "use datafusion::logical_expr::{BinaryExpr, Expr, Operator};"
+      ],
+      [
+       "a",
+       "use datafusion::logical_expr::{BinaryExpr, Expr, ExprSchemable, Operator};"
+      ],
+      [
+       "c",
+       "use datafusion::scalar::ScalarValue;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "// Computed memberships are never merged. Bound their structural comparisons"
+      ],
+      [
+       "h",
+       "@@ -53,6 +53,228 @@"
+      ],
+      [
+       "c",
+       "    Ok(expr)"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// Keep DataFusion's set rules for `IN` lists from changing which rows match."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// DataFusion combines `x IN (..) AND x IN (..)` and `x NOT IN (..) OR x NOT IN (..)`"
+      ],
+      [
+       "a",
+       "/// by comparing the list items as expressions, which goes wrong in two ways:"
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// * When no item is left it returns a constant, although the predicate is NULL"
+      ],
+      [
+       "a",
+       "///   when `x` is NULL. `x NOT IN (1, 2) OR x NOT IN (3, 4)` then matches NULLs."
+      ],
+      [
+       "a",
+       "/// * Items that are not plain values only match when spelled the same, so"
+      ],
+      [
+       "a",
+       "///   `x IN (a) AND x IN (b)` is never true, even in rows where `a = b`."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// This pass combines the lists itself, so that no pair the rules mishandle is"
+      ],
+      [
+       "a",
+       "/// left for the simplifier."
+      ],
+      [
+       "a",
+       "pub fn preserve_membership_semantics("
+      ],
+      [
+       "a",
+       "    expr: Expr,"
+      ]
+     ],
+     "truncated": true,
+     "additions": 224,
+     "deletions": 2
+    },
+    {
+     "path": "rust/lance-datafusion/src/planner.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -13,7 +13,7 @@"
+      ],
+      [
+       "c",
+       "use crate::logical_expr::{"
+      ],
+      [
+       "c",
+       "    ColumnTypes, coerce_filter_type_to_boolean, get_as_string_scalar_opt, resolve_expr,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "d",
+       "use crate::membership::simplify_membership_regions;"
+      ],
+      [
+       "a",
+       "use crate::membership::{preserve_membership_semantics, simplify_membership_regions};"
+      ],
+      [
+       "c",
+       "use crate::numeric_coercion::unwrap_widening_casts;"
+      ],
+      [
+       "c",
+       "use crate::signed_zero::{normalize_float_comparisons, rewrite_float_comparisons};"
+      ],
+      [
+       "c",
+       "use crate::sql::{parse_sql_expr, parse_sql_filter};"
+      ],
+      [
+       "h",
+       "@@ -1553,6 +1553,11 @@"
+      ],
+      [
+       "c",
+       "        // Group compatible memberships before DataFusion shortens small IN lists"
+      ],
+      [
+       "c",
+       "        // to equality/OR expressions and loses their set structure."
+      ],
+      [
+       "c",
+       "        let expr = simplify_membership_regions(expr, &|group| simplifier.simplify(group))?;"
+      ],
+      [
+       "a",
+       "        // DataFusion's rules for memberships left side by side lose NULLs and"
+      ],
+      [
+       "a",
+       "        // compare list items that are columns by name."
+      ],
+      [
+       "a",
+       "        let expr = preserve_membership_semantics(expr, &df_schema, &|operand| {"
+      ],
+      [
+       "a",
+       "            simplifier.simplify(operand)"
+      ],
+      [
+       "a",
+       "        })?;"
+      ],
+      [
+       "c",
+       "        let expr = simplifier.simplify(expr)?;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        // Again after simplify, which is what expands `BETWEEN` into two"
+      ],
+      [
+       "h",
+       "@@ -1718,6 +1723,48 @@"
+      ],
+      [
+       "c",
+       "        optimized"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    #[rstest]"
+      ],
+      [
+       "a",
+       "    #[case::disjoint_in(\"i IN (1,2) AND i IN (3,4)\")]"
+      ],
+      [
+       "a",
+       "    #[case::disjoint_not_in(\"i NOT IN (1,2) OR i NOT IN (3,4)\")]"
+      ],
+      [
+       "a",
+       "    #[case::excluded(\"i IN (1,2) AND i NOT IN (2,1,3)\")]"
+      ],
+      [
+       "a",
+       "    #[case::excluded_reversed(\"i NOT IN (2,1,3) AND i IN (1,2)\")]"
+      ]
+     ],
+     "truncated": true,
+     "additions": 48,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T12:41:07Z",
+    "updated_at": "2026-12-21T23:32:32Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 394
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Split late-read batches whose dictionaries exceed the key type",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T22:42:38Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13355,
+    "url": "https://github.com/lance-format/lance/pull/13355"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/io/exec/filtered_read/row_stream.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -7,7 +7,7 @@"
+      ],
+      [
+       "c",
+       "#[cfg(test)]"
+      ],
+      [
+       "c",
+       "use std::sync::atomic::AtomicU64;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "use arrow_schema::DataType;"
+      ],
+      [
+       "a",
+       "use arrow_schema::{ArrowError, DataType};"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use super::budgeted::PreparedRowBatch;"
+      ],
+      [
+       "c",
+       "use super::*;"
+      ],
+      [
+       "h",
+       "@@ -639,7 +639,12 @@"
+      ],
+      [
+       "c",
+       "        let output_schema = read.output_schema.clone();"
+      ],
+      [
+       "c",
+       "        let read_batches = read.collect_all(decode_parallelism).await?;"
+      ],
+      [
+       "c",
+       "        drop(read);"
+      ],
+      [
+       "d",
+       "        let read_data = MaterializedBlobBatch::concat(&output_schema, read_batches)?;"
+      ],
+      [
+       "a",
+       "        let mut pieces = self"
+      ],
+      [
+       "a",
+       "            .concat_read_batches(&output_schema, batch, read_batches)?"
+      ],
+      [
+       "a",
+       "            .into_iter();"
+      ],
+      [
+       "a",
+       "        let Some((batch, read_data)) = pieces.next() else {"
+      ],
+      [
+       "a",
+       "            return Ok(Vec::new());"
+      ],
+      [
+       "a",
+       "        };"
+      ],
+      [
+       "c",
+       "        let attached = self.attach_columns(batch, read_data)?;"
+      ],
+      [
+       "c",
+       "        let batch_size_bytes = self"
+      ],
+      [
+       "c",
+       "            .source"
+      ],
+      [
+       "h",
+       "@@ -664,11 +669,79 @@"
+      ],
+      [
+       "c",
+       "            drop(admission);"
+      ],
+      [
+       "c",
+       "            attached"
+      ],
+      [
+       "c",
+       "        };"
+      ],
+      [
+       "d",
+       "        if let Some(budget) = batch_size_bytes {"
+      ],
+      [
+       "d",
+       "            Ok(result.split_by_bytes((budget * 2) as usize)?)"
+      ],
+      [
+       "a",
+       "        let mut output = if let Some(budget) = batch_size_bytes {"
+      ]
+     ],
+     "truncated": true,
+     "additions": 91,
+     "deletions": 7
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-21T07:39:44Z",
+    "updated_at": "2026-12-21T23:05:27Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 393
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Pass JSON columns to add_columns UDFs as JSON text",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T22:42:12Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13354,
+    "url": "https://github.com/lance-format/lance/pull/13354"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/dataset/schema_evolution.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -26,6 +26,7 @@"
+      ],
+      [
+       "c",
+       "use datafusion::execution::SendableRecordBatchStream;"
+      ],
+      [
+       "c",
+       "use datafusion::logical_expr::Expr;"
+      ],
+      [
+       "c",
+       "use futures::stream::{StreamExt, TryStreamExt};"
+      ],
+      [
+       "a",
+       "use lance_arrow::json::convert_lance_json_to_arrow;"
+      ],
+      [
+       "c",
+       "use lance_arrow::{"
+      ],
+      [
+       "c",
+       "    ARROW_EXT_META_KEY, ARROW_EXT_NAME_KEY, BLOB_DEDICATED_SIZE_THRESHOLD_META_KEY,"
+      ],
+      [
+       "c",
+       "    BLOB_INLINE_SIZE_THRESHOLD_META_KEY, BLOB_META_KEY, BLOB_PACK_FILE_SIZE_THRESHOLD_META_KEY,"
+      ],
+      [
+       "h",
+       "@@ -349,6 +350,8 @@"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "pub struct BatchUDF {"
+      ],
+      [
+       "a",
+       "    /// Computes the new columns for a batch of existing data. JSON columns are"
+      ],
+      [
+       "a",
+       "    /// Arrow JSON text in that batch, as they are in a scan."
+      ],
+      [
+       "c",
+       "    #[allow(clippy::type_complexity)]"
+      ],
+      [
+       "c",
+       "    pub mapper: Box<dyn Fn(&RecordBatch) -> Result<RecordBatch> + Send + Sync>,"
+      ],
+      [
+       "c",
+       "    /// The schema of the returned RecordBatch"
+      ],
+      [
+       "h",
+       "@@ -475,10 +478,12 @@"
+      ],
+      [
+       "c",
+       "    let (output_schema, new_fragments, fragments_to_cleanup) = match transforms {"
+      ],
+      [
+       "c",
+       "        NewColumnTransform::BatchUDF(udf) => {"
+      ],
+      [
+       "c",
+       "            check_names(udf.output_schema.as_ref())?;"
+      ],
+      [
+       "a",
+       "            let mapper = udf.mapper;"
+      ],
+      [
+       "a",
+       "            let mapper = move |batch: &RecordBatch| mapper(&convert_lance_json_to_arrow(batch)?);"
+      ],
+      [
+       "c",
+       "            let result = add_columns_impl("
+      ],
+      [
+       "c",
+       "                fragments,"
+      ],
+      [
+       "c",
+       "                read_columns,"
+      ],
+      [
+       "d",
+       "                udf.mapper,"
+      ],
+      [
+       "a",
+       "                Box::new(mapper),"
+      ],
+      [
+       "c",
+       "                batch_size,"
+      ],
+      [
+       "c",
+       "                udf.result_checkpoint"
+      ]
+     ],
+     "truncated": true,
+     "additions": 75,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T13:17:29Z",
+    "updated_at": "2026-12-21T23:21:21Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 392
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
+   "title": "Keep extension types when add_columns copies a column with SQL",
+   "date": "2026-12-21",
+   "created_at": "2026-12-21T22:41:38Z",
+   "merged_at": "2026-12-21",
+   "reported": true,
+   "pr": {
+    "number": 13353,
+    "url": "https://github.com/lance-format/lance/pull/13353"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/dataset/schema_evolution.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -528,11 +528,19 @@"
+      ],
+      [
+       "c",
+       "                exprs"
+      ],
+      [
+       "c",
+       "                    .iter()"
+      ],
+      [
+       "c",
+       "                    .map(|(name, expr)| {"
+      ],
+      [
+       "a",
+       "                        // The extension type says how to read the values, so a copied"
+      ],
+      [
+       "a",
+       "                        // column needs it. Other metadata describes the source column."
+      ],
+      [
+       "a",
+       "                        let mut metadata ="
+      ],
+      [
+       "a",
+       "                            expr.return_field(read_schema.as_ref())?.metadata().clone();"
+      ],
+      [
+       "a",
+       "                        metadata.retain(|key, _| {"
+      ],
+      [
+       "a",
+       "                            key == ARROW_EXT_NAME_KEY || key == ARROW_EXT_META_KEY"
+      ],
+      [
+       "a",
+       "                        });"
+      ],
+      [
+       "c",
+       "                        Ok(ArrowField::new("
+      ],
+      [
+       "c",
+       "                            name,"
+      ],
+      [
+       "c",
+       "                            expr.data_type(read_schema.as_ref())?,"
+      ],
+      [
+       "c",
+       "                            expr.nullable(read_schema.as_ref())?,"
+      ],
+      [
+       "d",
+       "                        ))"
+      ],
+      [
+       "a",
+       "                        )"
+      ],
+      [
+       "a",
+       "                        .with_metadata(metadata))"
+      ],
+      [
+       "c",
+       "                    })"
+      ],
+      [
+       "c",
+       "                    .collect::<Result<Vec<_>>>()?,"
+      ],
+      [
+       "c",
+       "            ));"
+      ]
+     ],
+     "truncated": false,
+     "additions": 9,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T12:36:01Z",
+    "updated_at": "2026-12-21T23:21:05Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 391
+  },
   {
    "kind": "fix",
    "repo": "lance-format/lance",
@@ -495,7 +4838,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 389
+   "id": 390
   },
   {
    "kind": "fix",
@@ -643,25 +4986,36 @@
       ]
      ],
      "truncated": true,
-     "additions": 41,
+     "additions": 44,
      "deletions": 4
     }
    ],
    "track": {
-    "feedback": [],
-    "stage": 4,
-    "checks": "passing",
-    "review": "waiting",
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-21T23:28:37Z",
+      "url": "https://github.com/lance-format/lance/pull/13313#discussion_r5009420101",
+      "maintainer": true,
+      "path": "python/python/lance/_dataset/scanner.py",
+      "text": "[AI-assisted review] `_inner_for_dataset` now applies the single-vector width check to `VectorSearchQuery` filters on multivector columns. For `list<fixed_size_list<float32, 2>>`, a flat query `[1., 0., 0., 1.]` raises `ValueError` because `4 != 2`. The Rust multivector distance path accepts positive multiples of the…",
+      "answered": false
+     }
+    ],
+    "stage": 3,
+    "checks": "running",
+    "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-21T08:57:00Z",
-    "updated_at": "2026-12-21T18:27:40Z",
+    "last_push": "2026-12-21T19:06:57Z",
+    "updated_at": "2026-12-21T23:36:40Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Xuanwo left review comments. Reply or update the PR"
    },
-   "id": 388
+   "id": 389
   },
   {
    "kind": "fix",
@@ -689,11 +5043,43 @@
      "lines": [
       [
        "h",
-       "@@ -59,7 +59,15 @@"
+       "@@ -38,6 +38,8 @@"
       ],
       [
        "c",
-       ""
+       "    ) -> None:"
+      ],
+      [
+       "c",
+       "        self.func = func"
+      ],
+      [
+       "c",
+       "        self.output_schema = output_schema"
+      ],
+      [
+       "a",
+       "        # A schema inferred from a sample only validates the results."
+      ],
+      [
+       "a",
+       "        self._is_schema_inferred = False"
+      ],
+      [
+       "c",
+       "        self.cache: Optional[BatchUDFCheckpoint]"
+      ],
+      [
+       "c",
+       "        if checkpoint_file is not None:"
+      ],
+      [
+       "c",
+       "            self.cache = BatchUDFCheckpoint(checkpoint_file)"
+      ],
+      [
+       "h",
+       "@@ -60,13 +62,51 @@"
       ],
       [
        "c",
@@ -704,44 +5090,16 @@
        "            if isinstance(result, pd.DataFrame):"
       ],
       [
-       "d",
+       "c",
        "                result = pa.RecordBatch.from_pandas(result)"
       ],
       [
        "a",
-       "                if list(result.columns) == self.output_schema.names:"
+       "                if not self._is_schema_inferred:"
       ],
       [
        "a",
-       "                    # Types inferred from one batch differ from the schema when"
-      ],
-      [
-       "a",
-       "                    # the batch holds nulls, or when pandas stores strings as"
-      ],
-      [
-       "a",
-       "                    # large_string."
-      ],
-      [
-       "a",
-       "                    result = pa.RecordBatch.from_pandas("
-      ],
-      [
-       "a",
-       "                        result, schema=self.output_schema, preserve_index=False"
-      ],
-      [
-       "a",
-       "                    )"
-      ],
-      [
-       "a",
-       "                else:"
-      ],
-      [
-       "a",
-       "                    result = pa.RecordBatch.from_pandas(result)"
+       "                    result = _cast_to_declared_schema(result, self.output_schema)"
       ],
       [
        "c",
@@ -756,53 +5114,71 @@
        "            f\"Expected:\\n{self.output_schema}\\nGot:\\n{result.schema}\""
       ],
       [
-       "h",
-       "@@ -85,7 +93,8 @@"
+       "c",
+       "        )"
       ],
       [
        "c",
-       "    output_schema : Schema, optional"
+       "        return result"
       ],
       [
        "c",
-       "        The schema of the output RecordBatch. This is used to validate the"
+       ""
       ],
       [
        "c",
-       "        output of the function. If not provided, the schema of the first output"
-      ],
-      [
-       "d",
-       "        RecordBatch will be used."
+       ""
       ],
       [
        "a",
-       "        RecordBatch will be used. The columns of a returned pandas DataFrame are"
+       "def _cast_to_declared_schema("
       ],
       [
        "a",
-       "        converted to the types in this schema."
+       "    batch: pa.RecordBatch, schema: pa.Schema"
       ],
       [
-       "c",
-       "    checkpoint_file : str or Path, optional"
+       "a",
+       ") -> pa.RecordBatch:"
       ],
       [
-       "c",
-       "        If specified, this file will be used as a cache for unsaved results of"
+       "a",
+       "    \"\"\"Cast the types pandas data was inferred as to the ones the user declared."
       ],
       [
-       "c",
-       "        this UDF. If the process fails, and you call add_columns again with this"
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    They differ when a batch holds nulls, or when pandas stores strings as"
+      ],
+      [
+       "a",
+       "    ``large_string``. A batch with other columns or struct fields is returned as"
+      ],
+      [
+       "a",
+       "    it is, because a cast would drop the fields the schema lacks."
       ]
      ],
-     "truncated": false,
-     "additions": 11,
-     "deletions": 2
+     "truncated": true,
+     "additions": 45,
+     "deletions": 1
     }
    ],
    "track": {
     "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-21T23:31:15Z",
+      "url": "https://github.com/lance-format/lance/pull/13312#discussion_r5009442163",
+      "maintainer": true,
+      "path": "python/python/lance/udf.py",
+      "text": "[AI-assisted review] `_has_other_struct_fields` misses `pyarrow.MapType`, which exposes `key_type` and `item_type`. A pandas `ArrowDtype` column of type `map<string, struct<x:int64, y:int64>>` cast with `safe=True` to `map<string, struct<x:int64>>` can silently lose `y` while the schema assertion still passes.",
+      "answered": false
+     },
      {
       "kind": "inline comment",
       "who": "Xuanwo",
@@ -811,22 +5187,22 @@
       "maintainer": true,
       "path": "python/python/lance/udf.py",
       "text": "[AI-assisted review] When `output_schema` is omitted, `normalize_transform` infers it from a single row. For a pandas `profile` column starting with `{\"a\": 1}` followed by `{\"a\": 2, \"b\": 3}`, the top-level names still match, so `from_pandas` with the inferred `struct<a: int64>` schema silently drops `b` and the subseq…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-21T08:57:25Z",
-    "updated_at": "2026-12-21T18:28:46Z",
+    "last_push": "2026-12-21T19:06:45Z",
+    "updated_at": "2026-12-21T23:31:15Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
     "next": "Xuanwo left review comments. Reply or update the PR"
    },
-   "id": 387
+   "id": 388
   },
   {
    "kind": "fix",
@@ -854,7 +5230,39 @@
      "lines": [
       [
        "h",
-       "@@ -317,7 +317,7 @@"
+       "@@ -30,6 +30,7 @@"
+      ],
+      [
+       "c",
+       "from lance.dependencies import _check_for_numpy, torch"
+      ],
+      [
+       "c",
+       "from lance.dependencies import numpy as np"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "from ..lance import _parse_field_path"
+      ],
+      [
+       "c",
+       "from ..sampler import ("
+      ],
+      [
+       "c",
+       "    FullScanSampler,"
+      ],
+      [
+       "c",
+       "    Sampler,"
+      ],
+      [
+       "h",
+       "@@ -317,7 +318,7 @@"
       ],
       [
        "c",
@@ -890,7 +5298,7 @@
       ],
       [
        "h",
-       "@@ -492,6 +492,9 @@"
+       "@@ -492,6 +493,9 @@"
       ],
       [
        "c",
@@ -930,7 +5338,7 @@
       ],
       [
        "h",
-       "@@ -562,7 +565,7 @@"
+       "@@ -562,7 +566,7 @@"
       ],
       [
        "c",
@@ -939,42 +5347,10 @@
       [
        "c",
        "        dataset = self.dataset"
-      ],
-      [
-       "c",
-       "        use_blob_api = bool(self._blob_columns)"
-      ],
-      [
-       "d",
-       "        projected_columns = self.columns or dataset.schema.names"
-      ],
-      [
-       "a",
-       "        projected_columns = self._projection() or dataset.schema.names"
-      ],
-      [
-       "c",
-       "        if use_blob_api:"
-      ],
-      [
-       "c",
-       "            if isinstance(projected_columns, dict):"
-      ],
-      [
-       "c",
-       "                projected_columns = {"
-      ],
-      [
-       "h",
-       "@@ -656,6 +659,26 @@"
-      ],
-      [
-       "c",
-       "            yield batch"
       ]
      ],
      "truncated": true,
-     "additions": 35,
+     "additions": 41,
      "deletions": 3
     }
    ],
@@ -988,22 +5364,22 @@
       "maintainer": true,
       "path": "python/python/lance/torch/data.py",
       "text": "[AI-assisted review] `_projection` converts nested column paths into unquoted SQL expressions, whereas ordinary projection escapes each path segment. For a struct `meta` with `score=10` and `score-1=42`, `columns=[\"meta.score-1\"]` is validated as a field path by the list projection and schema, yet during iteration SQL…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-21T08:56:13Z",
-    "updated_at": "2026-12-21T18:26:16Z",
+    "last_push": "2026-12-21T19:06:31Z",
+    "updated_at": "2026-12-21T23:27:46Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
-   "id": 386
+   "id": 387
   },
   {
    "kind": "fix",
@@ -1171,7 +5547,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 385
+   "id": 386
   },
   {
    "kind": "fix",
@@ -1339,7 +5715,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 384
+   "id": 385
   },
   {
    "kind": "fix",
@@ -1643,7 +6019,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 383
+   "id": 384
   },
   {
    "kind": "fix",
@@ -1671,7 +6047,7 @@
      "lines": [
       [
        "h",
-       "@@ -445,6 +445,26 @@"
+       "@@ -445,6 +445,94 @@"
       ],
       [
        "c",
@@ -1766,50 +6142,50 @@
        ""
       ],
       [
-       "c",
-       "def _serialize_expression("
+       "a",
+       "# Substrait functions that return the same result when a column operand is bound"
       ],
       [
-       "c",
-       "    expression: pa.compute.Expression, schema: pa.Schema"
+       "a",
+       "# as a wider type that holds the same values."
       ],
       [
-       "c",
-       ") -> bytes:"
+       "a",
+       "_WIDENING_SAFE_FUNCTIONS = frozenset("
       ],
       [
-       "h",
-       "@@ -462,7 +482,23 @@"
+       "a",
+       "    {"
       ],
       [
-       "c",
-       "            for i, field in enumerate(schema)"
+       "a",
+       "        \"and\","
       ],
       [
-       "c",
-       "        ]"
+       "a",
+       "        \"equal\","
       ]
      ],
      "truncated": true,
-     "additions": 37,
+     "additions": 110,
      "deletions": 1
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-21T14:39:45Z",
-    "updated_at": "2026-12-21T18:16:26Z",
+    "last_push": "2026-12-21T19:06:18Z",
+    "updated_at": "2026-12-21T22:52:49Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
-   "id": 382
+   "id": 383
   },
   {
    "kind": "fix",
@@ -1937,7 +6313,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 381
+   "id": 382
   },
   {
    "kind": "fix",
@@ -2021,7 +6397,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 380
+   "id": 381
   },
   {
    "kind": "fix",
@@ -2189,7 +6565,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 379
+   "id": 380
   },
   {
    "kind": "fix",
@@ -2293,7 +6669,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 378
+   "id": 379
   },
   {
    "kind": "fix",
@@ -2321,7 +6697,7 @@
      "lines": [
       [
        "h",
-       "@@ -1778,6 +1778,12 @@"
+       "@@ -1778,26 +1778,105 @@"
       ],
       [
        "c",
@@ -2345,19 +6721,51 @@
       ],
       [
        "a",
-       "/// Files staged through the fragment API already carry the dataset's field IDs."
+       "/// Files staged through the fragment API already carry the dataset's field IDs"
       ],
       [
        "a",
-       "/// `field_id_remap` maps positional IDs, so an ID that appears only among its"
+       "/// and must stay as they are. Each file is staged on its own, so each is"
       ],
       [
        "a",
-       "/// targets cannot be positional: the files already use the dataset's IDs and"
+       "/// resolved on its own, from the first of these that tells:"
       ],
       [
        "a",
-       "/// must stay as they are."
+       "///"
+      ],
+      [
+       "a",
+       "/// - `field_id_remap` maps positional IDs to dataset IDs. An ID on only one side"
+      ],
+      [
+       "a",
+       "///   of it says which kind the file has."
+      ],
+      [
+       "a",
+       "/// - The data files of a fragment hold different columns, so a reading that"
+      ],
+      [
+       "a",
+       "///   repeats a column of another file is wrong."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// Files that neither settles are taken as positional, unless another new file"
+      ],
+      [
+       "a",
+       "/// has dataset IDs. Then the merge is rejected, as guessing could commit values"
+      ],
+      [
+       "a",
+       "/// under the wrong column."
       ],
       [
        "c",
@@ -2372,16 +6780,28 @@
        "    field_id_remap: &HashMap<i32, i32>,"
       ],
       [
-       "h",
-       "@@ -1786,6 +1792,20 @@"
+       "c",
+       "    retained_files: &HashSet<DataFileIdentity>,"
+      ],
+      [
+       "d",
+       ") {"
+      ],
+      [
+       "a",
+       ") -> Result<()> {"
       ],
       [
        "c",
        "    if field_id_remap.is_empty() {"
       ],
       [
-       "c",
+       "d",
        "        return;"
+      ],
+      [
+       "a",
+       "        return Ok(());"
       ],
       [
        "c",
@@ -2389,77 +6809,44 @@
       ],
       [
        "a",
-       "    let assigned_ids: HashSet<i32> = field_id_remap"
+       "    let identity = |file: &DataFile| (file.base_id, file.path.clone());"
       ],
       [
        "a",
-       "        .values()"
-      ],
-      [
-       "a",
-       "        .copied()"
-      ],
-      [
-       "a",
-       "        .filter(|id| !field_id_remap.contains_key(id))"
-      ],
-      [
-       "a",
-       "        .collect();"
-      ],
-      [
-       "a",
-       "    let has_assigned_ids = fragments"
-      ],
-      [
-       "a",
-       "        .iter()"
-      ],
-      [
-       "a",
-       "        .flat_map(|fragment| fragment.referenced_lance_files())"
-      ],
-      [
-       "a",
-       "        .filter(|file| !retained_files.contains(&(file.base_id, file.path.clone())))"
-      ],
-      [
-       "a",
-       "        .flat_map(|file| file.fields.iter())"
-      ],
-      [
-       "a",
-       "        .any(|field_id| assigned_ids.contains(field_id));"
-      ],
-      [
-       "a",
-       "    if has_assigned_ids {"
-      ],
-      [
-       "a",
-       "        return;"
+       "    let remapped = |fields: &[i32]| -> Vec<i32> {"
       ]
      ],
      "truncated": true,
-     "additions": 131,
-     "deletions": 0
+     "additions": 251,
+     "deletions": 10
     }
    ],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-21T23:27:19Z",
+      "url": "https://github.com/lance-format/lance/pull/13302#discussion_r5009408844",
+      "maintainer": true,
+      "path": "java/lance-jni/src/transaction.rs",
+      "text": "[AI-assisted review] This fallback can still silently move values from `d` to `e`. With retained `b=1, c=2` and nullable Int32 columns `d=3, e=4`, suppose fragment 0 uses `addColumns` to write just `d` as dataset ID `[3]`, while fragment 1 writes both columns with positional IDs `[2, 3]`. Fragment 1 resolves to `[3, 4…",
+      "answered": false
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
+    "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-21T12:13:53Z",
-    "updated_at": "2026-12-21T17:39:48Z",
+    "last_push": "2026-12-21T19:49:48Z",
+    "updated_at": "2026-12-21T23:37:17Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Xuanwo left review comments. Reply or update the PR"
    },
-   "id": 377
+   "id": 378
   },
   {
    "kind": "fix",
@@ -2755,7 +7142,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 376
+   "id": 377
   },
   {
    "kind": "fix",
@@ -2891,7 +7278,7 @@
       ],
       [
        "h",
-       "@@ -520,6 +529,37 @@"
+       "@@ -520,6 +529,43 @@"
       ],
       [
        "c",
@@ -2903,25 +7290,25 @@
       ]
      ],
      "truncated": true,
-     "additions": 42,
+     "additions": 48,
      "deletions": 2
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-21T08:52:17Z",
-    "updated_at": "2026-12-21T17:56:43Z",
+    "last_push": "2026-12-21T19:06:04Z",
+    "updated_at": "2026-12-21T23:23:28Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
-   "id": 375
+   "id": 376
   },
   {
    "kind": "fix",
@@ -3089,7 +7476,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 374
+   "id": 375
   },
   {
    "kind": "fix",
@@ -3383,7 +7770,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 373
+   "id": 374
   },
   {
    "kind": "fix",
@@ -3411,7 +7798,7 @@
      "lines": [
       [
        "h",
-       "@@ -242,6 +242,15 @@"
+       "@@ -242,6 +242,23 @@"
       ],
       [
        "c",
@@ -3447,7 +7834,39 @@
       ],
       [
        "a",
-       "        for key in (\"filter\", \"fragments\", \"fragment_slices\", \"limit\", \"offset\")"
+       "        for key in ("
+      ],
+      [
+       "a",
+       "            \"filter\","
+      ],
+      [
+       "a",
+       "            \"fragments\","
+      ],
+      [
+       "a",
+       "            \"fragment_slices\","
+      ],
+      [
+       "a",
+       "            \"limit\","
+      ],
+      [
+       "a",
+       "            \"offset\","
+      ],
+      [
+       "a",
+       "            \"row_addr_allowlist\","
+      ],
+      [
+       "a",
+       "            \"row_addr_blocklist\","
+      ],
+      [
+       "a",
+       "        )"
       ],
       [
        "a",
@@ -3475,7 +7894,7 @@
       ],
       [
        "h",
-       "@@ -310,11 +319,7 @@"
+       "@@ -310,11 +327,7 @@"
       ],
       [
        "c",
@@ -3496,42 +7915,10 @@
       [
        "d",
        "    scoped_sample = filt is None and any("
-      ],
-      [
-       "d",
-       "        defaults.get(key) is not None"
-      ],
-      [
-       "d",
-       "        for key in (\"filter\", \"fragments\", \"fragment_slices\", \"limit\", \"offset\")"
-      ],
-      [
-       "d",
-       "    )"
-      ],
-      [
-       "a",
-       "    scoped_sample = filt is None and _has_saved_row_selection(dataset)"
-      ],
-      [
-       "c",
-       "    if full_scan or scoped_sample:"
-      ],
-      [
-       "c",
-       "        batches = dataset.to_batches("
-      ],
-      [
-       "c",
-       "            columns=columns,"
-      ],
-      [
-       "h",
-       "@@ -607,6 +612,10 @@"
       ]
      ],
      "truncated": true,
-     "additions": 56,
+     "additions": 64,
      "deletions": 17
     }
    ],
@@ -3545,22 +7932,22 @@
       "maintainer": true,
       "path": "python/python/lance/sampler.py",
       "text": "[AI-assisted review] Based on static analysis, this helper omits `row_addr_allowlist` and `row_addr_blocklist` in `default_scan_options`. When only these masks are set, `ShardedBatchSampler(0, 1)` still uses `_sample_all`, unfiltered `count_rows`, and `take_scan`, and emits excluded rows. In https://github.com/lance-f…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-21T08:51:12Z",
-    "updated_at": "2026-12-21T18:00:21Z",
+    "last_push": "2026-12-21T19:05:45Z",
+    "updated_at": "2026-12-21T23:20:07Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
-   "id": 372
+   "id": 373
   },
   {
    "kind": "fix",
@@ -3584,23 +7971,23 @@
    "release": null,
    "files": [
     {
-     "path": "rust/lance-io/src/object_store/storage_options.rs",
+     "path": "rust/lance-io/src/object_store/dynamic_credentials.rs",
      "lines": [
       [
        "h",
-       "@@ -12,6 +12,8 @@"
+       "@@ -13,6 +13,8 @@"
       ],
       [
        "c",
-       "use std::borrow::Cow;"
+       "use crate::object_store::StorageOptionsAccessor;"
       ],
       [
        "c",
-       "use std::collections::{HashMap, HashSet};"
+       "#[cfg(any(test, feature = \"aws\"))]"
       ],
       [
        "c",
-       "use std::fmt;"
+       "use crate::object_store::StorageOptionsProvider;"
       ],
       [
        "a",
@@ -3608,63 +7995,27 @@
       ],
       [
        "a",
-       "use std::str::FromStr;"
-      ],
-      [
-       "c",
-       "use std::sync::Arc;"
-      ],
-      [
-       "c",
-       "use std::time::Duration;"
+       "use crate::object_store::storage_options::find_option;"
       ],
       [
        "c",
        ""
       ],
       [
-       "h",
-       "@@ -24,6 +26,12 @@"
-      ],
-      [
        "c",
-       "use lance_derive::async_trait;"
-      ],
-      [
-       "c",
-       "use lance_namespace::LanceNamespace;"
-      ],
-      [
-       "c",
-       "use lance_namespace::models::DescribeTableRequest;"
-      ],
-      [
-       "a",
        "#[cfg(feature = \"aws\")]"
       ],
       [
-       "a",
-       "use object_store::aws::AmazonS3ConfigKey;"
+       "c",
+       "use object_store::aws::AwsCredential as ObjectStoreAwsCredential;"
       ],
       [
-       "a",
-       "#[cfg(feature = \"azure\")]"
-      ],
-      [
-       "a",
-       "use object_store::azure::AzureConfigKey;"
-      ],
-      [
-       "a",
-       "#[cfg(feature = \"gcp\")]"
-      ],
-      [
-       "a",
-       "use object_store::gcp::GoogleConfigKey;"
+       "h",
+       "@@ -171,24 +173,16 @@"
       ],
       [
        "c",
-       "use tokio::sync::{Mutex, RwLock};"
+       "    type Error = Error;"
       ],
       [
        "c",
@@ -3672,61 +8023,244 @@
       ],
       [
        "c",
-       "use crate::{Error, Result};"
-      ],
-      [
-       "h",
-       "@@ -202,8 +210,10 @@"
-      ],
-      [
-       "c",
-       "///"
-      ],
-      [
-       "c",
-       "/// All base-scoped keys are removed from the result. When `base_id` is"
-      ],
-      [
-       "c",
-       "/// `Some(id)`, entries scoped to that id are overlaid on the unscoped options,"
+       "    fn try_from(credentials: DynamicCredentials) -> Result<Self> {"
       ],
       [
        "d",
-       "/// adding or overriding keys. `None` resolves the default scope (the primary"
+       "        let key_id = credentials"
       ],
       [
        "d",
-       "/// dataset base), which simply drops every base-scoped entry."
+       "            .0"
       ],
       [
-       "a",
-       "/// adding or overriding keys. An override also replaces unscoped spellings of"
+       "d",
+       "            .get(\"aws_access_key_id\")"
       ],
       [
-       "a",
-       "/// the same S3, Azure or GCS option: `base_1.access_key_id` replaces"
+       "d",
+       "            .or_else(|| credentials.0.get(\"access_key_id\"))"
+      ],
+      [
+       "d",
+       "            .cloned();"
+      ],
+      [
+       "d",
+       "        let secret_key = credentials"
+      ],
+      [
+       "d",
+       "            .0"
+      ],
+      [
+       "d",
+       "            .get(\"aws_secret_access_key\")"
+      ],
+      [
+       "d",
+       "            .or_else(|| credentials.0.get(\"secret_access_key\"))"
+      ],
+      [
+       "d",
+       "            .cloned();"
+      ],
+      [
+       "d",
+       "        let token = credentials"
+      ],
+      [
+       "d",
+       "            .0"
+      ],
+      [
+       "d",
+       "            .get(\"aws_session_token\")"
+      ],
+      [
+       "d",
+       "            .or_else(|| credentials.0.get(\"aws_token\"))"
+      ],
+      [
+       "d",
+       "            .or_else(|| credentials.0.get(\"aws_security_token\"))"
+      ],
+      [
+       "d",
+       "            .or_else(|| credentials.0.get(\"session_token\"))"
+      ],
+      [
+       "d",
+       "            .or_else(|| credentials.0.get(\"token\"))"
       ]
      ],
      "truncated": true,
-     "additions": 107,
+     "additions": 106,
+     "deletions": 43
+    },
+    {
+     "path": "rust/lance-io/src/object_store/providers/gcp.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -28,6 +28,7 @@"
+      ],
+      [
+       "c",
+       "    DEFAULT_CLOUD_BLOCK_SIZE, DEFAULT_CLOUD_IO_PARALLELISM, DEFAULT_MAX_IOP_SIZE, ObjectStore,"
+      ],
+      [
+       "c",
+       "    ObjectStoreParams, ObjectStoreProvider, StorageOptions, StorageOptionsAccessor,"
+      ],
+      [
+       "c",
+       "    dynamic_credentials::build_dynamic_credential_provider,"
+      ],
+      [
+       "a",
+       "    storage_options::find_option,"
+      ],
+      [
+       "c",
+       "    throttle::{"
+      ],
+      [
+       "c",
+       "        AimdThrottleState, Transport, cloud_http_connector, reject_http_connector_for_opendal,"
+      ],
+      [
+       "c",
+       "        shared_throttle_state, with_throttling,"
+      ],
+      [
+       "h",
+       "@@ -271,7 +272,9 @@"
+      ],
+      [
+       "c",
+       "            build_dynamic_credential_provider::<GcpCredential>(accessor).await?"
+      ],
+      [
+       "c",
+       "        {"
+      ],
+      [
+       "c",
+       "            builder = builder.with_credentials(credentials);"
+      ],
+      [
+       "d",
+       "        } else if let Some(storage_token) = storage_options.get(\"google_storage_token\") {"
+      ],
+      [
+       "a",
+       "        } else if let Some(storage_token) ="
+      ],
+      [
+       "a",
+       "            find_option(&storage_options.0, &[\"google_storage_token\"])"
+      ],
+      [
+       "a",
+       "        {"
+      ],
+      [
+       "c",
+       "            let credential = GcpCredential {"
+      ],
+      [
+       "c",
+       "                bearer: storage_token.clone(),"
+      ],
+      [
+       "c",
+       "            };"
+      ],
+      [
+       "h",
+       "@@ -430,7 +433,7 @@"
+      ],
+      [
+       "c",
+       "        for (os_key, os_value) in std::env::vars_os() {"
+      ],
+      [
+       "c",
+       "            if let (Some(key), Some(value)) = (os_key.to_str(), os_value.to_str())"
+      ],
+      [
+       "c",
+       "                && key.eq_ignore_ascii_case(token_key)"
+      ],
+      [
+       "d",
+       "                && !self.0.contains_key(token_key)"
+      ],
+      [
+       "a",
+       "                && find_option(&self.0, &[token_key]).is_none()"
+      ],
+      [
+       "c",
+       "            {"
+      ],
+      [
+       "c",
+       "                self.0.insert(token_key.to_string(), value.to_string());"
+      ],
+      [
+       "c",
+       "            }"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
      "deletions": 2
+    },
+    {
+     "path": "rust/lance-io/src/object_store/providers/huggingface.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -11,6 +11,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 2,
+     "deletions": 4
     }
    ],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "Xuanwo",
+      "at": "2026-12-21T23:27:14Z",
+      "url": "https://github.com/lance-format/lance/pull/13296#discussion_r5009408178",
+      "maintainer": true,
+      "path": "rust/lance-io/src/object_store/dynamic_credentials.rs",
+      "text": "[AI-assisted review] A shared `AWS_SECURITY_TOKEN` can still get paired with base 1’s access key and secret. `AmazonS3ConfigKey` in `object_store` 0.14.3 does not recognize `aws_security_token`, so both that shared key and `base_1.session_token` survive the overlay. The new case-insensitive lookup picks the shared tok…",
+      "answered": false
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
+    "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-21T09:43:41Z",
-    "updated_at": "2026-12-21T17:20:31Z",
+    "last_push": "2026-12-21T19:47:41Z",
+    "updated_at": "2026-12-21T23:27:14Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Xuanwo left review comments. Reply or update the PR"
    },
-   "id": 371
+   "id": 372
   },
   {
    "kind": "fix",
@@ -3803,20 +8337,31 @@
     }
    ],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "review commented",
+      "who": "Sergey-Bar",
+      "at": "2026-12-21T23:30:52Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2713#pullrequestreview-6450398486",
+      "maintainer": false,
+      "path": null,
+      "text": "Refusing to start on an unreadable existing `server.properties` avoids silently falling back to defaults with authorization disabled; missing files still use defaults, and the directory-as-file test is cross-platform. Docs are updated to match. LGTM.",
+      "answered": false
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
+    "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-21T10:07:37Z",
-    "updated_at": "2026-12-21T18:47:21Z",
+    "updated_at": "2026-12-21T23:30:52Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Sergey-Bar left review comments. Reply or update the PR"
    },
-   "id": 370
+   "id": 371
   },
   {
    "kind": "fix",
@@ -3982,7 +8527,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 369
+   "id": 370
   },
   {
    "kind": "fix",
@@ -4148,7 +8693,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 368
+   "id": 369
   },
   {
    "kind": "fix",
@@ -4366,7 +8911,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 367
+   "id": 368
   },
   {
    "kind": "fix",
@@ -4640,7 +9185,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 366
+   "id": 367
   },
   {
    "kind": "fix",
@@ -4766,7 +9311,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 365
+   "id": 366
   },
   {
    "kind": "fix",
@@ -4908,7 +9453,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 364
+   "id": 365
   },
   {
    "kind": "fix",
@@ -4989,20 +9534,31 @@
     }
    ],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "review commented",
+      "who": "Sergey-Bar",
+      "at": "2026-12-21T23:21:06Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2706#pullrequestreview-6450293417",
+      "maintainer": false,
+      "path": null,
+      "text": "Using `Boolean.FALSE.equals(createUser.getActive())` maps only an explicit `false` to DISABLED while keeping omitted/`true` enabled, matching SCIM defaults; the test checks both returned and stored state for false/true/unset. LGTM.",
+      "answered": false
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
+    "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-21T10:07:37Z",
-    "updated_at": "2026-12-21T18:47:05Z",
+    "updated_at": "2026-12-21T23:21:06Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Sergey-Bar left review comments. Reply or update the PR"
    },
-   "id": 363
+   "id": 364
   },
   {
    "kind": "fix",
@@ -5132,7 +9688,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 362
+   "id": 363
   },
   {
    "kind": "fix",
@@ -5359,7 +9915,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review. Sergey-Bar approved it as a community reviewer"
    },
-   "id": 361
+   "id": 362
   },
   {
    "kind": "fix",
@@ -5386,6 +9942,16 @@
     "feedback": [
      {
       "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-21T19:55:02Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2697#pullrequestreview-6447509647",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Both changes are exactly the two nits from #2668: the null-schema case now proves the staging row starts with a schema id before it clears it, and `assertStagedCommitRejected` takes the staging location it actually reads. The row is only read while no table exists, before the staged create is committed.",
+      "answered": true
+     },
+     {
+      "kind": "review approved",
       "who": "Sergey-Bar",
       "at": "2026-12-19T19:29:48Z",
       "url": "https://github.com/unitycatalog/unitycatalog/pull/2697#pullrequestreview-6425865397",
@@ -5397,19 +9963,20 @@
     ],
     "stage": 4,
     "checks": "passing",
-    "review": "community approved",
+    "review": "approved",
     "approved_by": [
+     "yili-db",
      "Sergey-Bar"
     ],
     "last_push": "2026-12-19T01:54:19Z",
-    "updated_at": "2026-12-21T08:04:42Z",
+    "updated_at": "2026-12-21T19:55:02Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
     "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review. Sergey-Bar approved it as a community reviewer"
+    "next": "Approved by yili-db. Waiting to be merged"
    },
-   "id": 360
+   "id": 361
   },
   {
    "kind": "fix",
@@ -5435,6 +10002,36 @@
    "track": {
     "feedback": [
      {
+      "kind": "review commented",
+      "who": "Sergey-Bar",
+      "at": "2026-12-21T23:12:19Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2696#pullrequestreview-6450196626",
+      "maintainer": false,
+      "path": null,
+      "text": "The fold preserves both assertions: the replayed commit is checked first and still gets 409 `CommitFailedException` ahead of the location check, and a different table at the same `longest` location still gets the 400 `overlaps` error. `stagedCreateCommit(schema, longest)` reuses the valid boundary location from the pa…",
+      "answered": false
+     },
+     {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-21T19:52:40Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2696#pullrequestreview-6447467628",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for folding this in; the replay and overlap checks are all still there, and the class starts one server fewer. One optional naming nit inline.",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-21T19:52:40Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2696#discussion_r5006987179",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/service/IcebergRestCatalogTest.java",
+      "text": "[AI Assisted] Nit: now that this test also commits the staged create, replays it and checks the overlap, could the name cover that as well? For example, replacing the method name `testExternalStagedCreateChecksTheLocationBeforeWritingThere` on line 1059: [code]",
+      "answered": true
+     },
+     {
       "kind": "review approved",
       "who": "Sergey-Bar",
       "at": "2026-12-19T19:59:26Z",
@@ -5445,21 +10042,21 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
-    "review": "community approved",
+    "stage": 3,
+    "checks": "running",
+    "review": "approved",
     "approved_by": [
-     "Sergey-Bar"
+     "yili-db"
     ],
-    "last_push": "2026-12-19T01:52:56Z",
-    "updated_at": "2026-12-21T08:04:39Z",
+    "last_push": "2026-12-21T20:14:39Z",
+    "updated_at": "2026-12-21T23:12:19Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review. Sergey-Bar approved it as a community reviewer"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Sergey-Bar left review comments. Reply or update the PR"
    },
-   "id": 359
+   "id": 360
   },
   {
    "kind": "fix",
@@ -5590,7 +10187,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 358
+   "id": 359
   },
   {
    "kind": "fix",
@@ -5765,8 +10362,8 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "failing",
+    "stage": 4,
+    "checks": "passing",
     "review": "approved",
     "approved_by": [
      "yili-db"
@@ -5775,11 +10372,11 @@
     "updated_at": "2026-12-21T08:58:52Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Some tests failed. Check the logs"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by yili-db. Waiting to be merged"
    },
-   "id": 357
+   "id": 358
   },
   {
    "kind": "fix",
@@ -6114,7 +10711,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 356
+   "id": 357
   },
   {
    "kind": "fix",
@@ -6391,7 +10988,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by yili-db. Waiting to be merged"
    },
-   "id": 355
+   "id": 356
   },
   {
    "kind": "fix",
@@ -6666,7 +11263,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by yili-db. Waiting to be merged"
    },
-   "id": 354
+   "id": 355
   },
   {
    "kind": "fix",
@@ -6819,16 +11416,16 @@
     "waiting_on": "maintainers",
     "next": "Approved by yili-db. Waiting to be merged"
    },
-   "id": 353
+   "id": 354
   },
   {
    "kind": "fix",
    "repo": "lance-format/lance",
-   "status": "review",
+   "status": "merged",
    "title": "Drop manifest tables at the directory the writer used",
    "date": "2026-12-17",
    "created_at": "2026-12-17T21:51:18Z",
-   "merged_at": null,
+   "merged_at": "2026-12-21",
    "reported": true,
    "pr": {
     "number": 12954,
@@ -7117,7 +11714,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI-assisted review] The locations returned by `create_table` and `describe_table` now reopen correctly after `chdir`. That resolves my earlier concern. Since https://github.com/lance-format/lance/pull/12917 landed, the only merge conflict is in `rust/lance-namespace-impls/src/dir/tests/tables.rs`. Could you sync with…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -7170,19 +11767,21 @@
       "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
-    "last_push": "2026-12-21T05:07:19Z",
-    "updated_at": "2026-12-21T06:37:04Z",
-    "conflicts": true,
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
+    "last_push": "2026-12-21T07:04:17Z",
+    "updated_at": "2026-12-21T23:31:10Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
-   "id": 352
+   "id": 353
   },
   {
    "kind": "fix",
@@ -7346,7 +11945,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 351
+   "id": 352
   },
   {
    "kind": "fix",
@@ -7450,7 +12049,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 350
+   "id": 351
   },
   {
    "kind": "fix",
@@ -7618,7 +12217,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 349
+   "id": 350
   },
   {
    "kind": "fix",
@@ -7786,7 +12385,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 348
+   "id": 349
   },
   {
    "kind": "fix",
@@ -8015,7 +12614,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 347
+   "id": 348
   },
   {
    "kind": "fix",
@@ -8183,7 +12782,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 346
+   "id": 347
   },
   {
    "kind": "fix",
@@ -8410,7 +13009,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 345
+   "id": 346
   },
   {
    "kind": "fix",
@@ -8623,16 +13222,16 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 344
+   "id": 345
   },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Refuse temporary path credentials inside managed storage and uncommitted staging tables",
    "date": "2026-12-17",
    "created_at": "2026-12-17T19:57:39Z",
-   "merged_at": null,
+   "merged_at": "2026-12-21",
    "reported": true,
    "pr": {
     "number": 2673,
@@ -8778,6 +13377,16 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-21T19:33:25Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2673#pullrequestreview-6447171408",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] All six suggestions are in, and models under the default models root are now covered too. The two remaining escaped-path points can go to the follow-up you described. A further tightening, refusing temporary path credentials for managed table storage altogether, is tracked separately in #2716.",
+      "answered": true
+     },
+     {
       "kind": "inline comment",
       "who": "yili-db",
       "at": "2026-12-18T22:01:13Z",
@@ -8826,31 +13435,23 @@
       "path": null,
       "text": "[AI Assisted] Matching every staging row and keeping the scheme when decoding look good. A few cases still break the rule that the request as written and its decoded form must have the same owner: the owner of a location stored with escapes is refused, local file paths skip the decoded check, external names that only…",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-18T22:01:12Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2673#discussion_r4983813157",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
-      "text": "[AI Assisted] Could this compare the owner of the decoded form with the owner found as written, instead of looking the decoded form up again by its spelling? A table, volume or model whose stored location contains an allowed escape matches as written but not decoded, so its own entitled caller is refused here. Compari…",
-      "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
-    "review": "commented",
-    "approved_by": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-21T17:23:42Z",
-    "updated_at": "2026-12-21T18:46:55Z",
+    "updated_at": "2026-12-21T19:38:56Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
+    "state": "done",
     "waiting_on": "nobody",
-    "next": "Tests are running"
+    "next": "Merged. It ships in the project's next release"
    },
-   "id": 343
+   "id": 344
   },
   {
    "kind": "fix",
@@ -9059,7 +13660,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by shba24. Waiting to be merged"
    },
-   "id": 342
+   "id": 343
   },
   {
    "kind": "fix",
@@ -9424,7 +14025,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by shba24. Waiting to be merged"
    },
-   "id": 341
+   "id": 342
   },
   {
    "kind": "fix",
@@ -9725,6 +14326,26 @@
      {
       "kind": "review changes requested",
       "who": "yili-db",
+      "at": "2026-12-21T20:36:41Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2670#pullrequestreview-6448226078",
+      "maintainer": true,
+      "path": null,
+      "text": "Thanks for restoring the full replacement. One more step on the same rule: this endpoint should not add properties of its own either. Details inline.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-21T20:36:41Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2670#discussion_r5007619100",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/DeltaCommitRepository.java",
+      "text": "`/delta/preview/commits` is a full replacement of the property map the client sends, so the server should store exactly that map and not add `delta.lastUpdateVersion` and `delta.lastCommitTimestamp` itself. These two keys are not Delta protocol properties. They are catalog bookkeeping defined on the Delta client side…",
+      "answered": false
+     },
+     {
+      "kind": "review changes requested",
+      "who": "yili-db",
       "at": "2026-12-18T23:55:56Z",
       "url": "https://github.com/unitycatalog/unitycatalog/pull/2670#pullrequestreview-6419922734",
       "maintainer": true,
@@ -9761,26 +14382,6 @@
       "path": "server/src/main/java/io/unitycatalog/server/persist/DeltaCommitRepository.java",
       "text": "in `MutablePropertyMap.flush`, queued deletions aren't flushed before inserts like the old code did (`session.flush()`). on a case-insensitive db, renaming a property key by case (e.g. `Tier` -> `tier`) makes hibernate send the insert before the delete and hit the unique constraint, rolling back the commit. can we flu…",
       "answered": true
-     },
-     {
-      "kind": "review commented",
-      "who": "yili-db",
-      "at": "2026-12-18T01:36:04Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2670#pullrequestreview-6403282632",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] Thanks, the dropping is a real problem and the fix reads well. Reusing `isSyntheticPropertyKey` keeps one list for all three paths, and the exact-map assertions in the new test are a good check. One question inline on ignoring client-sent synthetic keys, and a test consolidation ask. Two things on lines…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-18T01:36:04Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2670#discussion_r4971712109",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/persist/DeltaCommitRepository.java",
-      "text": "[AI Assisted] Is ignoring a client-sent synthetic key needed for this fix? Keeping the stored ones the client did not send already stops the dropping. On a table created through the legacy create, the client is the only source of `delta.feature.*`, the min versions and `clusteringColumns`, and this endpoint has no pro…",
-      "answered": true
      }
     ],
     "stage": 4,
@@ -9788,14 +14389,14 @@
     "review": "changes requested",
     "approved_by": [],
     "last_push": "2026-12-19T06:37:56Z",
-    "updated_at": "2026-12-21T08:04:30Z",
+    "updated_at": "2026-12-21T20:36:41Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Requested changes are pushed. Waiting for yili-db to look again"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db asked for changes. Update the PR"
    },
-   "id": 340
+   "id": 341
   },
   {
    "kind": "fix",
@@ -10014,7 +14615,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 339
+   "id": 340
   },
   {
    "kind": "fix",
@@ -10339,7 +14940,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 338
+   "id": 339
   },
   {
    "kind": "fix",
@@ -10518,7 +15119,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 337
+   "id": 338
   },
   {
    "kind": "fix",
@@ -10606,7 +15207,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 336
+   "id": 337
   },
   {
    "kind": "fix",
@@ -10865,7 +15466,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 335
+   "id": 336
   },
   {
    "kind": "fix",
@@ -11156,7 +15757,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 334
+   "id": 335
   },
   {
    "kind": "fix",
@@ -11400,7 +16001,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 333
+   "id": 334
   },
   {
    "kind": "fix",
@@ -11512,7 +16113,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 332
+   "id": 333
   },
   {
    "kind": "fix",
@@ -11680,7 +16281,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 331
+   "id": 332
   },
   {
    "kind": "fix",
@@ -11923,7 +16524,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 330
+   "id": 331
   },
   {
    "kind": "fix",
@@ -12091,7 +16692,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 329
+   "id": 330
   },
   {
    "kind": "fix",
@@ -12398,7 +16999,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 328
+   "id": 329
   },
   {
    "kind": "fix",
@@ -12725,7 +17326,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 327
+   "id": 328
   },
   {
    "kind": "fix",
@@ -12849,7 +17450,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 326
+   "id": 327
   },
   {
    "kind": "fix",
@@ -13017,7 +17618,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 325
+   "id": 326
   },
   {
    "kind": "fix",
@@ -13313,7 +17914,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 324
+   "id": 325
   },
   {
    "kind": "fix",
@@ -13492,7 +18093,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 323
+   "id": 324
   },
   {
    "kind": "fix",
@@ -13788,7 +18389,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 322
+   "id": 323
   },
   {
    "kind": "fix",
@@ -13977,7 +18578,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 321
+   "id": 322
   },
   {
    "kind": "fix",
@@ -14225,7 +18826,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 320
+   "id": 321
   },
   {
    "kind": "fix",
@@ -14562,7 +19163,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 319
+   "id": 320
   },
   {
    "kind": "fix",
@@ -14846,7 +19447,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 318
+   "id": 319
   },
   {
    "kind": "fix",
@@ -14962,7 +19563,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 317
+   "id": 318
   },
   {
    "kind": "fix",
@@ -15151,7 +19752,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 316
+   "id": 317
   },
   {
    "kind": "fix",
@@ -15319,7 +19920,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 315
+   "id": 316
   },
   {
    "kind": "fix",
@@ -15419,7 +20020,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 314
+   "id": 315
   },
   {
    "kind": "fix",
@@ -15646,7 +20247,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 313
+   "id": 314
   },
   {
    "kind": "report",
@@ -15678,7 +20279,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 312
+   "id": 313
   },
   {
    "kind": "report",
@@ -15710,7 +20311,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 311
+   "id": 312
   },
   {
    "kind": "fix",
@@ -15875,7 +20476,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 310
+   "id": 311
   },
   {
    "kind": "fix",
@@ -16060,7 +20661,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by yili-db. Waiting to be merged"
    },
-   "id": 309
+   "id": 310
   },
   {
    "kind": "fix",
@@ -16173,7 +20774,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 308
+   "id": 309
   },
   {
    "kind": "fix",
@@ -16223,7 +20824,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 307
+   "id": 308
   },
   {
    "kind": "fix",
@@ -16420,7 +21021,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 306
+   "id": 307
   },
   {
    "kind": "report",
@@ -16452,7 +21053,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 305
+   "id": 306
   },
   {
    "kind": "fix",
@@ -16661,7 +21262,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 304
+   "id": 305
   },
   {
    "kind": "fix",
@@ -17034,7 +21635,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 303
+   "id": 304
   },
   {
    "kind": "fix",
@@ -17223,7 +21824,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 302
+   "id": 303
   },
   {
    "kind": "fix",
@@ -17422,7 +22023,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 301
+   "id": 302
   },
   {
    "kind": "fix",
@@ -17779,7 +22380,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 300
+   "id": 301
   },
   {
    "kind": "fix",
@@ -18145,7 +22746,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by yili-db. Waiting to be merged"
    },
-   "id": 299
+   "id": 300
   },
   {
    "kind": "fix",
@@ -18463,7 +23064,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 298
+   "id": 299
   },
   {
    "kind": "fix",
@@ -18672,7 +23273,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 297
+   "id": 298
   },
   {
    "kind": "fix",
@@ -19037,7 +23638,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 296
+   "id": 297
   },
   {
    "kind": "fix",
@@ -19403,7 +24004,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 295
+   "id": 296
   },
   {
    "kind": "fix",
@@ -19769,7 +24370,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 294
+   "id": 295
   },
   {
    "kind": "fix",
@@ -19998,7 +24599,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 293
+   "id": 294
   },
   {
    "kind": "fix",
@@ -20207,7 +24808,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 292
+   "id": 293
   },
   {
    "kind": "fix",
@@ -20416,7 +25017,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 291
+   "id": 292
   },
   {
    "kind": "report",
@@ -20448,7 +25049,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 290
+   "id": 291
   },
   {
    "kind": "fix",
@@ -20744,7 +25345,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 289
+   "id": 290
   },
   {
    "kind": "fix",
@@ -20849,7 +25450,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 288
+   "id": 289
   },
   {
    "kind": "fix",
@@ -21086,7 +25687,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 287
+   "id": 288
   },
   {
    "kind": "fix",
@@ -21427,7 +26028,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 286
+   "id": 287
   },
   {
    "kind": "fix",
@@ -21753,7 +26354,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 285
+   "id": 286
   },
   {
    "kind": "fix",
@@ -22108,7 +26709,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 284
+   "id": 285
   },
   {
    "kind": "fix",
@@ -22327,7 +26928,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 283
+   "id": 284
   },
   {
    "kind": "fix",
@@ -22650,7 +27251,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 282
+   "id": 283
   },
   {
    "kind": "fix",
@@ -22849,7 +27450,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 281
+   "id": 282
   },
   {
    "kind": "fix",
@@ -23196,7 +27797,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 280
+   "id": 281
   },
   {
    "kind": "fix",
@@ -23553,7 +28154,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 279
+   "id": 280
   },
   {
    "kind": "fix",
@@ -23704,7 +28305,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 278
+   "id": 279
   },
   {
    "kind": "fix",
@@ -24031,7 +28632,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by shba24. Waiting to be merged"
    },
-   "id": 277
+   "id": 278
   },
   {
    "kind": "fix",
@@ -24081,7 +28682,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 276
+   "id": 277
   },
   {
    "kind": "fix",
@@ -24141,7 +28742,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 275
+   "id": 276
   },
   {
    "kind": "fix",
@@ -24191,7 +28792,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 274
+   "id": 275
   },
   {
    "kind": "fix",
@@ -24291,7 +28892,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 273
+   "id": 274
   },
   {
    "kind": "fix",
@@ -24486,7 +29087,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 272
+   "id": 273
   },
   {
    "kind": "fix",
@@ -24654,7 +29255,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 271
+   "id": 272
   },
   {
    "kind": "fix",
@@ -24822,7 +29423,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 270
+   "id": 271
   },
   {
    "kind": "fix",
@@ -25187,7 +29788,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 269
+   "id": 270
   },
   {
    "kind": "fix",
@@ -25500,7 +30101,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 268
+   "id": 269
   },
   {
    "kind": "fix",
@@ -25785,7 +30386,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 267
+   "id": 268
   },
   {
    "kind": "fix",
@@ -26014,7 +30615,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 266
+   "id": 267
   },
   {
    "kind": "fix",
@@ -26369,7 +30970,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 265
+   "id": 266
   },
   {
    "kind": "fix",
@@ -26508,7 +31109,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 264
+   "id": 265
   },
   {
    "kind": "fix",
@@ -26687,7 +31288,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 263
+   "id": 264
   },
   {
    "kind": "fix",
@@ -26994,7 +31595,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 262
+   "id": 263
   },
   {
    "kind": "fix",
@@ -27162,7 +31763,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 261
+   "id": 262
   },
   {
    "kind": "fix",
@@ -27341,7 +31942,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 260
+   "id": 261
   },
   {
    "kind": "fix",
@@ -27481,7 +32082,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 259
+   "id": 260
   },
   {
    "kind": "fix",
@@ -27847,7 +32448,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 258
+   "id": 259
   },
   {
    "kind": "fix",
@@ -28212,7 +32813,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 257
+   "id": 258
   },
   {
    "kind": "fix",
@@ -28324,7 +32925,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 256
+   "id": 257
   },
   {
    "kind": "fix",
@@ -28460,7 +33061,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 255
+   "id": 256
   },
   {
    "kind": "fix",
@@ -28628,7 +33229,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 254
+   "id": 255
   },
   {
    "kind": "fix",
@@ -28788,7 +33389,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 253
+   "id": 254
   },
   {
    "kind": "fix",
@@ -28888,7 +33489,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 252
+   "id": 253
   },
   {
    "kind": "fix",
@@ -29004,7 +33605,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 251
+   "id": 252
   },
   {
    "kind": "fix",
@@ -29203,7 +33804,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 250
+   "id": 251
   },
   {
    "kind": "fix",
@@ -29371,7 +33972,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 249
+   "id": 250
   },
   {
    "kind": "fix",
@@ -29550,7 +34151,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 248
+   "id": 249
   },
   {
    "kind": "fix",
@@ -29725,7 +34326,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 247
+   "id": 248
   },
   {
    "kind": "fix",
@@ -29882,7 +34483,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 246
+   "id": 247
   },
   {
    "kind": "fix",
@@ -29932,7 +34533,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 245
+   "id": 246
   },
   {
    "kind": "fix",
@@ -30247,7 +34848,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 244
+   "id": 245
   },
   {
    "kind": "fix",
@@ -30570,7 +35171,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 243
+   "id": 244
   },
   {
    "kind": "fix",
@@ -30682,7 +35283,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 242
+   "id": 243
   },
   {
    "kind": "fix",
@@ -30871,7 +35472,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 241
+   "id": 242
   },
   {
    "kind": "fix",
@@ -31143,7 +35744,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 240
+   "id": 241
   },
   {
    "kind": "fix",
@@ -31311,7 +35912,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 239
+   "id": 240
   },
   {
    "kind": "fix",
@@ -31479,7 +36080,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 238
+   "id": 239
   },
   {
    "kind": "fix",
@@ -31647,7 +36248,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 237
+   "id": 238
   },
   {
    "kind": "fix",
@@ -31828,7 +36429,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 236
+   "id": 237
   },
   {
    "kind": "fix",
@@ -31956,7 +36557,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 235
+   "id": 236
   },
   {
    "kind": "fix",
@@ -32172,7 +36773,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 234
+   "id": 235
   },
   {
    "kind": "fix",
@@ -32328,7 +36929,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 233
+   "id": 234
   },
   {
    "kind": "fix",
@@ -32496,7 +37097,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 232
+   "id": 233
   },
   {
    "kind": "fix",
@@ -32715,7 +37316,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 231
+   "id": 232
   },
   {
    "kind": "fix",
@@ -32843,7 +37444,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 230
+   "id": 231
   },
   {
    "kind": "fix",
@@ -33011,7 +37612,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 229
+   "id": 230
   },
   {
    "kind": "fix",
@@ -33179,7 +37780,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 228
+   "id": 229
   },
   {
    "kind": "fix",
@@ -33475,7 +38076,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 227
+   "id": 228
   },
   {
    "kind": "fix",
@@ -33643,7 +38244,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 226
+   "id": 227
   },
   {
    "kind": "fix",
@@ -33947,7 +38548,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 225
+   "id": 226
   },
   {
    "kind": "fix",
@@ -34254,7 +38855,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 224
+   "id": 225
   },
   {
    "kind": "fix",
@@ -34422,7 +39023,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 223
+   "id": 224
   },
   {
    "kind": "fix",
@@ -34590,7 +39191,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 222
+   "id": 223
   },
   {
    "kind": "fix",
@@ -34758,7 +39359,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 221
+   "id": 222
   },
   {
    "kind": "fix",
@@ -34850,7 +39451,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 220
+   "id": 221
   },
   {
    "kind": "fix",
@@ -35018,7 +39619,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 219
+   "id": 220
   },
   {
    "kind": "fix",
@@ -35250,7 +39851,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 218
+   "id": 219
   },
   {
    "kind": "fix",
@@ -35418,7 +40019,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 217
+   "id": 218
   },
   {
    "kind": "fix",
@@ -35725,7 +40326,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 216
+   "id": 217
   },
   {
    "kind": "fix",
@@ -35893,7 +40494,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 215
+   "id": 216
   },
   {
    "kind": "fix",
@@ -35997,7 +40598,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 214
+   "id": 215
   },
   {
    "kind": "fix",
@@ -36157,7 +40758,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 213
+   "id": 214
   },
   {
    "kind": "fix",
@@ -36325,7 +40926,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 212
+   "id": 213
   },
   {
    "kind": "fix",
@@ -36409,7 +41010,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 211
+   "id": 212
   },
   {
    "kind": "fix",
@@ -36537,7 +41138,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 210
+   "id": 211
   },
   {
    "kind": "fix",
@@ -36766,7 +41367,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 209
+   "id": 210
   },
   {
    "kind": "fix",
@@ -36923,7 +41524,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 208
+   "id": 209
   },
   {
    "kind": "fix",
@@ -37300,7 +41901,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 207
+   "id": 208
   },
   {
    "kind": "fix",
@@ -37529,7 +42130,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 206
+   "id": 207
   },
   {
    "kind": "fix",
@@ -37894,7 +42495,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 205
+   "id": 206
   },
   {
    "kind": "fix",
@@ -38123,7 +42724,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 204
+   "id": 205
   },
   {
    "kind": "fix",
@@ -38340,7 +42941,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 203
+   "id": 204
   },
   {
    "kind": "fix",
@@ -38631,7 +43232,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 202
+   "id": 203
   },
   {
    "kind": "fix",
@@ -38996,7 +43597,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 201
+   "id": 202
   },
   {
    "kind": "fix",
@@ -39351,7 +43952,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 200
+   "id": 201
   },
   {
    "kind": "fix",
@@ -39598,7 +44199,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 199
+   "id": 200
   },
   {
    "kind": "report",
@@ -39630,7 +44231,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 198
+   "id": 199
   },
   {
    "kind": "fix",
@@ -39860,7 +44461,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 197
+   "id": 198
   },
   {
    "kind": "fix",
@@ -40220,7 +44821,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 196
+   "id": 197
   },
   {
    "kind": "fix",
@@ -40585,7 +45186,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 195
+   "id": 196
   },
   {
    "kind": "fix",
@@ -40943,6 +45544,363 @@
      "at": "2026-12-10T01:04:35Z",
      "maintainer": true
     },
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 195
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "merged",
+   "title": "Serialize external location URL changes so overlapping locations can't both be created",
+   "date": "2026-12-04",
+   "created_at": "2026-12-04T01:19:38Z",
+   "merged_at": "2026-12-04",
+   "reported": true,
+   "pr": {
+    "number": 2444,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2444"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/ExternalLocationRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -152,6 +152,20 @@"
+      ],
+      [
+       "c",
+       "        bucket);"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * Creates an external location. The create waits for other creates and URL changes of external"
+      ],
+      [
+       "a",
+       "   * locations, so its overlap check sees the locations they committed."
+      ],
+      [
+       "a",
+       "   *"
+      ],
+      [
+       "a",
+       "   * @param createExternalLocation The external location to create"
+      ],
+      [
+       "a",
+       "   * @return The created external location"
+      ],
+      [
+       "a",
+       "   * @throws BaseException with EXTERNAL_LOCATION_ALREADY_EXISTS if the name is taken"
+      ],
+      [
+       "a",
+       "   * @throws BaseException with NOT_FOUND if the credential doesn't exist"
+      ],
+      [
+       "a",
+       "   * @throws BaseException with INVALID_ARGUMENT if the name, URL or settings are invalid, or the"
+      ],
+      [
+       "a",
+       "   *     URL overlaps another external location or managed storage"
+      ],
+      [
+       "a",
+       "   * @throws BaseException with UNAVAILABLE, to retry, if a lock is not acquired within the"
+      ],
+      [
+       "a",
+       "   *     database's lock timeout"
+      ],
+      [
+       "a",
+       "   * @throws BaseException with INTERNAL if the server has not initialized the metastore"
+      ],
+      [
+       "a",
+       "   */"
+      ],
+      [
+       "c",
+       "  public ExternalLocationInfo addExternalLocation(CreateExternalLocation createExternalLocation) {"
+      ],
+      [
+       "c",
+       "    ValidationUtils.validateSqlObjectName(createExternalLocation.getName());"
+      ],
+      [
+       "c",
+       "    ValidationUtils.checkArgument(createExternalLocation.getUrl() != null, \"url is required.\");"
+      ],
+      [
+       "h",
+       "@@ -160,6 +174,7 @@"
+      ],
+      [
+       "c",
+       "    return TransactionManager.executeWithTransaction("
+      ],
+      [
+       "c",
+       "        sessionFactory,"
+      ],
+      [
+       "c",
+       "        session -> {"
+      ],
+      [
+       "a",
+       "          lockExternalLocationUrls(session);"
+      ],
+      [
+       "c",
+       "          if (getExternalLocationDAO(session, createExternalLocation.getName()) != null) {"
+      ],
+      [
+       "c",
+       "            throw new BaseException("
+      ],
+      [
+       "c",
+       "                ErrorCode.EXTERNAL_LOCATION_ALREADY_EXISTS,"
+      ],
+      [
+       "h",
+       "@@ -294,6 +309,10 @@"
+      ]
+     ],
+     "truncated": true,
+     "additions": 38,
+     "deletions": 0
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/MetastoreRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -4,8 +4,10 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.exception.ErrorCode;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.model.GetMetastoreSummaryResponse;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.persist.dao.MetastoreDAO;"
+      ],
+      [
+       "a",
+       "import io.unitycatalog.server.persist.utils.RepositoryUtils;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.persist.utils.TransactionManager;"
+      ],
+      [
+       "c",
+       "import java.util.UUID;"
+      ],
+      [
+       "a",
+       "import org.hibernate.LockMode;"
+      ],
+      [
+       "c",
+       "import org.hibernate.Session;"
+      ],
+      [
+       "c",
+       "import org.hibernate.SessionFactory;"
+      ],
+      [
+       "c",
+       "import org.hibernate.query.Query;"
+      ],
+      [
+       "h",
+       "@@ -46,6 +48,24 @@"
+      ],
+      [
+       "c",
+       "    return query.uniqueResult();"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * Reads the metastore with a write lock on its row until the transaction ends. External location"
+      ],
+      [
+       "a",
+       "   * creates and URL changes take it first, so their overlap checks take turns."
+      ],
+      [
+       "a",
+       "   *"
+      ],
+      [
+       "a",
+       "   * @return the metastore, or null if the server has not initialized one"
+      ],
+      [
+       "a",
+       "   * @throws BaseException with UNAVAILABLE, to retry, if the lock is not acquired"
+      ],
+      [
+       "a",
+       "   */"
+      ],
+      [
+       "a",
+       "  MetastoreDAO getMetastoreDAOForUpdate(Session session) {"
+      ],
+      [
+       "a",
+       "    return RepositoryUtils.unavailableOnLockFailure("
+      ],
+      [
+       "a",
+       "        \"the metastore\","
+      ],
+      [
+       "a",
+       "        () ->"
+      ],
+      [
+       "a",
+       "            session"
+      ],
+      [
+       "a",
+       "                .createSelectionQuery(\"FROM MetastoreDAO ORDER BY id\", MetastoreDAO.class)"
+      ],
+      [
+       "a",
+       "                .setMaxResults(1)"
+      ],
+      [
+       "a",
+       "                .setHibernateLockMode(LockMode.PESSIMISTIC_WRITE)"
+      ]
+     ],
+     "truncated": true,
+     "additions": 20,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-04T20:41:50Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2444#pullrequestreview-6196493805",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Approving. The earlier findings are addressed: the description wording, the Javadoc @throws for UNAVAILABLE and INTERNAL, the id-0 two-row test, the delete and rename-only assertions, and the 30 second timeout on the racing change. The lock order is unchanged (metastore, then location, then credential).…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T20:41:50Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2444#discussion_r4805703409",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/MetastoreRepository.java",
+      "text": "[AI Assisted] The message this produces is \"Concurrent modification in progress on the metastore; retry the request.\", which reads oddly to an external location caller. Passing a description such as \"external location URLs\" would help.",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T20:41:50Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2444#discussion_r4805703421",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/persist/ExternalLocationRepositoryTest.java",
+      "text": "[AI Assisted] This sentence is now misleading for the update row, which ignores the credential parameter. Consider saying that the credential applies only to the create rows, or splitting the update case out.",
+      "answered": true
+     },
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-04T08:53:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2444#pullrequestreview-6186094219",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Locking looks correct to me. The lock order is metastore, then location, then credential, on both create and URL update. I found no path that takes them in reverse, and READ_COMMITTED is the right level for both transactions. The race test is a real two-transaction test: with the lock calls removed, 7 of…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T08:53:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2444#discussion_r4797577517",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/ExternalLocationRepository.java",
+      "text": "[AI Assisted] The description and the code comment say an update that keeps the URL takes no new lock, but this guard is getUrl() != null, so any update that sends a URL takes the metastore lock, including an unchanged one. Please reword to \"an update that includes a URL\", or keep the guard and say so in the descripti…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-04T08:53:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2444#discussion_r4797577522",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/ExternalLocationRepository.java",
+      "text": "[AI Assisted] This create can now fail with UNAVAILABLE (a retry is safe) or INTERNAL (no metastore row). addExternalLocation has no Javadoc, so please add one with @throws for both. The updateExternalLocation Javadoc needs the same two @throws entries.",
+      "answered": true
+     }
+    ],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
+    "last_push": "2026-12-04T14:12:09Z",
+    "updated_at": "2026-12-04T20:43:54Z",
+    "conflicts": false,
+    "last_comment": null,
     "state": "done",
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
@@ -49115,11 +54073,11 @@
     "approved_by": [],
     "last_push": "2026-11-23T03:33:59Z",
     "updated_at": "2026-11-23T03:57:30Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. A maintainer's approval is required before it can merge"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 154
   },
@@ -74888,7 +79846,7 @@
      "Shahzeb-DataEngineer"
     ],
     "last_push": "2026-12-16T18:44:41Z",
-    "updated_at": "2026-12-16T22:25:57Z",
+    "updated_at": "2026-12-21T22:14:09Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
