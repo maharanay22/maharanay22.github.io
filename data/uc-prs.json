@@ -1,7 +1,39 @@
 {
- "generated_at": "2026-12-21T15:07:58Z",
+ "generated_at": "2026-12-21T16:07:48Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
+  {
+   "number": 2706,
+   "title": "[Server] Create a SCIM user as disabled when the request sets active to false",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2706",
+   "state": "open",
+   "createdAt": "2026-12-21T15:53:37Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "Creating a user ignored the 'active' setting in the request and always enabled the account.",
+    "impact": "A person whose account is provisioned with active set to false is stored as enabled, so from reading the code they can still exchange an identity provider token for a Unity Catalog token. It needs a SCIM client that creates inactive users, and a new user starts with no grants.",
+    "fix": "A user created with active=false is stored as disabled. Leaving it out still creates an enabled user."
+   }
+  },
+  {
+   "number": 2705,
+   "title": "[CLI] Write the properties of an external Delta table to its Delta log",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2705",
+   "state": "open",
+   "createdAt": "2026-12-21T15:53:27Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "The CLI saved the properties in Unity Catalog but left them out of the Delta table it wrote.",
+    "impact": "Someone who creates an external Delta table with 'uc table create --properties' sees delta.appendOnly or delta.enableChangeDataFeed in Unity Catalog, but the table itself does not have them, so engines do not block deletes or record changes.",
+    "fix": "The CLI writes the properties to the Delta table too. Trade-off: creating a new external table with a delta.* property the Delta library does not know now fails."
+   }
+  },
   {
    "number": 2698,
    "title": "[Helm] Reject a non-RSA key in the create-users job",
@@ -86,7 +118,7 @@
    "title": "[Server] Round-trip one credential in the external ID test and pin the unreadable stored role",
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2677",
    "state": "open",
-   "createdAt": "2026-12-18T01:21:23Z",
+   "createdAt": "2026-12-18T01:21:22Z",
    "mergedAt": null,
    "checks": "passing",
    "review": "APPROVED",
@@ -217,7 +249,7 @@
    "title": "[Server] Name the count in the routine_dependencies error",
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2662",
    "state": "open",
-   "createdAt": "2026-12-17T18:46:47Z",
+   "createdAt": "2026-12-17T18:46:46Z",
    "mergedAt": null,
    "checks": "passing",
    "review": "APPROVED",
@@ -2008,7 +2040,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2186",
    "state": "merged",
    "createdAt": "2026-11-11T21:05:38Z",
-   "mergedAt": "2026-11-12T19:59:55Z"
+   "mergedAt": "2026-11-12T19:59:55Z",
+   "explain": {
+    "broken": "Closing one file system object in the Hadoop connector also closed the underlying connection that other objects with the same credentials were sharing.",
+    "impact": "Once one part of a job closed its file system, every other part using the same credentials failed with 'Filesystem closed', and kept failing until the program was restarted.",
+    "fix": "The connector now counts who is using the shared connection. Closing one object only gives up its own share, and the connection is closed after it leaves the cache and nobody uses it any more."
+   }
   },
   {
    "number": 2185,
@@ -2016,7 +2053,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2185",
    "state": "merged",
    "createdAt": "2026-11-11T21:05:34Z",
-   "mergedAt": "2026-11-14T10:53:00Z"
+   "mergedAt": "2026-11-14T10:53:00Z",
+   "explain": {
+    "broken": "The Delta update-table endpoint let a client remove or change properties that Unity Catalog relies on for managed tables, such as the stored table id.",
+    "impact": "The request succeeded but left the table in a broken state: Spark no longer recognised it as a catalog-managed table, so replacing the table failed.",
+    "fix": "For managed tables, requests that change these reserved properties to an invalid state are now refused with a clear 400 error and nothing is saved. Sending a value that is already stored still works."
+   }
   },
   {
    "number": 2183,
@@ -2024,7 +2066,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2183",
    "state": "merged",
    "createdAt": "2026-11-11T19:32:11Z",
-   "mergedAt": "2026-11-11T21:47:25Z"
+   "mergedAt": "2026-11-11T21:47:25Z",
+   "explain": {
+    "broken": "The command line tool calculated the fraction of a second incorrectly when printing TIMESTAMP values, and could not read TIMESTAMP_NTZ columns at all.",
+    "impact": "'uc table read' showed wrong times without any warning, failed on some dates before 1970, and failed on any table with a TIMESTAMP_NTZ column.",
+    "fix": "Timestamps are now converted correctly, including dates before 1970, and TIMESTAMP_NTZ columns can be read."
+   }
   },
   {
    "number": 2178,
@@ -2032,7 +2079,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2178",
    "state": "merged",
    "createdAt": "2026-11-11T19:18:45Z",
-   "mergedAt": "2026-11-12T00:13:52Z"
+   "mergedAt": "2026-11-12T00:13:52Z",
+   "explain": {
+    "broken": "Nothing was broken. An earlier fix (#2164) that keeps column details such as default values lacked tests for some situations raised in its review.",
+    "impact": "Without those tests, a later change could have brought the problem back unnoticed.",
+    "fix": "Adds tests only: older data files without the new column, columns with a length limit and a comment, and columns whose stored type information is unreadable."
+   }
   },
   {
    "number": 2166,
@@ -2040,7 +2092,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2166",
    "state": "merged",
    "createdAt": "2026-11-10T16:12:51Z",
-   "mergedAt": "2026-11-11T18:12:55Z"
+   "mergedAt": "2026-11-11T18:12:55Z",
+   "explain": {
+    "broken": "The command line tool dropped the precision and scale of DECIMAL columns when creating a table.",
+    "impact": "Creating any table with a column such as DECIMAL(10,2) from the command line failed, and no table was created.",
+    "fix": "DECIMAL columns now work, and a plain DECIMAL means DECIMAL(10,0), as in Spark. Invalid sizes are refused. Writing sample data to a column type the tool cannot generate now gives a clear error."
+   }
   },
   {
    "number": 2165,
@@ -2048,7 +2105,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2165",
    "state": "merged",
    "createdAt": "2026-11-10T16:12:44Z",
-   "mergedAt": "2026-11-10T20:59:53Z"
+   "mergedAt": "2026-11-10T20:59:53Z",
+   "explain": {
+    "broken": "The server changed the text of every column type to lowercase when a table was created.",
+    "impact": "Field names inside nested columns lost their capital letters, so a field created as UserId showed up as userid in Spark and other tools.",
+    "fix": "The server now stores the column type exactly as it was sent. Tables created earlier keep the lowercase text, because the original spelling cannot be recovered."
+   }
   },
   {
    "number": 2164,
@@ -2056,7 +2118,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2164",
    "state": "merged",
    "createdAt": "2026-11-10T16:12:39Z",
-   "mergedAt": "2026-11-11T07:34:54Z"
+   "mergedAt": "2026-11-11T07:34:54Z",
+   "explain": {
+    "broken": "When Spark loaded a table from Unity Catalog, it dropped extra column details such as DEFAULT values, even though the server had saved them.",
+    "impact": "On tables that are not Delta, an insert that left out a column with a default stored an empty value instead of the default, and DESCRIBE did not show the default.",
+    "fix": "Spark now gets the saved column details back when it loads a table, so defaults are applied on insert and also fill in columns missing from older data files."
+   }
   },
   {
    "number": 2163,
@@ -2064,7 +2131,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2163",
    "state": "merged",
    "createdAt": "2026-11-10T13:04:23Z",
-   "mergedAt": "2026-11-11T07:34:31Z"
+   "mergedAt": "2026-11-11T07:34:31Z",
+   "explain": {
+    "broken": "Force-deleting a credential kept the external locations that used it, but the server then failed whenever it tried to show one of them.",
+    "impact": "One such location made listing external locations fail with an internal server error, and the location could not be viewed or repaired.",
+    "fix": "These locations can be viewed and listed again, without a credential name, and can be repaired by assigning a new credential. Access to their data stays blocked until then, with a clearer error."
+   }
   },
   {
    "number": 2156,
@@ -2072,7 +2144,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2156",
    "state": "merged",
    "createdAt": "2026-11-09T05:38:08Z",
-   "mergedAt": "2026-11-10T07:34:09Z"
+   "mergedAt": "2026-11-10T07:34:09Z",
+   "explain": {
+    "broken": "In Spark, CREATE SCHEMA with COMMENT or LOCATION saved both as ordinary properties instead of as the schema's comment and storage location.",
+    "impact": "The schema had no comment, and its managed tables were stored in the catalog's default location instead of the one the user asked for.",
+    "fix": "The comment and location are now applied properly. The server also checks that the location is allowed, so a location that was silently ignored before can now fail with an error."
+   }
   },
   {
    "number": 2013,
@@ -2080,7 +2157,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2013",
    "state": "merged",
    "createdAt": "2026-10-18T18:14:56Z",
-   "mergedAt": "2026-10-22T17:15:43Z"
+   "mergedAt": "2026-10-22T17:15:43Z",
+   "explain": {
+    "broken": "For Python functions with list or dictionary parameters, the open source client saved only 'array' or 'map' and lost the type of the items inside.",
+    "impact": "AI tools built from these functions were not told what the lists and dictionaries should contain, so a model could pass the wrong kind of values.",
+    "fix": "The full type is now saved, including the item types, and the server's database column is larger so that long types fit. Dictionaries with non-text keys are now refused when the function is loaded as a tool."
+   }
   },
   {
    "number": 2012,
