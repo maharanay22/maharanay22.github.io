@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T03:10:31Z",
+ "generated_at": "2026-12-21T04:08:55Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -242,7 +242,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2658",
    "state": "merged",
    "createdAt": "2026-12-17T14:49:38Z",
-   "mergedAt": "2026-12-17T20:09:23Z"
+   "mergedAt": "2026-12-17T20:09:23Z",
+   "explain": {
+    "broken": "The fix in #2621 had no changelog entry, and its test would still have passed if the key names were listed in the order they were added instead of sorted.",
+    "impact": "Users of the LlamaIndex integration would not have been told that the error text changed, and a later edit could have undone the sorting without any test noticing.",
+    "fix": "Adds the changelog entry and one more test case that only passes when the names are really sorted."
+   }
   },
   {
    "number": 2646,
@@ -263,7 +268,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2644",
    "state": "merged",
    "createdAt": "2026-12-17T03:49:11Z",
-   "mergedAt": "2026-12-17T09:43:43Z"
+   "mergedAt": "2026-12-17T09:43:43Z",
+   "explain": {
+    "broken": "When a table was created from an old staging record (a placeholder for a table that is still being set up) with no schema id, the server crashed with a 500 error instead of refusing the request.",
+    "impact": "Anyone committing a table from such an old record saw an internal server error with no hint about what was wrong. The Iceberg route also had no end-to-end test for this check.",
+    "fix": "The check now copes with the missing id and returns a clear 400 error. A new test stages an Iceberg table and confirms that committing it under another schema, another name or without a schema id is refused."
+   }
   },
   {
    "number": 2641,
@@ -284,7 +294,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2640",
    "state": "merged",
    "createdAt": "2026-12-17T03:37:41Z",
-   "mergedAt": "2026-12-17T07:10:47Z"
+   "mergedAt": "2026-12-17T07:10:47Z",
+   "explain": {
+    "broken": "When someone created a function and listed the tables it depends on (`routine_dependencies`), the server answered that all was well but threw the list away.",
+    "impact": "Callers believed the dependencies were saved. Lineage or access tools that read them later found nothing.",
+    "fix": "The server now refuses such a request with a clear 400 message saying dependencies are not supported yet. Requests with no dependencies, or an empty list, work as before."
+   }
   },
   {
    "number": 2639,
@@ -342,7 +357,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2635",
    "state": "merged",
    "createdAt": "2026-12-17T03:37:27Z",
-   "mergedAt": "2026-12-17T09:46:35Z"
+   "mergedAt": "2026-12-17T09:46:35Z",
+   "explain": {
+    "broken": "In local mode, the Python client passed a function's arguments to its helper process on the command line, which has a length limit.",
+    "impact": "Calling a function with a long text, about 30 KB on Windows or 96 KB on Linux, crashed instead of returning a result. The arguments could also be seen by other users in the list of running processes.",
+    "fix": "The arguments now go through a private temporary file that is deleted afterwards, so large inputs work. A new test passes 300,000 characters."
+   }
   },
   {
    "number": 2634,
@@ -400,7 +420,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2630",
    "state": "merged",
    "createdAt": "2026-12-17T03:36:56Z",
-   "mergedAt": "2026-12-17T07:15:19Z"
+   "mergedAt": "2026-12-17T07:15:19Z",
+   "explain": {
+    "broken": "During `uc auth login`, the command-line tool waited for the browser to come back but did not check that the answer belonged to this login. It also listened on every network interface, not just the user's own computer.",
+    "impact": "While a login was waiting, someone on the network or a malicious web page could complete it with their own account, leaving the user working under the attacker's identity without knowing.",
+    "fix": "The tool now listens only on the local computer and accepts an answer only if it carries the secret value this login sent. Anything else gets a 400 error and the tool keeps waiting for the real answer."
+   }
   },
   {
    "number": 2629,
@@ -408,7 +433,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2629",
    "state": "merged",
    "createdAt": "2026-12-17T03:36:53Z",
-   "mergedAt": "2026-12-17T07:08:16Z"
+   "mergedAt": "2026-12-17T07:08:16Z",
+   "explain": {
+    "broken": "After a managed table was deleted, the server could still hand out storage credentials for it, because the leftover staging record with the same id was still being used.",
+    "impact": "Someone who still had the deleted table's id could get read and write access to its files. Writing there while the files were being cleaned up could leave stray data behind. With authorization on, this was limited to callers such as owners and admins.",
+    "fix": "The staging record now counts only while the table is still being set up or still exists. For a deleted table, both credential endpoints answer that the table was not found."
+   }
   },
   {
    "number": 2621,
@@ -416,7 +446,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2621",
    "state": "merged",
    "createdAt": "2026-12-17T00:41:02Z",
-   "mergedAt": "2026-12-17T04:03:26Z"
+   "mergedAt": "2026-12-17T04:03:26Z",
+   "explain": {
+    "broken": "The LlamaIndex integration listed clashing key names in an error message in a random order, and its test expected one particular order.",
+    "impact": "About one test run in 130 failed for no real reason, including on unrelated pull requests.",
+    "fix": "The names are now listed in sorted order, so the message is always the same, and the test checks the exact text."
+   }
   },
   {
    "number": 2619,
@@ -424,7 +459,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2619",
    "state": "merged",
    "createdAt": "2026-12-17T00:00:31Z",
-   "mergedAt": "2026-12-17T04:04:14Z"
+   "mergedAt": "2026-12-17T04:04:14Z",
+   "explain": {
+    "broken": "When the Python client rebuilt a function whose default value was a complex number with an infinite part (such as `1e309j`), it wrote code that Python could not load. Some notes about quoting and date formats were also wrong.",
+    "impact": "Loading such a rebuilt function failed with a `NameError`. Readers of the docs could be misled about which defaults are supported.",
+    "fix": "Such defaults are now left out, like other infinite values, while ordinary ones such as `1j` are kept. The comments, docs and changelog are corrected, and a known limit with doubled quotes inside lists is now documented and tested."
+   }
   },
   {
    "number": 2618,
@@ -432,7 +472,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2618",
    "state": "merged",
    "createdAt": "2026-12-16T23:43:12Z",
-   "mergedAt": "2026-12-17T02:38:18Z"
+   "mergedAt": "2026-12-17T02:38:18Z",
+   "explain": {
+    "broken": "A staging table (a placeholder made before the real table) created for one schema could be turned into a table in a different schema or under a different name. The server checked only who owned it and that it was unused.",
+    "impact": "The new table also kept the permissions of the first schema, so people with access there could read a table listed somewhere else, where they had been given no access.",
+    "fix": "The server now refuses to create the table unless the catalog, schema and name match the ones it was staged for. The Iceberg route checks this before writing any files."
+   }
   },
   {
    "number": 2617,
@@ -440,7 +485,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2617",
    "state": "merged",
    "createdAt": "2026-12-16T23:13:02Z",
-   "mergedAt": "2026-12-17T20:08:00Z"
+   "mergedAt": "2026-12-17T20:08:00Z",
+   "explain": {
+    "broken": "The Helm chart documented a setting for the server's CPU and memory (`server.deployment.resources`), but the chart never used it.",
+    "impact": "The server ran with no requests or limits whatever the user set. On clusters with quotas, Kubernetes could refuse to start the pods, and two helper containers had no such setting at all.",
+    "fix": "The setting now applies to the server and its schema-upgrade container, and two new settings cover the config container and the create-users job. With nothing set, the output is the same as before."
+   }
   },
   {
    "number": 2616,
