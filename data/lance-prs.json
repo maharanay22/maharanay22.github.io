@@ -1,7 +1,281 @@
 {
- "generated_at": "2026-12-21T16:36:14Z",
+ "generated_at": "2026-12-21T21:57:51Z",
  "repo": "lance-format/lance",
  "items": [
+  {
+   "number": 13314,
+   "title": "fix(python): keep null images in FixedShapeImageTensorArray.to_encoded",
+   "url": "https://github.com/lance-format/lance/pull/13314",
+   "state": "merged",
+   "createdAt": "2026-12-21T17:43:08Z",
+   "mergedAt": "2026-12-21T18:36:12Z",
+   "explain": {
+    "broken": "Lance image columns can hold missing images, and decoding them to pixel tensors keeps those entries empty. Going the other way, from tensors to encoded images, converted the whole column to one NumPy array first. That is not possible when an entry is empty, so a single missing image made the call fail.",
+    "impact": "Anyone encoding a column of image tensors back to PNG gets an error for the whole column as soon as one image is missing, although Lance stores and decodes such columns without trouble. The call raises an error; no wrong data is written.",
+    "fix": "Only the images that are present are encoded, and the missing ones stay missing at their original positions. This works with the default PNG encoder and with a custom one."
+   }
+  },
+  {
+   "number": 13313,
+   "title": "fix(python): match vector search filter queries to the column type",
+   "url": "https://github.com/lance-format/lance/pull/13313",
+   "state": "open",
+   "createdAt": "2026-12-21T17:33:38Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "Updating after review",
+   "explain": {
+    "broken": "The filter always sends the query vector as float32, and the distance code only accepts a query of the same type as the column.",
+    "impact": "Anyone combining full text search with a VectorSearchQuery filter on an int8, uint8, float16 or float64 vector column gets an error on every query; only float32 columns work.",
+    "fix": "Convert the query vector to the column's type when the filter is attached to a dataset, as a normal nearest search already does."
+   }
+  },
+  {
+   "number": 13312,
+   "title": "fix(python): apply output_schema to pandas results of batch UDFs",
+   "url": "https://github.com/lance-format/lance/pull/13312",
+   "state": "open",
+   "createdAt": "2026-12-21T17:32:46Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "Updating after review",
+   "explain": {
+    "broken": "The DataFrame is converted with types guessed from that one batch, and the guess is then required to equal the declared schema.",
+    "impact": "add_columns with a UDF that returns a pandas DataFrame fails when an output column is a string under pandas 3, or when a batch has nulls in an integer column or only nulls, even though output_schema declares the right types.",
+    "fix": "When the DataFrame has the declared columns, convert it using the declared schema. Missing, extra or reordered columns are still rejected."
+   }
+  },
+  {
+   "number": 13311,
+   "title": "fix(python): accept nested and metadata columns in the torch LanceDataset",
+   "url": "https://github.com/lance-format/lance/pull/13311",
+   "state": "open",
+   "createdAt": "2026-12-21T17:31:56Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "Updating after review",
+   "explain": {
+    "broken": "Lance lets you read one field of a nested column by its path, for example meta.vec. The torch dataset checked the requested names against the top-level columns only, so a nested path, or a built-in column such as _rowid, raised KeyError as soon as the dataset was created.",
+    "impact": "PyTorch users whose features or embeddings sit inside a struct column, or who need _rowid or _rowaddr by name, cannot build a training loader for those columns, although the same column list works in every other Lance read. The workaround is to know that a dict of expressions is accepted instead of a list.",
+    "fix": "The torch dataset now lets the scanner resolve such names, and returns a nested field under the same name whichever way the rows are split or sampled. Names that do not exist still raise KeyError when the dataset is created."
+   }
+  },
+  {
+   "number": 13310,
+   "title": "fix: take the right column when a top-k alias reuses a sort key name",
+   "url": "https://github.com/lance-format/lance/pull/13310",
+   "state": "merged",
+   "createdAt": "2026-12-21T17:30:59Z",
+   "mergedAt": "2026-12-21T18:13:58Z",
+   "explain": {
+    "broken": "Lance offers an optional speed-up for queries like ORDER BY ... LIMIT 3: it sorts first and fetches the other columns only for the rows that remain. If the query gives one column the name another column had, for example SELECT key AS rank, other AS key, it returned the original key values under the name key instead of the values of other.",
+    "impact": "A SQL query that renames columns and asks for the first few rows can return the values of a different column under the requested name, with no error, in applications that turn on this documented speed-up. It only affects applications that add the TopKLateMaterialization rule to their own DataFusion session. Lance's own scanner and Dataset.sql do not use it.",
+    "fix": "The speed-up no longer passes a column through under its old name when the query uses that name for something else, so the right column is fetched."
+   }
+  },
+  {
+   "number": 13309,
+   "title": "fix(substrait): skip nested field names when naming aggregate outputs",
+   "url": "https://github.com/lance-format/lance/pull/13309",
+   "state": "merged",
+   "createdAt": "2026-12-21T17:30:16Z",
+   "mergedAt": "2026-12-21T18:11:42Z",
+   "explain": {
+    "broken": "Other engines can send Lance a count or sum query as a Substrait plan, which carries a list of names for the result columns. For a struct column that list also contains the names of the fields inside it. Lance took them as the names of the next result columns.",
+    "impact": "A query plan that groups by a struct column, or takes the min or max of one, returns its counts and sums under the wrong column names, so programs that read results by name get the wrong numbers. For example, the row count comes back in a column called city. No error is shown.",
+    "fix": "Lance now works out how many names belong to the inside of each struct and skips them before naming the next column. Plans that list only the result columns work as before."
+   }
+  },
+  {
+   "number": 13308,
+   "title": "fix(python): accept sliced nested structs in writes",
+   "url": "https://github.com/lance-format/lance/pull/13308",
+   "state": "merged",
+   "createdAt": "2026-12-21T17:29:36Z",
+   "mergedAt": "2026-12-21T18:25:23Z",
+   "explain": {
+    "broken": "Lance panics when it is given part of a table whose column holds a struct inside another struct, or a fixed-size list of structs. Reading a Parquet dataset produces such parts by itself, so the user does not need to slice anything.",
+    "impact": "Anyone writing data with a struct inside a struct (or in a fixed-size list) from a sliced table, small batches or a Parquet dataset with row groups over 131,072 rows gets a panic instead of a write. write_dataset, merge_insert, merge, add_columns and the file writer are all affected. No data is damaged: the write just fails.",
+    "fix": "The cause is a bug in the Arrow Rust library, fixed in its version 60, which Lance cannot use yet. Until then the Python package rebuilds these columns into a form the current version reads correctly, before handing them over."
+   }
+  },
+  {
+   "number": 13307,
+   "title": "fix(python): filter narrow columns with wider PyArrow literals",
+   "url": "https://github.com/lance-format/lance/pull/13307",
+   "state": "open",
+   "createdAt": "2026-12-21T17:28:57Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "Updating after review",
+   "explain": {
+    "broken": "Python users can filter a Lance table with a PyArrow expression, for example 'age equals 5'. If the column uses a small number type and the value is an ordinary Python number, PyArrow first converts the column to a bigger type. It then refuses to write that conversion in the format Lance reads, so the filter fails before Lance sees it.",
+    "impact": "Filters written as PyArrow expressions, a documented filter type, fail with an error for ordinary comparisons on unsigned integer, float32 and fixed-size binary columns, such as pc.field('age') == 5 on a uint8 column. Scans, counts, updates and deletes that use them do not run, and neither do DuckDB filters on fixed-size binary columns. SQL string filters still work.",
+    "fix": "When PyArrow refuses, the filter is prepared once more with small types described as their bigger versions, so no conversion is needed. Lance still compares using the real column type. Filters that already worked are prepared as before."
+   }
+  },
+  {
+   "number": 13306,
+   "title": "fix(python): send the actions of namespace alter_transaction requests",
+   "url": "https://github.com/lance-format/lance/pull/13306",
+   "state": "merged",
+   "createdAt": "2026-12-21T17:28:12Z",
+   "mergedAt": "2026-12-21T18:25:05Z",
+   "explain": {
+    "broken": "alter_transaction in the Python namespace classes dropped every requested action (set status, set property, unset property) and still answered with success.",
+    "impact": "Anyone using the Python namespace client to cancel a transaction or set its properties gets a success response while nothing is changed; the REST client sends empty actions to the server. A later describe_transaction still shows the old status and properties.",
+    "fix": "Send the actions under the names the native code and the REST spec use. Two one-line changes."
+   }
+  },
+  {
+   "number": 13305,
+   "title": "fix(java): keep other config keys in Dataset.updateConfig",
+   "url": "https://github.com/lance-format/lance/pull/13305",
+   "state": "merged",
+   "createdAt": "2026-12-21T17:27:23Z",
+   "mergedAt": "2026-12-21T17:59:37Z",
+   "explain": {
+    "broken": "A table has a small list of settings, for example how often old versions are cleaned up. Dataset.updateConfig is meant to change the settings it is given and keep the others. Instead it replaced the whole list.",
+    "impact": "Dataset.updateConfig in Java deletes every table config key that is not in the call, although it is documented not to delete existing config. Settings such as lance.auto_cleanup.interval are lost without an error. For example, after a user changes one unrelated key, automatic cleanup settings are gone. Table data is not touched, and older table versions still have the old settings. The method is deprecated but still public.",
+    "fix": "The method now changes only the keys it is given. To replace the whole list, use the UpdateConfig transaction with replace(true)."
+   }
+  },
+  {
+   "number": 13304,
+   "title": "fix(java): load namespace classes with the Lance class loader",
+   "url": "https://github.com/lance-format/lance/pull/13304",
+   "state": "merged",
+   "createdAt": "2026-12-21T17:26:52Z",
+   "mergedAt": "2026-12-21T18:04:42Z",
+   "explain": {
+    "broken": "A namespace is a catalog that tells Lance where tables are and which versions they have. Users can write one in Java. Lance's native code calls it from its own background threads. On those threads, Java looks up classes only among the ones given at program start. Spark and web containers load libraries like Lance later through a separate loader, so the classes needed for the call were not found.",
+    "impact": "When Lance is loaded by an application class loader, as Spark and web containers do, tables whose versions are managed by a namespace implemented in Java cannot be opened: every native call into that namespace fails with a class not found error. Committing goes through the same calls. Programs with Lance on the normal class path, and the built-in directory and REST namespaces, are not affected. Reproduced in a separate Java process with such a loader, not on a real Spark cluster.",
+    "fix": "Lance now remembers the loader that loaded it and uses that loader to find the classes for these calls. Bundles that rename the Jackson library's packages are not covered."
+   }
+  },
+  {
+   "number": 13303,
+   "title": "fix(java): keep timestamps without a timezone in LanceSchema",
+   "url": "https://github.com/lance-format/lance/pull/13303",
+   "state": "merged",
+   "createdAt": "2026-12-21T17:26:08Z",
+   "mergedAt": "2026-12-21T17:59:22Z",
+   "explain": {
+    "broken": "Lance writes \"-\" in its own type names when a timestamp column has no timezone. The Java library copied that dash into the Arrow schema as if it were a real timezone, where Arrow expects an empty value.",
+    "impact": "In Java, getLanceSchema() reports a made-up timezone \"-\" for every timestamp column without a timezone. Rows built with the table's own schema are then rejected by fragment writes, appends and merge insert. Writing with the schema from Dataset.getSchema() works, and stored data is not damaged. Reproduced through the Java API for fragment writes, a streamed append and merge insert.",
+    "fix": "The library now leaves the timezone empty when the column has none. Columns with a real timezone are unchanged."
+   }
+  },
+  {
+   "number": 13302,
+   "title": "fix(java): keep dataset field IDs when merging added columns",
+   "url": "https://github.com/lance-format/lance/pull/13302",
+   "state": "open",
+   "createdAt": "2026-12-21T17:24:59Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "Updating after review",
+   "explain": {
+    "broken": "Every column has a number (field ID) that links it to the values in the data files. When new columns are added from Java and committed, the bindings renumber new files that were written without knowing the dataset's numbers. They also renumbered files that already had the right numbers. After a column had been dropped, the two numberings differ, so the values of one new column were linked to the next one.",
+    "impact": "After a column is dropped, adding two or more columns through the Java fragment API and committing them with Merge silently stores wrong data: one new column reads as all null and its values end up under another new column. The commit reports success. Adding one column of a simple type is not affected; a new struct column is, going by the code. Reproduced from Java and in a Rust test; that the second column receives the first one's values was seen by replaying the same commit with the Python package.",
+    "fix": "The bindings now recognise files that already use the dataset's numbers and leave them alone. Files that really use positions are renumbered as before. If every number is valid in both schemes the two cannot be told apart, and the behaviour there is unchanged."
+   }
+  },
+  {
+   "number": 13301,
+   "title": "fix(java): convert struct, timestamp and binary fixed-size list items",
+   "url": "https://github.com/lance-format/lance/pull/13301",
+   "state": "merged",
+   "createdAt": "2026-12-21T17:23:58Z",
+   "mergedAt": "2026-12-21T17:59:09Z",
+   "explain": {
+    "broken": "Lance describes each column in its own format, and the Java library translates that into the Arrow format that Java programs use. For columns holding fixed-length lists, the translation only knew some kinds of list items. Lists of structs, timestamps or fixed-size binary values made it throw an error, although Lance can store such tables.",
+    "impact": "Java calls that convert a Lance schema to an Arrow schema throw for tables with a fixed-size list of structs, timestamps or fixed-size binaries. That breaks LanceSchema.asArrowSchema, reading back transactions that carry a schema, and writing fragments with a LanceSchema. Reading the data itself and Dataset.getSchema are not affected, and no data is damaged. Reproduced with Java unit tests and on a written table.",
+    "fix": "The translation now understands timestamp and fixed-size binary items, and takes struct items from the column's stored child field, keeping the field IDs. Item types that already worked are translated as before."
+   }
+  },
+  {
+   "number": 13300,
+   "title": "fix(python): write formatted Hugging Face IterableDatasets from their stored rows",
+   "url": "https://github.com/lance-format/lance/pull/13300",
+   "state": "open",
+   "createdAt": "2026-12-21T17:21:08Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "Updating after review",
+   "explain": {
+    "broken": "A streaming Hugging Face dataset can be told to hand out its rows as Arrow tables, pandas or polars frames, NumPy arrays or torch tensors. That is only a display setting, but write_dataset read the rows through it. With the arrow format each row arrived as a small table that the writer could not read as a row, and it stored nulls without any error. The numpy format lost precision and turned missing list items into NaN. The torch, pandas and polars formats failed for the columns tested.",
+    "impact": "Anyone who writes a streaming Hugging Face dataset that was given an output format silently stores wrong data: with the arrow format every value of every column is written as null, and with the numpy format 64-bit floats are rounded to 32 bits. The write reports success, so the loss is only noticed later, when the data is read.",
+    "fix": "write_dataset now reads the stored rows without the output format, as it already does for ordinary (non-streaming) Hugging Face datasets. The chosen epoch and a loaded checkpoint still apply."
+   }
+  },
+  {
+   "number": 13299,
+   "title": "fix(python): respect document_granularity in an FTS IndexConfig",
+   "url": "https://github.com/lance-format/lance/pull/13299",
+   "state": "merged",
+   "createdAt": "2026-12-21T17:18:21Z",
+   "mergedAt": "2026-12-21T18:05:23Z",
+   "explain": {
+    "broken": "create_scalar_index has its own document_granularity argument that defaults to ROW, and that default overwrites the value in the IndexConfig.",
+    "impact": "A full text index created with IndexConfig and document_granularity \"list_element\" is silently built per row, so searches return one hit per row without the element position, and queries that ask for list elements are rejected.",
+    "fix": "Leave the argument unset by default, so it only overrides the config when the caller passes it. The default is still one document per row."
+   }
+  },
+  {
+   "number": 13298,
+   "title": "fix(filter): compare computed decimals with fractional literals exactly",
+   "url": "https://github.com/lance-format/lance/pull/13298",
+   "state": "open",
+   "createdAt": "2026-12-21T17:16:47Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "Updating after review",
+   "explain": {
+    "broken": "A filter can compare a decimal column with a number like 8.55 exactly. When the filter first calculates something from the column, such as price * qty, price + tax or -price, the number was turned into an approximate floating point value, 8.550000000000001 in this case, so equal values no longer matched.",
+    "impact": "Filters on money and other exact decimals, such as price * qty >= 8.55, silently leave out rows that are exactly equal to the limit, or match rows they should not. In a sample of 25 limits with two decimals on the published wheel, 1 gave wrong rows for most expressions. No error is shown.",
+    "fix": "The planner now keeps the number exactly as written whenever the other side of the comparison is a decimal calculation, not only a plain decimal column. This covers comparisons, IN lists and BETWEEN. Calculations that the query engine turns into floating point, such as d * 1 on Decimal32 or Decimal64 columns, are not changed."
+   }
+  },
+  {
+   "number": 13297,
+   "title": "fix(python): shard only the saved scan's rows in ShardedBatchSampler",
+   "url": "https://github.com/lance-format/lance/pull/13297",
+   "state": "open",
+   "createdAt": "2026-12-21T17:15:20Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "Updating after review",
+   "explain": {
+    "broken": "A Lance dataset can be opened with default scan options, such as a filter, so that every scan sees only part of it. The torch loader respected that when it split the data by fragment, but when it split the data by batch it ignored the options and returned all rows.",
+    "impact": "Distributed training jobs that open a dataset with a saved filter, fragment list or window and shard it by batch are fed every row of the dataset, including the rows the filter excludes, with no error. A held-out or filtered-out set can end up in the training data.",
+    "fix": "When the saved options select part of the dataset, the batch sampler first looks up the IDs of those rows and splits only them into batches. Datasets without such options are read exactly as before."
+   }
+  },
+  {
+   "number": 13296,
+   "title": "fix(io): let base-scoped options override aliases of the same option",
+   "url": "https://github.com/lance-format/lance/pull/13296",
+   "state": "open",
+   "createdAt": "2026-12-21T17:13:23Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "Updating after review",
+   "explain": {
+    "broken": "A dataset can keep files in several places (bases), each with its own storage settings. Lance accepts several spellings of the same setting, but the per-base setting only replaced a shared one written with exactly the same spelling. Otherwise both stayed, and the shared one could win.",
+    "impact": "A storage option set for one base (base_1.access_key_id) is silently ignored when the shared option uses another accepted spelling (aws_access_key_id). The base is then opened with the shared key, so reads and writes that need the base's own key fail although it was configured. Using the same spelling on both sides avoids it. Reproduced end to end for S3 with a local mock server; Azure and GCS are covered by unit tests only.",
+    "fix": "A per-base setting now also removes the shared setting when both are spellings of the same S3, Azure or GCS option. Aliases specific to OSS, COS and TOS are not covered."
+   }
+  },
   {
    "number": 12981,
    "title": "fix: read the map column for a map key lookup",
@@ -1067,7 +1341,12 @@
    "url": "https://github.com/lance-format/lance/pull/12156",
    "state": "merged",
    "createdAt": "2026-12-08T15:53:55Z",
-   "mergedAt": "2026-12-08T17:09:21Z"
+   "mergedAt": "2026-12-08T17:09:21Z",
+   "explain": {
+    "broken": "Saving a Hugging Face dataset after select, filter, shuffle or a train/test split wrote the whole original dataset in its original order.",
+    "impact": "The saved table silently held the wrong rows. For example, training rows ended up in the test table.",
+    "fix": "The chosen rows are now written, in the chosen order."
+   }
   },
   {
    "number": 11332,
@@ -1075,7 +1354,12 @@
    "url": "https://github.com/lance-format/lance/pull/11332",
    "state": "merged",
    "createdAt": "2026-11-20T21:40:57Z",
-   "mergedAt": "2026-12-08T01:38:21Z"
+   "mergedAt": "2026-12-08T01:38:21Z",
+   "explain": {
+    "broken": "A conditional update-or-insert that checks a table column missing from the new data worked at first, but failed once the join column had an index.",
+    "impact": "Adding an index to speed up updates broke updates that already worked.",
+    "fix": "The missing table columns are now read and made available to the condition, with or without an index."
+   }
   },
   {
    "number": 11331,
@@ -1083,7 +1367,12 @@
    "url": "https://github.com/lance-format/lance/pull/11331",
    "state": "merged",
    "createdAt": "2026-11-20T21:40:52Z",
-   "mergedAt": "2026-12-01T18:12:03Z"
+   "mergedAt": "2026-12-01T18:12:03Z",
+   "explain": {
+    "broken": "Users could edit column settings that tell Lance how the stored data is laid out, although the files themselves did not change.",
+    "impact": "After such an edit a column could read back as all empty values, or fail on every read.",
+    "fix": "Edits that would change how existing data is read are now refused with a clear error."
+   }
   },
   {
    "number": 11330,
@@ -1091,7 +1380,12 @@
    "url": "https://github.com/lance-format/lance/pull/11330",
    "state": "merged",
    "createdAt": "2026-11-20T21:40:48Z",
-   "mergedAt": "2026-12-05T18:52:56Z"
+   "mergedAt": "2026-12-05T18:52:56Z",
+   "explain": {
+    "broken": "When a time filter was more precise than the column, such as half a second against whole seconds, the extra digits were cut off before comparing.",
+    "impact": "Queries silently returned wrong rows, and deletes with such a filter removed rows they should have kept.",
+    "fix": "The comparison now uses the exact time given."
+   }
   },
   {
    "number": 11326,
@@ -1099,7 +1393,12 @@
    "url": "https://github.com/lance-format/lance/pull/11326",
    "state": "merged",
    "createdAt": "2026-11-20T19:33:35Z",
-   "mergedAt": "2026-11-30T12:30:35Z"
+   "mergedAt": "2026-11-30T12:30:35Z",
+   "explain": {
+    "broken": "Copying or branching from a detached (staged) version reported success, but the result could not be opened normally.",
+    "impact": "Appending to such a copy silently started a new dataset, so the copied rows were no longer visible.",
+    "fix": "Copies and branches of detached versions are now refused with a clear error. Restoring the version first makes it possible to copy it."
+   }
   },
   {
    "number": 11325,
@@ -1107,7 +1406,12 @@
    "url": "https://github.com/lance-format/lance/pull/11325",
    "state": "merged",
    "createdAt": "2026-11-20T19:33:32Z",
-   "mergedAt": "2026-11-30T12:41:12Z"
+   "mergedAt": "2026-11-30T12:41:12Z",
+   "explain": {
+    "broken": "A zone map index on a column that holds only empty values recorded every row as filled in.",
+    "impact": "Searching for empty values through the index found none, and searching for filled-in values returned every row.",
+    "fix": "The index now counts these empty values correctly, and older indexes are answered correctly too."
+   }
   },
   {
    "number": 11258,
@@ -1115,7 +1419,12 @@
    "url": "https://github.com/lance-format/lance/pull/11258",
    "state": "merged",
    "createdAt": "2026-11-19T06:12:07Z",
-   "mergedAt": "2026-11-30T12:30:27Z"
+   "mergedAt": "2026-11-30T12:30:27Z",
+   "explain": {
+    "broken": "In full-text searches that combine several conditions with a filter, the parts of the query split the list of allowed rows between them instead of each seeing all of it.",
+    "impact": "Results were wrong and changed from run to run when some rows were not yet indexed: excluded rows appeared or matches went missing.",
+    "fix": "The filter now runs once and every part of the query sees the full result."
+   }
   },
   {
    "number": 11257,
@@ -1123,7 +1432,12 @@
    "url": "https://github.com/lance-format/lance/pull/11257",
    "state": "merged",
    "createdAt": "2026-11-19T06:11:35Z",
-   "mergedAt": "2026-11-20T09:09:10Z"
+   "mergedAt": "2026-11-20T09:09:10Z",
+   "explain": {
+    "broken": "Changing a column's type could silently alter values, such as dropping half seconds, rounding decimals or turning huge numbers into infinity.",
+    "impact": "Data was changed for good, although the documentation promised an error.",
+    "fix": "Values are now checked after the conversion. If one does not fit the new type, the change fails and nothing is saved."
+   }
   },
   {
    "number": 11256,
@@ -1131,7 +1445,12 @@
    "url": "https://github.com/lance-format/lance/pull/11256",
    "state": "merged",
    "createdAt": "2026-11-19T06:10:53Z",
-   "mergedAt": "2026-11-19T21:19:16Z"
+   "mergedAt": "2026-11-19T21:19:16Z",
+   "explain": {
+    "broken": "Reading filtered data in batches could return batches larger than the requested maximum.",
+    "impact": "Code that relies on the batch size limit, for example for memory, could get more rows than it asked for.",
+    "fix": "Small batches are now merged only while the result stays within the limit."
+   }
   },
   {
    "number": 11254,
@@ -1139,7 +1458,12 @@
    "url": "https://github.com/lance-format/lance/pull/11254",
    "state": "merged",
    "createdAt": "2026-11-19T05:47:08Z",
-   "mergedAt": "2026-11-19T20:21:37Z"
+   "mergedAt": "2026-11-19T20:21:37Z",
+   "explain": {
+    "broken": "Writing a packed struct column that contains a list or map crashed the writer.",
+    "impact": "Python users got a crash that normal error handling does not catch.",
+    "fix": "Such columns are now refused with a clear error that names the field, before anything is written."
+   }
   },
   {
    "number": 11253,
