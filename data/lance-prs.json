@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T15:45:46Z",
+ "generated_at": "2026-12-21T16:36:14Z",
  "repo": "lance-format/lance",
  "items": [
   {
@@ -937,7 +937,12 @@
    "url": "https://github.com/lance-format/lance/pull/12166",
    "state": "merged",
    "createdAt": "2026-12-08T15:56:33Z",
-   "mergedAt": "2026-12-08T16:43:43Z"
+   "mergedAt": "2026-12-08T16:43:43Z",
+   "explain": {
+    "broken": "Building a search index on a category column (for example a pandas categorical) was refused with a type error, although the index itself works on such columns.",
+    "impact": "People writing pandas data with categories could not index those columns through the documented Python call, so filters on them could not use an index.",
+    "fix": "The check now looks at the type of the values inside the category column. Categories of an unsupported type are still refused."
+   }
   },
   {
    "number": 12165,
@@ -945,7 +950,12 @@
    "url": "https://github.com/lance-format/lance/pull/12165",
    "state": "merged",
    "createdAt": "2026-12-08T15:56:17Z",
-   "mergedAt": "2026-12-08T16:37:15Z"
+   "mergedAt": "2026-12-08T16:37:15Z",
+   "explain": {
+    "broken": "Asking the file reader for a range of rows whose start is after its end (such as rows 7 to 3) crashed in debug builds. Release builds went on with a huge, wrong row count.",
+    "impact": "A mistake in the calling code led to a crash or nonsense row counts instead of a clear message.",
+    "fix": "The reader now checks the order of every range first and returns a clear error naming the bad range. Empty ranges still work."
+   }
   },
   {
    "number": 12164,
@@ -953,7 +963,12 @@
    "url": "https://github.com/lance-format/lance/pull/12164",
    "state": "merged",
    "createdAt": "2026-12-08T15:56:01Z",
-   "mergedAt": "2026-12-08T16:45:00Z"
+   "mergedAt": "2026-12-08T16:45:00Z",
+   "explain": {
+    "broken": "The writer for file format 2.0 accepted columns holding fixed-length lists of records and reported success, but the resulting file could not be read back.",
+    "impact": "Data in such a column was effectively lost, and the user only found out when trying to read it.",
+    "fix": "The 2.0 writer now refuses this kind of column with a clear error before writing anything. Format 2.2 and later support it."
+   }
   },
   {
    "number": 12163,
@@ -961,7 +976,12 @@
    "url": "https://github.com/lance-format/lance/pull/12163",
    "state": "merged",
    "createdAt": "2026-12-08T15:55:45Z",
-   "mergedAt": "2026-12-08T16:31:59Z"
+   "mergedAt": "2026-12-08T16:31:59Z",
+   "explain": {
+    "broken": "On tables with stable row IDs, a calculation went wrong when a block of IDs crossed certain very large numbers (such as 2^33, about 8.6 billion). It crashed or produced an absurdly large row range.",
+    "impact": "Filtered reads on very large, long-lived tables could crash or ask for rows far past the end of the data.",
+    "fix": "The end of each block is now calculated by proper addition, so it carries over correctly at those boundaries."
+   }
   },
   {
    "number": 12162,
@@ -969,7 +989,12 @@
    "url": "https://github.com/lance-format/lance/pull/12162",
    "state": "merged",
    "createdAt": "2026-12-08T15:55:30Z",
-   "mergedAt": "2026-12-08T19:56:56Z"
+   "mergedAt": "2026-12-08T19:56:56Z",
+   "explain": {
+    "broken": "Temporary AWS and Google Cloud credentials were issued for the web-encoded form of a table's path (my%20data) instead of its real name (my data).",
+    "impact": "Every read or write with those credentials was denied for tables with spaces or non-English characters in their path.",
+    "fix": "The path is now decoded before the access rules are written. On AWS, the characters *, ? and $ in a path are also treated literally, so the credentials cannot reach other files."
+   }
   },
   {
    "number": 12161,
@@ -977,7 +1002,12 @@
    "url": "https://github.com/lance-format/lance/pull/12161",
    "state": "merged",
    "createdAt": "2026-12-08T15:55:15Z",
-   "mergedAt": "2026-12-08T16:33:48Z"
+   "mergedAt": "2026-12-08T16:33:48Z",
+   "explain": {
+    "broken": "When DynamoDB is used to track table versions, the saved file path came back altered if it contained characters such as ~, [ or ].",
+    "impact": "Lookups pointed at a file that does not exist. In some cases cleanup could delete a version file that was still in use.",
+    "fix": "The saved path is now read back exactly as it was stored."
+   }
   },
   {
    "number": 12160,
@@ -985,7 +1015,12 @@
    "url": "https://github.com/lance-format/lance/pull/12160",
    "state": "merged",
    "createdAt": "2026-12-08T15:54:59Z",
-   "mergedAt": "2026-12-08T16:37:55Z"
+   "mergedAt": "2026-12-08T16:37:55Z",
+   "explain": {
+    "broken": "Listing all tables in a directory namespace one page at a time never said that there were more pages.",
+    "impact": "Programs that page through the list, including those using the REST service, stopped after the first page and silently missed the remaining tables.",
+    "fix": "The listing now returns the marker for the next page, so callers can continue to the end."
+   }
   },
   {
    "number": 12159,
@@ -993,7 +1028,12 @@
    "url": "https://github.com/lance-format/lance/pull/12159",
    "state": "merged",
    "createdAt": "2026-12-08T15:54:43Z",
-   "mergedAt": "2026-12-08T16:27:41Z"
+   "mergedAt": "2026-12-08T16:27:41Z",
+   "explain": {
+    "broken": "Reading a dataset in batches with to_batches silently ignored several options, such as reading only chosen fragments (parts of the table) or including deleted rows.",
+    "impact": "Users got the wrong rows without any warning. For example, asking for one fragment returned the whole dataset.",
+    "fix": "to_batches now accepts these options and passes them to the scanner, so it gives the same result as calling the scanner directly."
+   }
   },
   {
    "number": 12158,
@@ -1001,7 +1041,12 @@
    "url": "https://github.com/lance-format/lance/pull/12158",
    "state": "merged",
    "createdAt": "2026-12-08T15:54:27Z",
-   "mergedAt": "2026-12-08T22:37:33Z"
+   "mergedAt": "2026-12-08T22:37:33Z",
+   "explain": {
+    "broken": "The PyTorch dataset failed when columns were given as names with formulas, such as x = a * 2. If blob columns (large binary data) were involved, the formulas could be silently dropped.",
+    "impact": "Computed or renamed columns could not be used for training, and in some cases the raw values were read instead of the computed ones.",
+    "fix": "Formulas and renamed columns now work, also next to blob columns. Redefining the row ID while reading blobs gives a clear error, because it could pair rows with the wrong blob."
+   }
   },
   {
    "number": 12157,
@@ -1009,7 +1054,12 @@
    "url": "https://github.com/lance-format/lance/pull/12157",
    "state": "merged",
    "createdAt": "2026-12-08T15:54:11Z",
-   "mergedAt": "2026-12-08T16:29:23Z"
+   "mergedAt": "2026-12-08T16:29:23Z",
+   "explain": {
+    "broken": "Writing a polars table with a requested schema ignored that schema and kept the column types polars uses.",
+    "impact": "Datasets got different types than requested, and adding polars data to an existing dataset could fail even with the matching schema.",
+    "fix": "The requested schema is now applied to polars data, just as it already was for pandas."
+   }
   },
   {
    "number": 12156,
