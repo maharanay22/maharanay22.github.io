@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T04:08:55Z",
+ "generated_at": "2026-12-21T05:11:41Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -397,7 +397,7 @@
    "state": "open",
    "createdAt": "2026-12-17T03:37:02Z",
    "mergedAt": null,
-   "checks": "running",
+   "checks": "passing",
    "review": "CHANGES_REQUESTED",
    "status": "In review"
   },
@@ -535,7 +535,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2613",
    "state": "merged",
    "createdAt": "2026-12-16T23:12:45Z",
-   "mergedAt": "2026-12-17T07:19:28Z"
+   "mergedAt": "2026-12-17T07:19:28Z",
+   "explain": {
+    "broken": "The command-line tool's `table write` command could not write sample data to a table split into partitions.",
+    "impact": "Anyone trying it on a partitioned table got an error about partition values not matching, and nothing was written.",
+    "fix": "Each of the three sample batches now gets a generated value for every partition column and goes to that partition, in a single commit. A column name that differs only in upper or lower case now gives a clear message."
+   }
   },
   {
    "number": 2612,
@@ -543,7 +548,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2612",
    "state": "merged",
    "createdAt": "2026-12-16T23:12:41Z",
-   "mergedAt": "2026-12-17T07:17:24Z"
+   "mergedAt": "2026-12-17T07:17:24Z",
+   "explain": {
+    "broken": "The command-line tool's `table read` command could not show list, map or struct (nested) values.",
+    "impact": "A table with even one such column failed with \"unsupported data type\" and showed no rows at all.",
+    "fix": "Nested values are now printed in a readable form at any depth, with the correct field names, and empty (null) ones show as `null`."
+   }
   },
   {
    "number": 2611,
@@ -564,7 +574,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2610",
    "state": "merged",
    "createdAt": "2026-12-16T23:12:33Z",
-   "mergedAt": "2026-12-17T07:13:14Z"
+   "mergedAt": "2026-12-17T07:13:14Z",
+   "explain": {
+    "broken": "The server's Delta settings page listed two endpoints that the server does not actually have.",
+    "impact": "A client that trusted the list and called them got a 404 or 405 error.",
+    "fix": "The two entries are removed, and a test now checks that the list matches the endpoints the server really serves."
+   }
   },
   {
    "number": 2609,
@@ -583,7 +598,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2601",
    "state": "merged",
    "createdAt": "2026-12-16T18:45:02Z",
-   "mergedAt": "2026-12-16T23:19:48Z"
+   "mergedAt": "2026-12-16T23:19:48Z",
+   "explain": {
+    "broken": "A CrewAI test assumed behavior that only exists from CrewAI 1.10.0, and a changelog entry described an earlier fix inaccurately.",
+    "impact": "The test failed on older CrewAI versions that the package still allows, and readers could misunderstand which defaults had been sent wrongly.",
+    "fix": "The test case is skipped on those older versions and the changelog entry is corrected. No product code changed."
+   }
   },
   {
    "number": 2600,
@@ -591,7 +611,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2600",
    "state": "merged",
    "createdAt": "2026-12-16T18:32:57Z",
-   "mergedAt": "2026-12-16T22:54:54Z"
+   "mergedAt": "2026-12-16T22:54:54Z",
+   "explain": {
+    "broken": "A DSPy test expected the exact schema text that only newer versions of the pydantic library produce.",
+    "impact": "The test failed with pydantic 2.10.6 and never reached the safeguard it was meant to check.",
+    "fix": "The expected value is now built with the installed pydantic, and a separate test checks the safeguard on every version. Only tests changed."
+   }
   },
   {
    "number": 2599,
@@ -599,7 +624,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2599",
    "state": "merged",
    "createdAt": "2026-12-16T18:20:56Z",
-   "mergedAt": "2026-12-16T22:55:18Z"
+   "mergedAt": "2026-12-16T22:55:18Z",
+   "explain": {
+    "broken": "The test for text in a function description running as code was indirect, and the changelog did not say that this could happen.",
+    "impact": "A failure was harder to understand, and users were not told clearly what the earlier fix protected them from.",
+    "fix": "The test now fails directly if such text runs, with separate cases for the function and parameter descriptions, and the changelog states the risk. No product code changed."
+   }
   },
   {
    "number": 2556,
@@ -607,7 +637,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2556",
    "state": "merged",
    "createdAt": "2026-12-15T23:15:32Z",
-   "mergedAt": "2026-12-16T01:19:02Z"
+   "mergedAt": "2026-12-16T01:19:02Z",
+   "explain": {
+    "broken": "An earlier fix stopped triple quotes in a function description from ending the description early, but no test showed that code placed after them could not run.",
+    "impact": "A later change could have brought the problem back unnoticed. The changelog also promised more than the fix did.",
+    "fix": "A test now loads and calls a function with such a description and checks that the hidden code does not run. The changelog wording is corrected. No product code changed."
+   }
   },
   {
    "number": 2555,
@@ -615,7 +650,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2555",
    "state": "merged",
    "createdAt": "2026-12-15T22:51:32Z",
-   "mergedAt": "2026-12-16T01:27:12Z"
+   "mergedAt": "2026-12-16T01:27:12Z",
+   "explain": {
+    "broken": "LangChain tools dropped the input when an agent sent it as plain text.",
+    "impact": "A function that needed the value failed saying it was missing, and one with a default silently ran with the default instead.",
+    "fix": "Plain text input now goes to the function's first parameter and is converted to its type, so `\"5\"` becomes the number 5 where a number is expected."
+   }
   },
   {
    "number": 2546,
@@ -623,7 +663,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2546",
    "state": "merged",
    "createdAt": "2026-12-15T18:30:20Z",
-   "mergedAt": "2026-12-16T23:11:15Z"
+   "mergedAt": "2026-12-16T23:11:15Z",
+   "explain": {
+    "broken": "When a stored function was turned back into Python code, the default values of its parameters were lost.",
+    "impact": "Calling the rebuilt function without an optional argument failed, although running the same function the normal way worked.",
+    "fix": "The rebuilt function now keeps simple stored defaults. Defaults that cannot be written faithfully in Python, such as `current_date()`, are left out."
+   }
   },
   {
    "number": 2545,
@@ -631,7 +676,12 @@
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2545",
    "state": "merged",
    "createdAt": "2026-12-15T18:30:15Z",
-   "mergedAt": "2026-12-16T04:24:02Z"
+   "mergedAt": "2026-12-16T04:24:02Z",
+   "explain": {
+    "broken": "LangChain and CrewAI tools filled in arguments the AI model had left out, using the raw stored text of the default.",
+    "impact": "Functions could receive a value with extra quotes, or the text `current_date()` instead of a date, giving wrong results or errors.",
+    "fix": "The tools now send only the arguments the model passed, so the function client applies the defaults. Where a default that must be calculated cannot be applied locally, Databricks local mode now gives an error naming the parameter."
+   }
   },
   {
    "number": 2544,
