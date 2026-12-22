@@ -1,7 +1,23 @@
 {
- "generated_at": "2026-12-22T20:42:00Z",
+ "generated_at": "2026-12-22T21:22:51Z",
  "repo": "lance-format/lance",
  "items": [
+  {
+   "number": 13493,
+   "title": "fix: keep the UTC offset of timestamp literals in any quote style inside function calls",
+   "url": "https://github.com/lance-format/lance/pull/13493",
+   "state": "open",
+   "createdAt": "2026-12-22T20:48:49Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Inside a function such as coalesce, a timestamp like TIMESTAMP $$2024-01-01T12:00:00Z$$ (written with dollar quotes, N'...' or R'...' instead of plain quotes) lost its 'Z' (UTC) meaning and was read as local time of the column's time zone.",
+    "impact": "Filters, updates and new columns that use such a literal inside a function on a New York (or any non-UTC) timestamp column match or store times that are off by hours, with no error.",
+    "fix": "Before the function is planned, every typed literal's text is rewritten as a plain quoted string, so the fix from #13384 now applies to all quote styles."
+   }
+  },
   {
    "number": 13490,
    "title": "fix(python): keep struct fields filterable with PyArrow expressions beside unsupported types",
