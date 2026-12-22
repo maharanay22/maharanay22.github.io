@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-22T22:18:09Z",
+ "generated_at": "2026-12-22T22:29:08Z",
  "stages": [
   "reported",
   "fix sent",
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65536,
-   "forks": 14310,
+   "stars": 65537,
+   "forks": 14311,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 126098976,
@@ -329,6 +329,172 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Refuse local results whose dict keys share one hash",
+   "date": "2026-12-22",
+   "created_at": "2026-12-22T22:15:10Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2751,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2751"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
+     "lines": [
+      [
+       "h",
+       "@@ -171,10 +171,58 @@"
+      ],
+      [
+       "c",
+       "_MIN_ITEM_BYTES = 8"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "# The most keys of one dict that may share a hash. Inserting a key compares it with every key"
+      ],
+      [
+       "a",
+       "# already in the dict that has the same hash, so a dict of N such keys takes about N * N / 2"
+      ],
+      [
+       "a",
+       "# comparisons to build. Keys of different values almost never share a hash by chance, but the"
+      ],
+      [
+       "a",
+       "# function can write the result file itself and choose keys that do, such as the multiples of"
+      ],
+      [
+       "a",
+       "# `sys.hash_info.modulus`, which would make the calling process hang while loading the result."
+      ],
+      [
+       "a",
+       "_MAX_KEYS_PER_HASH = 16"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "_TOO_MANY_EQUAL_HASH_KEYS_MESSAGE = ("
+      ],
+      [
+       "a",
+       "    f\"the result holds more than {_MAX_KEYS_PER_HASH} keys of one dict with the same hash\""
+      ],
+      [
+       "a",
+       ")"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "# The values that opcodes without an argument push, and the opcodes that push their argument."
+      ],
+      [
+       "a",
+       "_SCALAR_VALUES = {\"NONE\": None, \"NEWTRUE\": True, \"NEWFALSE\": False}"
+      ],
+      [
+       "a",
+       "_NUMBER_OPCODES = {\"BININT\", \"BININT1\", \"BININT2\", \"LONG1\", \"LONG4\", \"BINFLOAT\"}"
+      ],
+      [
+       "a",
+       "_BYTES_OPCODES = {\"SHORT_BINBYTES\", \"BINBYTES\", \"BINBYTES8\"}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "class _Container:"
+      ],
+      [
+       "a",
+       "    \"\"\"A list, tuple, dict or set on the scan's stack, which the scan does not build.\"\"\""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    __slots__ = (\"type_name\", \"hash_counts\")"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    def __init__(self, type_name: str):"
+      ],
+      [
+       "a",
+       "        self.type_name = type_name"
+      ],
+      [
+       "a",
+       "        # For a dict: the number of keys with each hash that `_has_distinct_hash` doesn't cover."
+      ],
+      [
+       "a",
+       "        self.hash_counts: dict[int, int] | None = None"
+      ]
+     ],
+     "truncated": true,
+     "additions": 141,
+     "deletions": 8
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-22T21:41:24Z",
+    "updated_at": "2026-12-22T22:15:11Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 444
+  },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
@@ -3426,7 +3592,39 @@
      "lines": [
       [
        "h",
-       "@@ -29,6 +29,7 @@"
+       "@@ -4,6 +4,7 @@"
+      ],
+      [
+       "c",
+       "import static io.unitycatalog.server.utils.Constants.MANAGED_STORAGE_SCHEMA_PREFIX;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "import com.google.common.annotations.VisibleForTesting;"
+      ],
+      [
+       "a",
+       "import com.google.common.base.CharMatcher;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.exception.BaseException;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.exception.ErrorCode;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.model.SecurableType;"
+      ],
+      [
+       "h",
+       "@@ -29,6 +30,7 @@"
       ],
       [
        "c",
@@ -3458,7 +3656,7 @@
       ],
       [
        "h",
-       "@@ -1307,11 +1308,36 @@"
+       "@@ -1307,11 +1309,42 @@"
       ],
       [
        "c",
@@ -3511,58 +3709,26 @@
       [
        "a",
        "   * S3 and GCS object keys are plain strings with no {@code ..} semantics, and their credential"
-      ],
-      [
-       "a",
-       "   * policies use the decoded key as written. A stored location such as {@code"
-      ],
-      [
-       "a",
-       "   * s3://bucket/a/%2E%2E/b} keeps its keys under {@code a/}, while {@link #storageIdentity} reads"
-      ],
-      [
-       "a",
-       "   * it as {@code b}, so the decoded keys are also compared without collapsing dot segments."
-      ],
-      [
-       "a",
-       "   */"
-      ],
-      [
-       "a",
-       "  private static boolean literalKeysOverlap("
-      ],
-      [
-       "a",
-       "      NormalizedURL path, NormalizedURL stored, boolean includeSubdir) {"
-      ],
-      [
-       "a",
-       "    URI uri = path.toUri();"
-      ],
-      [
-       "a",
-       "    URI storedUri = stored.toUri();"
       ]
      ],
      "truncated": true,
-     "additions": 27,
+     "additions": 34,
      "deletions": 1
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-22T03:23:16Z",
-    "updated_at": "2026-12-22T21:56:42Z",
+    "last_push": "2026-12-22T22:00:45Z",
+    "updated_at": "2026-12-22T22:15:32Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 429
   },
@@ -9716,7 +9882,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-22T17:00:20Z",
-    "updated_at": "2026-12-22T22:07:22Z",
+    "updated_at": "2026-12-22T22:23:38Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -18904,7 +19070,7 @@
       "maintainer": true,
       "path": "clients/java/src/main/java/io/unitycatalog/client/ApiClientBuilder.java",
       "text": "[AI Assisted] This is the same check as `UnityCatalogCli.httpClientBuilder(baseUri)` from #2598, so the two can drift. Could they share one helper? The CLI already depends on the client module, so `ApiClientUtils` can hold it: [code] In this file the `java.net.http.HttpClient` import then goes away and `io.unitycatalo…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -18914,7 +19080,7 @@
       "maintainer": true,
       "path": "clients/java/src/test/java/io/unitycatalog/client/ApiClientBuilderTest.java",
       "text": "[AI Assisted] nit, optional: The server binds `InetAddress.getLoopbackAddress()` while the client URI uses `127.0.0.1`; on a JVM that prefers IPv6 those differ. Binding to `InetAddress.getByName(\"127.0.0.1\")` keeps them the same.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -18924,7 +19090,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks, this closes the gap #2598 left for clients built with `ApiClientBuilder`, and https keeps the JDK default. The new tests fail on main for the stated reason and pass here. One ask inline: share the scheme check with the CLI through a single helper rather than keeping two copies.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -18934,20 +19100,20 @@
       "maintainer": false,
       "path": null,
       "text": "Restricting HTTP/1.1 to non-https URIs avoids the JDK h2c upgrade on plain HTTP while preserving HTTP/2 negotiation over HTTPS; tests verify scheme-based client versions and inspect the actual request headers on a local HTTP server. LGTM.",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-21T04:04:47Z",
-    "updated_at": "2026-12-22T21:09:20Z",
+    "last_push": "2026-12-22T21:27:05Z",
+    "updated_at": "2026-12-22T22:15:25Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 365
   },
@@ -36931,7 +37097,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-22T15:14:01Z",
-    "updated_at": "2026-12-22T21:20:47Z",
+    "updated_at": "2026-12-22T22:15:13Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
