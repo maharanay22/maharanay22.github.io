@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-22T15:48:53Z",
+ "generated_at": "2026-12-22T16:00:36Z",
  "stages": [
   "reported",
   "fix sent",
@@ -106,7 +106,7 @@
     "GenAI Eval"
    ],
    "stars": 29372,
-   "forks": 6795,
+   "forks": 6794,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 22763147,
@@ -2866,47 +2866,39 @@
       ],
       [
        "c",
-       "def _serialize_expression("
+       "def _widen_for_substrait(t: pa.DataType) -> pa.DataType:"
       ],
       [
        "c",
-       "    expression: pa.compute.Expression, schema: pa.Schema"
+       "    \"\"\"Return the type to bind a column of type *t* as when PyArrow would"
       ],
       [
        "c",
-       ") -> bytes:"
+       "    otherwise cast the column to compare it with a literal."
       ],
       [
        "h",
-       "@@ -462,7 +475,24 @@"
-      ],
-      [
-       "c",
-       "            for i, field in enumerate(schema)"
-      ],
-      [
-       "c",
-       "        ]"
+       "@@ -552,26 +565,45 @@"
       ],
       [
        "c",
        "    )"
       ],
       [
-       "d",
-       "    serialized = serialize_expressions([expression], [\"my_filter\"], scalar_schema)"
-      ],
-      [
-       "a",
+       "c",
        "    try:"
       ],
       [
-       "a",
+       "c",
        "        serialized = serialize_expressions([expression], [\"my_filter\"], scalar_schema)"
       ],
       [
+       "d",
+       "    except pa.ArrowInvalid as err:"
+      ],
+      [
        "a",
-       "    except pa.ArrowNotImplementedError as err:"
+       "    except (pa.ArrowInvalid, pa.ArrowNotImplementedError) as err:"
       ],
       [
        "a",
@@ -2915,11 +2907,19 @@
       [
        "a",
        "        # nanoseconds, which it cannot write to Substrait. Bind these columns in"
+      ],
+      [
+       "a",
+       "        # microseconds so the literal stays in microseconds. Lance evaluates the"
+      ],
+      [
+       "a",
+       "        # filter with the stored column types, so no column value is rounded, and"
       ]
      ],
      "truncated": true,
-     "additions": 31,
-     "deletions": 1
+     "additions": 46,
+     "deletions": 14
     }
    ],
    "track": {
@@ -2941,7 +2941,7 @@
     "approved_by": [],
     "last_push": "2026-12-21T18:21:05Z",
     "updated_at": "2026-12-22T01:09:59Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -3071,7 +3071,7 @@
       ],
       [
        "h",
-       "@@ -218,6 +228,120 @@"
+       "@@ -218,6 +228,176 @@"
       ],
       [
        "c",
@@ -3095,7 +3095,135 @@
       ]
      ],
      "truncated": true,
-     "additions": 261,
+     "additions": 322,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance/src/io/commit/tests.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -3898,3 +3898,130 @@"
+      ],
+      [
+       "c",
+       "        simple_batch(&simple_schema(), vec![0, 1]),"
+      ],
+      [
+       "c",
+       "    );"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "/// Fragments staged in append mode carry the table's field IDs. Matching them"
+      ],
+      [
+       "a",
+       "/// to a raw Arrow overwrite schema by name must not commit a layout the files"
+      ],
+      [
+       "a",
+       "/// cannot be read with; restaging in overwrite mode is the supported path."
+      ],
+      [
+       "a",
+       "#[rstest::rstest]"
+      ],
+      [
+       "a",
+       "#[case::legacy_id_gap(lance_file::version::LanceFileVersion::Legacy, false)]"
+      ],
+      [
+       "a",
+       "#[case::packed_struct(lance_file::version::LanceFileVersion::V2_0, true)]"
+      ],
+      [
+       "a",
+       "#[tokio::test]"
+      ],
+      [
+       "a",
+       "async fn overwrite_rejects_append_staged_files_it_cannot_renumber("
+      ],
+      [
+       "a",
+       "    #[case] version: lance_file::version::LanceFileVersion,"
+      ],
+      [
+       "a",
+       "    #[case] packed: bool,"
+      ],
+      [
+       "a",
+       ") {"
+      ],
+      [
+       "a",
+       "    use arrow_array::{ArrayRef, StructArray};"
+      ],
+      [
+       "a",
+       "    use arrow_schema::Fields;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    let tmp = TempStrDir::default();"
+      ],
+      [
+       "a",
+       "    let uri = tmp.as_str();"
+      ],
+      [
+       "a",
+       "    let int = |name: &str| ArrowField::new(name, DataType::Int64, true);"
+      ],
+      [
+       "a",
+       "    let ints = |values: Vec<i64>| Arc::new(Int64Array::from(values)) as ArrayRef;"
+      ],
+      [
+       "a",
+       "    let children = Fields::from(vec![int(\"x\"), int(\"y\")]);"
+      ],
+      [
+       "a",
+       "    let struct_field = |metadata: HashMap<String, String>| {"
+      ],
+      [
+       "a",
+       "        ArrowField::new(\"s\", DataType::Struct(children.clone()), true).with_metadata(metadata)"
+      ],
+      [
+       "a",
+       "    };"
+      ],
+      [
+       "a",
+       "    let struct_values = |x: Vec<i64>, y: Vec<i64>| {"
+      ],
+      [
+       "a",
+       "        Arc::new(StructArray::new("
+      ],
+      [
+       "a",
+       "            children.clone(),"
+      ]
+     ],
+     "truncated": true,
+     "additions": 127,
      "deletions": 0
     }
    ],
@@ -3109,20 +3237,20 @@
       "maintainer": true,
       "path": "rust/lance-table/src/transaction/validate.rs",
       "text": "[AI-assisted review] As a non-blocking follow-up, Java's deprecated `Dataset.commitOverwrite` ([`inner_commit_overwrite`](https://github.com/lance-format/lance/blob/c389813e1d5aa08dc569a11585592009dfce4416/java/lance-jni/src/blocking_dataset/mutation.rs#L159-L172)) constructs `Operation::Overwrite` directly from the A…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-21T18:18:26Z",
-    "updated_at": "2026-12-22T01:14:12Z",
+    "last_push": "2026-12-22T09:50:01Z",
+    "updated_at": "2026-12-22T15:51:34Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 423
   },
@@ -3180,11 +3308,11 @@
       ],
       [
        "a",
-       "        Array, ArrayRef, BinaryArray, BooleanArray, Decimal128Array, Float32Array, Int32Array,"
+       "        Array, ArrayRef, BinaryArray, BooleanArray, Decimal128Array, Float32Array, Float64Array,"
       ],
       [
        "a",
-       "        Int64Array, RecordBatch, StringArray, StructArray, Time32SecondArray,"
+       "        Int32Array, Int64Array, RecordBatch, StringArray, StructArray, Time32SecondArray,"
       ],
       [
        "a",
@@ -3208,7 +3336,7 @@
       ],
       [
        "h",
-       "@@ -4772,6 +4773,81 @@"
+       "@@ -4772,6 +4773,111 @@"
       ],
       [
        "c",
@@ -3272,7 +3400,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 79,
+     "additions": 109,
      "deletions": 3
     },
     {
@@ -3352,7 +3480,7 @@
      "lines": [
       [
        "h",
-       "@@ -0,0 +1,112 @@"
+       "@@ -0,0 +1,134 @@"
       ],
       [
        "a",
@@ -3408,7 +3536,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 112,
+     "additions": 134,
      "deletions": 0
     }
    ],
@@ -3422,20 +3550,20 @@
       "maintainer": true,
       "path": "rust/lance-datafusion/src/udf/nvl.rs",
       "text": "[AI-assisted review] Resolving mixed nullable `Float64` (`v`) and `Decimal128(10, 2)` (`d`) through `type_union_resolution` yields `Decimal128(30, 15)` instead of `Float64`, which can round small non-null `Float64` values to zero. In `UPDATE SET v = ifnull(v, d)`, a non-null `1e-16` in `v` would be cast to `Decimal128…",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-21T21:42:36Z",
-    "updated_at": "2026-12-22T00:47:37Z",
+    "last_push": "2026-12-22T07:49:30Z",
+    "updated_at": "2026-12-22T15:51:37Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 422
   },
@@ -4335,7 +4463,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-22T12:53:02Z",
-    "updated_at": "2026-12-22T15:44:05Z",
+    "updated_at": "2026-12-22T15:47:33Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -5293,7 +5421,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-22T04:30:34Z",
-    "updated_at": "2026-12-22T15:33:39Z",
+    "updated_at": "2026-12-22T15:47:12Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -7638,7 +7766,7 @@
     "approved_by": [],
     "last_push": "2026-12-21T11:23:26Z",
     "updated_at": "2026-12-21T23:31:31Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -8238,8 +8366,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T03:26:25Z",
@@ -8247,8 +8375,8 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 404
   },
@@ -9193,8 +9321,8 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-22T07:46:36Z",
@@ -9202,8 +9330,8 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 400
   },
@@ -9419,8 +9547,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T01:58:29Z",
@@ -9428,8 +9556,8 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 399
   },
@@ -11253,8 +11381,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T03:12:00Z",
@@ -11262,8 +11390,8 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 392
   },
@@ -12097,17 +12225,17 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-22T06:08:28Z",
-    "updated_at": "2026-12-22T15:18:45Z",
+    "updated_at": "2026-12-22T15:53:59Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 387
   },
@@ -12284,17 +12412,17 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-22T04:16:06Z",
-    "updated_at": "2026-12-22T15:16:58Z",
+    "updated_at": "2026-12-22T15:47:18Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 386
   },
