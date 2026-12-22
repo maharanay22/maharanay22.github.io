@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-22T21:18:35Z",
+ "generated_at": "2026-12-22T21:28:13Z",
  "stages": [
   "reported",
   "fix sent",
@@ -134,7 +134,7 @@
     "String regex"
    ],
    "stars": 50941,
-   "forks": 20905,
+   "forks": 20904,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 740840279,
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65531,
+   "stars": 65532,
    "forks": 14309,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -329,6 +329,358 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Keep the exception group line at the end of a shortened local-mode traceback",
+   "date": "2026-12-22",
+   "created_at": "2026-12-22T21:20:45Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2750,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2750"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
+     "lines": [
+      [
+       "h",
+       "@@ -444,11 +444,15 @@"
+      ],
+      [
+       "c",
+       "    # Called in an except block: unless given an error, the record holds the traceback of the"
+      ],
+      [
+       "c",
+       "    # exception being handled. A long one keeps its end, which names the exception. Notes, such"
+      ],
+      [
+       "c",
+       "    # as the ones pickle adds for each level of a deep result, follow that line and can fill the"
+      ],
+      [
+       "d",
+       "    # end, so then the line is added after the end that is kept."
+      ],
+      [
+       "a",
+       "    # end, and an exception group's line comes before its sub-exceptions, so then the line is"
+      ],
+      [
+       "a",
+       "    # added after the end that is kept."
+      ],
+      [
+       "c",
+       "    if error is None:"
+      ],
+      [
+       "c",
+       "        error = traceback.format_exc()"
+      ],
+      [
+       "c",
+       "        handled = sys.exc_info()[1]"
+      ],
+      [
+       "d",
+       "        if len(error) > {_MAX_ERROR_CHARS} and getattr(handled, \"__notes__\", None):"
+      ],
+      [
+       "a",
+       "        if len(error) > {_MAX_ERROR_CHARS} and ("
+      ],
+      [
+       "a",
+       "            getattr(handled, \"__notes__\", None)"
+      ],
+      [
+       "a",
+       "            or (sys.version_info >= (3, 11) and isinstance(handled, BaseExceptionGroup))"
+      ],
+      [
+       "a",
+       "        ):"
+      ],
+      [
+       "c",
+       "            line = exception_line(handled)[:{_MAX_ERROR_CHARS // 2}]"
+      ],
+      [
+       "c",
+       "            tail = error.rstrip(\"\\\\n\")[-({_MAX_ERROR_CHARS - 4} - len(line)):]"
+      ],
+      [
+       "c",
+       "            error = \"...\" + tail + \"\\\\n\" + line"
+      ]
+     ],
+     "truncated": false,
+     "additions": 6,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-22T21:01:52Z",
+    "updated_at": "2026-12-22T21:20:46Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 443
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Reject Iceberg namespace comments the schema cannot store with 400",
+   "date": "2026-12-22",
+   "created_at": "2026-12-22T21:20:25Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2749,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2749"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/dao/SchemaInfoDAO.java",
+     "lines": [
+      [
+       "h",
+       "@@ -28,10 +28,13 @@"
+      ],
+      [
+       "c",
+       "@NoArgsConstructor"
+      ],
+      [
+       "c",
+       "@EqualsAndHashCode(callSuper = true)"
+      ],
+      [
+       "c",
+       "public class SchemaInfoDAO extends IdentifiableDAO {"
+      ],
+      [
+       "a",
+       "  /** The length of the comment column, varchar(65536) on H2 and PostgreSQL. */"
+      ],
+      [
+       "a",
+       "  public static final int MAX_COMMENT_LENGTH = 65536;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "  @Column(name = \"catalog_id\")"
+      ],
+      [
+       "c",
+       "  private UUID catalogId;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "  @Column(name = \"comment\", length = 65536)"
+      ],
+      [
+       "a",
+       "  @Column(name = \"comment\", length = MAX_COMMENT_LENGTH)"
+      ],
+      [
+       "c",
+       "  private String comment;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  @Column(name = \"owner\")"
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 1
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
+     "lines": [
+      [
+       "h",
+       "@@ -50,6 +50,7 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.persist.StagingTableRepository;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.persist.TableRepository;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.persist.TableRepository.IcebergTablePage;"
+      ],
+      [
+       "a",
+       "import io.unitycatalog.server.persist.dao.SchemaInfoDAO;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.persist.dao.TableInfoDAO;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.persist.model.DeletedResource;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.persist.model.Privileges;"
+      ],
+      [
+       "h",
+       "@@ -321,6 +322,7 @@"
+      ],
+      [
+       "c",
+       "    String schemaName = request.namespace().level(0);"
+      ],
+      [
+       "c",
+       "    Map<String, String> properties = new HashMap<>(request.properties());"
+      ],
+      [
+       "c",
+       "    properties.remove(IcebergNamespaceLocationExtractor.LOCATION);"
+      ],
+      [
+       "a",
+       "    validateNamespaceComment(properties.get(NAMESPACE_COMMENT));"
+      ],
+      [
+       "c",
+       "    CreateSchema createSchema ="
+      ],
+      [
+       "c",
+       "        new CreateSchema()"
+      ],
+      [
+       "c",
+       "            .name(schemaName)"
+      ],
+      [
+       "h",
+       "@@ -337,6 +339,26 @@"
+      ],
+      [
+       "c",
+       "        .build();"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * Rejects a namespace comment the schema's comment column cannot store. The comment is written to"
+      ],
+      [
+       "a",
+       "   * that column rather than as a property, so the property checks do not cover it. The length is"
+      ],
+      [
+       "a",
+       "   * counted in UTF-16 code units, as H2 counts it, which no database exceeds."
+      ],
+      [
+       "a",
+       "   */"
+      ],
+      [
+       "a",
+       "  private static void validateNamespaceComment(String comment) {"
+      ],
+      [
+       "a",
+       "    if (comment == null) {"
+      ],
+      [
+       "a",
+       "      return;"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       "    if (comment.indexOf('\\0') >= 0) {"
+      ]
+     ],
+     "truncated": true,
+     "additions": 23,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-22T20:57:55Z",
+    "updated_at": "2026-12-22T21:20:27Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 442
+  },
   {
    "kind": "fix",
    "repo": "lance-format/lance",
@@ -481,8 +833,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T18:02:41Z",
@@ -490,8 +842,8 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 441
   },
@@ -5058,7 +5410,7 @@
     "approved_by": [],
     "last_push": "2026-12-22T07:49:30Z",
     "updated_at": "2026-12-22T16:20:48Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -7534,7 +7886,7 @@
     "approved_by": [],
     "last_push": "2026-12-22T05:53:44Z",
     "updated_at": "2026-12-22T16:01:49Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -9309,7 +9661,7 @@
     "approved_by": [],
     "last_push": "2026-12-21T11:23:26Z",
     "updated_at": "2026-12-21T23:31:31Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -16922,11 +17274,11 @@
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Refuse to start when server.properties cannot be read",
    "date": "2026-12-21",
    "created_at": "2026-12-21T16:08:50Z",
-   "merged_at": null,
+   "merged_at": "2026-12-22",
    "reported": true,
    "pr": {
     "number": 2713,
@@ -17089,7 +17441,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/utils/ServerProperties.java",
       "text": "[AI Assisted] nit: A missing file still starts the server on the defaults, and this line is at `debug`, which the shipped `server.log4j2.properties` does not print, so nothing in the log says it happened. `HibernateConfigurator` logs its missing file at `warn`; could this do the same? [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -17099,7 +17451,7 @@
       "maintainer": true,
       "path": "docs/docker_compose.md",
       "text": "[AI Assisted] nit: For `server.properties` the error is `IllegalStateException: Cannot read the server properties file /home/unitycatalog/etc/conf/server.properties: java.nio.file.AccessDeniedException: etc/conf/server.properties`, so `AccessDeniedException` is the cause, not the exception a reader sees first. Maybe s…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -17112,19 +17464,19 @@
       "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
     "review": "approved",
     "approved_by": [
      "yili-db"
     ],
     "last_push": "2026-12-22T00:13:13Z",
-    "updated_at": "2026-12-22T21:01:40Z",
+    "updated_at": "2026-12-22T21:21:02Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 370
   },
@@ -18189,7 +18541,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-22T20:40:17Z",
-    "updated_at": "2026-12-22T20:45:33Z",
+    "updated_at": "2026-12-22T21:23:07Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -33462,7 +33814,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-22T01:11:14Z",
-    "updated_at": "2026-12-22T20:33:47Z",
+    "updated_at": "2026-12-22T21:20:28Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -36345,7 +36697,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-22T15:14:01Z",
-    "updated_at": "2026-12-22T20:35:02Z",
+    "updated_at": "2026-12-22T21:20:47Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
