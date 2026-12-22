@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-22T22:02:21Z",
+ "generated_at": "2026-12-22T22:18:09Z",
  "stages": [
   "reported",
   "fix sent",
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65534,
+   "stars": 65536,
    "forks": 14310,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -9424,15 +9424,123 @@
    "release": null,
    "files": [
     {
+     "path": "rust/lance/src/dataset/scanner/vector.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1957,15 +1957,20 @@"
+      ],
+      [
+       "c",
+       "                    nulls_first: false,"
+      ],
+      [
+       "c",
+       "                },"
+      ],
+      [
+       "c",
+       "            };"
+      ],
+      [
+       "d",
+       "            let ann_node = Arc::new("
+      ],
+      [
+       "d",
+       "                SortExec::new([sort_expr, sort_expr_row_id].into(), ann_node)"
+      ],
+      [
+       "d",
+       "                    .with_fetch(Some(q.k * over_fetch_factor as usize)),"
+      ],
+      [
+       "d",
+       "            );"
+      ],
+      [
+       "a",
+       "            // Not limited here: the index returns one entry per vector of a row, so"
+      ],
+      [
+       "a",
+       "            // the scoring below limits each query vector's candidates by row."
+      ],
+      [
+       "a",
+       "            let ann_node = Arc::new(SortExec::new("
+      ],
+      [
+       "a",
+       "                [sort_expr, sort_expr_row_id].into(),"
+      ],
+      [
+       "a",
+       "                ann_node,"
+      ],
+      [
+       "a",
+       "            ));"
+      ],
+      [
+       "c",
+       "            let ann_node = scale_distance(ann_node, ann_score_scale)?;"
+      ],
+      [
+       "c",
+       "            ann_nodes.push(ann_node);"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        let ann_node = Arc::new(MultivectorScoringExec::try_new(ann_nodes, q.clone())?);"
+      ],
+      [
+       "a",
+       "        let ann_node = Arc::new("
+      ],
+      [
+       "a",
+       "            MultivectorScoringExec::try_new(ann_nodes, q.clone())?"
+      ],
+      [
+       "a",
+       "                .with_rows_per_input(q.k * over_fetch_factor as usize),"
+      ],
+      [
+       "a",
+       "        );"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        let sort_expr = PhysicalSortExpr {"
+      ],
+      [
+       "c",
+       "            expr: expressions::col(DIST_COL, ann_node.schema().as_ref())?,"
+      ]
+     ],
+     "truncated": false,
+     "additions": 10,
+     "deletions": 5
+    },
+    {
      "path": "rust/lance/src/index/vector/ivf/v2/tests.rs",
      "lines": [
       [
        "h",
-       "@@ -6491,6 +6491,143 @@"
-      ],
-      [
-       "c",
-       "    );"
+       "@@ -11348,6 +11348,7 @@"
       ],
       [
        "c",
@@ -9443,112 +9551,28 @@
        ""
       ],
       [
-       "a",
-       "/// A filter that matches at most `k` multivector rows returns all of them, with"
+       "c",
+       "mod empty_prefilter_tests;"
       ],
       [
        "a",
-       "/// the distances a flat search computes, even when the first partitions probed"
+       "mod multivector_filter_tests;"
       ],
       [
-       "a",
-       "/// for a query vector do not hold a vector of every matching row."
+       "c",
+       "mod native_fast_cache_tests;"
       ],
       [
-       "a",
-       "#[rstest]"
+       "c",
+       "mod native_prewarm_tests;"
       ],
       [
-       "a",
-       "#[tokio::test]"
-      ],
-      [
-       "a",
-       "async fn test_multivector_xtr_scores_rows_of_a_selective_filter("
-      ],
-      [
-       "a",
-       "    #[values(false, true)] quantized: bool,"
-      ],
-      [
-       "a",
-       "    #[values(1, 2)] num_query_vectors: usize,"
-      ],
-      [
-       "a",
-       "    #[values(None, Some(1), Some(2))] refine_factor: Option<u32>,"
-      ],
-      [
-       "a",
-       "    #[values(false, true)] bounded: bool,"
-      ],
-      [
-       "a",
-       ") {"
-      ],
-      [
-       "a",
-       "    const DIM: usize = 16;"
-      ],
-      [
-       "a",
-       "    // A unit vector in the partition of `axis`, with cosine `cos` to that axis."
-      ],
-      [
-       "a",
-       "    let near_axis = |axis: usize, cos: f32| {"
-      ],
-      [
-       "a",
-       "        let mut vector = vec![0.0_f32; DIM];"
-      ],
-      [
-       "a",
-       "        vector[axis] = cos;"
-      ],
-      [
-       "a",
-       "        vector[axis + 8] = (1.0 - cos * cos).sqrt();"
-      ],
-      [
-       "a",
-       "        vector"
-      ],
-      [
-       "a",
-       "    };"
-      ],
-      [
-       "a",
-       "    let mut near_axis_2 = vec![0.0_f32; DIM];"
-      ],
-      [
-       "a",
-       "    near_axis_2[0] = 0.1;"
-      ],
-      [
-       "a",
-       "    near_axis_2[2] = 0.99_f32.sqrt();"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "a",
-       "    // Only rows 0 to 3 pass the filter. The first has more than `k` vectors in"
-      ],
-      [
-       "a",
-       "    // the partition nearest to the first query vector."
-      ],
-      [
-       "a",
-       "    let mut rows = vec!["
+       "c",
+       "mod native_resident_tests;"
       ]
      ],
-     "truncated": true,
-     "additions": 137,
+     "truncated": false,
+     "additions": 1,
      "deletions": 0
     },
     {
@@ -9588,15 +9612,15 @@
       ],
       [
        "h",
-       "@@ -1864,6 +1865,12 @@"
+       "@@ -1868,6 +1869,12 @@"
       ],
       [
        "c",
-       "struct ANNIvfEarlySearchResults {"
+       "    /// if the searches applied the bound."
       ],
       [
        "c",
-       "    k: usize,"
+       "    deferred_upper_bound: Option<f32>,"
       ],
       [
        "c",
@@ -9640,11 +9664,11 @@
       ],
       [
        "h",
-       "@@ -1876,15 +1883,34 @@"
+       "@@ -1881,6 +1888,7 @@"
       ],
       [
        "c",
-       "            k,"
+       "            deferred_upper_bound: None,"
       ],
       [
        "c",
@@ -9657,27 +9681,11 @@
       [
        "a",
        "            distinct_rows: None,"
-      ],
-      [
-       "c",
-       "            num_results_found: AtomicUsize::new(0),"
-      ],
-      [
-       "c",
-       "            deltas_remaining: AtomicUsize::new(deltas_remaining),"
-      ],
-      [
-       "c",
-       "            all_deltas_done: Notify::new(),"
-      ],
-      [
-       "c",
-       "            took_no_rows_shortcut: AtomicBool::new(false),"
       ]
      ],
      "truncated": true,
-     "additions": 139,
-     "deletions": 23
+     "additions": 157,
+     "deletions": 33
     }
    ],
    "track": {
@@ -9690,7 +9698,7 @@
       "maintainer": true,
       "path": "rust/lance/src/io/exec/knn.rs",
       "text": "[AI-assisted review] The per-token `SortExec` in `scanner/vector.rs` still limits raw hits to `k * DEFAULT_XTR_OVERFETCH` before `MultivectorScoringExec`. Counting distinct rows in `state` leaves duplicate IDs in the batches. With `k = 5`, two matching rows and one query token, 50 closer hits from the first row can cr…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -9700,20 +9708,20 @@
       "maintainer": true,
       "path": "rust/lance/src/index/vector/ivf/v2/tests.rs",
       "text": "[AI-assisted review] This regression grows the module from 398 KB to 403 KB, over the 400 KB limit in [Check Rust module sizes](https://github.com/lance-format/lance/actions/runs/50918498492/job/157180977818). Moving the regression into its own test module would keep this file under the limit.",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-21T11:23:26Z",
-    "updated_at": "2026-12-21T23:31:31Z",
-    "conflicts": true,
+    "last_push": "2026-12-22T17:00:20Z",
+    "updated_at": "2026-12-22T22:07:22Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 406
   },
@@ -14022,11 +14030,11 @@
   {
    "kind": "fix",
    "repo": "lance-format/lance",
-   "status": "review",
+   "status": "merged",
    "title": "Apply output_schema to pandas results of batch UDFs",
    "date": "2026-12-21",
    "created_at": "2026-12-21T17:32:46Z",
-   "merged_at": null,
+   "merged_at": "2026-12-22",
    "reported": true,
    "pr": {
     "number": 13312,
@@ -14202,17 +14210,19 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
-    "review": "commented",
-    "approved_by": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
     "last_push": "2026-12-22T20:50:08Z",
-    "updated_at": "2026-12-22T21:31:06Z",
+    "updated_at": "2026-12-22T22:05:45Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
+    "state": "done",
     "waiting_on": "nobody",
-    "next": "Tests are running"
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 387
   },
@@ -18624,39 +18634,39 @@
      "lines": [
       [
        "h",
-       "@@ -8,6 +8,7 @@"
+       "@@ -3,6 +3,7 @@"
+      ],
+      [
+       "c",
+       "import com.fasterxml.jackson.databind.ObjectMapper;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.client.auth.TokenProvider;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.client.delta.serde.DeltaDataTypeModule;"
+      ],
+      [
+       "a",
+       "import io.unitycatalog.client.internal.ApiClientUtils;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.client.internal.Preconditions;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.client.internal.RetryingApiClient;"
       ],
       [
        "c",
        "import io.unitycatalog.client.retry.JitterDelayRetryPolicy;"
       ],
       [
-       "c",
-       "import io.unitycatalog.client.retry.RetryPolicy;"
-      ],
-      [
-       "c",
-       "import java.net.URI;"
-      ],
-      [
-       "a",
-       "import java.net.http.HttpClient;"
-      ],
-      [
-       "c",
-       "import java.net.http.HttpRequest;"
-      ],
-      [
-       "c",
-       "import java.util.LinkedHashMap;"
-      ],
-      [
-       "c",
-       "import java.util.Map;"
-      ],
-      [
        "h",
-       "@@ -179,6 +180,11 @@"
+       "@@ -179,6 +180,7 @@"
       ],
       [
        "c",
@@ -18672,23 +18682,7 @@
       ],
       [
        "a",
-       "    // On plain http the JDK client would try the h2c upgrade, which can corrupt a large response."
-      ],
-      [
-       "a",
-       "    // Over https it keeps negotiating HTTP/2."
-      ],
-      [
-       "a",
-       "    if (!\"https\".equalsIgnoreCase(uri.getScheme())) {"
-      ],
-      [
-       "a",
-       "      apiClient.setHttpClientBuilder(HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1));"
-      ],
-      [
-       "a",
-       "    }"
+       "    apiClient.setHttpClientBuilder(ApiClientUtils.httpClientBuilder(uri));"
       ],
       [
        "c",
@@ -18704,8 +18698,200 @@
       ]
      ],
      "truncated": false,
-     "additions": 6,
+     "additions": 2,
      "deletions": 0
+    },
+    {
+     "path": "clients/java/src/main/java/io/unitycatalog/client/internal/ApiClientUtils.java",
+     "lines": [
+      [
+       "h",
+       "@@ -5,6 +5,7 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.client.auth.TokenProvider;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.client.retry.RetryPolicy;"
+      ],
+      [
+       "c",
+       "import java.net.URI;"
+      ],
+      [
+       "a",
+       "import java.net.http.HttpClient;"
+      ],
+      [
+       "c",
+       "import java.util.Map;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "public final class ApiClientUtils {"
+      ],
+      [
+       "h",
+       "@@ -22,4 +23,19 @@"
+      ],
+      [
+       "c",
+       "    appVersions.forEach(builder::addAppVersion);"
+      ],
+      [
+       "c",
+       "    return builder.build();"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * Returns the HTTP client builder for a client of {@code uri}. Over https it keeps the JDK"
+      ],
+      [
+       "a",
+       "   * default, which negotiates HTTP/2 if the server offers it. Otherwise it pins HTTP/1.1: on plain"
+      ],
+      [
+       "a",
+       "   * http the JDK client would try the h2c upgrade, which can corrupt large responses."
+      ],
+      [
+       "a",
+       "   *"
+      ],
+      [
+       "a",
+       "   * @param uri the server URI"
+      ],
+      [
+       "a",
+       "   * @return a new builder with the HTTP version for the scheme of {@code uri}"
+      ],
+      [
+       "a",
+       "   */"
+      ],
+      [
+       "a",
+       "  public static HttpClient.Builder httpClientBuilder(URI uri) {"
+      ],
+      [
+       "a",
+       "    HttpClient.Builder builder = HttpClient.newBuilder();"
+      ],
+      [
+       "a",
+       "    return \"https\".equalsIgnoreCase(uri.getScheme())"
+      ],
+      [
+       "a",
+       "        ? builder"
+      ],
+      [
+       "a",
+       "        : builder.version(HttpClient.Version.HTTP_1_1);"
+      ],
+      [
+       "a",
+       "  }"
+      ],
+      [
+       "c",
+       "}"
+      ]
+     ],
+     "truncated": false,
+     "additions": 16,
+     "deletions": 0
+    },
+    {
+     "path": "examples/cli/src/main/java/io/unitycatalog/cli/UnityCatalogCli.java",
+     "lines": [
+      [
+       "h",
+       "@@ -7,8 +7,8 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.cli.utils.CliUtils;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.client.ApiClient;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.client.ApiException;"
+      ],
+      [
+       "a",
+       "import io.unitycatalog.client.internal.ApiClientUtils;"
+      ],
+      [
+       "c",
+       "import java.net.URI;"
+      ],
+      [
+       "d",
+       "import java.net.http.HttpClient;"
+      ],
+      [
+       "c",
+       "import java.util.ArrayList;"
+      ],
+      [
+       "c",
+       "import java.util.Arrays;"
+      ],
+      [
+       "c",
+       "import java.util.List;"
+      ],
+      [
+       "h",
+       "@@ -255,7 +255,7 @@"
+      ],
+      [
+       "c",
+       "  private static ApiClient getApiClient(CommandLine cmd) {"
+      ],
+      [
+       "c",
+       "    ApiClient apiClient = new ApiClient();"
+      ],
+      [
+       "c",
+       "    String baseUri = getBaseUri(cmd, UC_BASE_PATH);"
+      ],
+      [
+       "d",
+       "    apiClient.setHttpClientBuilder(httpClientBuilder(baseUri));"
+      ],
+      [
+       "a",
+       "    apiClient.setHttpClientBuilder(ApiClientUtils.httpClientBuilder(URI.create(baseUri)));"
+      ]
+     ],
+     "truncated": true,
+     "additions": 3,
+     "deletions": 15
     }
    ],
    "track": {
@@ -38110,6 +38296,26 @@
     "feedback": [
      {
       "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-22T22:03:57Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2609#pullrequestreview-6469337060",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] The three steps match the earlier schema and volume comment widening, one statement each, and the entity lengths line up with the migrated columns. The new tests pass on H2 with the migration checks on, and fail without the change for the expected reason. One optional test suggestion inline.",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-22T22:03:56Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2609#discussion_r5024548354",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/persist/CredentialRepositoryTest.java",
+      "text": "[AI Assisted] The created comment is checked only on the value `addCredential` returns, and the next read comes after the update. The catalog and external location tests read the created object back; the same here would cover the create path: [code]",
+      "answered": false
+     },
+     {
+      "kind": "review approved",
       "who": "shba24",
       "at": "2026-12-17T03:57:58Z",
       "url": "https://github.com/unitycatalog/unitycatalog/pull/2609#pullrequestreview-6384856310",
@@ -38123,15 +38329,16 @@
     "checks": "passing",
     "review": "approved",
     "approved_by": [
-     "shba24"
+     "shba24",
+     "yili-db"
     ],
     "last_push": "2026-12-16T22:29:38Z",
-    "updated_at": "2026-12-17T03:57:58Z",
+    "updated_at": "2026-12-22T22:03:57Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Approved by shba24. Waiting to be merged"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 277
   },
