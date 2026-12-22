@@ -1,33 +1,382 @@
 {
- "generated_at": "2026-12-21T22:48:40Z",
+ "generated_at": "2026-12-22T03:58:48Z",
  "repo": "lance-format/lance",
  "items": [
   {
-   "number": 13366,
-   "title": "fix: keep NULL rows apart when a v1 page holds a single value",
-   "url": "https://github.com/lance-format/lance/pull/13366",
+   "number": 13397,
+   "title": "fix(index): remap full-text postings when their coverage is unverified",
+   "url": "https://github.com/lance-format/lance/pull/13397",
+   "state": "merged",
+   "createdAt": "2026-12-21T23:56:11Z",
+   "mergedAt": "2026-12-22T01:07:38Z",
+   "explain": {
+    "broken": "Compaction moves rows to new places, so a text index has to be updated to point there. On a branch or clone that inherited its index, Lance sometimes skipped that update but still marked the index as up to date.",
+    "impact": "Someone who compacts a branch or shallow clone of a table with stable row IDs can silently and permanently lose full-text search matches, up to all of them, until the index is rebuilt. There is no error. It happens when every indexed part of the table held rows updated before the index was built, and those rows are gone from a compacted part.",
+    "fix": "Compaction now decides whether the index needs updating from the coverage it is about to record, so the index is updated whenever a row it may point to survives."
+   }
+  },
+  {
+   "number": 13396,
+   "title": "fix(file): keep nulls whose slots hold bytes when writing v1 files",
+   "url": "https://github.com/lance-format/lance/pull/13396",
+   "state": "merged",
+   "createdAt": "2026-12-21T23:55:32Z",
+   "mergedAt": "2026-12-22T01:01:49Z",
+   "explain": {
+    "broken": "Old (v1) files mark a missing text value only by giving it zero length. Some operations, such as joining text with ||, produce a missing value that still has leftover bytes behind it. Lance wrote those bytes, so the missing value came back as real text.",
+    "impact": "Anyone who updates a string column with || on a table that still has legacy (v1) files silently gets text where the value was null, and the nulls are lost in the new version. Tables written with 2.0 or later files are not affected.",
+    "fix": "When writing v1 files, Lance now drops the leftover bytes behind missing values, so they are read back as missing."
+   }
+  },
+  {
+   "number": 13395,
+   "title": "fix: record relative base paths as absolute paths",
+   "url": "https://github.com/lance-format/lance/pull/13395",
    "state": "open",
-   "createdAt": "2026-12-21T22:48:25Z",
+   "createdAt": "2026-12-21T23:55:00Z",
    "mergedAt": null,
    "checks": null,
    "review": null,
    "status": "In review",
    "explain": {
-    "broken": "For v1 tables Lance uses the minimum and maximum of each page to skip work. When both are the same value, DataFusion assumes that every row has that value, including the NULL ones.",
-    "impact": "On a legacy v1 table, delete(\"s IS NOT NULL\") also deletes the rows where s is NULL if their page holds only one distinct value. Scans are wrong in the same way: s = 'b' returns NULL rows and s IS NULL misses them. It needs the old v1 format, which is no longer the default, and happens there with default scan settings and no index.",
-    "fix": "Lance no longer uses the statistics of a page that mixes NULLs with a single value, and checks its rows instead. Such pages can no longer be skipped; all other pages are handled as before."
+    "broken": "When a table is opened with a relative path such as \"tbl\", creating a branch or shallow clone saves that relative path as the place to find the shared data files. Bases registered with a relative path are saved the same way.",
+    "impact": "Anyone who opens a local table by a relative path and creates a branch or shallow clone (or registers a relative base) gets a branch, clone or table whose rows cannot be read from any other working directory, for example by a scheduled job. The main branch still opens, so nobody notices when the branch is made. No data is deleted: reading from the original folder still works.",
+    "fix": "Lance now saves the full path when it records a branch source, clone source or registered base. Paths and URLs that were already absolute are saved as before."
+   }
+  },
+  {
+   "number": 13394,
+   "title": "fix: keep in-range rows of refined vector searches past the approximate upper bound",
+   "url": "https://github.com/lance-format/lance/pull/13394",
+   "state": "merged",
+   "createdAt": "2026-12-21T23:54:27Z",
+   "mergedAt": "2026-12-22T01:01:19Z",
+   "explain": {
+    "broken": "A vector search can be limited to rows closer than a chosen distance, and can re-check its candidates with exact distances (refinement). Lance also applied the limit to the index's rough distances first, so rows that really were close enough were thrown away before the exact check.",
+    "impact": "Anyone who combines refine_factor with an upper distance_range on a quantized index, most of all IVF_PQ, silently loses matching rows. A near-duplicate search with a small threshold can return nothing even though an exact copy is in the table. There is no error or warning. Searches without an upper limit are not affected.",
+    "fix": "When a search re-checks its candidates, the upper limit is now applied only to the exact distances. A lower limit is still also applied to the rough distances, so a row right at the lower limit can still be missed."
+   }
+  },
+  {
+   "number": 13393,
+   "title": "fix(python): filter nanosecond timestamp columns with PyArrow expressions",
+   "url": "https://github.com/lance-format/lance/pull/13393",
+   "state": "open",
+   "createdAt": "2026-12-21T23:53:36Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Filters can be written as PyArrow expressions. PyArrow cannot pass on time values in nanoseconds, so any comparison on a nanosecond timestamp column stopped with an error.",
+    "impact": "Every PyArrow expression filter that compares a nanosecond timestamp column, the usual type for dates written from pandas 2, fails with an error, and so do DuckDB queries with such a condition. SQL string filters still work. Scans, counts, updates and deletes are all affected.",
+    "fix": "When PyArrow refuses, Lance passes the time value in microseconds instead and compares it with the exact stored nanosecond values. A time that microseconds cannot express exactly still gives an error instead of a rounded result. Note for review: this changes the same lines of _serialize_expression as your open PR #13307. Approve it after #13307 merges, or expect to rebase it."
+   }
+  },
+  {
+   "number": 13392,
+   "title": "fix: match staged fragments by column name when overwriting with an Arrow schema",
+   "url": "https://github.com/lance-format/lance/pull/13392",
+   "state": "open",
+   "createdAt": "2026-12-21T23:52:33Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Lance tracks columns by number. Workers that write new files in the default mode use the numbers the table already has, but the overwrite step numbers the new columns 0, 1, 2 by position. Nothing checked that the two agree.",
+    "impact": "Anyone who overwrites an existing table through staged fragments, as lance-ray and the distributed write guide do, can get data under the wrong column names or nulls, without an error, if the new column layout differs from the table's internal numbering. It happens after a column was dropped or cast, when the columns are in another order, or when an earlier column is left out. Tables whose columns never changed and keep the same order are fine, and so is passing mode=\"overwrite\" when writing the files.",
+    "fix": "The overwrite now recognises files that use the table's numbers and matches their columns to the new schema by name. If the columns cannot be matched safely it stops with a clear error. One rare case that worked before now gives that error: files written in overwrite mode that leave out columns while the column order also changes. Reordered columns in the old 0.1 file format still cannot be detected."
+   }
+  },
+  {
+   "number": 13391,
+   "title": "fix: keep exact values in nvl and ifnull",
+   "url": "https://github.com/lance-format/lance/pull/13391",
+   "state": "open",
+   "createdAt": "2026-12-21T23:51:55Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "ifnull(column, default), also called nvl, should only replace missing values. For unsigned 64-bit and decimal columns it also converted all existing values to floating point, which rounds large numbers. For binary columns it failed.",
+    "impact": "Filling nulls with UPDATE ... SET id = ifnull(id, 0) silently rewrites unsigned 64-bit values above 16.7 million and long decimals to rounded values, and deletes or filters that use ifnull or nvl can match the wrong rows. No error is shown, and IDs damaged this way can only be recovered from an older table version.",
+    "fix": "Lance now uses its own version of the function that picks a type able to hold both values, the same way coalesce already does. Calls that mix in text behave as before."
+   }
+  },
+  {
+   "number": 13390,
+   "title": "fix(namespace-datafusion): follow a table that was dropped and recreated",
+   "url": "https://github.com/lance-format/lance/pull/13390",
+   "state": "merged",
+   "createdAt": "2026-12-21T23:51:02Z",
+   "mergedAt": "2026-12-22T00:42:14Z",
+   "explain": {
+    "broken": "A SQL session remembers the tables it has already opened and checks for changes by comparing version numbers. A table that is dropped and created again starts at version 1, so the session believed nothing had changed and kept using the deleted table. For tables in a child namespace it looked for changes in a folder that no longer exists, so every query failed.",
+    "impact": "Anyone who keeps a SQL session open over a Lance namespace while a job drops and recreates a table gets the old row count or errors for that table until the session is rebuilt. It affects the Rust DataFusion integration only. Stored data is not affected.",
+    "fix": "The session now asks the namespace where the table is on every query, and compares a unique ID of the table's latest commit instead of only the version number. A dropped table is reported as missing."
+   }
+  },
+  {
+   "number": 13389,
+   "title": "fix(namespace): see directory-listed tables in create_table and declare_table",
+   "url": "https://github.com/lance-format/lance/pull/13389",
+   "state": "merged",
+   "createdAt": "2026-12-21T23:50:37Z",
+   "mergedAt": "2026-12-22T00:42:45Z",
+   "explain": {
+    "broken": "A directory namespace shows every Lance table folder under its root. When asked to create a table only if it is missing, it looked only in its own manifest, did not find a table that was written directly, tried to write over the folder and failed with an internal error. Reserving the name of such a table succeeded, although the table exists.",
+    "impact": "A job that calls create_table with exist_ok on a directory namespace fails with an internal error in the default configuration when the table was written directly with Lance, although the call exists to accept a table that is already there. No data is lost: the write is refused.",
+    "fix": "Creating and declaring now also check the listed folders, as reading does. An existing table is returned for exist_ok and reported as already existing otherwise."
+   }
+  },
+  {
+   "number": 13388,
+   "title": "fix: keep the result of narrowing casts in filters",
+   "url": "https://github.com/lance-format/lance/pull/13388",
+   "state": "open",
+   "createdAt": "2026-12-21T23:50:07Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "When a filter casts a column to a smaller number type, DataFusion moves the cast onto the other side of the comparison. That only gives the same answer when the cast keeps every value, and casts that drop decimals or overflow do not.",
+    "impact": "delete(\"CAST(price AS INT) != 5\") deletes the row where price is 5.30, because the filter compares price with 5.00 instead of the cast value with 5. Scans and updates pick the wrong rows too, and TRY_CAST filters match values that should count as NULL. It happens with or without an index and in every file version, but only for filters that cast a column themselves.",
+    "fix": "Lance now hides such casts from the simplifier and puts them back afterwards, so the filter compares the real cast value. These filters no longer use a scalar index, a decimal cast that overflows now gives an error, and merge_insert conditions still have the problem."
+   }
+  },
+  {
+   "number": 13387,
+   "title": "fix(merge_insert): treat fields of null source structs as null in conditions",
+   "url": "https://github.com/lance-format/lance/pull/13387",
+   "state": "open",
+   "createdAt": "2026-12-21T23:49:25Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "In Arrow, a missing struct can still carry leftover values underneath. When a merge has a condition on a field inside a source struct, the condition read those leftovers. A row whose struct is missing could match and overwrite good data, and a check for missing values skipped it.",
+    "impact": "A conditional merge_insert on a nested source field can overwrite target rows that do not meet the condition, replacing stored values with a null struct, without any error. It needs source data with values under a null struct, which masked Arrow arrays produce; plain Python dicts with None do not. The old values remain in the previous dataset version.",
+    "fix": "A field inside a missing struct now counts as missing in the condition. The data that gets written is not touched."
+   }
+  },
+  {
+   "number": 13386,
+   "title": "fix(merge_insert): evaluate conditions over JSON target columns",
+   "url": "https://github.com/lance-format/lance/pull/13386",
+   "state": "merged",
+   "createdAt": "2026-12-21T23:48:54Z",
+   "mergedAt": "2026-12-22T00:40:30Z",
+   "explain": {
+    "broken": "A merge can carry a condition that looks at the existing row. When that condition touches a JSON column, Lance fetched the column as text while the check expected its stored binary form, and stopped with an error.",
+    "impact": "Anyone whose merge_insert condition reads a JSON column of the target table gets an error instead of a merge, including the common \"update only if the document changed\". It has failed since v11.0.0. The error names no cause a user could act on. Nothing is written, so no data is damaged.",
+    "fix": "Lance now fetches the column in its stored form for the check, so the condition is evaluated as written."
+   }
+  },
+  {
+   "number": 13385,
+   "title": "fix(index): create JSON full-text indices without training rows",
+   "url": "https://github.com/lance-format/lance/pull/13385",
+   "state": "merged",
+   "createdAt": "2026-12-21T23:48:19Z",
+   "mergedAt": "2026-12-22T00:36:55Z",
+   "explain": {
+    "broken": "Creating a full-text index on a JSON column of an empty table, or with train=False, stopped with 'field value is not json' although the column is JSON.",
+    "impact": "Creating a full-text index on a JSON column fails when the table is still empty, or when the index is created without training, so the usual 'create the table and its indexes, then load data' setup does not work for JSON. It fails with an error and does not damage data. Creating the index after loading rows works.",
+    "fix": "The empty input used in this case now keeps the marker that says the column is JSON."
+   }
+  },
+  {
+   "number": 13384,
+   "title": "fix: keep the UTC offset of timestamp literals in function calls",
+   "url": "https://github.com/lance-format/lance/pull/13384",
+   "state": "open",
+   "createdAt": "2026-12-21T23:47:42Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "A time written with an explicit offset, like 2020-01-01T12:00:00Z, means one exact moment. Inside a function such as coalesce, the offset was dropped and the time was read as local time of the column's zone, five hours off for New York.",
+    "impact": "On timestamp columns with a time zone other than UTC, updates and new columns that fill nulls with a UTC timestamp, such as coalesce(ts, TIMESTAMP '...Z'), silently store times that are off by the zone's offset, and filters with such a literal inside a function match the wrong rows. The same literal outside a function already works.",
+    "fix": "Timestamps with an offset now keep their exact moment inside function calls too, the same way they already do in plain comparisons."
+   }
+  },
+  {
+   "number": 13383,
+   "title": "fix(fts): post-filter vector search on a nested text field",
+   "url": "https://github.com/lance-format/lance/pull/13383",
+   "state": "merged",
+   "createdAt": "2026-12-21T23:47:05Z",
+   "mergedAt": "2026-12-22T00:32:14Z",
+   "explain": {
+    "broken": "To filter vector results by text inside a struct, Lance added a helper column with a dot in its name, and its own rules forbid such names. The search stopped with an error before it ran.",
+    "impact": "Anyone who filters vector search results by a text match on a field inside a struct gets an error every time when the filter runs after the search. It fails for every projection, and the message points at the schema although the table is fine. Filtering before the search is not affected.",
+    "fix": "Lance now reads the text from the struct itself and no longer adds the helper column."
+   }
+  },
+  {
+   "number": 13382,
+   "title": "fix(fts): search unindexed rows of text inside list elements",
+   "url": "https://github.com/lance-format/lance/pull/13382",
+   "state": "merged",
+   "createdAt": "2026-12-21T23:46:34Z",
+   "mergedAt": "2026-12-22T00:27:09Z",
+   "explain": {
+    "broken": "New rows are not in a text index until it is optimized, so Lance reads them directly during the search. For text inside a list of structs it failed to look up the field and stopped with an error about a missing vector column.",
+    "impact": "Anyone who indexes text inside a list of structs, such as document chunks, gets an error from every boolean, boost or multi-match search with a limit as soon as new rows are appended, until the index is optimized. The message talks about a vector column, which has nothing to do with the search. Plain match searches are not affected.",
+    "fix": "Lance now looks up the field with the function that understands lists, so the search covers indexed and new rows alike."
+   }
+  },
+  {
+   "number": 13381,
+   "title": "fix(fts): read unindexed and post-filtered JSON rows",
+   "url": "https://github.com/lance-format/lance/pull/13381",
+   "state": "open",
+   "createdAt": "2026-12-21T23:46:00Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "New rows are not in a text index until it is optimized, so Lance reads them directly during the search. For JSON columns it expected text but got the stored binary form, and the whole search stopped with an error. Filtering vector search results by a text match on a JSON column hit the same problem.",
+    "impact": "Anyone with a full-text index on a JSON column gets an error from every boolean, boost or multi-match search with a limit as soon as new rows are appended, until the index is optimized. Vector search filtered afterwards by a text match on a JSON column always fails. Plain match and phrase searches are not affected.",
+    "fix": "Lance now decodes the stored JSON when it reads those rows, so the search covers indexed and new rows alike."
+   }
+  },
+  {
+   "number": 13380,
+   "title": "fix(encoding): split sparse pages of lists with fixed-size list layers",
+   "url": "https://github.com/lance-format/lance/pull/13380",
+   "state": "merged",
+   "createdAt": "2026-12-21T23:45:26Z",
+   "mergedAt": "2026-12-22T00:23:06Z",
+   "explain": {
+    "broken": "Lance splits a page when it holds many empty lists, but it skipped that step if the column also had a fixed-size list of structs in it. The page then held more structure than the format allows, so the write failed.",
+    "impact": "Anyone writing mostly empty lists of fixed-size lists of structs (for example boxes or polygons per video frame) to the default 2.2 format gets an error after enough empty rows, and the whole write fails.",
+    "fix": "The step that splits pages now understands fixed-size lists, so these columns are split like all others."
+   }
+  },
+  {
+   "number": 13379,
+   "title": "fix(encoding): don't panic writing required lists under a null fixed-size list",
+   "url": "https://github.com/lance-format/lance/pull/13379",
+   "state": "merged",
+   "createdAt": "2026-12-21T23:44:33Z",
+   "mergedAt": "2026-12-22T00:24:44Z",
+   "explain": {
+    "broken": "A null fixed-length list still has room for its items in memory. Before writing, Lance clears any lists stored in that unused room by making them null, but it left the record around them marked as present. A present record may not have a null in a required field, so the write crashed.",
+    "impact": "Writing a fixed-size list of structs with a required list or map field crashes with a panic when a surrounding struct value is null. Nothing is written, so no data is damaged, but the table cannot be saved. Affects storage versions 2.2 (the default) and 2.3. Reproduced from Python on 17.0.0-beta.2.",
+    "fix": "The record around a cleared list is now marked null as well. It belongs to a null list, so no visible value changes."
+   }
+  },
+  {
+   "number": 13378,
+   "title": "fix: read Blob v2 columns in fragment take",
+   "url": "https://github.com/lance-format/lance/pull/13378",
+   "state": "merged",
+   "createdAt": "2026-12-21T23:43:36Z",
+   "mergedAt": "2026-12-22T00:29:58Z",
+   "explain": {
+    "broken": "Newer files store a blob column as a small record saying where the payload is. Reading rows by position from a single fragment asked the file for the column in its public form instead, which does not match what is stored, so the read was refused.",
+    "impact": "LanceFragment.take and fragment sessions fail on any dataset with a blob column in file version 2.2 or later, even when no columns are named. No data is lost, because the read fails with an error. Taking rows from the whole dataset, scanning, or leaving the blob column out of the projection works.",
+    "fix": "Fragment takes now ask for the stored form, as scans and dataset takes already do, and return the same location records. Older (legacy) blob columns still come back as bytes from a fragment take, as before."
+   }
+  },
+  {
+   "number": 13377,
+   "title": "fix(encoding): keep hidden slots of a constant page valid in required fields",
+   "url": "https://github.com/lance-format/lance/pull/13377",
+   "state": "merged",
+   "createdAt": "2026-12-21T23:42:45Z",
+   "mergedAt": "2026-12-22T00:22:06Z",
+   "explain": {
+    "broken": "When every value in a block of a column is the same, Lance stores that value once. On reading, it filled the places belonging to empty (null) rows with nulls. For a fixed-length list, those places sit inside records whose field is not allowed to be null, so the reader rejected its own result.",
+    "impact": "Data in a fixed-size list of structs is written without an error but cannot be read back, when a required field holds one repeated value (such as a flag that is always false) and some rows are null. This is the default storage version (2.2). The data in the file is intact, and the reader fix makes such files readable again. Reproduced from Python on 17.0.0-beta.2. It comes from a reader change released in 14.0.0.",
+    "fix": "Places that belong to a null row are now filled with an ordinary empty or zero value when the field itself has no nulls. The row still reads as null."
+   }
+  },
+  {
+   "number": 13376,
+   "title": "fix(index): drop cached full-text coverage after compaction",
+   "url": "https://github.com/lance-format/lance/pull/13376",
+   "state": "merged",
+   "createdAt": "2026-12-21T23:41:54Z",
+   "mergedAt": "2026-12-22T01:21:41Z",
+   "explain": {
+    "broken": "A dataset remembers which parts of the table a text index can be trusted for. Compaction replaces those parts with new ones, but the open dataset kept the old notes and trusted the index for data it does not point to.",
+    "impact": "After compacting a table with stable row IDs, full-text search on the same open dataset can silently return none of the matching rows until the dataset is reopened or changed again. It needs stable row IDs, a column added or changed after the text index was built, and a text search on that open dataset before compacting. It happens on branches and shallow clones, and on ordinary tables after old versions were cleaned up. The stored data is not damaged.",
+    "fix": "Compaction now clears those notes, as every other way of moving to a new version already did."
+   }
+  },
+  {
+   "number": 13369,
+   "title": "fix: score every matching row in filtered multivector HNSW search",
+   "url": "https://github.com/lance-format/lance/pull/13369",
+   "state": "open",
+   "createdAt": "2026-12-21T22:49:51Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "Updating after review",
+   "explain": {
+    "broken": "In a multivector column each row holds several vectors, and a row's distance is the sum over all query vectors. When a filter left only a few rows, Lance stopped searching early and gave the rows it had not reached an infinite distance, which made their whole sum infinite.",
+    "impact": "Anyone running a filtered search on a multivector column with an HNSW index can get infinite distances and lose the ranking when the filter matches k rows or fewer. With a distance_range upper bound, matching rows are silently missing. Setting a refine_factor avoids it when there is no distance bound.",
+    "fix": "Lance now reads those few remaining rows and computes their real distance. It also counts each row once, however many of its vectors were found."
+   }
+  },
+  {
+   "number": 13368,
+   "title": "fix(encoding): write wide fixed-width packed structs in 2.1 and 2.2",
+   "url": "https://github.com/lance-format/lance/pull/13368",
+   "state": "merged",
+   "createdAt": "2026-12-21T22:49:23Z",
+   "mergedAt": "2026-12-21T23:25:43Z",
+   "explain": {
+    "broken": "Writing a packed struct made only of fixed-size fields failed in file versions 2.1 and 2.2 once one row took 256 bytes or more, for example 32 float64 fields.",
+    "impact": "Users could not write such tables in those versions and got a confusing internal error, although 2.0 and 2.3 worked.",
+    "fix": "When the file version has no other layout for such structs, the writer now uses the one it does support as long as the rows fit. Files are written in the existing format, so readers are unaffected."
+   }
+  },
+  {
+   "number": 13367,
+   "title": "fix(encoding): read structs nested in packed structs in 2.0 files",
+   "url": "https://github.com/lance-format/lance/pull/13367",
+   "state": "open",
+   "createdAt": "2026-12-21T22:48:54Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "Updating after review",
+   "explain": {
+    "broken": "The 2.0 writer stores the inner struct's values inside the outer rows, but the reader does not know how wide an inner struct is and panics before it reads anything.",
+    "impact": "Anyone who writes a packed struct containing another struct to a 2.0 file gets a successful write, and then cannot read that column back: every read panics. It needs file version 2.0, which is no longer the default, together with the packed setting.",
+    "fix": "The reader now works out the width of an inner struct from its fields and reads them from their place in the row, at any depth. The writer and the file format do not change, so files already written should become readable too; that was not tested with a file from a released version."
+   }
+  },
+  {
+   "number": 13366,
+   "title": "fix: keep NULL rows apart when a v1 page holds a single value",
+   "url": "https://github.com/lance-format/lance/pull/13366",
+   "state": "merged",
+   "createdAt": "2026-12-21T22:48:25Z",
+   "mergedAt": "2026-12-21T23:29:15Z",
+   "explain": {
+    "broken": "In tables using the old v1 file format, a data page holding a single distinct value plus some empty (NULL) entries was treated as if every row had that value.",
+    "impact": "Filters returned rows they should not have and missed empty ones, so delete could remove the wrong rows, for example deleting everything for \"s IS NOT NULL\". Only legacy-format tables were affected.",
+    "fix": "For such pages the scan no longer takes the page summary as a shortcut and checks the filter row by row instead. Other pages are skipped as before."
    }
   },
   {
    "number": 13365,
    "title": "fix(table-runtime): write to target bases with the table's storage bindings",
    "url": "https://github.com/lance-format/lance/pull/13365",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T22:47:50Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-22T01:08:11Z",
    "explain": {
     "broken": "A dataset can keep files in extra locations (bases) with their own storage settings. When you wrote to such a base through a dataset you had already opened, Lance forgot the settings used to open it and fell back to the environment. Separately, settings given for a URI prefix were used for reading a base but not for writing to it.",
     "impact": "Writing to a registered base through an open dataset (ds.insert(..., target_bases=[...])) ignores the storage options the dataset was opened with. If the environment points to another store, the new file is written there, the commit succeeds, and the dataset can no longer be read. After an overwrite the new version has no readable data. Without environment credentials the write fails with an error instead. Passing storage_options again on the write avoids the first problem.",
@@ -38,16 +387,13 @@
    "number": 13364,
    "title": "fix: allow quantized refinement when only unindexed fragments are searched",
    "url": "https://github.com/lance-format/lance/pull/13364",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T22:47:21Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-21T23:25:30Z",
    "explain": {
-    "broken": "A vector index can score results from compressed data (quantized refinement). If none of the rows being searched were in the index, Lance refused the search and said the column needed a supported index, even though it had one.",
-    "impact": "Vector searches that set quantized_refine_factor fail with an error whenever the index covers none of the rows being searched, for example after all indexed rows were deleted and replaced, or when only new fragments are searched. A query that worked before starts failing because of ordinary writes, although the documentation promises a flat search there. No wrong results are returned, and leaving the option out avoids the error.",
-    "fix": "Lance now compares the query with those rows directly, as it already does when only some of the rows are missing from the index. Index types that do not support the option are still refused."
+    "broken": "A vector search with quantized_refine_factor failed when none of the searched data was covered by the vector index, for example when searching only newly added rows or after every indexed row was deleted.",
+    "impact": "Those searches failed with an error saying the column had no suitable index, although it did, while the same search without the refine option worked.",
+    "fix": "The search now allows the refine option in this case and returns results the same way as a search without it."
    }
   },
   {
@@ -59,7 +405,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "A packed struct stores all its fields side by side in one column, and the reader takes them by position. When only one field was requested, the reader took the first field's bytes and labelled them with the requested name.",
     "impact": "Anyone who reads only some fields of a packed struct with the Python LanceFileReader (columns=[\"s.b\"]) or the Rust file reader silently gets another field's values under the requested name. In 2.0 files the rows are also mixed up, and with text fields in 2.3 the read fails with an error instead. Reading the whole struct is correct, and dataset scans returned the right values in my checks, so this affects reading Lance files directly.",
@@ -75,7 +421,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "A directory namespace shows every Lance table folder under its root, including tables that were written directly. Dropping one of those looked only in the namespace's own manifest, so it answered that the table does not exist and left it in place.",
     "impact": "Anyone using a directory namespace over tables written directly with Lance cannot drop them in the default configuration: the call says the table does not exist, while the namespace keeps listing and reading it. No data is lost by the bug.",
@@ -86,96 +432,78 @@
    "number": 13361,
    "title": "fix(namespace): apply schema changes to directory-listed tables",
    "url": "https://github.com/lance-format/lance/pull/13361",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T22:45:52Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-21T23:29:02Z",
    "explain": {
-    "broken": "A directory namespace shows every Lance table folder under its root. Reading and inserting worked for tables that were written directly, but the column operations looked only in the namespace's own manifest, did not find the table and said it does not exist. In a rarer setup, where the manifest maps the same name to another folder, the column change was applied to that other table instead of the one being read.",
-    "impact": "Anyone using a directory namespace over tables written directly with Lance can list, read and append to them, but every add, alter or drop of a column fails with TableNotFound in the default configuration. The wrong-table case needs a name registered at a different folder while a folder with that name also exists.",
-    "fix": "The column operations now pick the same table that reads pick. Tables known only by their folder are opened directly."
+    "broken": "A directory namespace can read tables that are simply folders under its root but are not in its manifest list. Adding, changing or dropping columns on those tables failed with \"table not found\".",
+    "impact": "Users with tables written directly with write_dataset could read them but not change their columns, even in the mode meant for such tables. If the manifest pointed the same name at a different folder, the change could go to a different table than the one reads returned.",
+    "fix": "Column changes now pick the table the same way reads do, so they apply to the table the user actually sees."
    }
   },
   {
    "number": 13360,
    "title": "fix(merge_insert): keep nested children under their names when moving rows",
    "url": "https://github.com/lance-format/lance/pull/13360",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T22:45:19Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-21T23:30:40Z",
    "explain": {
-    "broken": "When a partial-schema merge_insert moves the few rows it matched into new files, it writes struct fields by position. If the source lists them in another order, their values are swapped.",
-    "impact": "A partial upsert can silently store struct fields under each other's names.",
-    "fix": "Write the moved rows with the table schema put in the same field order as the data, as the insert path already does."
+    "broken": "A merge_insert that updates only some columns could store the fields of a nested (struct) column under each other's names when the new data listed those fields in a different order than the table.",
+    "impact": "Values were silently written into the wrong fields, for example x and y swapped, with default settings and no error. If the fields had different types the merge failed instead.",
+    "fix": "When the merge rewrites matched rows, it now puts each nested field back in the table's order before writing, so every value lands under its own name."
    }
   },
   {
    "number": 13359,
    "title": "fix(mem_wal): hide values under null structs in memtable filters",
    "url": "https://github.com/lance-format/lance/pull/13359",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T22:44:52Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-21T23:27:50Z",
    "explain": {
-    "broken": "In Arrow, a missing struct can still carry leftover values underneath. Lance drops those when it writes a file, but rows still in memory kept them, and a filter on a field inside the struct matched the leftovers. So a query returned rows it should not, and the answer changed once the rows were flushed to disk.",
-    "impact": "Anyone filtering on a nested field through MemWAL can get rows whose struct is null, and miss them with IS NULL, until the data is flushed; the same query then returns different rows. It needs input with values under a null struct, which masked Arrow arrays produce; plain Python dicts with None do not. Stored data is correct.",
-    "fix": "Leftover values under a missing struct are cleared when a batch enters the in-memory table, so queries give the same answer before and after the flush."
+    "broken": "In data still held in memory by the MemWAL writer, a filter on a field inside a struct could see a value hidden under a struct marked as empty (NULL).",
+    "impact": "The same filter returned different rows before and after the data was flushed to disk, for example matching a row whose struct was empty. Only MemWAL users who write such hidden values were affected.",
+    "fix": "The in-memory table now clears values under an empty struct when it receives data, including on replay, so results match what is read after the flush."
    }
   },
   {
    "number": 13358,
    "title": "fix(scanner): return row addresses from indexed scans of legacy files",
    "url": "https://github.com/lance-format/lance/pull/13358",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T22:44:21Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-21T23:24:53Z",
    "explain": {
-    "broken": "The indexed read asks a step that can only read columns for the row address, which triggers an assertion.",
-    "impact": "On legacy (0.1) tables, filtered scans that return _rowaddr, and row counts served by a zone map or bloom filter, panic every time.",
-    "fix": "Leave the address out of that step and add it right after, whenever the read asks for it."
+    "broken": "On tables in the old 0.1 file format, queries served by a scalar index crashed when they needed row addresses, such as a filtered read that returns them or a row count using a zone map or bloom filter index.",
+    "impact": "These queries aborted with a crash instead of returning results. Only legacy-format tables with scalar indexes were affected.",
+    "fix": "The indexed scan no longer asks the lookup step for row addresses and adds them afterwards whenever they are needed, also for the parts of the data the index does not cover."
    }
   },
   {
    "number": 13357,
    "title": "fix(dataset): update and delete rows matched out of address order",
    "url": "https://github.com/lance-format/lance/pull/13357",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T22:43:34Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-21T23:27:38Z",
    "explain": {
-    "broken": "The scan returns indexed and new rows in whichever order they finish, but update and delete require ascending row addresses.",
-    "impact": "On legacy (0.1) tables, updates and deletes that filter on an indexed column fail in most runs once new rows were appended. Only tables without stable row ids are affected. Related to the local branch fix-overlay-dml-order from this run: that one changes the V2 read path for overlay rows and does not touch legacy files, but this fix would also stop the update/delete failure it describes.",
-    "fix": "Collect the matched rows as a set, in any order. Compaction keeps its order check."
+    "broken": "On tables in the old 0.1 file format, update and delete failed when their filter used a scalar index that did not cover all of the data, for example after new rows were appended.",
+    "impact": "These operations stopped with an \"integers are ordered\" error, sometimes only now and then depending on timing and sometimes every time. Reads with the same filter worked.",
+    "fix": "Update and delete now collect the matching rows in any order, since they only need the set of rows. Compaction keeps its ordered collection."
    }
   },
   {
    "number": 13356,
    "title": "fix: keep NULL and column semantics when a filter combines IN lists",
    "url": "https://github.com/lance-format/lance/pull/13356",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T22:43:08Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-21T23:32:32Z",
    "explain": {
-    "broken": "When a filter has two IN or NOT IN lists on the same column, the DataFusion simplifier merges them and forgets that the answer is NULL for a NULL value. If the lists hold column names, it compares the names instead of the values.",
-    "impact": "A delete whose filter joins two NOT IN lists on the same column with OR also deletes the rows where that column is NULL. An update with such a filter overwrites those rows, and scans return them. Separately, a filter such as a IN (b, 100) AND a IN (c, 200) returns no rows even where it is true. It happens with and without an index, but only when one filter combines two lists on the same column.",
-    "fix": "Lance now merges such lists itself, before DataFusion sees them, and keeps the NULL answer. merge_insert conditions and Dataset.sql() go through a different optimizer and still have the problem."
+    "broken": "When a filter combined two IN lists on the same column, such as \"x NOT IN (1, 2) OR x NOT IN (3, 4)\", the query optimizer simplified it to a plain true or false. That is wrong for rows where the column is empty (NULL), and lists that name other columns were compared by name instead of by value.",
+    "impact": "Delete could remove rows with an empty value that should have been kept, and reads could miss rows that should have matched. Nothing reported an error, so the wrong result went unnoticed.",
+    "fix": "Lance now combines such lists itself before the optimizer runs, in a way that keeps the result unknown for empty values and leaves lists that contain columns or NULLs alone."
    }
   },
   {
@@ -187,7 +515,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "Lance reads the remaining columns after the filter and joins the rows from several fragments into one batch. One batch can hold only one dictionary, and the joined dictionary is too big for the key type, so the query fails with \"Dictionary key bigger than the key type\".",
     "impact": "Anyone who filters a table with a dictionary column that has a small key type, such as int8, can get an error instead of rows once the matching rows come from fragments whose dictionaries together hold more values than the key can address (128 for int8). Each fragment is valid and a scan without the filter returns all the rows. No data is lost, because the query fails.",
@@ -198,12 +526,9 @@
    "number": 13354,
    "title": "fix: pass JSON columns to add_columns UDFs as JSON text",
    "url": "https://github.com/lance-format/lance/pull/13354",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T22:42:15Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-21T23:21:21Z",
    "explain": {
     "broken": "Scans turn stored JSON back into text, but add_columns reads the data for a UDF by a different path that skips this step.",
     "impact": "A UDF in add_columns that reads a JSON column gets Lance's internal bytes instead of JSON text, so it fails or stores wrong values. For example, a UDF that stores the length of the JSON text saves 15 instead of 7 for {\"a\":1}, without an error, and json.loads fails.",
@@ -214,12 +539,9 @@
    "number": 13353,
    "title": "fix: keep extension types when add_columns copies a column with SQL",
    "url": "https://github.com/lance-format/lance/pull/13353",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T22:41:42Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-21T23:21:05Z",
    "explain": {
     "broken": "When add_columns copies a column with a SQL expression, it keeps the storage type but drops the label that says the column is JSON, a UUID or another extension type.",
     "impact": "Copying a JSON column with add_columns stores a plain binary column, so readers get Lance's internal bytes instead of the JSON text. The call succeeds without a warning. UUID and other extension columns keep their values but lose their type. The stored bytes are intact, so the copy can be dropped and added again.",
@@ -243,12 +565,9 @@
    "number": 13313,
    "title": "fix(python): match vector search filter queries to the column type",
    "url": "https://github.com/lance-format/lance/pull/13313",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T17:33:38Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "Updating after review",
+   "mergedAt": "2026-12-22T01:30:13Z",
    "explain": {
     "broken": "The filter always sends the query vector as float32, and the distance code only accepts a query of the same type as the column.",
     "impact": "Anyone combining full text search with a VectorSearchQuery filter on an int8, uint8, float16 or float64 vector column gets an error on every query; only float32 columns work.",
@@ -280,7 +599,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "Lance lets you read one field of a nested column by its path, for example meta.vec. The torch dataset checked the requested names against the top-level columns only, so a nested path, or a built-in column such as _rowid, raised KeyError as soon as the dataset was created.",
     "impact": "PyTorch users whose features or embeddings sit inside a struct column, or who need _rowid or _rowaddr by name, cannot build a training loader for those columns, although the same column list works in every other Lance read. The workaround is to know that a dict of expressions is accepted instead of a list.",
@@ -330,12 +649,9 @@
    "number": 13307,
    "title": "fix(python): filter narrow columns with wider PyArrow literals",
    "url": "https://github.com/lance-format/lance/pull/13307",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T17:28:57Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "Updating after review",
+   "mergedAt": "2026-12-22T00:25:31Z",
    "explain": {
     "broken": "Python users can filter a Lance table with a PyArrow expression, for example 'age equals 5'. If the column uses a small number type and the value is an ordinary Python number, PyArrow first converts the column to a bigger type. It then refuses to write that conversion in the format Lance reads, so the filter fails before Lance sees it.",
     "impact": "Filters written as PyArrow expressions, a documented filter type, fail with an error for ordinary comparisons on unsigned integer, float32 and fixed-size binary columns, such as pc.field('age') == 5 on a uint8 column. Scans, counts, updates and deletes that use them do not run, and neither do DuckDB filters on fixed-size binary columns. SQL string filters still work.",
@@ -403,7 +719,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "Every column has a number (field ID) that links it to the values in the data files. When new columns are added from Java and committed, the bindings renumber new files that were written without knowing the dataset's numbers. They also renumbered files that already had the right numbers. After a column had been dropped, the two numberings differ, so the values of one new column were linked to the next one.",
     "impact": "After a column is dropped, adding two or more columns through the Java fragment API and committing them with Merge silently stores wrong data: one new column reads as all null and its values end up under another new column. The commit reports success. Adding one column of a simple type is not affected; a new struct column is, going by the code. Reproduced from Java and in a Rust test; that the second column receives the first one's values was seen by replaying the same commit with the Python package.",
@@ -427,12 +743,9 @@
    "number": 13300,
    "title": "fix(python): write formatted Hugging Face IterableDatasets from their stored rows",
    "url": "https://github.com/lance-format/lance/pull/13300",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T17:21:08Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "Updating after review",
+   "mergedAt": "2026-12-21T23:54:38Z",
    "explain": {
     "broken": "A streaming Hugging Face dataset can be told to hand out its rows as Arrow tables, pandas or polars frames, NumPy arrays or torch tensors. That is only a display setting, but write_dataset read the rows through it. With the arrow format each row arrived as a small table that the writer could not read as a row, and it stored nulls without any error. The numpy format lost precision and turned missing list items into NaN. The torch, pandas and polars formats failed for the columns tested.",
     "impact": "Anyone who writes a streaming Hugging Face dataset that was given an output format silently stores wrong data: with the arrow format every value of every column is written as null, and with the numpy format 64-bit floats are rounded to 32 bits. The write reports success, so the loss is only noticed later, when the data is read.",
@@ -456,12 +769,9 @@
    "number": 13298,
    "title": "fix(filter): compare computed decimals with fractional literals exactly",
    "url": "https://github.com/lance-format/lance/pull/13298",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T17:16:47Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "Updating after review",
+   "mergedAt": "2026-12-22T01:02:48Z",
    "explain": {
     "broken": "A filter can compare a decimal column with a number like 8.55 exactly. When the filter first calculates something from the column, such as price * qty, price + tax or -price, the number was turned into an approximate floating point value, 8.550000000000001 in this case, so equal values no longer matched.",
     "impact": "Filters on money and other exact decimals, such as price * qty >= 8.55, silently leave out rows that are exactly equal to the limit, or match rows they should not. In a sample of 25 limits with two decimals on the published wheel, 1 gave wrong rows for most expressions. No error is shown.",
@@ -472,12 +782,9 @@
    "number": 13297,
    "title": "fix(python): shard only the saved scan's rows in ShardedBatchSampler",
    "url": "https://github.com/lance-format/lance/pull/13297",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T17:15:20Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "Updating after review",
+   "mergedAt": "2026-12-21T23:53:46Z",
    "explain": {
     "broken": "A Lance dataset can be opened with default scan options, such as a filter, so that every scan sees only part of it. The torch loader respected that when it split the data by fragment, but when it split the data by batch it ignored the options and returned all rows.",
     "impact": "Distributed training jobs that open a dataset with a saved filter, fragment list or window and shard it by batch are fed every row of the dataset, including the rows the filter excludes, with no error. A held-out or filtered-out set can end up in the training data.",
@@ -517,12 +824,14 @@
    "number": 12954,
    "title": "fix(namespace): drop manifest tables at the directory the writer used",
    "url": "https://github.com/lance-format/lance/pull/12954",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-17T21:51:18Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": "REVIEW_REQUIRED",
-   "status": "Updating after review"
+   "mergedAt": "2026-12-21T23:31:10Z",
+   "explain": {
+    "broken": "On an in-memory store, a table name with special characters such as brackets, a tilde or an accented letter is saved in a folder with an encoded name, but the namespace looked for it under the plain name.",
+    "impact": "Dropping such a table reported success but left the table and its data in place, and it still showed up as existing. Checks and declarations for those tables also looked in the wrong place.",
+    "fix": "The namespace now works out the table's folder the same way the writer does, so drop and the related checks find the folder the data was actually written to."
+   }
   },
   {
    "number": 12948,
