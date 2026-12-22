@@ -1,7 +1,39 @@
 {
- "generated_at": "2026-12-22T21:06:36Z",
+ "generated_at": "2026-12-22T22:03:08Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
+  {
+   "number": 2750,
+   "title": "[Python] Keep the exception group line at the end of a shortened local-mode traceback",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2750",
+   "state": "open",
+   "createdAt": "2026-12-22T21:20:49Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "When a function run in the Databricks client's local mode fails with a very long error, only the end of the error is kept. For an 'exception group' (several errors raised together), Python prints the group's summary line at the top, so it was the part that got cut off.",
+    "impact": "Someone whose function raises a large exception group gets an error message without the group's type and message, which makes the failure harder to understand. Rare, and only the error text is affected.",
+    "fix": "For exception groups, the summary line is added back at the end of the shortened error, as was already done for errors with notes."
+   }
+  },
+  {
+   "number": 2749,
+   "title": "[Server] Reject Iceberg namespace comments the schema cannot store with 400",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2749",
+   "state": "open",
+   "createdAt": "2026-12-22T21:20:30Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Since #2632, a schema created or changed through the Iceberg REST catalog keeps its comment in the schema's comment column instead of as a property, so the checks that stop property values the database cannot store no longer looked at the comment.",
+    "impact": "A client that sends a namespace comment with a NUL character (PostgreSQL) or one longer than 65,536 characters gets a server error instead of a clear 400 telling it what is wrong. Rare, but it is a regression #2632 introduced.",
+    "fix": "The Iceberg namespace create and update calls check the comment first and answer 400 with a clear message, before anything is written."
+   }
+  },
   {
    "number": 2741,
    "title": "[Server] Return 400 for a table create without table_type or a needed storage_location",
@@ -27,7 +59,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "On S3 and Google Cloud Storage, a folder name like '..' is just text, not 'go up one folder'. If a catalog's storage was saved with an encoded '..' in its path (for example .../a/%2E%2E/b/...), its files really live under folder 'a'. The protection added in #2673 read that path the way a file system would (as folder 'b'), so it did not notice that folder 'a' contains managed data.",
     "impact": "Someone allowed to read files in an external location could ask for a temporary credential for folder 'a' spelled with an escape (s3://bucket/external/%61) and get access to the catalog's managed tables and files, which should only be reachable through the tables themselves.",
@@ -38,12 +70,9 @@
    "number": 2713,
    "title": "[Server] Refuse to start when server.properties cannot be read",
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2713",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T16:08:50Z",
-   "mergedAt": null,
-   "checks": "passing",
-   "review": "APPROVED",
-   "status": "Approved, waiting to merge",
+   "mergedAt": "2026-12-22T21:19:59Z",
    "explain": {
     "broken": "When the server could not read its settings file, it logged an error and started anyway with the default settings. The default is authorization off.",
     "impact": "An operator who turned authorization on in a server.properties file the server user cannot read gets a running server with authorization off, open to anyone who can reach it. It takes a file permission mistake, such as mode 0600 on a file mounted into the container.",
