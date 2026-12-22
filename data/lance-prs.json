@@ -1,7 +1,39 @@
 {
- "generated_at": "2026-12-22T15:33:14Z",
+ "generated_at": "2026-12-22T16:42:53Z",
  "repo": "lance-format/lance",
  "items": [
+  {
+   "number": 13470,
+   "title": "fix: drop the stored null value from 2.0 dictionaries on read",
+   "url": "https://github.com/lance-format/lance/pull/13470",
+   "state": "open",
+   "createdAt": "2026-12-22T16:14:17Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "The 2.0 file format marks null rows of a dictionary (categorical) column by pointing them at an extra null entry it adds to the dictionary. When reading, Lance moves the nulls back onto the rows but leaves that extra null entry in the list of categories.",
+    "impact": "Anyone with a dataset written in the 2.0 format that has a nullable pandas Categorical (or Arrow dictionary) column cannot load it into pandas: to_pandas() fails with 'Categorical categories cannot be null' whenever a null row is read. Scans, take, fragment reads and the file reader all return the extra null category; 2.1 and later files are not affected.",
+    "fix": "After the nulls are moved back onto the rows, the decoder drops trailing null entries from the dictionary, which no row refers to any more, so the categories read back are exactly the ones written."
+   }
+  },
+  {
+   "number": 13469,
+   "title": "fix(io): apply the ambient HF token after provider options and send scoped aws_security_token",
+   "url": "https://github.com/lance-format/lance/pull/13469",
+   "state": "open",
+   "createdAt": "2026-12-22T16:13:07Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Two gaps left after #13296 merged, found by the review check: (1) for Hugging Face datasets whose per-base token comes from a credentials provider, the token from the HF_TOKEN environment variable still won, because it was added before the provider's options were read; (2) for S3 with fixed options, a per-base aws_security_token was ignored, so no session token was sent.",
+    "impact": "Requests could go out with the wrong Hugging Face token, or S3 temporary credentials without their session token (requests rejected).",
+    "fix": "The environment token is applied only after the provider's options are merged and only when no token is set; the static S3 conversion now reads aws_security_token as the session token when no other spelling is set. Tests check the actual request headers."
+   }
+  },
   {
    "number": 13463,
    "title": "fix: keep NULL rows when IN lists sit inside a boolean wrapper",
@@ -27,7 +59,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "In 2.0 files, a column that is a list of packed structs cannot be written when a page of it holds no structs, because every list in that page is empty or null. The encoder expects struct data and panics on the empty page.",
     "impact": "Writing a list of packed structs to a 2.0 file fails with an internal error (a panic in the encoder) whenever a page holds only empty or null lists, so the whole write is lost. This happens with ordinary data: a file that gets only empty lists because of max_rows_per_file, a table whose lists are all empty or null, or a writer that flushes a page while only empty lists are buffered. In random schema tests it hit about 1 in 70 schemas written as 2.0. Nothing bad is stored; the write just fails. Files of version 2.1 and later and unpacked structs are not affected.",
@@ -320,7 +352,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "New rows are not in a text index until it is optimized, so Lance reads them directly during the search. For JSON columns it expected text but got the stored binary form, and the whole search stopped with an error. Filtering vector search results by a text match on a JSON column hit the same problem.",
     "impact": "Anyone with a full-text index on a JSON column gets an error from every boolean, boost or multi-match search with a limit as soon as new rows are appended, until the index is optimized. Vector search filtered afterwards by a text match on a JSON column always fails. Plain match and phrase searches are not affected.",
@@ -430,7 +462,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "The 2.0 writer stores the inner struct's values inside the outer rows, but the reader does not know how wide an inner struct is and panics before it reads anything.",
     "impact": "Anyone who writes a packed struct containing another struct to a 2.0 file gets a successful write, and then cannot read that column back: every read panics. It needs file version 2.0, which is no longer the default, together with the packed setting.",
@@ -501,7 +533,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "A directory namespace shows every Lance table folder under its root, including tables that were written directly. Dropping one of those looked only in the namespace's own manifest, so it answered that the table does not exist and left it in place.",
     "impact": "Anyone using a directory namespace over tables written directly with Lance cannot drop them in the default configuration: the call says the table does not exist, while the namespace keeps listing and reading it. No data is lost by the bug.",
@@ -595,7 +627,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "Updating after review",
+   "status": "Approved, waiting to merge",
    "explain": {
     "broken": "Lance reads the remaining columns after the filter and joins the rows from several fragments into one batch. One batch can hold only one dictionary, and the joined dictionary is too big for the key type, so the query fails with \"Dictionary key bigger than the key type\".",
     "impact": "Anyone who filters a table with a dictionary column that has a small key type, such as int8, can get an error instead of rows once the matching rows come from fragments whose dictionaries together hold more values than the key can address (128 for int8). Each fragment is valid and a scan without the filter returns all the rows. No data is lost, because the query fails.",
@@ -679,7 +711,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "In review",
+   "status": "Approved, waiting to merge",
    "explain": {
     "broken": "Lance lets you read one field of a nested column by its path, for example meta.vec. The torch dataset checked the requested names against the top-level columns only, so a nested path, or a built-in column such as _rowid, raised KeyError as soon as the dataset was created.",
     "impact": "PyTorch users whose features or embeddings sit inside a struct column, or who need _rowid or _rowaddr by name, cannot build a training loader for those columns, although the same column list works in every other Lance read. The workaround is to know that a dict of expressions is accepted instead of a list.",
