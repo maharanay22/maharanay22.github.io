@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T06:48:40Z",
+ "generated_at": "2026-12-22T11:03:49Z",
  "repo": "lance-format/lance",
  "items": [
   {
@@ -140,7 +140,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "When a filter casts a column to a smaller number type, DataFusion moves the cast onto the other side of the comparison. That only gives the same answer when the cast keeps every value, and casts that drop decimals or overflow do not.",
     "impact": "delete(\"CAST(price AS INT) != 5\") deletes the row where price is 5.30, because the filter compares price with 5.00 instead of the cast value with 5. Scans and updates pick the wrong rows too, and TRY_CAST filters match values that should count as NULL. It happens with or without an index and in every file version, but only for filters that cast a column themselves.",
@@ -156,7 +156,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "In Arrow, a missing struct can still carry leftover values underneath. When a merge has a condition on a field inside a source struct, the condition read those leftovers. A row whose struct is missing could match and overwrite good data, and a check for missing values skipped it.",
     "impact": "A conditional merge_insert on a nested source field can overwrite target rows that do not meet the condition, replacing stored values with a null struct, without any error. It needs source data with values under a null struct, which masked Arrow arrays produce; plain Python dicts with None do not. The old values remain in the previous dataset version.",
@@ -405,7 +405,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "A packed struct stores all its fields side by side in one column, and the reader takes them by position. When only one field was requested, the reader took the first field's bytes and labelled them with the requested name.",
     "impact": "Anyone who reads only some fields of a packed struct with the Python LanceFileReader (columns=[\"s.b\"]) or the Rust file reader silently gets another field's values under the requested name. In 2.0 files the rows are also mixed up, and with text fields in 2.3 the read fails with an error instead. Reading the whole struct is correct, and dataset scans returned the right values in my checks, so this affects reading Lance files directly.",
