@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-22T23:28:30Z",
+ "generated_at": "2026-12-22T23:33:49Z",
  "stages": [
   "reported",
   "fix sent",
@@ -329,6 +329,88 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Log a missing server properties file at warn and name the file in the docs error",
+   "date": "2026-12-22",
+   "created_at": "2026-12-22T23:26:14Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2753,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2753"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/utils/ServerProperties.java",
+     "lines": [
+      [
+       "h",
+       "@@ -518,7 +518,7 @@"
+      ],
+      [
+       "c",
+       "              entry -> entry.getValue() == null || entry.getValue().toString().trim().isEmpty());"
+      ],
+      [
+       "c",
+       "      LOGGER.debug(\"Server properties loaded successfully: {}\", path);"
+      ],
+      [
+       "c",
+       "    } catch (NoSuchFileException ex) {"
+      ],
+      [
+       "d",
+       "      LOGGER.debug(\"Server properties file {} not found; using the defaults\", path);"
+      ],
+      [
+       "a",
+       "      LOGGER.warn(\"Server properties file {} not found; using the defaults\", path);"
+      ],
+      [
+       "c",
+       "    } catch (IOException ex) {"
+      ],
+      [
+       "c",
+       "      // The defaults would start the server with authorization disabled."
+      ],
+      [
+       "c",
+       "      throw new IllegalStateException("
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-22T22:22:39Z",
+    "updated_at": "2026-12-22T23:26:15Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 445
+  },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
@@ -3417,7 +3499,7 @@
      "lines": [
       [
        "h",
-       "@@ -1134,6 +1134,15 @@"
+       "@@ -1134,6 +1134,14 @@"
       ],
       [
        "c",
@@ -3441,11 +3523,11 @@
       ],
       [
        "a",
-       "    // An external table is read at its location, and a managed one is created at its staging"
+       "    // The external and managed branches below both read the location."
       ],
       [
        "a",
-       "    // table's location, so neither can be created without one."
+       "    boolean needsLocation = tableType == TableType.EXTERNAL || tableType == TableType.MANAGED;"
       ],
       [
        "a",
@@ -3453,11 +3535,7 @@
       ],
       [
        "a",
-       "        createTable.getStorageLocation() != null"
-      ],
-      [
-       "a",
-       "            || (tableType != TableType.EXTERNAL && tableType != TableType.MANAGED),"
+       "        !needsLocation || createTable.getStorageLocation() != null,"
       ],
       [
        "a",
@@ -3481,7 +3559,7 @@
       ],
       [
        "h",
-       "@@ -1176,7 +1185,6 @@"
+       "@@ -1176,7 +1184,6 @@"
       ],
       [
        "c",
@@ -3513,7 +3591,7 @@
       ]
      ],
      "truncated": false,
-     "additions": 9,
+     "additions": 8,
      "deletions": 1
     }
    ],
@@ -3537,7 +3615,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/TableRepository.java",
       "text": "[AI Assisted] nit: `registerTableForIceberg` reaches this check with a managed table that has no staging table, so the comment is not quite right for it. Naming the condition also reads easier than the negation: [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -3547,22 +3625,22 @@
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/persist/TableRepositoryTest.java",
       "text": "[AI Assisted] nit: could these three cases ride in `SdkTableCRUDTest.testCreateTableRejectsColumnMissingRequiredField` instead? It already has a server and a rejected-create helper, so the cases would also check the HTTP status and the error envelope, and this method and its helper could go. I ran the version below: i…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "approved",
     "approved_by": [
      "yili-db"
     ],
-    "last_push": "2026-12-22T07:14:16Z",
-    "updated_at": "2026-12-22T21:39:50Z",
+    "last_push": "2026-12-22T22:14:03Z",
+    "updated_at": "2026-12-22T23:27:16Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by yili-db. Waiting to be merged"
    },
    "id": 430
   },
@@ -17695,7 +17773,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-22T00:13:13Z",
-    "updated_at": "2026-12-22T21:21:02Z",
+    "updated_at": "2026-12-22T23:26:17Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -19413,7 +19491,7 @@
      "lines": [
       [
        "h",
-       "@@ -122,9 +122,18 @@"
+       "@@ -122,9 +122,27 @@"
       ],
       [
        "c",
@@ -19453,15 +19531,51 @@
       ],
       [
        "a",
-       "          // Reports a table already at the path, which table create only registers, before Kernel"
+       "          // withTableProperties rejects a delta.* key Kernel does not know, and build() is what"
       ],
       [
        "a",
-       "          // checks the properties: that table can have delta.* properties Kernel does not know."
+       "          // looks for a table at the path. Build once without the properties and discard the"
+      ],
+      [
+       "a",
+       "          // result, so that a table already there is reported first: table create only registers"
+      ],
+      [
+       "a",
+       "          // it, and it may use delta.* properties Kernel does not know."
       ],
       [
        "a",
        "          txBuilder.build(engine);"
+      ],
+      [
+       "a",
+       "          // These mark a catalog-managed table, which an external table never is."
+      ],
+      [
+       "a",
+       "          for (String key :"
+      ],
+      [
+       "a",
+       "              List.of(UCCatalogManagedClient.UC_TABLE_ID_KEY, \"delta.feature.catalogManaged\")) {"
+      ],
+      [
+       "a",
+       "            if (userProperties.containsKey(key)) {"
+      ],
+      [
+       "a",
+       "              throw new CliException(\"Property '\" + key + \"' cannot be set on an external table\");"
+      ],
+      [
+       "a",
+       "            }"
+      ],
+      [
+       "a",
+       "          }"
       ],
       [
        "a",
@@ -19497,7 +19611,7 @@
       ]
      ],
      "truncated": false,
-     "additions": 11,
+     "additions": 20,
      "deletions": 2
     }
    ],
@@ -19511,7 +19625,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks for this. Writing `--properties` into the log of a new external Delta table matches what the Spark connector path does, and I confirmed on the written commit file that user and `delta.*` keys land in `metaData.configuration`, that `delta.feature.*` keys become protocol features, and that an existi…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -19521,7 +19635,7 @@
       "maintainer": true,
       "path": "examples/cli/src/main/java/io/unitycatalog/cli/delta/DeltaKernelUtils.java",
       "text": "[AI Assisted] With the properties now passed to Kernel, two keys that belong to catalog-managed tables reach an external table. I ran both at this head: - `io.unitycatalog.tableId` is written into the external table's `metaData.configuration` as given. - `delta.feature.catalogManaged` set to `supported` fails at commi…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -19531,7 +19645,7 @@
       "maintainer": true,
       "path": "examples/cli/src/test/java/io/unitycatalog/cli/delta/DeltaKernelUtilsTest.java",
       "text": "[AI Assisted] The description says a rejected property stops the create and that registering an existing table does not write to its log. The test can check both on the files, and cover the two keys from the other comment: [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -19544,17 +19658,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-22T02:21:04Z",
-    "updated_at": "2026-12-22T23:03:16Z",
+    "last_push": "2026-12-22T23:10:50Z",
+    "updated_at": "2026-12-22T23:26:59Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 362
   },
@@ -38508,7 +38622,7 @@
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/persist/CredentialRepositoryTest.java",
       "text": "[AI Assisted] The created comment is checked only on the value `addCredential` returns, and the next read comes after the update. The catalog and external location tests read the created object back; the same here would cover the create path: [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review approved",
@@ -38521,20 +38635,20 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "approved",
     "approved_by": [
      "shba24",
      "yili-db"
     ],
-    "last_push": "2026-12-16T22:29:38Z",
-    "updated_at": "2026-12-22T22:03:57Z",
+    "last_push": "2026-12-22T22:20:57Z",
+    "updated_at": "2026-12-22T23:26:45Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by shba24, yili-db. Waiting to be merged"
    },
    "id": 277
   },
