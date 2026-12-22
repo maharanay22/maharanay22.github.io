@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-22T20:28:17Z",
+ "generated_at": "2026-12-22T20:38:20Z",
  "stages": [
   "reported",
   "fix sent",
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65529,
-   "forks": 14307,
+   "stars": 65531,
+   "forks": 14308,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 126098976,
@@ -329,6 +329,358 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Keep struct fields filterable with PyArrow expressions beside unsupported types",
+   "date": "2026-12-22",
+   "created_at": "2026-12-22T20:33:52Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13490,
+    "url": "https://github.com/lance-format/lance/pull/13490"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/_dataset/scanner.py",
+     "lines": [
+      [
+       "h",
+       "@@ -404,6 +404,11 @@"
+      ],
+      [
+       "c",
+       "    return normalized"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "# Lance decodes the user-defined types PyArrow 16 and later use for these"
+      ],
+      [
+       "a",
+       "# Arrow types, including inside lists, structs and maps."
+      ],
+      [
+       "a",
+       "_PYARROW_WRITES_ACERO_TYPES = int(pa.__version__.split(\".\")[0]) >= 16"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "def _needs_substrait_placeholder(t: pa.DataType, nested: bool = False) -> bool:"
+      ],
+      [
+       "c",
+       "    \"\"\"Return True if *t* contains a type that PyArrow's substrait serializer"
+      ],
+      [
+       "c",
+       "    or Lance's substrait decoder cannot handle."
+      ],
+      [
+       "h",
+       "@@ -421,10 +426,10 @@"
+      ],
+      [
+       "c",
+       "    * ``time64(\"us\")`` — PyArrow writes it as substrait ``time``, which Lance"
+      ],
+      [
+       "c",
+       "      cannot decode."
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    Unsigned integers, ``large_string``, ``large_binary``, ``date64``,"
+      ],
+      [
+       "d",
+       "    ``time32`` and ``time64`` need one only inside a list, struct or map."
+      ],
+      [
+       "d",
+       "    PyArrow 16 and later write them as user-defined types; Lance drops those"
+      ],
+      [
+       "d",
+       "    from the top level of the schema but cannot decode them when nested.  It"
+      ],
+      [
+       "a",
+       "    PyArrow 16 and later write unsigned integers, ``large_string``,"
+      ],
+      [
+       "a",
+       "    ``large_binary``, ``date64``, ``time32`` and ``time64(\"ns\")`` as Arrow's"
+      ],
+      [
+       "a",
+       "    user-defined types, which Lance decodes at any depth. With older PyArrow,"
+      ],
+      [
+       "a",
+       "    these types and ``time64`` need one inside a list, struct or map. PyArrow"
+      ],
+      [
+       "c",
+       "    writes a dictionary as its value type, so the value type decides."
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "c",
+       "    if ("
+      ],
+      [
+       "h",
+       "@@ -437,13 +442,17 @@"
+      ],
+      [
+       "c",
+       "        return True"
+      ],
+      [
+       "c",
+       "    if isinstance(t, pa.lib.BaseExtensionType):"
+      ]
+     ],
+     "truncated": true,
+     "additions": 41,
+     "deletions": 19
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-22T15:07:43Z",
+    "updated_at": "2026-12-22T20:33:58Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 440
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Request vended credentials when opening or writing a namespace table",
+   "date": "2026-12-22",
+   "created_at": "2026-12-22T20:32:43Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13489,
+    "url": "https://github.com/lance-format/lance/pull/13489"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/__init__.py",
+     "lines": [
+      [
+       "h",
+       "@@ -322,7 +322,9 @@"
+      ],
+      [
+       "c",
+       "        # applied by the lower-level dataset open path after namespace resolution."
+      ],
+      [
+       "c",
+       "        from .namespace import DescribeTableRequest"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        request = DescribeTableRequest(id=table_id, version=None)"
+      ],
+      [
+       "a",
+       "        # Some servers vend credentials only when asked, and the dataset needs"
+      ],
+      [
+       "a",
+       "        # them to reach the table's storage."
+      ],
+      [
+       "a",
+       "        request = DescribeTableRequest(id=table_id, version=None, vend_credentials=True)"
+      ],
+      [
+       "c",
+       "        response = namespace_client.describe_table(request)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        uri = response.location"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 1
+    },
+    {
+     "path": "python/python/lance/dataset.py",
+     "lines": [
+      [
+       "h",
+       "@@ -7907,12 +7907,18 @@"
+      ],
+      [
+       "c",
+       "            DescribeTableRequest,"
+      ],
+      [
+       "c",
+       "        )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        # Determine which namespace method to call based on mode"
+      ],
+      [
+       "a",
+       "        # Determine which namespace method to call based on mode. Some servers"
+      ],
+      [
+       "a",
+       "        # vend credentials only when asked, and the write needs them to reach"
+      ],
+      [
+       "a",
+       "        # the table's storage."
+      ],
+      [
+       "c",
+       "        if mode == \"create\":"
+      ],
+      [
+       "d",
+       "            declare_request = DeclareTableRequest(id=table_id, location=None)"
+      ],
+      [
+       "a",
+       "            declare_request = DeclareTableRequest("
+      ],
+      [
+       "a",
+       "                id=table_id, location=None, vend_credentials=True"
+      ],
+      [
+       "a",
+       "            )"
+      ],
+      [
+       "c",
+       "            response = namespace_client.declare_table(declare_request)"
+      ],
+      [
+       "c",
+       "        elif mode in (\"append\", \"overwrite\"):"
+      ],
+      [
+       "d",
+       "            request = DescribeTableRequest(id=table_id, version=None)"
+      ],
+      [
+       "a",
+       "            request = DescribeTableRequest("
+      ],
+      [
+       "a",
+       "                id=table_id, version=None, vend_credentials=True"
+      ],
+      [
+       "a",
+       "            )"
+      ],
+      [
+       "c",
+       "            response = namespace_client.describe_table(request)"
+      ],
+      [
+       "c",
+       "        else:"
+      ],
+      [
+       "c",
+       "            raise ValueError(f\"Invalid mode: {mode}\")"
+      ]
+     ],
+     "truncated": false,
+     "additions": 9,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-22T19:12:52Z",
+    "updated_at": "2026-12-22T20:32:49Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 439
+  },
   {
    "kind": "fix",
    "repo": "lance-format/lance",
@@ -2639,7 +2991,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T03:23:16Z",
-    "updated_at": "2026-12-22T19:55:38Z",
+    "updated_at": "2026-12-22T20:30:11Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -10199,7 +10551,7 @@
      "lines": [
       [
        "h",
-       "@@ -2234,3 +2234,331 @@"
+       "@@ -2234,3 +2234,434 @@"
       ],
       [
        "c",
@@ -10319,7 +10671,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 328,
+     "additions": 431,
      "deletions": 0
     }
    ],
@@ -17921,11 +18273,11 @@
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Create a SCIM user as disabled when the request sets active to false",
    "date": "2026-12-21",
    "created_at": "2026-12-21T15:53:37Z",
-   "merged_at": null,
+   "merged_at": "2026-12-22",
    "reported": true,
    "pr": {
     "number": 2706,
@@ -18016,22 +18368,22 @@
       "maintainer": false,
       "path": null,
       "text": "Using `Boolean.FALSE.equals(createUser.getActive())` maps only an explicit `false` to DISABLED while keeping omitted/`true` enabled, matching SCIM defaults; the test checks both returned and stored state for false/true/unset. LGTM.",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
     "review": "approved",
     "approved_by": [
      "yili-db"
     ],
     "last_push": "2026-12-21T10:07:37Z",
-    "updated_at": "2026-12-22T01:38:17Z",
+    "updated_at": "2026-12-22T20:31:21Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Sergey-Bar left review comments. Reply or update the PR"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 363
   },
@@ -32506,11 +32858,11 @@
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
-   "status": "review",
+   "status": "merged",
    "title": "Use an Iceberg namespace's location and comment as the schema's storage root and comment",
    "date": "2026-12-17",
    "created_at": "2026-12-17T03:37:02Z",
-   "merged_at": null,
+   "merged_at": "2026-12-22",
    "reported": true,
    "pr": {
     "number": 2632,
@@ -32855,19 +33207,19 @@
       "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
     "review": "approved",
     "approved_by": [
      "yili-db"
     ],
     "last_push": "2026-12-22T01:11:14Z",
-    "updated_at": "2026-12-22T20:07:54Z",
+    "updated_at": "2026-12-22T20:33:47Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Approved by yili-db. Waiting to be merged"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 294
   },
@@ -35695,7 +36047,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
       "text": "[AI Assisted] Optional follow-up: for an `ExceptionGroup`, the shortened traceback can still leave out the exception type and message. Could that case keep the exception line too, with a test?",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -35745,12 +36097,12 @@
      "yili-db"
     ],
     "last_push": "2026-12-22T15:14:01Z",
-    "updated_at": "2026-12-22T20:10:25Z",
+    "updated_at": "2026-12-22T20:30:09Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by yili-db. Waiting to be merged"
    },
    "id": 282
   },
