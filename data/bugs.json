@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-22T15:23:22Z",
+ "generated_at": "2026-12-22T15:28:47Z",
  "stages": [
   "reported",
   "fix sent",
@@ -22,7 +22,7 @@
     "Windows"
    ],
    "stars": 4379,
-   "forks": 803,
+   "forks": 804,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
    "downloads_month": 587094,
@@ -134,7 +134,7 @@
     "String regex"
    ],
    "stars": 50941,
-   "forks": 20902,
+   "forks": 20903,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 740840279,
@@ -1374,7 +1374,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T08:58:11Z",
-    "updated_at": "2026-12-22T15:04:27Z",
+    "updated_at": "2026-12-22T15:19:36Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -8946,7 +8946,7 @@
      "lines": [
       [
        "h",
-       "@@ -2234,3 +2234,231 @@"
+       "@@ -2234,3 +2234,331 @@"
       ],
       [
        "c",
@@ -9018,7 +9018,39 @@
       ],
       [
        "a",
-       "    #[values(&[\"s.b\"], &[\"s.a\"], &[\"s.c\", \"id\"], &[\"s.a\", \"s.c\"], &[\"s\"])] columns: &[&str],"
+       "    #[values("
+      ],
+      [
+       "a",
+       "        &[\"s.b\"],"
+      ],
+      [
+       "a",
+       "        &[\"s.a\"],"
+      ],
+      [
+       "a",
+       "        &[\"s.c\", \"id\"],"
+      ],
+      [
+       "a",
+       "        &[\"s.a\", \"s.c\"],"
+      ],
+      [
+       "a",
+       "        &[\"s.c\", \"s.b\", \"s.a\"],"
+      ],
+      [
+       "a",
+       "        &[\"s\"]"
+      ],
+      [
+       "a",
+       "    )]"
+      ],
+      [
+       "a",
+       "    columns: &[&str],"
       ],
       [
        "a",
@@ -9031,42 +9063,10 @@
       [
        "a",
        "    let child = |base: i32| -> ArrayRef {"
-      ],
-      [
-       "a",
-       "        let values = (0..NUM_ROWS).map(move |row| base + row);"
-      ],
-      [
-       "a",
-       "        if has_strings {"
-      ],
-      [
-       "a",
-       "            Arc::new(StringArray::from_iter_values("
-      ],
-      [
-       "a",
-       "                values.map(|value| format!(\"value-{value}\")),"
-      ],
-      [
-       "a",
-       "            ))"
-      ],
-      [
-       "a",
-       "        } else {"
-      ],
-      [
-       "a",
-       "            Arc::new(Int32Array::from_iter_values(values))"
-      ],
-      [
-       "a",
-       "        }"
       ]
      ],
      "truncated": true,
-     "additions": 228,
+     "additions": 328,
      "deletions": 0
     }
    ],
@@ -9080,7 +9080,7 @@
       "maintainer": true,
       "path": "rust/lance-file/src/reader/structural.rs",
       "text": "[AI-assisted review] Equal child counts can still silently swap values on a full projection. `Schema::project` preserves the requested order, so asking for `s.c, s.b, s.a` on the packed `Int32` fixture skips both expansion and output projection. The V2.0 decoder reads by position, giving `s.c` the value `1010` from `s…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -9090,20 +9090,20 @@
       "maintainer": true,
       "path": "rust/lance-file/src/reader/structural.rs",
       "text": "[AI-assisted review] A caller-assigned output ID can make this lookup return `None` and silently skip expansion. In the historical v11 layout test, keep the physical index for `p.b` and change only the projected parent ID to an unused ID. The full-metadata path accepts that projection, but the decoder now sees a singl…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-22T02:05:41Z",
-    "updated_at": "2026-12-22T03:05:44Z",
+    "last_push": "2026-12-22T07:46:36Z",
+    "updated_at": "2026-12-22T15:24:04Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 400
   },
@@ -9133,7 +9133,7 @@
      "lines": [
       [
        "h",
-       "@@ -2647,7 +2647,11 @@"
+       "@@ -2668,7 +2668,11 @@"
       ],
       [
        "c",
@@ -9173,7 +9173,7 @@
       ],
       [
        "c",
-       "        let table_path = Self::join_location(&self.base_path, location)?;"
+       "        let table_path = self.join_location(location)?;"
       ],
       [
        "c",
@@ -9193,7 +9193,7 @@
      "lines": [
       [
        "h",
-       "@@ -343,7 +343,25 @@"
+       "@@ -343,7 +343,28 @@"
       ],
       [
        "c",
@@ -9277,11 +9277,23 @@
       ],
       [
        "a",
+       "            // Pass the escaped ID the catalog stores, so a `$` in the name cannot"
+      ],
+      [
+       "a",
+       "            // match the row of a child table such as `team$people`."
+      ],
+      [
+       "a",
+       "            let object_id = super::manifest::ManifestNamespace::build_object_id(&[], &table_name);"
+      ],
+      [
+       "a",
        "            manifest_ns"
       ],
       [
        "a",
-       "                .validate_drop_location(&table_name, &format!(\"{}.lance\", table_name))"
+       "                .validate_drop_location(&object_id, &format!(\"{}.lance\", table_name))"
       ],
       [
        "a",
@@ -9301,23 +9313,23 @@
       ]
      ],
      "truncated": false,
-     "additions": 19,
+     "additions": 22,
      "deletions": 1
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-21T13:19:08Z",
-    "updated_at": "2026-12-21T23:15:19Z",
-    "conflicts": true,
+    "last_push": "2026-12-22T01:58:29Z",
+    "updated_at": "2026-12-22T15:22:28Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "The branch conflicts with main. Rebase it"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 399
   },
@@ -11141,17 +11153,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-21T07:39:44Z",
-    "updated_at": "2026-12-21T23:05:27Z",
+    "last_push": "2026-12-22T03:12:00Z",
+    "updated_at": "2026-12-22T15:24:11Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 392
   },
@@ -13656,7 +13668,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-22T05:32:44Z",
-    "updated_at": "2026-12-22T15:14:32Z",
+    "updated_at": "2026-12-22T15:20:08Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -21568,13 +21580,13 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "changes requested",
     "approved_by": [],
-    "last_push": "2026-12-19T06:37:56Z",
-    "updated_at": "2026-12-22T00:23:37Z",
-    "conflicts": true,
+    "last_push": "2026-12-22T15:07:21Z",
+    "updated_at": "2026-12-22T15:20:25Z",
+    "conflicts": false,
     "last_comment": null,
     "state": "waiting",
     "waiting_on": "maintainers",
@@ -34425,17 +34437,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-22T02:12:28Z",
-    "updated_at": "2026-12-22T05:53:44Z",
+    "last_push": "2026-12-22T15:14:01Z",
+    "updated_at": "2026-12-22T15:20:19Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 282
   },
