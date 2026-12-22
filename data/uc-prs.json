@@ -1,7 +1,39 @@
 {
- "generated_at": "2026-12-22T07:18:51Z",
+ "generated_at": "2026-12-22T15:38:24Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
+  {
+   "number": 2741,
+   "title": "[Server] Return 400 for a table create without table_type or a needed storage_location",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2741",
+   "state": "open",
+   "createdAt": "2026-12-22T14:55:22Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Creating a table through the UC REST API without saying its type, or creating an external or managed table without giving its storage location, crashed inside the server with a null pointer error and came back as a 500 'internal error'.",
+    "impact": "Any client that posts a table create without table_type, or an EXTERNAL or MANAGED table without storage_location, gets a 500 instead of a 400; the Java client retries 5xx, so it resends the bad request with backoff, and the user sees an unhelpful 'Error creating table: ...: null' instead of which field is missing.",
+    "fix": "The server now checks these two fields before creating the table and answers 400 INVALID_ARGUMENT naming the missing field, the same way the Delta REST create already does."
+   }
+  },
+  {
+   "number": 2740,
+   "title": "[Server] Compare literal S3 and GCS keys when checking path credentials against managed storage",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2740",
+   "state": "open",
+   "createdAt": "2026-12-22T14:55:15Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "On S3 and Google Cloud Storage, a folder name like '..' is just text, not 'go up one folder'. If a catalog's storage was saved with an encoded '..' in its path (for example .../a/%2E%2E/b/...), its files really live under folder 'a'. The protection added in #2673 read that path the way a file system would (as folder 'b'), so it did not notice that folder 'a' contains managed data.",
+    "impact": "Someone allowed to read files in an external location could ask for a temporary credential for folder 'a' spelled with an escape (s3://bucket/external/%61) and get access to the catalog's managed tables and files, which should only be reachable through the tables themselves.",
+    "fix": "For S3 and GCS, the check now also compares the real object key prefixes as written, without treating '..' as 'go up'. Such requests are refused; Azure and local paths behave as before."
+   }
+  },
   {
    "number": 2713,
    "title": "[Server] Refuse to start when server.properties cannot be read",
@@ -137,7 +169,7 @@
    "state": "open",
    "createdAt": "2026-12-21T15:53:27Z",
    "mergedAt": null,
-   "checks": "passing",
+   "checks": "running",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -318,7 +350,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "CHANGES_REQUESTED",
-   "status": "Updating after review"
+   "status": "In review"
   },
   {
    "number": 2669,
@@ -561,9 +593,9 @@
    "state": "open",
    "createdAt": "2026-12-17T03:37:02Z",
    "mergedAt": null,
-   "checks": "passing",
+   "checks": "running",
    "review": "APPROVED",
-   "status": "Updating after review"
+   "status": "Approved, waiting to merge"
   },
   {
    "number": 2631,
@@ -691,7 +723,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "APPROVED",
-   "status": "Updating after review"
+   "status": "In review"
   },
   {
    "number": 2613,
