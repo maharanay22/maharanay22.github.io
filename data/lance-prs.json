@@ -1,7 +1,39 @@
 {
- "generated_at": "2026-12-22T20:22:29Z",
+ "generated_at": "2026-12-22T20:42:00Z",
  "repo": "lance-format/lance",
  "items": [
+  {
+   "number": 13490,
+   "title": "fix(python): keep struct fields filterable with PyArrow expressions beside unsupported types",
+   "url": "https://github.com/lance-format/lance/pull/13490",
+   "state": "open",
+   "createdAt": "2026-12-22T20:33:54Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "When a filter is given as a PyArrow expression (which is what DuckDB and other Arrow tools send to Lance), Lance's Python code hides columns whose types it thinks cannot be sent to the filter decoder, so the filter cannot name them. It hides too much: a whole struct disappears if any one of its fields has such a type, and its list of such types is out of date, because since two December fixes the decoder reads large strings, unsigned integers and some date/time types inside structs, lists and maps.",
+    "impact": "Anyone who writes a Polars DataFrame with a struct column to Lance (Polars stores strings as large_string and lists as large_list) cannot filter on any field of that struct through DuckDB, PyArrow expressions, count_rows, update or delete; the query fails with 'No match for FieldRef'. Only SQL string filters worked.",
+    "fix": "With PyArrow 16 or newer those six types are no longer hidden, and inside a struct only the individual fields that really cannot be sent are hidden, each replaced by a stand-in in the same position, so filters on the struct's other fields work. Filters on the still-unsupported fields fail exactly as before."
+   }
+  },
+  {
+   "number": 13489,
+   "title": "fix(python): request vended credentials when opening or writing a namespace table",
+   "url": "https://github.com/lance-format/lance/pull/13489",
+   "state": "open",
+   "createdAt": "2026-12-22T20:32:45Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "When Python opens a table through a namespace (lance.dataset with namespace_client and table_id) or writes one (write_dataset with namespace_client), it asks the namespace where the table is but never says it needs storage credentials. The namespace spec lets a server skip credentials in that case.",
+    "impact": "Python users who open or write a table through a namespace server that vends storage credentials only when asked get no credentials and no refresh provider, so lance.dataset and write_dataset cannot reach the table's storage, while the same table works from Rust. The Rust code paths were already fixed the same way (#7978, #8518, #12176).",
+    "fix": "The three Python requests (describe_table when opening, declare_table for create, describe_table for append/overwrite) now set vend_credentials=True."
+   }
+  },
   {
    "number": 13478,
    "title": "fix: skip zero and non-finite vectors in the fewer-than-k prefilter shortcut",
