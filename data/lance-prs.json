@@ -1,7 +1,87 @@
 {
- "generated_at": "2026-12-22T11:03:49Z",
+ "generated_at": "2026-12-22T15:33:14Z",
  "repo": "lance-format/lance",
  "items": [
+  {
+   "number": 13463,
+   "title": "fix: keep NULL rows when IN lists sit inside a boolean wrapper",
+   "url": "https://github.com/lance-format/lance/pull/13463",
+   "state": "open",
+   "createdAt": "2026-12-22T15:11:48Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "#13356 made filters that combine two IN lists on the same column (like x IN (1,2) AND x IN (3,4)) keep rows where x is NULL out of the match. But when that pair is wrapped, for example (...) = TRUE, an earlier simplification step still folded it to plain false before the protection ran.",
+    "impact": "delete with such a filter, e.g. NOT ((x IN (1,2) AND x IN (3,4)) = TRUE), also deleted the rows where x is NULL, which SQL says must stay. Scans returned those rows too.",
+    "fix": "The earlier step now simplifies with the same IN-list protection as the rest of the filter, so wrapped pairs keep their NULL behavior."
+   }
+  },
+  {
+   "number": 13462,
+   "title": "fix(encoding): write lists of packed structs with empty pages in 2.0 files",
+   "url": "https://github.com/lance-format/lance/pull/13462",
+   "state": "open",
+   "createdAt": "2026-12-22T15:09:55Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "In 2.0 files, a column that is a list of packed structs cannot be written when a page of it holds no structs, because every list in that page is empty or null. The encoder expects struct data and panics on the empty page.",
+    "impact": "Writing a list of packed structs to a 2.0 file fails with an internal error (a panic in the encoder) whenever a page holds only empty or null lists, so the whole write is lost. This happens with ordinary data: a file that gets only empty lists because of max_rows_per_file, a table whose lists are all empty or null, or a writer that flushes a page while only empty lists are buffered. In random schema tests it hit about 1 in 70 schemas written as 2.0. Nothing bad is stored; the write just fails. Files of version 2.1 and later and unpacked structs are not affected.",
+    "fix": "The packed struct encoder now writes a page without values as an empty packed page, which keeps the packed encoding so the 2.0 reader still recognizes the column as packed. Packed structs with variable-width children still give the same error as before."
+   }
+  },
+  {
+   "number": 13461,
+   "title": "fix(python): reject partial multivector queries in vector search filters",
+   "url": "https://github.com/lance-format/lance/pull/13461",
+   "state": "open",
+   "createdAt": "2026-12-22T15:07:35Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "When a vector search is used as a filter on a column that stores several vectors per row, a query with a leftover value (3 numbers for 2-wide vectors) is not rejected. With an HNSW index and prefilter on, the extra number is silently ignored.",
+    "impact": "A malformed query returns results as if it were a different, shorter query instead of an error, so a caller's bug goes unnoticed. The normal nearest search and the other index types already raise an error.",
+    "fix": "Check in Python, before the search, that the query length is a positive multiple of the vector width and raise a clear ValueError otherwise."
+   }
+  },
+  {
+   "number": 13460,
+   "title": "fix(filter): keep wide computed decimals comparable with fractional literals",
+   "url": "https://github.com/lance-format/lance/pull/13460",
+   "state": "open",
+   "createdAt": "2026-12-22T15:05:48Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Since PR #13298, a filter like abs(amount) > 0.00000000000000000001 keeps the small number exact. When the column already uses all 38 digits a decimal can hold (Decimal128(38, 0)), the engine has to squeeze the fractional digits into the same 38 digits, so large values no longer fit.",
+    "impact": "Such filters stop with an overflow error as soon as a row holds a large value (for example 1000000000000000000), instead of returning rows. Before #13298 the same filter worked. Only very wide decimal columns compared through a calculation (abs, multiplication, minus sign) are affected.",
+    "fix": "The number is kept exact only when the shared decimal type has room for every digit of both sides. Otherwise the comparison uses a floating point number, as it did before #13298."
+   }
+  },
+  {
+   "number": 13459,
+   "title": "fix: conflict an append whose dropped field id a concurrent column reuses",
+   "url": "https://github.com/lance-format/lance/pull/13459",
+   "state": "open",
+   "createdAt": "2026-12-22T15:04:22Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Lance identifies columns inside data files by a numeric field id. By default, when the most recently added column is dropped, its id is freed and the next added column gets the same id. If an append was already in flight (it opened the table before the drop), its files still label its values for the dropped column with that id. The conflict check only asks whether each id still exists, which it does, so the append commits and its values show up as the new column.",
+    "impact": "A writer appending to a table while another process drops a column and adds a new one (default reusable field ids) gets its values for the dropped column stored as the new column: silently wrong values when the types match, and a table whose new column can no longer be scanned when they do not. Run one after the other, the same append fails with a schema mismatch.",
+    "fix": "Before the usual pairwise checks, the commit follows every field id the append writes through the schema changes committed since it read the table. If an id disappears and then comes back, the append gets a retryable conflict instead of committing. A drop alone, a rename, or a new column with a fresh id behave as before."
+   }
+  },
   {
    "number": 13397,
    "title": "fix(index): remap full-text postings when their coverage is unverified",
@@ -140,7 +220,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "When a filter casts a column to a smaller number type, DataFusion moves the cast onto the other side of the comparison. That only gives the same answer when the cast keeps every value, and casts that drop decimals or overflow do not.",
     "impact": "delete(\"CAST(price AS INT) != 5\") deletes the row where price is 5.30, because the filter compares price with 5.00 instead of the cast value with 5. Scans and updates pick the wrong rows too, and TRY_CAST filters match values that should count as NULL. It happens with or without an index and in every file version, but only for filters that cast a column themselves.",
@@ -156,7 +236,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "In Arrow, a missing struct can still carry leftover values underneath. When a merge has a condition on a field inside a source struct, the condition read those leftovers. A row whose struct is missing could match and overwrite good data, and a check for missing values skipped it.",
     "impact": "A conditional merge_insert on a nested source field can overwrite target rows that do not meet the condition, replacing stored values with a null struct, without any error. It needs source data with values under a null struct, which masked Arrow arrays produce; plain Python dicts with None do not. The old values remain in the previous dataset version.",
@@ -321,7 +401,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "In a multivector column each row holds several vectors, and a row's distance is the sum over all query vectors. When a filter left only a few rows, Lance stopped searching early and gave the rows it had not reached an infinite distance, which made their whole sum infinite.",
     "impact": "Anyone running a filtered search on a multivector column with an HNSW index can get infinite distances and lose the ranking when the filter matches k rows or fewer. With a distance_range upper bound, matching rows are silently missing. Setting a refine_factor avoids it when there is no distance bound.",
