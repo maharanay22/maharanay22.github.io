@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-22T15:28:47Z",
+ "generated_at": "2026-12-22T15:48:53Z",
  "stages": [
   "reported",
   "fix sent",
@@ -49,7 +49,7 @@
     "Python",
     "AI data"
    ],
-   "stars": 7472,
+   "stars": 7473,
    "forks": 1030,
    "package": "pylance",
    "impact": null,
@@ -284,7 +284,7 @@
     "Tool Calls"
    ],
    "stars": 65520,
-   "forks": 14298,
+   "forks": 14299,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 126098976,
@@ -481,17 +481,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T05:15:58Z",
-    "updated_at": "2026-12-22T15:11:48Z",
+    "updated_at": "2026-12-22T15:30:52Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 435
   },
@@ -877,17 +877,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T06:07:13Z",
-    "updated_at": "2026-12-22T15:07:35Z",
+    "updated_at": "2026-12-22T15:38:26Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 433
   },
@@ -1147,8 +1147,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T06:45:20Z",
@@ -1156,8 +1156,8 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 432
   },
@@ -1369,8 +1369,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T08:58:11Z",
@@ -1378,8 +1378,8 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 431
   },
@@ -2941,7 +2941,7 @@
     "approved_by": [],
     "last_push": "2026-12-21T18:21:05Z",
     "updated_at": "2026-12-22T01:09:59Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -4057,7 +4057,7 @@
      "lines": [
       [
        "h",
-       "@@ -0,0 +1,235 @@"
+       "@@ -0,0 +1,300 @@"
       ],
       [
        "a",
@@ -4097,11 +4097,19 @@
       ],
       [
        "a",
-       "//! does not fit and should be NULL. [`CastPreservingSimplifier`] shows such a"
+       "//! does not fit and should be NULL (or, for `CAST`, an overflow error)."
       ],
       [
        "a",
-       "//! cast to the simplifier as an opaque column and puts it back afterwards."
+       "//! [`CastPreservingSimplifier`] shows such a cast to the simplifier as an"
+      ],
+      [
+       "a",
+       "//! opaque column, or as an opaque volatile function when the cast is volatile,"
+      ],
+      [
+       "a",
+       "//! and puts it back afterwards."
       ],
       [
        "a",
@@ -4121,7 +4129,11 @@
       ],
       [
        "a",
-       "use arrow_schema::{DataType, Field, Fields};"
+       "use arrow_schema::{DataType, Field, FieldRef, Fields};"
+      ],
+      [
+       "a",
+       "use datafusion::common::internal_err;"
       ],
       [
        "a",
@@ -4145,39 +4157,27 @@
       ],
       [
        "a",
-       "use datafusion::logical_expr::{Cast, ExprSchemable, TryCast};"
+       "use datafusion::logical_expr::{"
+      ],
+      [
+       "a",
+       "    Cast, ColumnarValue, ExprSchemable, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDF,"
+      ],
+      [
+       "a",
+       "    ScalarUDFImpl, Signature, TryCast, Volatility,"
+      ],
+      [
+       "a",
+       "};"
       ],
       [
        "a",
        "use datafusion::optimizer::simplify_expressions::{ExprSimplifier, SimplifyContext};"
-      ],
-      [
-       "a",
-       "use datafusion::prelude::Expr;"
-      ],
-      [
-       "a",
-       "use datafusion::scalar::ScalarValue;"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "a",
-       "/// An [`ExprSimplifier`] that does not unwrap casts that change values."
-      ],
-      [
-       "a",
-       "pub struct CastPreservingSimplifier {"
-      ],
-      [
-       "a",
-       "    context: SimplifyContext,"
       ]
      ],
      "truncated": true,
-     "additions": 235,
+     "additions": 300,
      "deletions": 0
     },
     {
@@ -4261,7 +4261,7 @@
       ],
       [
        "h",
-       "@@ -1520,8 +1521,7 @@"
+       "@@ -1544,7 +1545,7 @@"
       ],
       [
        "c",
@@ -4277,11 +4277,7 @@
       ],
       [
        "d",
-       "        let simplifier ="
-      ],
-      [
-       "d",
-       "            datafusion::optimizer::simplify_expressions::ExprSimplifier::new(simplify_context);"
+       "        let simplifier = ExprSimplifier::new(simplify_context);"
       ],
       [
        "a",
@@ -4301,7 +4297,7 @@
       ],
       [
        "h",
-       "@@ -1971,6 +1971,122 @@"
+       "@@ -2041,6 +2042,212 @@"
       ],
       [
        "c",
@@ -4310,11 +4306,15 @@
       [
        "c",
        "    }"
+      ],
+      [
+       "c",
+       ""
       ]
      ],
      "truncated": true,
-     "additions": 118,
-     "deletions": 2
+     "additions": 208,
+     "deletions": 1
     }
    ],
    "track": {
@@ -4327,20 +4327,20 @@
       "maintainer": true,
       "path": "rust/lance-datafusion/src/cast_preservation.rs",
       "text": "[AI-assisted review] `changes_values` still only considers range loss for `TRY_CAST`, leaving a gap where narrowing `CAST` can bypass overflow errors. For example, with `Int64` `big = 3000000000`, `CAST(big AS INT) != 5` can still become `big != 5`, matching and potentially deleting the row instead of reporting an `In…",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-21T17:34:36Z",
-    "updated_at": "2026-12-22T00:43:09Z",
-    "conflicts": true,
+    "last_push": "2026-12-22T12:53:02Z",
+    "updated_at": "2026-12-22T15:44:05Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 419
   },
@@ -5023,43 +5023,39 @@
      "lines": [
       [
        "h",
-       "@@ -4,7 +4,7 @@"
+       "@@ -50,6 +50,7 @@"
       ],
       [
        "c",
-       "//! Exec plan planner"
+       "    DataType as SQLDataType, DateTimeField, ExactNumberInfo, Expr as SQLExpr, Function,"
       ],
       [
        "c",
-       ""
+       "    FunctionArg, FunctionArgExpr, FunctionArguments, Ident, ObjectNamePart, Subscript,"
       ],
       [
        "c",
-       "use std::borrow::Cow;"
-      ],
-      [
-       "d",
-       "use std::collections::{BTreeSet, VecDeque};"
+       "    TimezoneInfo, TypedString, UnaryOperator, Value, ValueWithSpan, visit_expressions,"
       ],
       [
        "a",
-       "use std::collections::{BTreeSet, HashSet, VecDeque};"
+       "    visit_expressions_mut,"
       ],
       [
        "c",
-       "use std::ops::ControlFlow;"
+       "};"
       ],
       [
        "c",
-       "use std::sync::{Arc, OnceLock};"
+       "use datafusion::{"
       ],
       [
        "c",
-       ""
+       "    common::{Column, TableReference},"
       ],
       [
        "h",
-       "@@ -840,9 +840,11 @@"
+       "@@ -840,9 +841,16 @@"
       ],
       [
        "c",
@@ -5075,7 +5071,11 @@
       ],
       [
        "a",
-       "        let typed_strings = typed_string_values(&function);"
+       "        let mut function = function;"
+      ],
+      [
+       "a",
+       "        let marked = mark_typed_strings(&mut function);"
       ],
       [
        "c",
@@ -5091,7 +5091,23 @@
       ],
       [
        "a",
-       "        let expr = keep_timestamp_offsets(expr, &typed_strings)?;"
+       "        let expr = if marked {"
+      ],
+      [
+       "a",
+       "            keep_timestamp_offsets(expr)?"
+      ],
+      [
+       "a",
+       "        } else {"
+      ],
+      [
+       "a",
+       "            expr"
+      ],
+      [
+       "a",
+       "        };"
       ],
       [
        "c",
@@ -5107,7 +5123,7 @@
       ],
       [
        "h",
-       "@@ -1644,6 +1646,52 @@"
+       "@@ -1644,6 +1652,71 @@"
       ],
       [
        "c",
@@ -5123,28 +5139,12 @@
       ],
       [
        "a",
-       "/// The strings of the typed literals in `expr`, such as `2020-01-01` in"
-      ],
-      [
-       "a",
-       "/// `DATE '2020-01-01'`."
-      ],
-      [
-       "a",
-       "fn typed_string_values(expr: &SQLExpr) -> HashSet<String> {"
-      ],
-      [
-       "a",
-       "    let mut values = HashSet::new();"
-      ],
-      [
-       "a",
-       "    let _ = visit_expressions(expr, |expr| {"
+       "/// Put in front of the text of each typed literal by [`mark_typed_strings`]. A"
       ]
      ],
      "truncated": true,
-     "additions": 105,
-     "deletions": 1
+     "additions": 167,
+     "deletions": 0
     },
     {
      "path": "rust/lance/src/dataset/write/update.rs",
@@ -5285,20 +5285,20 @@
       "maintainer": true,
       "path": "rust/lance-datafusion/src/planner.rs",
       "text": "[AI-assisted review] Because `typed_strings` tracks string contents, `typed_strings.contains(value)` can cause an explicit `CAST` to get UTC when an unrelated `TIMESTAMP` literal shares the same text. [code] With an `America/New_York` `ts`, this changes which instant matches in the first arm even if the second arm is…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-21T19:33:56Z",
-    "updated_at": "2026-12-22T00:34:09Z",
+    "last_push": "2026-12-22T04:30:34Z",
+    "updated_at": "2026-12-22T15:33:39Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 415
   },
@@ -5616,6 +5616,106 @@
    "release": null,
    "files": [
     {
+     "path": "rust/lance-index/src/scalar/inverted/tokenizer/document_tokenizer.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -345,11 +345,17 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    fn token_streams_for_doc(&mut self, text: &str) -> lance_core::Result<Vec<Vec<Token>>> {"
+      ],
+      [
+       "d",
+       "        let value: Value = serde_json::from_slice(text.as_bytes()).map_err(|err| {"
+      ],
+      [
+       "d",
+       "            Error::invalid_input(format!("
+      ],
+      [
+       "d",
+       "                \"failed to parse JSON document for FTS indexing: {err}\""
+      ],
+      [
+       "d",
+       "            ))"
+      ],
+      [
+       "d",
+       "        })?;"
+      ],
+      [
+       "a",
+       "        // A NULL JSON value reaches the tokenizer as empty text, as a NULL text"
+      ],
+      [
+       "a",
+       "        // value does. Like an empty object, it has no tokens."
+      ],
+      [
+       "a",
+       "        let value: Value = if text.is_empty() {"
+      ],
+      [
+       "a",
+       "            Value::Object(Default::default())"
+      ],
+      [
+       "a",
+       "        } else {"
+      ],
+      [
+       "a",
+       "            serde_json::from_slice(text.as_bytes()).map_err(|err| {"
+      ],
+      [
+       "a",
+       "                Error::invalid_input(format!("
+      ],
+      [
+       "a",
+       "                    \"failed to parse JSON document for FTS indexing: {err}\""
+      ],
+      [
+       "a",
+       "                ))"
+      ],
+      [
+       "a",
+       "            })?"
+      ],
+      [
+       "a",
+       "        };"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        match self.mode {"
+      ],
+      [
+       "c",
+       "            JsonTokenizerMode::SingleDocument => {"
+      ]
+     ],
+     "truncated": false,
+     "additions": 11,
+     "deletions": 5
+    },
+    {
      "path": "rust/lance/src/index/scalar/inverted.rs",
      "lines": [
       [
@@ -5716,7 +5816,7 @@
       ],
       [
        "h",
-       "@@ -248,11 +251,19 @@"
+       "@@ -248,7 +251,7 @@"
       ],
       [
        "c",
@@ -5740,7 +5840,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 35,
+     "additions": 22,
      "deletions": 3
     }
    ],
@@ -5754,20 +5854,20 @@
       "maintainer": true,
       "path": "rust/lance/src/index/scalar/inverted.rs",
       "text": "[AI-assisted review] Converting SQL `NULL` into `\"{}\"` here can cause postfiltering to match `NULL` rows that ordinary indexing skips. When the JSON column explicitly uses `lance_tokenizer(\"text\")` with `base_tokenizer(\"raw\")`, that tokenizer can emit `{}` as a token, so a postfiltered `MatchQuery(\"{}\")` on `[{}, NULL…",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 4,
     "checks": "passing",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-21T19:37:29Z",
-    "updated_at": "2026-12-22T00:32:19Z",
+    "last_push": "2026-12-22T05:53:44Z",
+    "updated_at": "2026-12-22T15:39:33Z",
     "conflicts": true,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 412
   },
@@ -7538,7 +7638,7 @@
     "approved_by": [],
     "last_push": "2026-12-21T11:23:26Z",
     "updated_at": "2026-12-21T23:31:31Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -7880,6 +7980,134 @@
    "release": null,
    "files": [
     {
+     "path": "rust/lance-encoding/src/array_encoding/physical.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -150,8 +150,12 @@"
+      ],
+      [
+       "c",
+       "        .map(|field| field.data_type())"
+      ],
+      [
+       "c",
+       "        .collect::<Vec<_>>();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    let mut inner_schedulers = Vec::with_capacity(fields.len());"
+      ],
+      [
+       "d",
+       "    for i in 0..fields.len() {"
+      ],
+      [
+       "a",
+       "    // A projection can ask for only some children, but every packed row holds"
+      ],
+      [
+       "a",
+       "    // all stored children, so the requested ones cannot be found by width alone."
+      ],
+      [
+       "a",
+       "    let layout_mismatch = !packed_children_match(fields, inner_encodings);"
+      ],
+      [
+       "a",
+       "    let num_inner = if layout_mismatch { 0 } else { fields.len() };"
+      ],
+      [
+       "a",
+       "    let mut inner_schedulers = Vec::with_capacity(num_inner);"
+      ],
+      [
+       "a",
+       "    for i in 0..num_inner {"
+      ],
+      [
+       "c",
+       "        let inner_encoding = &inner_encodings[i];"
+      ],
+      [
+       "c",
+       "        let inner_datatype = inner_datatypes[i];"
+      ],
+      [
+       "c",
+       "        let inner_scheduler = decoder_from_array_encoding_boxed_with_caches("
+      ],
+      [
+       "h",
+       "@@ -168,11 +172,27 @@"
+      ],
+      [
+       "c",
+       "    let packed_buffer = packed_struct.buffer.as_ref().unwrap();"
+      ],
+      [
+       "c",
+       "    let (buffer_offset, _) = get_buffer(packed_buffer, buffers);"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    Box::new(PackedStructPageScheduler::new("
+      ],
+      [
+       "d",
+       "        inner_schedulers,"
+      ],
+      [
+       "d",
+       "        data_type.clone(),"
+      ],
+      [
+       "d",
+       "        buffer_offset,"
+      ],
+      [
+       "d",
+       "    ))"
+      ],
+      [
+       "a",
+       "    Box::new("
+      ],
+      [
+       "a",
+       "        PackedStructPageScheduler::new(inner_schedulers, data_type.clone(), buffer_offset)"
+      ],
+      [
+       "a",
+       "            .with_layout_mismatch(layout_mismatch),"
+      ],
+      [
+       "a",
+       "    )"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 27,
+     "deletions": 7
+    },
+    {
      "path": "rust/lance-encoding/src/array_encoding/physical/packed_struct.rs",
      "lines": [
       [
@@ -7960,195 +8188,67 @@
       ],
       [
        "h",
-       "@@ -58,7 +70,7 @@"
+       "@@ -29,6 +41,9 @@"
       ],
       [
        "c",
-       "        let mut total_bytes_per_row: u64 = 0;"
+       "    _inner_schedulers: Vec<Box<dyn PageScheduler>>,"
       ],
       [
        "c",
-       ""
+       "    fields: Fields,"
       ],
       [
        "c",
-       "        for field in &self.fields {"
-      ],
-      [
-       "d",
-       "            let bytes_per_field = field.data_type().byte_width() as u64;"
+       "    buffer_offset: u64,"
       ],
       [
        "a",
-       "            let bytes_per_field = packed_byte_width(field.data_type()) as u64;"
+       "    /// Set when the requested fields do not match the children stored in the"
+      ],
+      [
+       "a",
+       "    /// page. Rows can then not be split correctly, so reads fail."
+      ],
+      [
+       "a",
+       "    layout_mismatch: bool,"
       ],
       [
        "c",
-       "            total_bytes_per_row += bytes_per_field;"
-      ],
-      [
-       "c",
-       "        }"
+       "}"
       ],
       [
        "c",
        ""
       ],
       [
-       "h",
-       "@@ -106,30 +118,24 @@"
+       "c",
+       "impl PackedStructPageScheduler {"
       ],
       [
-       "c",
-       "    total_bytes_per_row: usize,"
+       "h",
+       "@@ -44,8 +59,14 @@"
       ]
      ],
      "truncated": true,
-     "additions": 99,
+     "additions": 116,
      "deletions": 27
-    },
-    {
-     "path": "rust/lance-file/src/writer_tests.rs",
-     "lines": [
-      [
-       "h",
-       "@@ -3052,6 +3052,37 @@"
-      ],
-      [
-       "c",
-       "        );"
-      ],
-      [
-       "c",
-       "    }"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "a",
-       "    /// A struct nested in a packed 2.0 struct can be read back."
-      ],
-      [
-       "a",
-       "    #[tokio::test]"
-      ],
-      [
-       "a",
-       "    async fn test_v2_0_packed_struct_with_struct_child_round_trips() {"
-      ],
-      [
-       "a",
-       "        let inner = packed_struct_with_child("
-      ],
-      [
-       "a",
-       "            \"x\","
-      ],
-      [
-       "a",
-       "            Arc::new(arrow_array::Float64Array::from(vec![0.5, 1.5, 2.5])),"
-      ],
-      [
-       "a",
-       "        );"
-      ],
-      [
-       "a",
-       "        let packed = packed_struct_with_child(\"inner\", Arc::new(inner));"
-      ],
-      [
-       "a",
-       "        let field ="
-      ],
-      [
-       "a",
-       "            ArrowField::new(\"s\", packed.data_type().clone(), true).with_metadata(packed_metadata());"
-      ],
-      [
-       "a",
-       "        let schema = Arc::new(ArrowSchema::new(vec![field]));"
-      ],
-      [
-       "a",
-       "        let expected = RecordBatch::try_new(schema.clone(), vec![Arc::new(packed)]).unwrap();"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "a",
-       "        let fs = FsFixture::default();"
-      ],
-      [
-       "a",
-       "        crate::testing::write_lance_file("
-      ],
-      [
-       "a",
-       "            arrow_array::RecordBatchIterator::new(vec![Ok(expected.clone())], schema.clone()),"
-      ],
-      [
-       "a",
-       "            &fs,"
-      ],
-      [
-       "a",
-       "            ConcreteFileVersion::V2_0,"
-      ],
-      [
-       "a",
-       "            FileWriterOptions::default(),"
-      ],
-      [
-       "a",
-       "        )"
-      ],
-      [
-       "a",
-       "        .await;"
-      ],
-      [
-       "a",
-       "        let output = crate::testing::read_lance_file("
-      ],
-      [
-       "a",
-       "            &fs,"
-      ],
-      [
-       "a",
-       "            Arc::<DecoderPlugins>::default(),"
-      ],
-      [
-       "a",
-       "            lance_encoding::decoder::FilterExpression::no_filter(),"
-      ],
-      [
-       "a",
-       "        )"
-      ]
-     ],
-     "truncated": true,
-     "additions": 31,
-     "deletions": 0
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-21T09:00:38Z",
-    "updated_at": "2026-12-21T23:13:10Z",
+    "last_push": "2026-12-22T03:26:25Z",
+    "updated_at": "2026-12-22T15:33:56Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 404
   },
@@ -9098,7 +9198,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-22T07:46:36Z",
-    "updated_at": "2026-12-22T15:24:04Z",
+    "updated_at": "2026-12-22T15:29:47Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -9324,7 +9424,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T01:58:29Z",
-    "updated_at": "2026-12-22T15:22:28Z",
+    "updated_at": "2026-12-22T15:30:26Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -11158,7 +11258,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T03:12:00Z",
-    "updated_at": "2026-12-22T15:24:11Z",
+    "updated_at": "2026-12-22T15:31:21Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -13663,8 +13763,8 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-22T05:32:44Z",
@@ -13672,8 +13772,8 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 377
   },
@@ -34437,8 +34537,8 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-22T15:14:01Z",
@@ -34446,8 +34546,8 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 282
   },
