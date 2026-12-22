@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T01:15:40Z",
+ "generated_at": "2026-12-22T02:21:58Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -122,8 +122,8 @@
    "createdAt": "2026-12-21T15:53:37Z",
    "mergedAt": null,
    "checks": "passing",
-   "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "review": "APPROVED",
+   "status": "Approved, waiting to merge",
    "explain": {
     "broken": "Creating a user ignored the 'active' setting in the request and always enabled the account.",
     "impact": "A person whose account is provisioned with active set to false is stored as enabled, so from reading the code they can still exchange an identity provider token for a Unity Catalog token. It needs a SCIM client that creates inactive users, and a new user starts with no grants.",
@@ -161,23 +161,27 @@
    "number": 2697,
    "title": "[Server] Pin the staging row's schema id and pass the staging location in the staged-commit test",
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2697",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-18T20:47:08Z",
-   "mergedAt": null,
-   "checks": "passing",
-   "review": "APPROVED",
-   "status": "Approved, waiting to merge"
+   "mergedAt": "2026-12-22T00:51:37Z",
+   "explain": {
+    "broken": "Two checks in the Iceberg REST catalog tests could pass without testing what they claimed: one cleared a schema id without first checking that it was set.",
+    "impact": "Nobody using Unity Catalog; a future bug in staged commits could have slipped past the tests.",
+    "fix": "The test now checks the schema id is set before clearing it, and a helper takes only the location it needs. Test-only change."
+   }
   },
   {
    "number": 2696,
    "title": "[Server] Fold the replayed staged-create commit test into the staged-create location test",
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2696",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-18T20:29:54Z",
-   "mergedAt": null,
-   "checks": "passing",
-   "review": "APPROVED",
-   "status": "Approved, waiting to merge"
+   "mergedAt": "2026-12-22T00:52:53Z",
+   "explain": {
+    "broken": "A test in the Iceberg REST catalog suite started a whole server just to check two things another test could check.",
+    "impact": "Only the project's test time: each extra server start makes the test run slower.",
+    "fix": "The two checks (a replayed staged create answers 409, a second table at the same place is refused) moved into the existing test, and the separate test was removed. Test-only change."
+   }
   },
   {
    "number": 2687,
@@ -196,56 +200,66 @@
    "number": 2686,
    "title": "[Server] Require version 1 for the first catalog commit of every managed table",
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2686",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-18T04:14:58Z",
-   "mergedAt": null,
-   "checks": "passing",
-   "review": "APPROVED",
-   "status": "Approved, waiting to merge"
+   "mergedAt": "2026-12-22T00:49:09Z",
+   "explain": {
+    "broken": "For a managed Delta table without a staging record, the server accepted a first catalog commit at any version, not just version 1.",
+    "impact": "A writer that does not follow the managed table rules could register a table whose commit history starts in the middle, so readers could miss earlier changes.",
+    "fix": "The server now requires the first catalog commit of every managed table to be version 1 and rejects any other version with a clear error."
+   }
   },
   {
    "number": 2683,
    "title": "[Server] Validate a credential's or external location's new name even when it is the current name",
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2683",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-18T03:01:29Z",
-   "mergedAt": null,
-   "checks": "passing",
-   "review": "APPROVED",
-   "status": "Approved, waiting to merge"
+   "mergedAt": "2026-12-22T00:40:27Z",
+   "explain": {
+    "broken": "When renaming a storage credential or external location, the new name was not checked for invalid characters if it matched the current name in the request.",
+    "impact": "On databases that ignore case or accents, a name with invalid characters could be stored, unlike for catalogs, schemas and volumes; and the error for bad names listed the wrong characters.",
+    "fix": "The new name is now always checked, and the error message says which name was rejected and which characters are allowed."
+   }
   },
   {
    "number": 2680,
    "title": "[Python] Name the supported list and tuple forms and report the inner cause of a type hint error",
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2680",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-18T01:47:02Z",
-   "mergedAt": null,
-   "checks": "passing",
-   "review": "APPROVED",
-   "status": "Approved, waiting to merge"
+   "mergedAt": "2026-12-22T00:54:46Z",
+   "explain": {
+    "broken": "When a Python function used an unsupported type hint, the error message often blamed the wrong part, for example calling a list 'without an element type' when the real problem was elsewhere.",
+    "impact": "Developers registering Python functions as Unity Catalog functions got misleading errors and had to guess what to change.",
+    "fix": "The message now says the type is not supported and includes the real underlying cause; the list/tuple message names the forms that work. Which types are accepted did not change."
+   }
   },
   {
    "number": 2677,
    "title": "[Server] Round-trip one credential in the external ID test and pin the unreadable stored role",
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2677",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-18T01:21:22Z",
-   "mergedAt": null,
-   "checks": "passing",
-   "review": "APPROVED",
-   "status": "Approved, waiting to merge"
+   "mergedAt": "2026-12-22T00:43:14Z",
+   "explain": {
+    "broken": "A test for AWS role credentials compared the IDs of two different credentials instead of following one credential through a change, and the case of an unreadable stored role was not tested.",
+    "impact": "Nobody directly; but a bug that silently changed or dropped a credential's external ID could have passed the tests.",
+    "fix": "The test now changes one credential back and forth and checks its external ID, a new test pins that an unreadable stored role fails safely, and the code comment was corrected."
+   }
   },
   {
    "number": 2675,
    "title": "[Python] Return serverless scalar results as JSON values instead of Python repr text",
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2675",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-17T21:20:08Z",
-   "mergedAt": null,
-   "checks": "passing",
-   "review": "REVIEW_REQUIRED",
-   "status": "Updating after review"
+   "mergedAt": "2026-12-22T00:56:33Z",
+   "explain": {
+    "broken": "In serverless mode, the Databricks function client returned results as Python debug text (like Row(name='Ann', age=3) or 'True') instead of data.",
+    "impact": "AI agents and tools that read function results as JSON failed, and the same function gave different text depending on how it was run.",
+    "fix": "Results are now returned as JSON text (or plain text for dates, decimals and similar), matching the SQL warehouse mode much more closely. One open review point (STRUCT results with duplicate field names now fail with a misleading error) is saved for a follow-up."
+   }
   },
   {
    "number": 2674,
@@ -304,7 +318,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "CHANGES_REQUESTED",
-   "status": "In review"
+   "status": "Updating after review"
   },
   {
    "number": 2669,
@@ -362,12 +376,14 @@
    "number": 2662,
    "title": "[Server] Name the count in the routine_dependencies error",
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2662",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-17T18:46:46Z",
-   "mergedAt": null,
-   "checks": "passing",
-   "review": "APPROVED",
-   "status": "Approved, waiting to merge"
+   "mergedAt": "2026-12-22T00:36:25Z",
+   "explain": {
+    "broken": "The error for functions sent with routine dependencies read oddly ('the request has 1.') and the code did not point to the issue that will lift the limit.",
+    "impact": "Only clarity for API users who hit the error.",
+    "fix": "The message now says '1 dependency' or '2 dependencies', the code links issue #2664, and the test covers more request shapes."
+   }
   },
   {
    "number": 2660,
@@ -477,12 +493,14 @@
    "number": 2637,
    "title": "[Server] Reject catalog, schema and table properties the database cannot store with 400 instead of 500",
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2637",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-17T03:37:33Z",
-   "mergedAt": null,
-   "checks": "passing",
-   "review": "APPROVED",
-   "status": "Approved, waiting to merge"
+   "mergedAt": "2026-12-22T00:50:22Z",
+   "explain": {
+    "broken": "Catalog, schema and table properties with very long keys, null values or NUL characters were passed straight to the database.",
+    "impact": "The server answered with a 500 internal error instead of telling the user what was wrong; on PostgreSQL NUL characters also failed this way.",
+    "fix": "All property writes now check keys and values first and answer 400 with a message naming the bad key; properties stored earlier keep working unchanged."
+   }
   },
   {
    "number": 2636,
@@ -544,7 +562,7 @@
    "createdAt": "2026-12-17T03:37:02Z",
    "mergedAt": null,
    "checks": "passing",
-   "review": "CHANGES_REQUESTED",
+   "review": "APPROVED",
    "status": "Updating after review"
   },
   {
@@ -672,8 +690,8 @@
    "createdAt": "2026-12-16T23:12:49Z",
    "mergedAt": null,
    "checks": "passing",
-   "review": "REVIEW_REQUIRED",
-   "status": "Approved, waiting to merge"
+   "review": "APPROVED",
+   "status": "In review"
   },
   {
    "number": 2613,
