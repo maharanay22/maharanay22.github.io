@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T20:15:26Z",
+ "generated_at": "2026-12-22T21:06:36Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -42,8 +42,8 @@
    "createdAt": "2026-12-21T16:08:50Z",
    "mergedAt": null,
    "checks": "passing",
-   "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "review": "APPROVED",
+   "status": "Approved, waiting to merge",
    "explain": {
     "broken": "When the server could not read its settings file, it logged an error and started anyway with the default settings. The default is authorization off.",
     "impact": "An operator who turned authorization on in a server.properties file the server user cannot read gets a running server with authorization off, open to anyone who can reach it. It takes a file permission mistake, such as mode 0600 on a file mounted into the container.",
@@ -150,12 +150,9 @@
    "number": 2706,
    "title": "[Server] Create a SCIM user as disabled when the request sets active to false",
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2706",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T15:53:37Z",
-   "mergedAt": null,
-   "checks": "passing",
-   "review": "APPROVED",
-   "status": "Approved, waiting to merge",
+   "mergedAt": "2026-12-22T20:31:21Z",
    "explain": {
     "broken": "Creating a user ignored the 'active' setting in the request and always enabled the account.",
     "impact": "A person whose account is provisioned with active set to false is stored as enabled, so from reading the code they can still exchange an identity provider token for a Unity Catalog token. It needs a SCIM client that creates inactive users, and a new user starts with no grants.",
@@ -590,12 +587,14 @@
    "number": 2632,
    "title": "[Server] Use an Iceberg namespace's location and comment as the schema's storage root and comment",
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2632",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-17T03:37:02Z",
-   "mergedAt": null,
-   "checks": "passing",
-   "review": "APPROVED",
-   "status": "Updating after review"
+   "mergedAt": "2026-12-22T20:33:47Z",
+   "explain": {
+    "broken": "Creating a schema through the Iceberg REST catalog (for example Spark's CREATE NAMESPACE ... LOCATION ... COMMENT ...) stored the location and comment only as plain labels. The schema had no storage folder of its own, and Unity Catalog clients could not see the comment.",
+    "impact": "Managed tables created in such a namespace went to the catalog's or metastore's default folder instead of the location the user asked for, while DESCRIBE NAMESPACE still showed that location, which hid the problem.",
+    "fix": "The location becomes the schema's real storage folder (checked with the same permissions as the normal schema API) and the comment becomes the schema's real comment; both are returned when the namespace is read, and the comment can be changed later."
+   }
   },
   {
    "number": 2631,
@@ -718,12 +717,14 @@
    "number": 2614,
    "title": "[Python] Keep the type of local execution results in the Databricks client",
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2614",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-16T23:12:49Z",
-   "mergedAt": null,
-   "checks": "passing",
-   "review": "APPROVED",
-   "status": "Updating after review"
+   "mergedAt": "2026-12-22T20:35:01Z",
+   "explain": {
+    "broken": "When a Unity Catalog function ran in the Databricks client's local mode, its result was sent back as JSON, so dates, timestamps, binary data and time intervals could not be sent at all, and maps and tuples came back changed.",
+    "impact": "A function returning such a value ran fine but was then reported as failed with a 'not JSON serializable' error; maps with number keys came back with text keys, and tuples came back as lists.",
+    "fix": "The result now comes back with its real Python type. It is read with a strict reader that only accepts plain values plus dates, times and decimals, and refuses anything that could run code or use too much memory."
+   }
   },
   {
    "number": 2613,
