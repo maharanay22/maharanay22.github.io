@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-22T20:49:41Z",
+ "generated_at": "2026-12-22T20:58:08Z",
  "stages": [
   "reported",
   "fix sent",
@@ -284,7 +284,7 @@
     "Tool Calls"
    ],
    "stars": 65531,
-   "forks": 14308,
+   "forks": 14309,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 126098976,
@@ -329,6 +329,172 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Keep the UTC offset of timestamp literals in any quote style inside function calls",
+   "date": "2026-12-22",
+   "created_at": "2026-12-22T20:48:45Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13493,
+    "url": "https://github.com/lance-format/lance/pull/13493"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-datafusion/src/planner.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1696,14 +1696,25 @@"
+      ],
+      [
+       "c",
+       "/// `TIMESTAMP '...'` as the same cast as `CAST('...' AS TIMESTAMP)`, so the mark is"
+      ],
+      [
+       "c",
+       "/// what tells the literal apart from an explicit cast of the same text in"
+      ],
+      [
+       "c",
+       "/// [`keep_timestamp_offsets`]."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// Text in any quote style, such as `$$...$$`, `N'...'` or `R'...'`, is rewritten"
+      ],
+      [
+       "a",
+       "/// as a single-quoted string first, as [`Planner::parse_sql_expr`] reads it"
+      ],
+      [
+       "a",
+       "/// outside of function calls. Byte and hex strings are left as they are."
+      ],
+      [
+       "c",
+       "fn mark_typed_strings(expr: &mut SQLExpr) -> bool {"
+      ],
+      [
+       "c",
+       "    let mut marked = false;"
+      ],
+      [
+       "c",
+       "    let _ = visit_expressions_mut(expr, |expr| {"
+      ],
+      [
+       "c",
+       "        if let SQLExpr::TypedString(TypedString { value, .. }) = expr"
+      ],
+      [
+       "d",
+       "            && let Value::SingleQuotedString(text) | Value::DoubleQuotedString(text) ="
+      ],
+      [
+       "d",
+       "                &mut value.value"
+      ],
+      [
+       "a",
+       "            && !matches!("
+      ],
+      [
+       "a",
+       "                value.value,"
+      ],
+      [
+       "a",
+       "                Value::SingleQuotedByteStringLiteral(_)"
+      ],
+      [
+       "a",
+       "                    | Value::DoubleQuotedByteStringLiteral(_)"
+      ],
+      [
+       "a",
+       "                    | Value::TripleSingleQuotedByteStringLiteral(_)"
+      ],
+      [
+       "a",
+       "                    | Value::TripleDoubleQuotedByteStringLiteral(_)"
+      ],
+      [
+       "a",
+       "                    | Value::HexStringLiteral(_)"
+      ],
+      [
+       "a",
+       "            )"
+      ],
+      [
+       "a",
+       "            && let Some(text) = value.value.clone().into_string()"
+      ],
+      [
+       "c",
+       "        {"
+      ],
+      [
+       "d",
+       "            text.insert_str(0, TYPED_STRING_MARK);"
+      ],
+      [
+       "a",
+       "            value.value = Value::SingleQuotedString(format!(\"{TYPED_STRING_MARK}{text}\"));"
+      ],
+      [
+       "c",
+       "            marked = true;"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "        ControlFlow::<()>::Continue(())"
+      ],
+      [
+       "h",
+       "@@ -4764,6 +4775,50 @@"
+      ]
+     ],
+     "truncated": true,
+     "additions": 58,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-22T18:02:41Z",
+    "updated_at": "2026-12-22T20:48:52Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 441
+  },
   {
    "kind": "fix",
    "repo": "lance-format/lance",
@@ -6778,7 +6944,7 @@
      "Xuanwo"
     ],
     "last_push": "2026-12-22T04:30:34Z",
-    "updated_at": "2026-12-22T16:02:18Z",
+    "updated_at": "2026-12-22T20:48:48Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -17953,7 +18119,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] The exact-key deletion looks right, and the new warning gives enough detail to diagnose a failed batch. Two points inline: a boundary check on the listed keys before the delete, and folding the filename cases into the existing volume cleanup test so the same test also checks that neighboring objects surv…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -17963,7 +18129,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/InterruptiblePrefixOperations.java",
       "text": "[AI Assisted] Can we check that every listed location starts with `boundPrefix` before building the delete request? The listing should already enforce it, but the delete code should check the same boundary, as Azure cleanup does.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -17973,7 +18139,7 @@
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/cleanup/StorageCleanupWorkerE2ETest.java",
       "text": "[AI Assisted] Can we put these keys in `workerDeletesDroppedManagedVolumeFromS3` instead? It already drops the same kind of volume and checks that the only keys left are the two outside its prefix. Replace the `putObjects` call at line 106 with: [code] Then remove the new test method.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -17986,17 +18152,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-22T00:51:26Z",
-    "updated_at": "2026-12-22T20:17:08Z",
+    "last_push": "2026-12-22T20:40:17Z",
+    "updated_at": "2026-12-22T20:45:33Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 366
   },
