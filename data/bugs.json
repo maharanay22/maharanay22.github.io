@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-22T17:33:18Z",
+ "generated_at": "2026-12-22T17:38:26Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29372,
+   "stars": 29373,
    "forks": 6794,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -329,6 +329,308 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Skip zero and non-finite vectors in the fewer-than-k prefilter shortcut",
+   "date": "2026-12-22",
+   "created_at": "2026-12-22T17:33:30Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13478,
+    "url": "https://github.com/lance-format/lance/pull/13478"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/io/exec/knn.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1983,13 +1983,14 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "/// Those of `identifiers` whose vector in `column` is not null, in their"
+      ],
+      [
+       "d",
+       "/// original order."
+      ],
+      [
+       "a",
+       "/// Those of `identifiers` whose vector in `column` an index with `metric` can"
+      ],
+      [
+       "a",
+       "/// hold, in their original order."
+      ],
+      [
+       "c",
+       "///"
+      ],
+      [
+       "d",
+       "/// A vector index has no entry for a row without a vector, so probing never"
+      ],
+      [
+       "a",
+       "/// A vector index has no entry for a row it could not index, so probing never"
+      ],
+      [
+       "c",
+       "/// reaches one. The fewer-than-k shortcut returns the prefilter rows that"
+      ],
+      [
+       "c",
+       "/// probing has not reached without scoring them, so it must drop these first:"
+      ],
+      [
+       "d",
+       "/// no vector search matches a row that has no vector."
+      ],
+      [
+       "a",
+       "/// no vector search matches a row the index left out. See"
+      ],
+      [
+       "a",
+       "/// [`indexable_vectors`] for which rows those are."
+      ],
+      [
+       "c",
+       "///"
+      ],
+      [
+       "c",
+       "/// `identifiers` are whatever the segment stores, and `address_domain` says"
+      ],
+      [
+       "c",
+       "/// which that is. They are read and joined in that same domain and returned"
+      ],
+      [
+       "h",
+       "@@ -2003,6 +2004,7 @@"
+      ],
+      [
+       "c",
+       "    column: &str,"
+      ],
+      [
+       "c",
+       "    identifiers: Vec<u64>,"
+      ],
+      [
+       "c",
+       "    address_domain: bool,"
+      ],
+      [
+       "a",
+       "    metric: DistanceType,"
+      ],
+      [
+       "c",
+       ") -> Result<Vec<u64>> {"
+      ],
+      [
+       "c",
+       "    if identifiers.is_empty() {"
+      ],
+      [
+       "c",
+       "        return Ok(identifiers);"
+      ],
+      [
+       "h",
+       "@@ -2032,11 +2034,12 @@"
+      ],
+      [
+       "c",
+       "            ))"
+      ],
+      [
+       "c",
+       "        })?"
+      ]
+     ],
+     "truncated": true,
+     "additions": 64,
+     "deletions": 5
+    },
+    {
+     "path": "rust/lance/src/io/exec/knn/batch_probe.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -481,10 +481,16 @@"
+      ],
+      [
+       "c",
+       "                .map(u64::from)"
+      ],
+      [
+       "c",
+       "                .collect();"
+      ],
+      [
+       "c",
+       "            allowed_with_vectors = Some("
+      ],
+      [
+       "d",
+       "                retain_rows_with_vectors(dataset, column, rows, address_domain)"
+      ],
+      [
+       "d",
+       "                    .await?"
+      ],
+      [
+       "d",
+       "                    .into_iter()"
+      ],
+      [
+       "d",
+       "                    .collect(),"
+      ],
+      [
+       "a",
+       "                retain_rows_with_vectors("
+      ],
+      [
+       "a",
+       "                    dataset,"
+      ],
+      [
+       "a",
+       "                    column,"
+      ],
+      [
+       "a",
+       "                    rows,"
+      ],
+      [
+       "a",
+       "                    address_domain,"
+      ],
+      [
+       "a",
+       "                    deltas[0].index.metric_type(),"
+      ],
+      [
+       "a",
+       "                )"
+      ],
+      [
+       "a",
+       "                .await?"
+      ],
+      [
+       "a",
+       "                .into_iter()"
+      ],
+      [
+       "a",
+       "                .collect(),"
+      ],
+      [
+       "c",
+       "            );"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "        if stop.emits_unseen_rows(found[query_index])"
+      ]
+     ],
+     "truncated": false,
+     "additions": 10,
+     "deletions": 4
+    },
+    {
+     "path": "rust/lance/src/io/exec/knn/direct_take_tests.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1189,8 +1189,9 @@"
+      ],
+      [
+       "c",
+       "    // Regression tests for:"
+      ],
+      [
+       "c",
+       "    // (1) Tier 1 unbounded `M <= k` exclusion: with k=2 and 2 matching rows (1 NaN + 1 finite),"
+      ],
+      [
+       "c",
+       "    //     unbounded query MUST decline O6A (`direct_take_rows == 0`) so standard IVF's"
+      ],
+      [
+       "d",
+       "    //     `LateSearchBudget` unseen-row shortcut preserves 2-row cardinality; adding a distance"
+      ],
+      [
+       "d",
+       "    //     bound disables the shortcut and enables O6A (`direct_take_rows == 2`, 1 finite row)."
+      ],
+      [
+       "a",
+       "    //     `LateSearchBudget` unseen-row shortcut runs, and it leaves out the NaN row the index"
+      ],
+      [
+       "a",
+       "    //     never held; adding a distance bound disables the shortcut and enables O6A"
+      ],
+      [
+       "a",
+       "    //     (`direct_take_rows == 2`, 1 finite row). Both return the same row."
+      ]
+     ],
+     "truncated": true,
+     "additions": 6,
+     "deletions": 6
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-22T16:31:56Z",
+    "updated_at": "2026-12-22T17:33:34Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 438
+  },
   {
    "kind": "fix",
    "repo": "lance-format/lance",
@@ -4227,7 +4529,7 @@
     "approved_by": [],
     "last_push": "2026-12-22T07:49:30Z",
     "updated_at": "2026-12-22T16:20:48Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -6703,7 +7005,7 @@
     "approved_by": [],
     "last_push": "2026-12-22T05:53:44Z",
     "updated_at": "2026-12-22T16:01:49Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -8478,7 +8780,7 @@
     "approved_by": [],
     "last_push": "2026-12-21T11:23:26Z",
     "updated_at": "2026-12-21T23:31:31Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -12830,7 +13132,7 @@
       ],
       [
        "h",
-       "@@ -60,13 +62,60 @@"
+       "@@ -60,13 +62,79 @@"
       ],
       [
        "c",
@@ -12906,15 +13208,15 @@
       ],
       [
        "a",
-       "    ``large_string``. A batch with other columns or struct fields is returned as"
+       "    ``large_string``. A batch with other columns or struct fields, or with a"
       ],
       [
        "a",
-       "    it is, because a cast would drop the fields the schema lacks."
+       "    nested value of another kind of container than declared, is returned as it"
       ]
      ],
      "truncated": true,
-     "additions": 54,
+     "additions": 73,
      "deletions": 1
     }
    ],
