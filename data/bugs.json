@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-22T16:58:39Z",
+ "generated_at": "2026-12-22T17:03:29Z",
  "stages": [
   "reported",
   "fix sent",
@@ -1520,7 +1520,7 @@
      "lines": [
       [
        "h",
-       "@@ -1117,6 +1117,23 @@"
+       "@@ -1117,6 +1117,40 @@"
       ],
       [
        "c",
@@ -1544,11 +1544,15 @@
       ],
       [
        "a",
-       "    /// cast to fewer integral digits and overflow. Such a comparison stays a"
+       "    /// cast to fewer integral digits and overflow. Such a comparison runs on"
       ],
       [
        "a",
-       "    /// double. `d` holds `units` and a NULL."
+       "    /// `Decimal256` and stays exact: a double would round"
+      ],
+      [
+       "a",
+       "    /// `0.00000000000000000001` to zero. `d` holds `units` and a NULL."
       ],
       [
        "a",
@@ -1556,15 +1560,71 @@
       ],
       [
        "a",
-       "    #[case::tiny_literal(\"abs(d) > 0.00000000000000000001\", 10_i128.pow(18))]"
+       "    #[case::tiny_literal(\"abs(d) > 0.00000000000000000001\", 10_i128.pow(18), true)]"
       ],
       [
        "a",
-       "    #[case::tiny_literal_not_in(\"abs(d) NOT IN (0.00000000000000000001, 0.5)\", 10_i128.pow(18))]"
+       "    #[case::tiny_literal_not_in("
       ],
       [
        "a",
-       "    fn computed_decimal_without_room_for_literal_scale(#[case] sql: &str, #[case] units: i128) {"
+       "        \"abs(d) NOT IN (0.00000000000000000001, 0.5)\","
+      ],
+      [
+       "a",
+       "        10_i128.pow(18),"
+      ],
+      [
+       "a",
+       "        true"
+      ],
+      [
+       "a",
+       "    )]"
+      ],
+      [
+       "a",
+       "    #[case::zero_less(\"abs(d) < 0.00000000000000000001\", 0, true)]"
+      ],
+      [
+       "a",
+       "    #[case::zero_equal(\"abs(d) = 0.00000000000000000001\", 0, false)]"
+      ],
+      [
+       "a",
+       "    #[case::zero_between(\"abs(d) BETWEEN 0.00000000000000000001 AND 1\", 0, false)]"
+      ],
+      [
+       "a",
+       "    #[case::zero_not_in(\"abs(d) NOT IN (0.00000000000000000001)\", 0, true)]"
+      ],
+      [
+       "a",
+       "    #[case::zero_distinct(\"abs(d) IS DISTINCT FROM 0.00000000000000000001\", 0, true)]"
+      ],
+      [
+       "a",
+       "    #[case::large_value(\"abs(d) > 0.5\", 10_i128.pow(23), true)]"
+      ],
+      [
+       "a",
+       "    fn computed_decimal_without_room_for_literal_scale("
+      ],
+      [
+       "a",
+       "        #[case] sql: &str,"
+      ],
+      [
+       "a",
+       "        #[case] units: i128,"
+      ],
+      [
+       "a",
+       "        #[case] expected: bool,"
+      ],
+      [
+       "a",
+       "    ) {"
       ],
       [
        "a",
@@ -1577,46 +1637,10 @@
       [
        "a",
        "        let expr = planner.optimize_expr(planner.parse_filter(sql).unwrap());"
-      ],
-      [
-       "a",
-       "        let result = planner.create_physical_expr(&expr.unwrap()).unwrap();"
-      ],
-      [
-       "a",
-       "        let result = result.evaluate(&batch).unwrap().into_array(2).unwrap();"
-      ],
-      [
-       "a",
-       "        let matches = result.as_boolean().iter().map(|value| value == Some(true));"
-      ],
-      [
-       "a",
-       "        assert_eq!(matches.collect::<Vec<_>>(), [true, false], \"{sql}\");"
-      ],
-      [
-       "a",
-       "    }"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "c",
-       "    /// A `BETWEEN` bound or `IN` item that is not a literal keeps the exact"
-      ],
-      [
-       "c",
-       "    /// lowering of the literal ones. `d` holds `units` hundredths and a NULL,"
-      ],
-      [
-       "c",
-       "    /// `e` holds `other` hundredths."
       ]
      ],
-     "truncated": false,
-     "additions": 17,
+     "truncated": true,
+     "additions": 34,
      "deletions": 0
     },
     {
@@ -1676,7 +1700,7 @@
       ],
       [
        "h",
-       "@@ -636,9 +640,11 @@"
+       "@@ -636,12 +640,29 @@"
       ],
       [
        "c",
@@ -1731,21 +1755,21 @@
        ""
       ],
       [
-       "h",
-       "@@ -1626,6 +1632,29 @@"
+       "a",
+       "    /// The decimal literal that `expr` compares with exactly: `literal` itself"
       ],
       [
-       "c",
-       "    }"
+       "a",
+       "    /// when the common type keeps every digit of both sides, or otherwise the"
       ],
       [
-       "c",
-       "}"
+       "a",
+       "    /// same value as a `Decimal256`, whose common type with a `Decimal128` has"
       ]
      ],
      "truncated": true,
-     "additions": 32,
-     "deletions": 3
+     "additions": 52,
+     "deletions": 6
     }
    ],
    "track": {
@@ -3399,11 +3423,11 @@
   {
    "kind": "fix",
    "repo": "lance-format/lance",
-   "status": "review",
+   "status": "merged",
    "title": "Filter nanosecond timestamp columns with PyArrow expressions",
    "date": "2026-12-21",
    "created_at": "2026-12-21T23:53:33Z",
-   "merged_at": null,
+   "merged_at": "2026-12-22",
    "reported": true,
    "pr": {
     "number": 13393,
@@ -3559,17 +3583,19 @@
       "answered": true
      }
     ],
-    "stage": 4,
+    "stage": 5,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
     "last_push": "2026-12-22T04:19:28Z",
-    "updated_at": "2026-12-22T16:26:28Z",
+    "updated_at": "2026-12-22T16:58:41Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 424
   },
@@ -4193,7 +4219,7 @@
     "approved_by": [],
     "last_push": "2026-12-22T07:49:30Z",
     "updated_at": "2026-12-22T16:20:48Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -5023,7 +5049,7 @@
       ],
       [
        "h",
-       "@@ -1544,7 +1545,7 @@"
+       "@@ -1552,7 +1553,7 @@"
       ],
       [
        "c",
@@ -5047,19 +5073,19 @@
       ],
       [
        "c",
-       ""
+       "        // Simplify a part of the filter with the same membership protection the"
       ],
       [
        "c",
-       "        // Coerce before simplify to match DataFusion's analyzer-before-optimizer pipeline."
+       "        // whole filter gets below. The passes before it fold operands, such as the"
       ],
       [
        "c",
-       "        let expr = simplifier.coerce(expr, &df_schema)?;"
+       "        // `x IN (..) AND x IN (..)` in `(..) = TRUE`, and DataFusion's set rules"
       ],
       [
        "h",
-       "@@ -2041,6 +2042,212 @@"
+       "@@ -2151,6 +2152,212 @@"
       ],
       [
        "c",
@@ -5089,7 +5115,7 @@
       "maintainer": true,
       "path": "rust/lance-datafusion/src/cast_preservation.rs",
       "text": "[AI] Reusing one column placeholder for identical narrowing casts can turn a false predicate into a match. Consider `big = 1` (Int64) and `peer = 1` (Int32). [code] On inspection, the membership guard sees only one `IN`. With the shared placeholder, DataFusion can fold the `OR` into `IN (1, 2)` and intersect it with `…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -5099,7 +5125,7 @@
       "maintainer": true,
       "path": "rust/lance-datafusion/src/planner.rs",
       "text": "[AI] This conflicts with https://github.com/lance-format/lance/pull/13463. Could you keep the new `simplify_operand` protection when syncing with main so the conflict resolution preserves both fixes?",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -5112,17 +5138,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-22T12:53:02Z",
-    "updated_at": "2026-12-22T16:05:54Z",
-    "conflicts": true,
+    "last_push": "2026-12-22T16:16:54Z",
+    "updated_at": "2026-12-22T16:58:44Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 419
   },
@@ -5152,7 +5178,7 @@
      "lines": [
       [
        "h",
-       "@@ -75,6 +75,58 @@"
+       "@@ -75,6 +75,61 @@"
       ],
       [
        "c",
@@ -5196,7 +5222,15 @@
       ],
       [
        "a",
-       "/// are never null, so only the parents inside them are checked."
+       "/// are never null, so only the parents inside them are checked. A computed parent,"
+      ],
+      [
+       "a",
+       "/// such as `coalesce(source.s.inner, target.s.inner)`, is guarded the same way"
+      ],
+      [
+       "a",
+       "/// first, so the field reads inside it honor their own parents."
       ],
       [
        "a",
@@ -5244,11 +5278,11 @@
       ],
       [
        "a",
-       "        // The first entry is the field itself, the others are its parents."
+       "        // From the outermost name in: the field itself, then its parents."
       ],
       [
        "a",
-       "        let Some((_, parents)) = fields.split_first() else {"
+       "        let Some((field, parents)) = fields.split_first() else {"
       ],
       [
        "a",
@@ -5260,19 +5294,11 @@
       ],
       [
        "a",
-       "        let mut parents = parents.iter().rev();"
-      ],
-      [
-       "a",
-       "        let mut parent = root.clone();"
-      ],
-      [
-       "a",
-       "        if let Expr::Column(column) = root"
+       "        let field = (*field).clone();"
       ]
      ],
      "truncated": true,
-     "additions": 56,
+     "additions": 59,
      "deletions": 2
     },
     {
@@ -5370,20 +5396,20 @@
       "maintainer": true,
       "path": "rust/lance/src/dataset/write/merge_insert/assign_action.rs",
       "text": "[AI-assisted review] Returning `TreeNodeRecursion::Jump` here skips nested field accesses inside expressions like `coalesce`, which can cause a condition to match a value hidden under a null parent struct and update the wrong row. In `get_field(coalesce(source.s.inner, target.s.inner), 'x') = 1`, `Jump` skips both `so…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-21T19:04:14Z",
-    "updated_at": "2026-12-22T00:37:43Z",
+    "last_push": "2026-12-22T15:17:34Z",
+    "updated_at": "2026-12-22T16:58:01Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 418
   },
@@ -6667,7 +6693,7 @@
     "approved_by": [],
     "last_push": "2026-12-22T05:53:44Z",
     "updated_at": "2026-12-22T16:01:49Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -8442,7 +8468,7 @@
     "approved_by": [],
     "last_push": "2026-12-21T11:23:26Z",
     "updated_at": "2026-12-21T23:31:31Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -9042,17 +9068,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T03:26:25Z",
-    "updated_at": "2026-12-22T15:33:56Z",
+    "updated_at": "2026-12-22T16:58:43Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 404
   },
@@ -16453,7 +16479,7 @@
       ],
       [
        "h",
-       "@@ -28,13 +33,19 @@"
+       "@@ -28,13 +33,17 @@"
       ],
       [
        "c",
@@ -16473,8 +16499,8 @@
       ]
      ],
      "truncated": true,
-     "additions": 54,
-     "deletions": 4
+     "additions": 94,
+     "deletions": 7
     }
    ],
    "track": {
