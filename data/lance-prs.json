@@ -1,7 +1,23 @@
 {
- "generated_at": "2026-12-22T22:21:12Z",
+ "generated_at": "2026-12-23T00:44:52Z",
  "repo": "lance-format/lance",
  "items": [
+  {
+   "number": 13508,
+   "title": "fix(io): keep a configured aws_security_token over the ambient session token",
+   "url": "https://github.com/lance-format/lance/pull/13508",
+   "state": "open",
+   "createdAt": "2026-12-23T00:38:10Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "When a table is opened with scoped temporary S3 credentials given as aws_security_token, and the machine also has AWS_SESSION_TOKEN set, Lance filled in the machine's token as well and then signed requests with it instead of the configured one.",
+    "impact": "Reads and writes to S3 with scoped temporary credentials fail with access errors (or use the wrong identity) on machines that have their own AWS session token in the environment.",
+    "fix": "A configured aws_security_token (in any letter case) now counts as the session token, so the environment's AWS_SESSION_TOKEN no longer overrides it. With no token configured, the environment token is still used as before."
+   }
+  },
   {
    "number": 13493,
    "title": "fix: keep the UTC offset of timestamp literals in any quote style inside function calls",
@@ -19,12 +35,9 @@
    "number": 13490,
    "title": "fix(python): keep struct fields filterable with PyArrow expressions beside unsupported types",
    "url": "https://github.com/lance-format/lance/pull/13490",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-22T20:33:54Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-23T00:19:51Z",
    "explain": {
     "broken": "When a filter is given as a PyArrow expression (which is what DuckDB and other Arrow tools send to Lance), Lance's Python code hides columns whose types it thinks cannot be sent to the filter decoder, so the filter cannot name them. It hides too much: a whole struct disappears if any one of its fields has such a type, and its list of such types is out of date, because since two December fixes the decoder reads large strings, unsigned integers and some date/time types inside structs, lists and maps.",
     "impact": "Anyone who writes a Polars DataFrame with a struct column to Lance (Polars stores strings as large_string and lists as large_list) cannot filter on any field of that struct through DuckDB, PyArrow expressions, count_rows, update or delete; the query fails with 'No match for FieldRef'. Only SQL string filters worked.",
