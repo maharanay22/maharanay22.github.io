@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-23T02:44:04Z",
+ "generated_at": "2026-12-23T02:53:32Z",
  "stages": [
   "reported",
   "fix sent",
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65545,
-   "forks": 14316,
+   "stars": 65546,
+   "forks": 14317,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 127636811,
@@ -329,6 +329,300 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "List every page of catalogs, schemas, tables, volumes, functions and models",
+   "date": "2026-12-23",
+   "created_at": "2026-12-23T02:40:44Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2763,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2763"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ui/src/hooks/catalog.ts",
+     "lines": [
+      [
+       "h",
+       "@@ -1,6 +1,7 @@"
+      ],
+      [
+       "c",
+       "import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';"
+      ],
+      [
+       "c",
+       "import { CLIENT } from '../context/client';"
+      ],
+      [
+       "c",
+       "import { route, isError, assertNever } from '../utils/openapi';"
+      ],
+      [
+       "a",
+       "import { listAllPages } from '../utils/listAllPages';"
+      ],
+      [
+       "c",
+       "import type {"
+      ],
+      [
+       "c",
+       "  paths as CatalogApi,"
+      ],
+      [
+       "c",
+       "  components as CatalogComponent,"
+      ],
+      [
+       "h",
+       "@@ -19,24 +20,30 @@"
+      ],
+      [
+       "c",
+       "export function useListCatalogs() {"
+      ],
+      [
+       "c",
+       "  return useQuery<SuccessResponseBody<CatalogApi, '/catalogs', 'get'>>({"
+      ],
+      [
+       "c",
+       "    queryKey: ['listCatalogs'],"
+      ],
+      [
+       "d",
+       "    queryFn: async () => {"
+      ],
+      [
+       "d",
+       "      const response = await (route as Route<CatalogApi>)({"
+      ],
+      [
+       "d",
+       "        client: CLIENT,"
+      ],
+      [
+       "d",
+       "        request: {"
+      ],
+      [
+       "d",
+       "          path: '/catalogs',"
+      ],
+      [
+       "d",
+       "          method: 'get',"
+      ],
+      [
+       "d",
+       "        },"
+      ],
+      [
+       "d",
+       "        errorMessage: 'Failed to fetch catalogs',"
+      ],
+      [
+       "d",
+       "      }).call();"
+      ],
+      [
+       "d",
+       "      if (isError(response)) {"
+      ],
+      [
+       "d",
+       "        // NOTE:"
+      ],
+      [
+       "d",
+       "        // When an expected error occurs, as defined in the OpenAPI specification, the following line will"
+      ],
+      [
+       "d",
+       "        // be executed. This block serves as a placeholder for expected errors."
+      ],
+      [
+       "d",
+       "        return assertNever(response.data.status);"
+      ],
+      [
+       "d",
+       "      } else {"
+      ],
+      [
+       "d",
+       "        return response.data;"
+      ],
+      [
+       "d",
+       "      }"
+      ],
+      [
+       "d",
+       "    },"
+      ]
+     ],
+     "truncated": true,
+     "additions": 25,
+     "deletions": 18
+    },
+    {
+     "path": "ui/src/hooks/functions.ts",
+     "lines": [
+      [
+       "h",
+       "@@ -6,6 +6,7 @@"
+      ],
+      [
+       "c",
+       "} from '@tanstack/react-query';"
+      ],
+      [
+       "c",
+       "import { CLIENT } from '../context/client';"
+      ],
+      [
+       "c",
+       "import { route, isError, assertNever } from '../utils/openapi';"
+      ],
+      [
+       "a",
+       "import { listAllPages } from '../utils/listAllPages';"
+      ],
+      [
+       "c",
+       "import type {"
+      ],
+      [
+       "c",
+       "  paths as CatalogApi,"
+      ],
+      [
+       "c",
+       "  components as CatalogComponent,"
+      ],
+      [
+       "h",
+       "@@ -36,30 +37,32 @@"
+      ],
+      [
+       "c",
+       "}: UseListFunctionsArgs) {"
+      ],
+      [
+       "c",
+       "  return useQuery<SuccessResponseBody<CatalogApi, '/functions', 'get'>>({"
+      ],
+      [
+       "c",
+       "    queryKey: ['listFunctions', catalog_name, schema_name],"
+      ],
+      [
+       "d",
+       "    queryFn: async () => {"
+      ],
+      [
+       "d",
+       "      const response = await (route as Route<CatalogApi>)({"
+      ],
+      [
+       "d",
+       "        client: CLIENT,"
+      ],
+      [
+       "d",
+       "        request: {"
+      ],
+      [
+       "d",
+       "          path: '/functions',"
+      ],
+      [
+       "d",
+       "          method: 'get',"
+      ],
+      [
+       "d",
+       "          params: {"
+      ],
+      [
+       "d",
+       "            query: {"
+      ],
+      [
+       "d",
+       "              catalog_name,"
+      ],
+      [
+       "d",
+       "              schema_name,"
+      ],
+      [
+       "a",
+       "    queryFn: () =>"
+      ],
+      [
+       "a",
+       "      listAllPages('functions', async (page_token) => {"
+      ],
+      [
+       "a",
+       "        const response = await (route as Route<CatalogApi>)({"
+      ],
+      [
+       "a",
+       "          client: CLIENT,"
+      ],
+      [
+       "a",
+       "          request: {"
+      ],
+      [
+       "a",
+       "            path: '/functions',"
+      ],
+      [
+       "a",
+       "            method: 'get',"
+      ],
+      [
+       "a",
+       "            params: {"
+      ]
+     ],
+     "truncated": true,
+     "additions": 25,
+     "deletions": 22
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-23T02:25:12Z",
+    "updated_at": "2026-12-23T02:40:45Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 450
+  },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
@@ -12033,7 +12327,7 @@
      }
     ],
     "stage": 3,
-    "checks": "running",
+    "checks": "failing",
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-22T20:53:16Z",
