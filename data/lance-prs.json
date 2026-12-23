@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-23T02:00:53Z",
+ "generated_at": "2026-12-23T03:31:35Z",
  "repo": "lance-format/lance",
  "items": [
   {
@@ -249,12 +249,9 @@
    "number": 13391,
    "title": "fix: keep exact values in nvl and ifnull",
    "url": "https://github.com/lance-format/lance/pull/13391",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T23:51:55Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-23T02:57:01Z",
    "explain": {
     "broken": "ifnull(column, default), also called nvl, should only replace missing values. For unsigned 64-bit and decimal columns it also converted all existing values to floating point, which rounds large numbers. For binary columns it failed.",
     "impact": "Filling nulls with UPDATE ... SET id = ifnull(id, 0) silently rewrites unsigned 64-bit values above 16.7 million and long decimals to rounded values, and deletes or filters that use ifnull or nvl can match the wrong rows. No error is shown, and IDs damaged this way can only be recovered from an older table version.",
@@ -463,16 +460,13 @@
    "number": 13369,
    "title": "fix: score every matching row in filtered multivector HNSW search",
    "url": "https://github.com/lance-format/lance/pull/13369",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T22:49:51Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-23T02:54:05Z",
    "explain": {
-    "broken": "In a multivector column each row holds several vectors, and a row's distance is the sum over all query vectors. When a filter left only a few rows, Lance stopped searching early and gave the rows it had not reached an infinite distance, which made their whole sum infinite.",
-    "impact": "Anyone running a filtered search on a multivector column with an HNSW index can get infinite distances and lose the ranking when the filter matches k rows or fewer. With a distance_range upper bound, matching rows are silently missing. Setting a refine_factor avoids it when there is no distance bound.",
-    "fix": "Lance now reads those few remaining rows and computes their real distance. It also counts each row once, however many of its vectors were found."
+    "broken": "When you searched a column that stores several vectors per row (a multivector column) with an HNSW index and a filter that matched only a few rows, the matching rows could come back with an infinite distance and in no useful order, or disappear entirely when you also set a maximum distance.",
+    "impact": "Filtered similarity searches on multivector columns (used for late-interaction retrieval such as ColBERT-style search) could silently return wrong rankings or miss the best matches.",
+    "fix": "Rows the index search skipped are now scored directly against the query, results are counted per row instead of per stored vector, and each query vector keeps enough distinct rows so one row cannot crowd out the others. Normal single-vector searches are unchanged."
    }
   },
   {
