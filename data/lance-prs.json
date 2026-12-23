@@ -1,7 +1,20 @@
 {
- "generated_at": "2026-12-23T03:31:35Z",
+ "generated_at": "2026-12-23T16:05:32Z",
  "repo": "lance-format/lance",
  "items": [
+  {
+   "number": 13593,
+   "title": "fix(io): pass a configured aws_security_token to the OpenDAL S3 store",
+   "url": "https://github.com/lance-format/lance/pull/13593",
+   "state": "merged",
+   "createdAt": "2026-12-23T15:07:23Z",
+   "mergedAt": "2026-12-23T15:41:41Z",
+   "explain": {
+    "broken": "Since #13508, a configured aws_security_token keeps the machine's AWS_SESSION_TOKEN out of the storage options. The native S3 store reads aws_security_token as the session token, but the OpenDAL S3 store (use_opendal=true) does not know that name, so it now sends no session token at all.",
+    "impact": "S3 reads and writes with temporary credentials and use_opendal=true are rejected, where before #13508 they worked with the ambient token.",
+    "fix": "The OpenDAL store gets the configured aws_security_token as aws_session_token when no session token is set, so both backends send the same token. The request test now runs on both backends."
+   }
+  },
   {
    "number": 13508,
    "title": "fix(io): keep a configured aws_security_token over the ambient session token",
@@ -58,12 +71,9 @@
    "number": 13478,
    "title": "fix: skip zero and non-finite vectors in the fewer-than-k prefilter shortcut",
    "url": "https://github.com/lance-format/lance/pull/13478",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-22T17:33:31Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-23T15:36:39Z",
    "explain": {
     "broken": "When a filtered vector search matches fewer rows than k, Lance skips probing the rest of the index and just returns the allowed rows it has not scored yet. It already drops rows with no vector, but not rows the index never stored: all-zero vectors under cosine and vectors containing NaN. Those come back as matches with distance infinity.",
     "impact": "A prefiltered vector search returns rows with all-zero vectors (cosine) or NaN vectors, with infinite distance, that a flat search and a full probe leave out. Zero placeholder embeddings with a cosine index and a selective filter (per-tenant or per-document search) hit this on the default settings, for every IVF and HNSW index type, single and batch queries.",
@@ -152,12 +162,9 @@
    "number": 13459,
    "title": "fix: conflict an append whose dropped field id a concurrent column reuses",
    "url": "https://github.com/lance-format/lance/pull/13459",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-22T15:04:22Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-23T15:35:28Z",
    "explain": {
     "broken": "Lance identifies columns inside data files by a numeric field id. By default, when the most recently added column is dropped, its id is freed and the next added column gets the same id. If an append was already in flight (it opened the table before the drop), its files still label its values for the dropped column with that id. The conflict check only asks whether each id still exists, which it does, so the append commits and its values show up as the new column.",
     "impact": "A writer appending to a table while another process drops a column and adds a new one (default reusable field ids) gets its values for the dropped column stored as the new column: silently wrong values when the types match, and a table whose new column can no longer be scanned when they do not. Run one after the other, the same append fails with a schema mismatch.",
@@ -382,9 +389,9 @@
    "state": "open",
    "createdAt": "2026-12-21T23:46:00Z",
    "mergedAt": null,
-   "checks": "running",
+   "checks": null,
    "review": null,
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "New rows are not in a text index until it is optimized, so Lance reads them directly during the search. For JSON columns it expected text but got the stored binary form, and the whole search stopped with an error. Filtering vector search results by a text match on a JSON column hit the same problem.",
     "impact": "Anyone with a full-text index on a JSON column gets an error from every boolean, boost or multi-match search with a limit as soon as new rows are appended, until the index is optimized. Vector search filtered afterwards by a text match on a JSON column always fails. Plain match and phrase searches are not affected.",
@@ -546,7 +553,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "A packed struct stores all its fields side by side in one column, and the reader takes them by position. When only one field was requested, the reader took the first field's bytes and labelled them with the requested name.",
     "impact": "Anyone who reads only some fields of a packed struct with the Python LanceFileReader (columns=[\"s.b\"]) or the Rust file reader silently gets another field's values under the requested name. In 2.0 files the rows are also mixed up, and with text fields in 2.3 the read fails with an error instead. Reading the whole struct is correct, and dataset scans returned the right values in my checks, so this affects reading Lance files directly.",
