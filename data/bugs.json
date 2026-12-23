@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-23T15:08:24Z",
+ "generated_at": "2026-12-23T15:13:50Z",
  "stages": [
   "reported",
   "fix sent",
@@ -329,6 +329,172 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Pass a configured aws_security_token to the OpenDAL S3 store",
+   "date": "2026-12-23",
+   "created_at": "2026-12-23T15:07:19Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13593,
+    "url": "https://github.com/lance-format/lance/pull/13593"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-io/src/object_store/providers/aws.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -325,6 +325,19 @@"
+      ],
+      [
+       "c",
+       "            )));"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "        // OpenDAL does not read `aws_security_token`, which `as_s3_options`"
+      ],
+      [
+       "a",
+       "        // treats as the session token and which keeps an ambient"
+      ],
+      [
+       "a",
+       "        // `AWS_SESSION_TOKEN` out, so pass it under a name OpenDAL knows."
+      ],
+      [
+       "a",
+       "        if let Some(token) = find_option(&storage_options.0, &[\"aws_security_token\"])"
+      ],
+      [
+       "a",
+       "            && !config_map.keys().any(|key| {"
+      ],
+      [
+       "a",
+       "                [\"session_token\", \"aws_session_token\", \"aws_token\", \"token\"]"
+      ],
+      [
+       "a",
+       "                    .iter()"
+      ],
+      [
+       "a",
+       "                    .any(|name| key.eq_ignore_ascii_case(name))"
+      ],
+      [
+       "a",
+       "            })"
+      ],
+      [
+       "a",
+       "        {"
+      ],
+      [
+       "a",
+       "            config_map.insert(\"aws_session_token\".to_string(), token.clone());"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "        // Set required OpenDAL configuration"
+      ],
+      [
+       "c",
+       "        config_map.insert(\"bucket\".to_string(), bucket);"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -1092,18 +1105,22 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    /// A base-scoped `aws_security_token` replaces the shared"
+      ],
+      [
+       "c",
+       "    /// `aws_session_token`, so the static S3 store must send it as the"
+      ],
+      [
+       "d",
+       "    /// session token."
+      ],
+      [
+       "a",
+       "    /// session token, with the native and the OpenDAL backend."
+      ],
+      [
+       "c",
+       "    #[rstest::rstest]"
+      ],
+      [
+       "c",
+       "    #[case::security_token(\"aws_security_token\")]"
+      ],
+      [
+       "c",
+       "    #[case::session_token(\"aws_session_token\")]"
+      ],
+      [
+       "c",
+       "    #[tokio::test]"
+      ]
+     ],
+     "truncated": true,
+     "additions": 19,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-23T14:47:10Z",
+    "updated_at": "2026-12-23T15:07:24Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 451
+  },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
@@ -982,7 +1148,7 @@
      "Xuanwo"
     ],
     "last_push": "2026-12-22T19:01:48Z",
-    "updated_at": "2026-12-23T01:08:40Z",
+    "updated_at": "2026-12-23T15:07:21Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -2189,7 +2355,7 @@
      "lines": [
       [
        "h",
-       "@@ -1983,13 +1983,14 @@"
+       "@@ -2053,13 +2053,14 @@"
       ],
       [
        "c",
@@ -2265,7 +2431,7 @@
       ],
       [
        "h",
-       "@@ -2003,6 +2004,7 @@"
+       "@@ -2073,19 +2074,21 @@"
       ],
       [
        "c",
@@ -2296,20 +2462,20 @@
        "        return Ok(identifiers);"
       ],
       [
-       "h",
-       "@@ -2032,11 +2034,12 @@"
+       "c",
+       "    }"
       ],
       [
        "c",
-       "            ))"
+       "    let (returned, batch) ="
       ],
       [
        "c",
-       "        })?"
+       "        take_unseen_vectors(dataset, column, &identifiers, address_domain).await?;"
       ]
      ],
      "truncated": true,
-     "additions": 64,
+     "additions": 131,
      "deletions": 5
     },
     {
@@ -2317,7 +2483,7 @@
      "lines": [
       [
        "h",
-       "@@ -481,10 +481,16 @@"
+       "@@ -488,10 +488,16 @@"
       ],
       [
        "c",
@@ -2459,20 +2625,20 @@
       "maintainer": true,
       "path": null,
       "text": "[AI-assisted review] The [cosine case](https://github.com/lance-format/lance/pull/13478#discussion_r5021501836) should block merge because the same filter can return different rows depending on which partitions were probed. The new `null_count` check in `indexable_vectors` excludes an indexed `[1.0, NULL]` only when t…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-22T16:31:56Z",
-    "updated_at": "2026-12-22T17:54:58Z",
-    "conflicts": true,
+    "last_push": "2026-12-23T03:38:50Z",
+    "updated_at": "2026-12-23T15:08:47Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 438
   },
@@ -3969,7 +4135,39 @@
      "lines": [
       [
        "h",
-       "@@ -499,6 +499,46 @@"
+       "@@ -28,6 +28,7 @@"
+      ],
+      [
+       "c",
+       "use lance_table::system_index::mem_wal::{CompactedSsTable, MEM_WAL_INDEX_NAME};"
+      ],
+      [
+       "c",
+       "use lance_table::system_index::mem_wal::{load_mem_wal_index_details, new_mem_wal_index_meta};"
+      ],
+      [
+       "c",
+       "use lance_table::transaction::TaggedRewriteAssembly;"
+      ],
+      [
+       "a",
+       "use lance_table::transaction::action::Action;"
+      ],
+      [
+       "c",
+       "use lance_table::transaction::{"
+      ],
+      [
+       "c",
+       "    DataOverlayGroup, Operation, RewriteGroup, Transaction, UpdateMode,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "h",
+       "@@ -499,6 +500,73 @@"
       ],
       [
        "c",
@@ -4017,6 +4215,26 @@
       ],
       [
        "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// `Project` and `Merge` carry the schema they leave. An action set does not:"
+      ],
+      [
+       "a",
+       "/// its `AddField` ids are only minted when it applies, so one that adds a"
+      ],
+      [
+       "a",
+       "/// field while the id is gone counts as bringing it back once a later schema,"
+      ],
+      [
+       "a",
+       "/// or `latest`, shows the id again."
+      ],
+      [
+       "a",
        "fn readded_written_field<'t>("
       ],
       [
@@ -4029,67 +4247,15 @@
       ],
       [
        "a",
+       "    latest: &Manifest,"
+      ],
+      [
+       "a",
        "    committed: &[(u64, &'t Transaction)],"
-      ],
-      [
-       "a",
-       ") -> Option<(u64, &'t Transaction)> {"
-      ],
-      [
-       "a",
-       "    let written = fragments"
-      ],
-      [
-       "a",
-       "        .iter()"
-      ],
-      [
-       "a",
-       "        .flat_map(|fragment| &fragment.files)"
-      ],
-      [
-       "a",
-       "        .flat_map(|file| file.fields.iter().copied())"
-      ],
-      [
-       "a",
-       "        .filter(|field_id| *field_id >= 0)"
-      ],
-      [
-       "a",
-       "        .collect::<HashSet<_>>();"
-      ],
-      [
-       "a",
-       "    written"
-      ],
-      [
-       "a",
-       "        .into_iter()"
-      ],
-      [
-       "a",
-       "        .filter_map(|field_id| {"
-      ],
-      [
-       "a",
-       "            let mut present = since.schema.field_by_id(field_id).is_some();"
-      ],
-      [
-       "a",
-       "            for &(version, transaction) in committed {"
-      ],
-      [
-       "a",
-       "                let (Operation::Project { schema, .. } | Operation::Merge { schema, .. }) ="
-      ],
-      [
-       "a",
-       "                    &transaction.operation"
       ]
      ],
      "truncated": true,
-     "additions": 40,
+     "additions": 68,
      "deletions": 0
     },
     {
@@ -4097,7 +4263,7 @@
      "lines": [
       [
        "h",
-       "@@ -124,6 +124,11 @@"
+       "@@ -124,6 +124,12 @@"
       ],
       [
        "c",
@@ -4117,7 +4283,11 @@
       ],
       [
        "a",
-       "            && let Some((version, readded_by)) = readded_written_field(fragments, since, committed)"
+       "            && let Some((version, readded_by)) ="
+      ],
+      [
+       "a",
+       "                readded_written_field(fragments, since, latest, committed)"
       ],
       [
        "a",
@@ -4145,7 +4315,7 @@
       ]
      ],
      "truncated": false,
-     "additions": 5,
+     "additions": 6,
      "deletions": 0
     }
    ],
@@ -4159,20 +4329,20 @@
       "maintainer": true,
       "path": "rust/lance-table-runtime/src/commit/conflict_resolver.rs",
       "text": "[AI] Restricting this match to `Project` or `Merge` still lets a stale `Append` silently put `x = 7` into a new column `y`. In the regression test, keep the `Project` that drops `x` and its only file, then use a separate composite `AddField` action for nullable `Int64` column `y`. With reusable IDs, `y` gets the old I…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-22T08:58:11Z",
-    "updated_at": "2026-12-22T15:55:45Z",
+    "last_push": "2026-12-22T18:25:54Z",
+    "updated_at": "2026-12-23T15:08:25Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 431
   },
@@ -4507,7 +4677,7 @@
       "maintainer": true,
       "path": null,
       "text": "On the escaped leading and trailing slash points: thanks for checking them against the older head and pointing at f3943c787. I read the head and you're right. `literalKeysOverlap` trims leading slashes from both keys, `isSameOrUnderKey` always appends a `/` to a non-empty prefix, and the test has rows for `%2Fexternal…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review approved",
@@ -4560,21 +4730,21 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-22T22:00:45Z",
-    "updated_at": "2026-12-23T01:51:28Z",
+    "last_push": "2026-12-23T03:04:28Z",
+    "updated_at": "2026-12-23T15:05:24Z",
     "conflicts": false,
     "last_comment": {
      "who": "shba24",
      "at": "2026-12-23T01:51:28Z",
      "maintainer": true
     },
-    "state": "action",
-    "waiting_on": "you",
-    "next": "shba24 commented. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 429
   },
@@ -8907,8 +9077,8 @@
       ]
      ],
      "truncated": true,
-     "additions": 22,
-     "deletions": 3
+     "additions": 45,
+     "deletions": 12
     }
    ],
    "track": {
@@ -8921,7 +9091,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI] I reproduced the [empty-query case](https://github.com/lance-format/lance/pull/13381#discussion_r5025993680) on https://github.com/lance-format/lance/commit/3ccb71255f9737e5e3d9d9089a3d39c0507421d8. The index returned `[]` with `prefilter = true`. `FlatMatchFilter` returned `[1]` with `prefilter = false`, where I…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -8954,17 +9124,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-22T16:54:43Z",
-    "updated_at": "2026-12-23T01:18:10Z",
+    "last_push": "2026-12-22T18:21:31Z",
+    "updated_at": "2026-12-23T15:09:03Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 412
   },
@@ -12153,7 +12323,7 @@
      "lines": [
       [
        "h",
-       "@@ -2234,3 +2234,474 @@"
+       "@@ -2234,3 +2234,492 @@"
       ],
       [
        "c",
@@ -12273,7 +12443,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 471,
+     "additions": 489,
      "deletions": 0
     }
    ],
@@ -12287,7 +12457,7 @@
       "maintainer": true,
       "path": "rust/lance-file/src/reader/structural.rs",
       "text": "*AI-assisted review* Thanks for fixing both earlier repros. All 114 projection tests pass. **Blocking.** On `4a9a0574a`, reassigning IDs for `(s, a, b)` from `(0, 1, 2)` to `(1, 2, 3)` gives `s.a` the ID of stored `s.b`. Reading `s` returns `a = [100, 101]`, but reading `s.a` alone silently returns `[200, 201]`. This…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -12330,17 +12500,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-22T20:53:16Z",
-    "updated_at": "2026-12-23T02:34:27Z",
+    "last_push": "2026-12-23T02:56:19Z",
+    "updated_at": "2026-12-23T15:07:44Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 400
   },
@@ -20495,7 +20665,7 @@
       "maintainer": true,
       "path": "examples/cli/src/main/java/io/unitycatalog/cli/delta/DeltaKernelUtils.java",
       "text": "[AI Assisted] Optional. One gap in my earlier suggestion: Kernel matches a feature name in any case, so `delta.feature.catalogmanaged` gets past this check and fails later at commit with Kernel's message, leaving an empty `_delta_log/_staged_commits` directory. Matching without case closes it, with a `\"delta.feature.c…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -20538,19 +20708,19 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "approved",
     "approved_by": [
      "yili-db"
     ],
-    "last_push": "2026-12-22T23:10:50Z",
-    "updated_at": "2026-12-23T01:31:54Z",
+    "last_push": "2026-12-23T02:56:47Z",
+    "updated_at": "2026-12-23T15:05:12Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by yili-db. Waiting to be merged"
    },
    "id": 362
   },
