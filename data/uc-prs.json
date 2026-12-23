@@ -1,7 +1,39 @@
 {
- "generated_at": "2026-12-23T17:35:47Z",
+ "generated_at": "2026-12-23T19:20:23Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
+  {
+   "number": 2770,
+   "title": "[Spark] Write collated string columns to type_json the way Spark and Delta do",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2770",
+   "state": "open",
+   "createdAt": "2026-12-23T19:17:41Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "When Spark creates a table in Unity Catalog, the connector stores each column's type as JSON. For a string column with a collation (for example case-insensitive UTF8_LCASE) it writes the type as 'string collate UTF8_LCASE'. Spark and Delta themselves write such a column as type 'string' plus a '__COLLATIONS' note in the column's metadata. The server checks Delta table columns against the Delta type list and does not know 'string collate ...'.",
+    "impact": "Any Spark user who creates a Delta table with a collated top-level string column (or a collated array element or map value) in a Unity Catalog catalog gets HTTP 400 'Invalid type_json ... Unsupported Delta primitive type: string collate UTF8_LCASE', so the table cannot be created at all. Collated strings inside a STRUCT already worked. For other table formats the server stores the odd form, which other readers of type_json do not expect.",
+    "fix": "The connector now writes each column exactly as Spark's own StructField JSON (type 'string', collation under '__COLLATIONS'), which the server accepts. View columns (Spark 4.2) are read back with their collations, and the '__COLLATIONS' key is kept out of the column metadata Spark gets on table load. Columns without collations are written exactly as before, and old type_json values still load."
+   }
+  },
+  {
+   "number": 2769,
+   "title": "[Server] Answer unrouted requests with 404 or 405, not 500, when authorization is enabled",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2769",
+   "state": "open",
+   "createdAt": "2026-12-23T19:17:17Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "When authorization is turned on, the server's permission check runs on every request, even ones for URLs or HTTP methods the server doesn't have. For those it can't find a handler to check, so it crashes with 'Couldn't unwrap service.' and the client gets HTTP 500 instead of 404 Not Found or 405 Method Not Allowed. Without authorization the same requests correctly get 404/405.",
+    "impact": "Every deployment with authorization enabled answers requests for unsupported endpoints (for example Iceberg's list-views, or the Delta temporary-path-credentials endpoint that is in api/delta.yaml but not served) with a 500 server error instead of 404/405. Iceberg clients that don't check the advertised endpoint list get a body they cannot parse, which is exactly the problem #1836 fixed for servers without authorization. Monitoring counts these as server failures, the server log fills with stack traces, and clients that retry on 5xx retry requests that can never succeed.",
+    "fix": "Before giving up, the permission check now asks Armeria whether the request landed on its built-in 'no route matched' service; if so it lets that service answer with the normal 404 or 405 (as an Iceberg error document under the Iceberg API). That service touches no catalog data, so there is nothing to authorize; login is still required (unauthenticated requests still get 401), and every real endpoint is still authorized exactly as before. A new test starts the server with the real permission check and authorization on and checks 200/403 for real routes and 404/405 plus the Iceberg error body for unrouted ones."
+   }
+  },
   {
    "number": 2768,
    "title": "[Server] Return 400 for a function create without a required field it cannot store",
@@ -9,7 +41,7 @@
    "state": "open",
    "createdAt": "2026-12-23T17:15:23Z",
    "mergedAt": null,
-   "checks": null,
+   "checks": "passing",
    "review": null,
    "status": "In review",
    "explain": {
