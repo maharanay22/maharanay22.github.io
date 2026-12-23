@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-23T01:09:15Z",
+ "generated_at": "2026-12-23T01:19:26Z",
  "stages": [
   "reported",
   "fix sent",
@@ -331,12 +331,134 @@
  "items": [
   {
    "kind": "fix",
-   "repo": "lance-format/lance",
+   "repo": "unitycatalog/unitycatalog",
    "status": "review",
+   "title": "Send the request body of getCommits, which is a GET",
+   "date": "2026-12-23",
+   "created_at": "2026-12-23T01:05:18Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2761,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2761"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "clients/python/build/templates/asyncio/rest.mustache",
+     "lines": [
+      [
+       "h",
+       "@@ -1,5 +1,6 @@"
+      ],
+      [
+       "c",
+       "{{! Copied from OpenAPI Generator v7.11.0 (python/asyncio/rest.mustache), which creates the aiohttp"
+      ],
+      [
+       "c",
+       "    ClientSession lazily on the first request so ApiClient can be constructed outside a running event loop."
+      ],
+      [
+       "a",
+       "    Unlike v7.11.0, it also sends the JSON body of a GET request, which getCommits has."
+      ],
+      [
+       "c",
+       "    Delete this override when sbt-openapi-generator in project/plugins.sbt is upgraded, see"
+      ],
+      [
+       "c",
+       "    https://github.com/unitycatalog/unitycatalog/issues/2026 for what else that upgrade needs. }}"
+      ],
+      [
+       "c",
+       "# coding: utf-8"
+      ],
+      [
+       "h",
+       "@@ -135,8 +136,9 @@"
+      ],
+      [
+       "c",
+       "        if self.proxy_headers:"
+      ],
+      [
+       "c",
+       "            args[\"proxy_headers\"] = self.proxy_headers"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        # For `POST`, `PUT`, `PATCH`, `OPTIONS`, `DELETE`"
+      ],
+      [
+       "d",
+       "        if method in ['POST', 'PUT', 'PATCH', 'OPTIONS', 'DELETE']:"
+      ],
+      [
+       "a",
+       "        # For `POST`, `PUT`, `PATCH`, `OPTIONS`, `DELETE`, and a `GET` with a body: getCommits sends its"
+      ],
+      [
+       "a",
+       "        # parameters as a JSON body on a GET, which the v7.11.0 template drops."
+      ],
+      [
+       "a",
+       "        if method in ['POST', 'PUT', 'PATCH', 'OPTIONS', 'DELETE'] or (method == 'GET' and body is not None):"
+      ],
+      [
+       "c",
+       "            if re.search('json', headers['Content-Type'], re.IGNORECASE):"
+      ],
+      [
+       "c",
+       "                if body is not None:"
+      ],
+      [
+       "c",
+       "                    body = json.dumps(body)"
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-23T00:57:30Z",
+    "updated_at": "2026-12-23T01:05:19Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 448
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "merged",
    "title": "Keep a configured aws_security_token over the ambient session token",
    "date": "2026-12-23",
    "created_at": "2026-12-23T00:38:06Z",
-   "merged_at": null,
+   "merged_at": "2026-12-23",
    "reported": true,
    "pr": {
     "number": 13508,
@@ -481,17 +603,19 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
-    "review": "waiting",
-    "approved_by": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
     "last_push": "2026-12-22T19:01:48Z",
-    "updated_at": "2026-12-23T00:44:21Z",
+    "updated_at": "2026-12-23T01:08:40Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
+    "state": "done",
     "waiting_on": "nobody",
-    "next": "Tests are running"
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 447
   },
@@ -3833,8 +3957,8 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "approved",
     "approved_by": [
      "yili-db"
@@ -4019,7 +4143,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
       "text": "**Nit, medium probability:** A request in a bucket whose name extends another bucket's name could be refused, and no test notices The prefilter `LIKE 's3://bucket%'` also returns locations stored in `s3://bucket2`. The authority check is the only thing that keeps those keys apart, and turning it off leaves every test…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -4029,7 +4153,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
       "text": "**Possible Should fix, medium probability:** Literal key checks outside path credentials can regress unnoticed `hasStorageAlias` is shared, so the literal comparison now also guards registration, external creates and storage roots that overlap a pending cleanup. Two of its branches can be deleted and every test still…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -4039,7 +4163,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
       "text": "**Blocker, low probability:** `s3://bucket/%2Fexternal/a` still gets a credential that covers the dotted catalog's keys The S3 and GCS credential policies strip leading slashes from the decoded key, but `literalKeysOverlap` compares `uri.getPath()` with them kept. An escaped leading slash therefore escapes both the li…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -4049,7 +4173,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
       "text": "**Should fix, low probability:** Valid path credentials can be refused for a disjoint key An escaped trailing slash remains in the decoded key. The comparison treats it as the descendant delimiter, but the credential policies append another slash. This **denies a path whose credential scope does not reach the stored k…",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 4,
@@ -4059,12 +4183,12 @@
      "shba24"
     ],
     "last_push": "2026-12-22T22:00:45Z",
-    "updated_at": "2026-12-23T00:48:58Z",
+    "updated_at": "2026-12-23T01:06:03Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "shba24 left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by shba24. Waiting to be merged"
    },
    "id": 429
   },
@@ -5960,7 +6084,7 @@
     "approved_by": [],
     "last_push": "2026-12-22T07:49:30Z",
     "updated_at": "2026-12-22T16:20:48Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -6563,11 +6687,11 @@
   {
    "kind": "fix",
    "repo": "lance-format/lance",
-   "status": "review",
+   "status": "merged",
    "title": "Keep the result of narrowing casts in filters",
    "date": "2026-12-21",
    "created_at": "2026-12-21T23:50:05Z",
-   "merged_at": null,
+   "merged_at": "2026-12-23",
    "reported": true,
    "pr": {
     "number": 13388,
@@ -6879,17 +7003,19 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
-    "review": "commented",
-    "approved_by": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
     "last_push": "2026-12-22T20:21:45Z",
-    "updated_at": "2026-12-23T00:50:45Z",
+    "updated_at": "2026-12-23T01:09:42Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
+    "state": "done",
     "waiting_on": "nobody",
-    "next": "Tests are running"
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 419
   },
@@ -18527,7 +18653,7 @@
       "maintainer": true,
       "path": "connectors/spark/src/test/java/io/unitycatalog/spark/UCProxySuite.java",
       "text": "[AI Assisted] Optional: these two cases can go into `testCreateTableOnTakenNameHonorsIfNotExists` above, which already has a session and a `USING PARQUET LOCATION` create, so the suite does not build two more sessions. The version below also checks the whole message, a table with both kinds of column (the joined names…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -18537,7 +18663,7 @@
       "maintainer": true,
       "path": "connectors/spark/src/main/scala/io/unitycatalog/spark/UCSingleCatalog.scala",
       "text": "[AI Assisted] Nothing in the repository creates a Delta table with a generated or identity column through this catalog, so if this condition were dropped and every provider rejected, all tests would still pass. I ran external and managed Delta tables with both kinds of column at this head (also `USING DeLtA`, and no `…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -18547,7 +18673,7 @@
       "maintainer": true,
       "path": "connectors/spark/src/main/scala/io/unitycatalog/spark/UCSingleCatalog.scala",
       "text": "[AI Assisted] Nit: this literal has nothing to interpolate. [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -18557,7 +18683,7 @@
       "maintainer": false,
       "path": null,
       "text": "Rejecting generated/identity columns before the non-Delta create path prevents silently creating tables that never compute those columns, while keeping Delta behavior unchanged; the test covers both generation-expression and identity forms and verifies no table is created. LGTM.",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 4,
@@ -18567,12 +18693,12 @@
      "yili-db"
     ],
     "last_push": "2026-12-21T07:47:05Z",
-    "updated_at": "2026-12-23T00:35:38Z",
+    "updated_at": "2026-12-23T01:05:53Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by yili-db. Waiting to be merged"
    },
    "id": 368
   },
@@ -19098,6 +19224,16 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-23T01:09:12Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2709#pullrequestreview-6471470954",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for checking the listed locations before deleting and folding the filename cases into the existing volume test. Both points are addressed.",
+      "answered": true
+     },
+     {
       "kind": "review commented",
       "who": "yili-db",
       "at": "2026-12-22T20:17:07Z",
@@ -19140,15 +19276,17 @@
     ],
     "stage": 4,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-22T20:40:17Z",
-    "updated_at": "2026-12-22T21:23:07Z",
+    "updated_at": "2026-12-23T01:09:12Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
     "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "next": "Approved by yili-db. Waiting to be merged"
    },
    "id": 366
   },
@@ -19441,6 +19579,16 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-23T01:13:37Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2708#pullrequestreview-6471512172",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for the quick turnaround. The scheme check now lives in `ApiClientUtils.httpClientBuilder` and is shared by `ApiClientBuilder` and both CLI clients, and the test server binds the address the client uses. `ApiClientBuilderTest`, `UnityCatalogCliTest` and the Spark `ApiClientFactoryTest` pass on thi…",
+      "answered": true
+     },
+     {
       "kind": "inline comment",
       "who": "yili-db",
       "at": "2026-12-22T21:09:20Z",
@@ -19483,15 +19631,17 @@
     ],
     "stage": 4,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-22T21:27:05Z",
-    "updated_at": "2026-12-23T00:37:15Z",
+    "updated_at": "2026-12-23T01:13:37Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
     "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "next": "Approved by yili-db. Waiting to be merged"
    },
    "id": 365
   },
@@ -38912,7 +39062,7 @@
       "maintainer": true,
       "path": null,
       "text": "Thanks for adding the read-back in 16afe996: the two lines in `CredentialRepositoryTest.testLongCommentsAreStored` read \"commented\" back through `credentialRepository.getCredential` after the create and before the update, and assert the comment equals `TestUtils.LONG_COMMENT`. That covers the create path from the data…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review approved",
@@ -38963,16 +39113,16 @@
      "yili-db"
     ],
     "last_push": "2026-12-22T22:20:57Z",
-    "updated_at": "2026-12-23T00:38:07Z",
+    "updated_at": "2026-12-23T01:05:20Z",
     "conflicts": false,
     "last_comment": {
      "who": "shba24",
      "at": "2026-12-23T00:38:07Z",
      "maintainer": true
     },
-    "state": "action",
-    "waiting_on": "you",
-    "next": "shba24 commented. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by shba24, yili-db. Waiting to be merged"
    },
    "id": 277
   },
@@ -64058,11 +64208,11 @@
     "approved_by": [],
     "last_push": "2026-11-23T03:33:59Z",
     "updated_at": "2026-11-23T03:57:30Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "The branch conflicts with main. Rebase it"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. A maintainer's approval is required before it can merge"
    },
    "id": 154
   },
