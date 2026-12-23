@@ -1,7 +1,23 @@
 {
- "generated_at": "2026-12-23T16:21:27Z",
+ "generated_at": "2026-12-23T17:35:47Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
+  {
+   "number": 2768,
+   "title": "[Server] Return 400 for a function create without a required field it cannot store",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2768",
+   "state": "open",
+   "createdAt": "2026-12-23T17:15:23Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Creating a function does not check several fields the API spec marks as required. When one is missing, the server crashes on a null value while copying the request, or the database refuses the parameter row, and the error is reported as an internal server error.",
+    "impact": "Any client that creates a function without parameter_style, routine_body, security_type or function_info, or with a parameter that has no name, type_text or type_name, gets HTTP 500 INTERNAL with a Java NullPointerException or Hibernate \"not-null property\" message instead of a clear 400 saying which field is missing. Monitoring counts it as a server error, clients that retry on 5xx retry a request that can never succeed, and the message leaks internal class names. Same kind of bug as the volume, table and model version fixes, on the functions endpoint.",
+    "fix": "createFunction now checks these fields first and answers INVALID_ARGUMENT with a message naming the field (for example \"security_type is required.\" or \"type_text is required in parameter 'x' of input_params.\"). Only fields the server cannot store without are checked, so no request that works today starts failing. A new local test covers each case and a valid create."
+   }
+  },
   {
    "number": 2763,
    "title": "[UI] List every page of catalogs, schemas, tables, volumes, functions and models",
@@ -89,7 +105,7 @@
    "state": "open",
    "createdAt": "2026-12-22T22:15:14Z",
    "mergedAt": null,
-   "checks": "passing",
+   "checks": "failing",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -153,7 +169,7 @@
    "state": "open",
    "createdAt": "2026-12-22T14:55:15Z",
    "mergedAt": null,
-   "checks": "running",
+   "checks": "passing",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -291,9 +307,9 @@
    "state": "open",
    "createdAt": "2026-12-21T15:53:27Z",
    "mergedAt": null,
-   "checks": "running",
+   "checks": "passing",
    "review": "APPROVED",
-   "status": "In review",
+   "status": "Approved, waiting to merge",
    "explain": {
     "broken": "The CLI saved the properties in Unity Catalog but left them out of the Delta table it wrote.",
     "impact": "Someone who creates an external Delta table with 'uc table create --properties' sees delta.appendOnly or delta.enableChangeDataFeed in Unity Catalog, but the table itself does not have them, so engines do not block deletes or record changes.",
