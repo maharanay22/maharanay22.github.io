@@ -1,21 +1,18 @@
 {
- "generated_at": "2026-12-23T00:44:52Z",
+ "generated_at": "2026-12-23T01:34:02Z",
  "repo": "lance-format/lance",
  "items": [
   {
    "number": 13508,
    "title": "fix(io): keep a configured aws_security_token over the ambient session token",
    "url": "https://github.com/lance-format/lance/pull/13508",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-23T00:38:10Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-23T01:08:40Z",
    "explain": {
-    "broken": "When a table is opened with scoped temporary S3 credentials given as aws_security_token, and the machine also has AWS_SESSION_TOKEN set, Lance filled in the machine's token as well and then signed requests with it instead of the configured one.",
-    "impact": "Reads and writes to S3 with scoped temporary credentials fail with access errors (or use the wrong identity) on machines that have their own AWS session token in the environment.",
-    "fix": "A configured aws_security_token (in any letter case) now counts as the session token, so the environment's AWS_SESSION_TOKEN no longer overrides it. With no token configured, the environment token is still used as before."
+    "broken": "When a table's S3 settings name a temporary token as aws_security_token and the computer also has an AWS_SESSION_TOKEN set, Lance used the computer's token instead of the configured one.",
+    "impact": "Requests made with scoped temporary credentials were signed with the wrong token and failed to authenticate.",
+    "fix": "A configured aws_security_token now counts as the session token when filling in settings from the environment, so the computer's token no longer replaces it."
    }
   },
   {
@@ -297,12 +294,9 @@
    "number": 13388,
    "title": "fix: keep the result of narrowing casts in filters",
    "url": "https://github.com/lance-format/lance/pull/13388",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T23:50:07Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-23T01:09:42Z",
    "explain": {
     "broken": "When a filter casts a column to a smaller number type, DataFusion moves the cast onto the other side of the comparison. That only gives the same answer when the cast keeps every value, and casts that drop decimals or overflow do not.",
     "impact": "delete(\"CAST(price AS INT) != 5\") deletes the row where price is 5.30, because the filter compares price with 5.00 instead of the cast value with 5. Scans and updates pick the wrong rows too, and TRY_CAST filters match values that should count as NULL. It happens with or without an index and in every file version, but only for filters that cast a column themselves.",
@@ -394,7 +388,7 @@
    "state": "open",
    "createdAt": "2026-12-21T23:46:00Z",
    "mergedAt": null,
-   "checks": null,
+   "checks": "running",
    "review": null,
    "status": "In review",
    "explain": {
