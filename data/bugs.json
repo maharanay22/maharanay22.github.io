@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-23T00:38:18Z",
+ "generated_at": "2026-12-23T00:54:08Z",
  "stages": [
   "reported",
   "fix sent",
@@ -21,7 +21,7 @@
     "Tool Calling",
     "Windows"
    ],
-   "stars": 4385,
+   "stars": 4387,
    "forks": 806,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
@@ -256,7 +256,7 @@
     "SQL DDL"
    ],
    "stars": 394,
-   "forks": 232,
+   "forks": 233,
    "package": "dbt-databricks",
    "impact": "In review: correct column order for replace_where and microbatch below DBR 18.0, quoted struct field names, and escaped backslashes in comments.",
    "downloads_month": 3936505,
@@ -284,7 +284,7 @@
     "Tool Calls"
    ],
    "stars": 65540,
-   "forks": 14311,
+   "forks": 14310,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 127636811,
@@ -331,6 +331,172 @@
  "items": [
   {
    "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Keep a configured aws_security_token over the ambient session token",
+   "date": "2026-12-23",
+   "created_at": "2026-12-23T00:38:06Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13508,
+    "url": "https://github.com/lance-format/lance/pull/13508"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-io/src/object_store/providers/aws.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -983,7 +983,24 @@"
+      ],
+      [
+       "c",
+       "    /// Explicitly-set options (including aliases, case variants, and empty-string"
+      ],
+      [
+       "c",
+       "    /// sentinels) always take precedence over env vars."
+      ],
+      [
+       "c",
+       "    pub fn with_env_s3(&mut self) {"
+      ],
+      [
+       "d",
+       "        self.merge_env_options(std::env::vars_os(), |key| {"
+      ],
+      [
+       "a",
+       "        self.merge_env_s3_options(std::env::vars_os());"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    fn merge_env_s3_options("
+      ],
+      [
+       "a",
+       "        &mut self,"
+      ],
+      [
+       "a",
+       "        env_options: impl IntoIterator<"
+      ],
+      [
+       "a",
+       "            Item = (impl AsRef<std::ffi::OsStr>, impl AsRef<std::ffi::OsStr>),"
+      ],
+      [
+       "a",
+       "        >,"
+      ],
+      [
+       "a",
+       "    ) {"
+      ],
+      [
+       "a",
+       "        // `as_s3_options` reads a configured `aws_security_token` as the session"
+      ],
+      [
+       "a",
+       "        // token, so it must also keep an ambient `AWS_SESSION_TOKEN` out. The"
+      ],
+      [
+       "a",
+       "        // environment's own `AWS_SECURITY_TOKEN` stays ignored, as before."
+      ],
+      [
+       "a",
+       "        let security_token_configured = find_option(&self.0, &[\"aws_security_token\"]).is_some();"
+      ],
+      [
+       "a",
+       "        self.merge_env_options(env_options, |key| {"
+      ],
+      [
+       "a",
+       "            if key == \"aws_security_token\" {"
+      ],
+      [
+       "a",
+       "                return security_token_configured"
+      ],
+      [
+       "a",
+       "                    .then(|| AmazonS3ConfigKey::Token.as_ref().to_string());"
+      ],
+      [
+       "a",
+       "            }"
+      ],
+      [
+       "c",
+       "            AmazonS3ConfigKey::from_str(key)"
+      ],
+      [
+       "c",
+       "                .ok()"
+      ],
+      [
+       "c",
+       "                .map(|key| key.as_ref().to_string())"
+      ],
+      [
+       "h",
+       "@@ -1073,6 +1090,41 @@"
+      ],
+      [
+       "c",
+       "    use super::*;"
+      ],
+      [
+       "c",
+       "    use crate::object_store::test_utils::RecordingConnector;"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 53,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-22T19:01:48Z",
+    "updated_at": "2026-12-23T00:44:21Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 447
+  },
+  {
+   "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
    "status": "review",
    "title": "Test CREATE SCHEMA with COMMENT and LOCATION through the Iceberg REST catalog",
@@ -357,7 +523,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T23:51:01Z",
-    "updated_at": "2026-12-23T00:05:12Z",
+    "updated_at": "2026-12-23T00:37:04Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -439,7 +605,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T22:22:39Z",
-    "updated_at": "2026-12-22T23:26:15Z",
+    "updated_at": "2026-12-23T00:37:05Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -605,7 +771,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T21:41:24Z",
-    "updated_at": "2026-12-22T22:15:11Z",
+    "updated_at": "2026-12-23T00:37:07Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -723,7 +889,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T21:01:52Z",
-    "updated_at": "2026-12-22T21:20:46Z",
+    "updated_at": "2026-12-23T00:37:08Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -957,7 +1123,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-22T20:57:55Z",
-    "updated_at": "2026-12-22T21:20:27Z",
+    "updated_at": "2026-12-23T00:37:09Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -2397,7 +2563,7 @@
      "Xuanwo"
     ],
     "last_push": "2026-12-22T08:57:42Z",
-    "updated_at": "2026-12-22T17:03:39Z",
+    "updated_at": "2026-12-23T00:38:08Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -3674,7 +3840,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-22T22:14:03Z",
-    "updated_at": "2026-12-22T23:27:16Z",
+    "updated_at": "2026-12-23T00:37:10Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -3836,6 +4002,16 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "shba24",
+      "at": "2026-12-23T00:48:58Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2740#pullrequestreview-6471276926",
+      "maintainer": true,
+      "path": null,
+      "text": "Reviewed at f3943c78: no issues found.",
+      "answered": true
+     },
+     {
       "kind": "inline comment",
       "who": "shba24",
       "at": "2026-12-23T00:34:02Z",
@@ -3878,10 +4054,12 @@
     ],
     "stage": 4,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "shba24"
+    ],
     "last_push": "2026-12-22T22:00:45Z",
-    "updated_at": "2026-12-22T22:15:32Z",
+    "updated_at": "2026-12-23T00:37:12Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
@@ -5782,7 +5960,7 @@
     "approved_by": [],
     "last_push": "2026-12-22T07:49:30Z",
     "updated_at": "2026-12-22T16:20:48Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -6408,7 +6586,7 @@
      "lines": [
       [
        "h",
-       "@@ -0,0 +1,300 @@"
+       "@@ -0,0 +1,322 @@"
       ],
       [
        "a",
@@ -6456,11 +6634,11 @@
       ],
       [
        "a",
-       "//! opaque column, or as an opaque volatile function when the cast is volatile,"
+       "//! opaque function, volatile when the cast is volatile, and puts it back"
       ],
       [
        "a",
-       "//! and puts it back afterwards."
+       "//! afterwards."
       ],
       [
        "a",
@@ -6528,7 +6706,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 300,
+     "additions": 322,
      "deletions": 0
     },
     {
@@ -6648,7 +6826,7 @@
       ],
       [
        "h",
-       "@@ -2151,6 +2152,212 @@"
+       "@@ -2151,6 +2152,286 @@"
       ],
       [
        "c",
@@ -6664,7 +6842,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 208,
+     "additions": 282,
      "deletions": 1
     }
    ],
@@ -6701,17 +6879,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-22T16:16:54Z",
-    "updated_at": "2026-12-22T17:08:34Z",
+    "last_push": "2026-12-22T20:21:45Z",
+    "updated_at": "2026-12-23T00:40:55Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 419
   },
@@ -8229,7 +8407,7 @@
       "maintainer": true,
       "path": "rust/lance/src/dataset/tests/dataset_index.rs",
       "text": "[AI] Inserting this test conflicts with the test module split in https://github.com/lance-format/lance/pull/13407. Could you sync with main and keep both the new test and the split so CI can run?",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -8239,7 +8417,7 @@
       "maintainer": true,
       "path": "rust/lance/src/index/scalar/inverted.rs",
       "text": "[AI] A NULL JSON row still becomes an empty `FtsDocument` here. In `test_fts_json_postfilter_skips_null_rows`, try an empty-string `MatchQuery` with the `text` and `raw` settings. `RawTokenizer` emits one empty token for both the query and the empty document, so the postfilter can select ID 1 while the index skips NUL…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -8252,17 +8430,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-22T05:53:44Z",
-    "updated_at": "2026-12-22T16:01:49Z",
-    "conflicts": true,
+    "last_push": "2026-12-22T16:54:43Z",
+    "updated_at": "2026-12-23T00:40:01Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 412
   },
@@ -18332,6 +18510,46 @@
    "track": {
     "feedback": [
      {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-23T00:35:38Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2711#pullrequestreview-6471146196",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for this. I checked that on main a non-Delta table with a generated or identity column is created and then never computes the column (it reads back NULL and accepts explicit values), and that at this head those creates fail before any call to UC while Delta tables, external and managed, still work…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-23T00:35:37Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2711#discussion_r5025966016",
+      "maintainer": true,
+      "path": "connectors/spark/src/test/java/io/unitycatalog/spark/UCProxySuite.java",
+      "text": "[AI Assisted] Optional: these two cases can go into `testCreateTableOnTakenNameHonorsIfNotExists` above, which already has a session and a `USING PARQUET LOCATION` create, so the suite does not build two more sessions. The version below also checks the whole message, a table with both kinds of column (the joined names…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-23T00:35:37Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2711#discussion_r5025966026",
+      "maintainer": true,
+      "path": "connectors/spark/src/main/scala/io/unitycatalog/spark/UCSingleCatalog.scala",
+      "text": "[AI Assisted] Nothing in the repository creates a Delta table with a generated or identity column through this catalog, so if this condition were dropped and every provider rejected, all tests would still pass. I ran external and managed Delta tables with both kinds of column at this head (also `USING DeLtA`, and no `…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-23T00:35:37Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2711#discussion_r5025966030",
+      "maintainer": true,
+      "path": "connectors/spark/src/main/scala/io/unitycatalog/spark/UCSingleCatalog.scala",
+      "text": "[AI Assisted] Nit: this literal has nothing to interpolate. [code]",
+      "answered": false
+     },
+     {
       "kind": "review commented",
       "who": "Sergey-Bar",
       "at": "2026-12-22T00:20:53Z",
@@ -18344,15 +18562,17 @@
     ],
     "stage": 4,
     "checks": "passing",
-    "review": "commented",
-    "approved_by": [],
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
     "last_push": "2026-12-21T07:47:05Z",
-    "updated_at": "2026-12-22T01:11:59Z",
+    "updated_at": "2026-12-23T00:35:38Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
-    "next": "Sergey-Bar left review comments. Reply or update the PR"
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 368
   },
@@ -19266,7 +19486,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-22T21:27:05Z",
-    "updated_at": "2026-12-22T22:15:25Z",
+    "updated_at": "2026-12-23T00:37:15Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -19743,7 +19963,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-22T23:10:50Z",
-    "updated_at": "2026-12-22T23:26:59Z",
+    "updated_at": "2026-12-23T00:37:17Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -38685,6 +38905,16 @@
    "track": {
     "feedback": [
      {
+      "kind": "comment",
+      "who": "shba24",
+      "at": "2026-12-23T00:38:07Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2609#issuecomment-7973670197",
+      "maintainer": true,
+      "path": null,
+      "text": "Thanks for adding the read-back in 16afe996: the two lines in `CredentialRepositoryTest.testLongCommentsAreStored` read \"commented\" back through `credentialRepository.getCredential` after the create and before the update, and assert the comment equals `TestUtils.LONG_COMMENT`. That covers the create path from the data…",
+      "answered": false
+     },
+     {
       "kind": "review approved",
       "who": "shba24",
       "at": "2026-12-23T00:02:29Z",
@@ -38733,12 +38963,16 @@
      "yili-db"
     ],
     "last_push": "2026-12-22T22:20:57Z",
-    "updated_at": "2026-12-23T00:02:29Z",
+    "updated_at": "2026-12-23T00:38:07Z",
     "conflicts": false,
-    "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Approved by shba24, yili-db. Waiting to be merged"
+    "last_comment": {
+     "who": "shba24",
+     "at": "2026-12-23T00:38:07Z",
+     "maintainer": true
+    },
+    "state": "action",
+    "waiting_on": "you",
+    "next": "shba24 commented. Reply or update the PR"
    },
    "id": 277
   },
@@ -54332,7 +54566,7 @@
     "review": null,
     "approved_by": [],
     "last_push": null,
-    "updated_at": "2026-12-07T21:18:50Z",
+    "updated_at": "2026-12-23T00:41:49Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
