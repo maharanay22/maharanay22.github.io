@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-23T04:28:30Z",
+ "generated_at": "2026-12-23T04:33:45Z",
  "stages": [
   "reported",
   "fix sent",
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65559,
+   "stars": 65560,
    "forks": 14317,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -312,7 +312,7 @@
     "CLI"
    ],
    "stars": 1517,
-   "forks": 303,
+   "forks": 304,
    "package": "pydantic-settings",
    "impact": "Settings read field names correctly when validate_by_alias=False is used with pydantic 2.14.",
    "downloads_month": 579944981,
@@ -2468,7 +2468,7 @@
     "approved_by": [],
     "last_push": "2026-12-22T16:31:56Z",
     "updated_at": "2026-12-22T17:54:58Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
@@ -40744,7 +40744,220 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/integrations/crewai/src/unitycatalog/ai/crewai/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -24,6 +24,12 @@"
+      ],
+      [
+       "c",
+       "_logger = logging.getLogger(__name__)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "# CrewAI dumps every field, so omitted arguments would get their stored default text."
+      ],
+      [
+       "a",
+       "def _dump_passed_arguments(self: BaseModel, **kwargs: Any) -> Dict[str, Any]:"
+      ],
+      [
+       "a",
+       "    dumped = BaseModel.model_dump(self, **kwargs)"
+      ],
+      [
+       "a",
+       "    return {name: value for name, value in dumped.items() if name in self.model_fields_set}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "def _drop_crewai_security_context(cls: type[BaseModel], data: Any) -> Any:"
+      ],
+      [
+       "c",
+       "    # CrewAI's ToolUsage adds this argument to tool calls that it runs, such as ReAct agent calls."
+      ],
+      [
+       "c",
+       "    if isinstance(data, dict) and \"security_context\" not in cls.model_fields:"
+      ],
+      [
+       "h",
+       "@@ -181,7 +187,11 @@"
+      ],
+      [
+       "c",
+       "        generated_model = generate_function_input_params_schema(function_info).pydantic_model"
+      ],
+      [
+       "c",
+       "        args_schema = create_model("
+      ],
+      [
+       "c",
+       "            generated_model.__name__,"
+      ],
+      [
+       "d",
+       "            __base__=generated_model,"
+      ],
+      [
+       "a",
+       "            __base__=type("
+      ],
+      [
+       "a",
+       "                generated_model.__name__,"
+      ],
+      [
+       "a",
+       "                (generated_model,),"
+      ],
+      [
+       "a",
+       "                {\"model_dump\": _dump_passed_arguments},"
+      ],
+      [
+       "a",
+       "            ),"
+      ],
+      [
+       "c",
+       "            __module__=__name__,"
+      ],
+      [
+       "c",
+       "            __validators__={"
+      ],
+      [
+       "c",
+       "                # Pydantic fields cannot start with an underscore, so this name cannot"
+      ]
+     ],
+     "truncated": false,
+     "additions": 11,
+     "deletions": 1
+    },
+    {
+     "path": "ai/integrations/langchain/src/unitycatalog/ai/langchain/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1,5 +1,5 @@"
+      ],
+      [
+       "c",
+       "import logging"
+      ],
+      [
+       "d",
+       "from typing import Any, Dict, List, Optional"
+      ],
+      [
+       "a",
+       "from typing import Any, Dict, List, Optional, Union"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "from langchain_core.runnables.config import run_in_executor"
+      ],
+      [
+       "c",
+       "from langchain_core.tools import StructuredTool"
+      ],
+      [
+       "h",
+       "@@ -41,6 +41,15 @@"
+      ],
+      [
+       "c",
+       "        # context to the worker thread."
+      ],
+      [
+       "c",
+       "        return await run_in_executor(None, self._run, *args, **kwargs)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    # Schema defaults are the stored default text, so only passed arguments are forwarded."
+      ],
+      [
+       "a",
+       "    def _parse_input("
+      ],
+      [
+       "a",
+       "        self, tool_input: Union[str, Dict[str, Any]], tool_call_id: Optional[str]"
+      ],
+      [
+       "a",
+       "    ) -> Union[str, Dict[str, Any]]:"
+      ],
+      [
+       "a",
+       "        parsed = super()._parse_input(tool_input, tool_call_id)"
+      ],
+      [
+       "a",
+       "        if isinstance(tool_input, str):"
+      ],
+      [
+       "a",
+       "            return parsed"
+      ],
+      [
+       "a",
+       "        return {name: value for name, value in parsed.items() if name in tool_input}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "class UCFunctionToolkit(BaseModel):"
+      ],
+      [
+       "c",
+       "    function_names: List[str] = Field("
+      ]
+     ],
+     "truncated": false,
+     "additions": 10,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -40844,7 +41057,192 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/types.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1,6 +1,9 @@"
+      ],
+      [
+       "c",
+       "import json"
+      ],
+      [
+       "c",
+       "from typing import Any"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "from pydantic import GetCoreSchemaHandler"
+      ],
+      [
+       "a",
+       "from pydantic_core import core_schema"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "class Variant:"
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "h",
+       "@@ -28,6 +31,24 @@"
+      ],
+      [
+       "c",
+       "        else:"
+      ],
+      [
+       "c",
+       "            raise ValueError(f\"Unsupported type for VARIANT: {type(value)}\")"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    @classmethod"
+      ],
+      [
+       "a",
+       "    def __get_pydantic_core_schema__("
+      ],
+      [
+       "a",
+       "        cls, source_type: Any, handler: GetCoreSchemaHandler"
+      ],
+      [
+       "a",
+       "    ) -> core_schema.CoreSchema:"
+      ],
+      [
+       "a",
+       "        \"\"\""
+      ],
+      [
+       "a",
+       "        Accepts any value and checks it with `validate`, so the JSON schema of a `Variant` field"
+      ],
+      [
+       "a",
+       "        accepts any JSON value and declares no type."
+      ],
+      [
+       "a",
+       "        \"\"\""
+      ],
+      [
+       "a",
+       "        return core_schema.no_info_after_validator_function("
+      ],
+      [
+       "a",
+       "            cls._validated, core_schema.any_schema()"
+      ],
+      [
+       "a",
+       "        )"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    @classmethod"
+      ],
+      [
+       "a",
+       "    def _validated(cls, value: Any) -> Any:"
+      ],
+      [
+       "a",
+       "        \"\"\"Runs `validate` as an after-validator and returns the value unchanged.\"\"\""
+      ],
+      [
+       "a",
+       "        cls.validate(value)"
+      ]
+     ],
+     "truncated": true,
+     "additions": 21,
+     "deletions": 0
+    },
+    {
+     "path": "ai/integrations/dspy/src/unitycatalog/ai/dspy/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -27,7 +27,10 @@"
+      ],
+      [
+       "c",
+       "    if not defs:"
+      ],
+      [
+       "c",
+       "        return deepcopy(schema)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    def inline(node: Dict[str, Any]) -> Dict[str, Any]:"
+      ],
+      [
+       "a",
+       "    def inline(node: Any) -> Any:"
+      ],
+      [
+       "a",
+       "        # A boolean schema, such as \"additionalProperties\": true for a MAP of VARIANT values."
+      ],
+      [
+       "a",
+       "        if not isinstance(node, dict):"
+      ],
+      [
+       "a",
+       "            return node"
+      ],
+      [
+       "c",
+       "        result: Dict[str, Any] = {}"
+      ],
+      [
+       "c",
+       "        for keyword, value in node.items():"
+      ],
+      [
+       "c",
+       "            if keyword == \"properties\":"
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -40944,7 +41342,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/integrations/crewai/src/unitycatalog/ai/crewai/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -2,7 +2,7 @@"
+      ],
+      [
+       "c",
+       "import logging"
+      ],
+      [
+       "c",
+       "from typing import Any, Callable, Dict, List, Optional"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "from pydantic import BaseModel, ConfigDict, Field, model_validator"
+      ],
+      [
+       "a",
+       "from pydantic import BaseModel, ConfigDict, Field, create_model, model_validator"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.base import BaseFunctionClient"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.client_utils import validate_or_set_default_client"
+      ],
+      [
+       "h",
+       "@@ -24,6 +24,13 @@"
+      ],
+      [
+       "c",
+       "_logger = logging.getLogger(__name__)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def _drop_crewai_security_context(cls: type[BaseModel], data: Any) -> Any:"
+      ],
+      [
+       "a",
+       "    # CrewAI's ToolUsage adds this argument to tool calls that it runs, such as ReAct agent calls."
+      ],
+      [
+       "a",
+       "    if isinstance(data, dict) and \"security_context\" not in cls.model_fields:"
+      ],
+      [
+       "a",
+       "        return {key: value for key, value in data.items() if key != \"security_context\"}"
+      ],
+      [
+       "a",
+       "    return data"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "class UnityCatalogTool(CrewAIBaseTool):"
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "c",
+       "    A tool class that integrates Unity Catalog functions into a tool structure."
+      ],
+      [
+       "h",
+       "@@ -172,14 +179,18 @@"
+      ],
+      [
+       "c",
+       "            return result.to_json()"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        generated_model = generate_function_input_params_schema(function_info).pydantic_model"
+      ],
+      [
+       "d",
+       ""
+      ],
+      [
+       "d",
+       "        if generated_model == BaseModel:"
+      ],
+      [
+       "d",
+       "            # NB: Pydantic BaseModel.schema(), which is used by CrewAI, requires a subclass"
+      ]
+     ],
+     "truncated": true,
+     "additions": 21,
+     "deletions": 10
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -41044,7 +41571,272 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -47,12 +47,14 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    Args:"
+      ],
+      [
+       "c",
+       "        uc_type_json: The Unity Catalog function input parameter type json."
+      ],
+      [
+       "d",
+       "        strict: Whether the type strictly follows the JSON schema type. This is used for OpenAI only."
+      ],
+      [
+       "a",
+       "        strict: Whether the type strictly follows the JSON schema type."
+      ],
+      [
+       "a",
+       "            Used for the OpenAI and LiteLLM strict flag."
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    Returns:"
+      ],
+      [
+       "c",
+       "        PydanticType:"
+      ],
+      [
+       "c",
+       "            pydantic_type: The python type or Pydantic type."
+      ],
+      [
+       "d",
+       "            strict: Whether the type strictly follows the JSON schema type. This is used for OpenAI only."
+      ],
+      [
+       "a",
+       "            strict: Whether the type strictly follows the JSON schema type."
+      ],
+      [
+       "a",
+       "                Used for the OpenAI and LiteLLM strict flag."
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "c",
+       "    if isinstance(uc_type_json, str):"
+      ],
+      [
+       "c",
+       "        type_name = uc_type_json.upper()"
+      ],
+      [
+       "h",
+       "@@ -89,10 +91,9 @@"
+      ],
+      [
+       "c",
+       "            key_type = uc_type_json[\"keyType\"]"
+      ],
+      [
+       "c",
+       "            if key_type != \"string\":"
+      ],
+      [
+       "c",
+       "                raise TypeError(f\"Only support STRING key type for MAP but got {key_type}.\")"
+      ],
+      [
+       "d",
+       "            value_pydantic_type = uc_type_json_to_pydantic_type("
+      ],
+      [
+       "d",
+       "                uc_type_json[\"valueType\"], strict=strict"
+      ],
+      [
+       "d",
+       "            )"
+      ],
+      [
+       "d",
+       "            strict = strict and value_pydantic_type.strict"
+      ],
+      [
+       "a",
+       "            value_pydantic_type = uc_type_json_to_pydantic_type(uc_type_json[\"valueType\"])"
+      ],
+      [
+       "a",
+       "            # OpenAI strict mode needs additionalProperties false, which rules out free-form keys."
+      ],
+      [
+       "a",
+       "            strict = False"
+      ],
+      [
+       "c",
+       "            value_type = value_pydantic_type.pydantic_type"
+      ],
+      [
+       "c",
+       "            if uc_type_json[\"valueContainsNull\"]:"
+      ]
+     ],
+     "truncated": true,
+     "additions": 13,
+     "deletions": 9
+    },
+    {
+     "path": "ai/integrations/litellm/src/unitycatalog/ai/litellm/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -92,7 +92,10 @@"
+      ],
+      [
+       "c",
+       "        else:"
+      ],
+      [
+       "c",
+       "            raise ValueError(\"Either function_name or function_info should be provided.\")"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        generated_model = generate_function_input_params_schema(function_info).pydantic_model"
+      ],
+      [
+       "a",
+       "        function_input_params_schema = generate_function_input_params_schema("
+      ],
+      [
+       "a",
+       "            function_info, strict=True"
+      ],
+      [
+       "a",
+       "        )"
+      ],
+      [
+       "a",
+       "        generated_model = function_input_params_schema.pydantic_model"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        if generated_model == BaseModel:"
+      ],
+      [
+       "c",
+       "            # NB: Pydantic BaseModel.schema(), which is used by LiteLLM, requires a subclass"
+      ],
+      [
+       "h",
+       "@@ -107,6 +110,9 @@"
+      ],
+      [
+       "c",
+       "            name=get_tool_name(function_name),"
+      ],
+      [
+       "c",
+       "            description=function_info.comment or \"\","
+      ],
+      [
+       "c",
+       "        )"
+      ],
+      [
+       "a",
+       "        # pydantic_function_tool always sets strict; use what the schema supports, as the"
+      ],
+      [
+       "a",
+       "        # OpenAI toolkit does."
+      ],
+      [
+       "a",
+       "        tool[\"function\"][\"strict\"] = function_input_params_schema.strict"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        return dict("
+      ],
+      [
+       "c",
+       "            name=get_tool_name(function_name),"
+      ]
+     ],
+     "truncated": false,
+     "additions": 7,
+     "deletions": 1
+    },
+    {
+     "path": "ai/integrations/openai/src/unitycatalog/ai/openai/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -86,7 +86,8 @@"
+      ],
+      [
+       "c",
+       "            name=get_tool_name(function_name),"
+      ],
+      [
+       "c",
+       "            description=function_info.comment or \"\","
+      ],
+      [
+       "c",
+       "        )"
+      ],
+      [
+       "d",
+       "        # strict is set to true only if all params are supported JSON schema types"
+      ],
+      [
+       "a",
+       "        # strict is set to true only if all params are supported JSON schema types and"
+      ],
+      [
+       "a",
+       "        # no object in the schema allows extra keys, as a MAP parameter does"
+      ],
+      [
+       "c",
+       "        tool[\"function\"][\"strict\"] = function_input_params_schema.strict"
+      ]
+     ],
+     "truncated": true,
+     "additions": 2,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -41134,7 +41926,56 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1253,7 +1253,8 @@"
+      ],
+      [
+       "c",
+       "        return \"\""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    indented_doc = \"\\n\".join(PRIMARY_INDENT + line for line in doc_lines)"
+      ],
+      [
+       "d",
+       "    return f'    \"\"\"\\n{indented_doc}\\n    \"\"\"\\n'"
+      ],
+      [
+       "a",
+       "    escaped_doc = indented_doc.replace(\"\\\\\", \"\\\\\\\\\").replace('\"\"\"', '\\\\\"\\\\\"\\\\\"')"
+      ],
+      [
+       "a",
+       "    return f'    \"\"\"\\n{escaped_doc}\\n    \"\"\"\\n'"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "def _parse_routine_definition(routine_definition: str) -> str:"
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -41224,7 +42065,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-io/src/object_store.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -3577,22 +3577,37 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    /// Create a new instance of [`StorageOptions`]"
+      ],
+      [
+       "a",
+       "    ///"
+      ],
+      [
+       "a",
+       "    /// Environment variables supply `allow_http`, `client_max_retries` and"
+      ],
+      [
+       "a",
+       "    /// `client_retry_timeout` only when the caller has not set them, in any case"
+      ],
+      [
+       "a",
+       "    /// or spelling the readers accept."
+      ],
+      [
+       "c",
+       "    pub fn new(options: HashMap<String, String>) -> Self {"
+      ],
+      [
+       "c",
+       "        let mut options = options;"
+      ],
+      [
+       "d",
+       "        if let Ok(value) = std::env::var(\"AZURE_STORAGE_ALLOW_HTTP\") {"
+      ],
+      [
+       "d",
+       "            options.insert(\"allow_http\".into(), value);"
+      ],
+      [
+       "d",
+       "        }"
+      ],
+      [
+       "d",
+       "        if let Ok(value) = std::env::var(\"AZURE_STORAGE_USE_HTTP\") {"
+      ],
+      [
+       "d",
+       "            options.insert(\"allow_http\".into(), value);"
+      ],
+      [
+       "d",
+       "        }"
+      ],
+      [
+       "d",
+       "        if let Ok(value) = std::env::var(\"AWS_ALLOW_HTTP\") {"
+      ],
+      [
+       "d",
+       "            options.insert(\"allow_http\".into(), value);"
+      ],
+      [
+       "d",
+       "        }"
+      ],
+      [
+       "d",
+       "        if let Ok(value) = std::env::var(\"OBJECT_STORE_CLIENT_MAX_RETRIES\") {"
+      ],
+      [
+       "d",
+       "            options.insert(\"client_max_retries\".into(), value);"
+      ],
+      [
+       "a",
+       "        if !options"
+      ],
+      [
+       "a",
+       "            .keys()"
+      ],
+      [
+       "a",
+       "            .any(|key| key.to_ascii_lowercase().contains(\"allow_http\"))"
+      ],
+      [
+       "a",
+       "        {"
+      ],
+      [
+       "a",
+       "            // AWS_ALLOW_HTTP wins over the Azure variables, as before."
+      ],
+      [
+       "a",
+       "            let env_value = ["
+      ],
+      [
+       "a",
+       "                \"AWS_ALLOW_HTTP\","
+      ],
+      [
+       "a",
+       "                \"AZURE_STORAGE_USE_HTTP\","
+      ],
+      [
+       "a",
+       "                \"AZURE_STORAGE_ALLOW_HTTP\","
+      ]
+     ],
+     "truncated": true,
+     "additions": 73,
+     "deletions": 13
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -41274,7 +42244,264 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-io/src/object_store/providers/azure.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -103,9 +103,11 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "                config_map.insert(\"container\".to_string(), container);"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "                // Object paths already start with the URL path, so it must not"
+      ],
+      [
+       "a",
+       "                // also be the OpenDAL root."
+      ],
+      [
+       "c",
+       "                let prefix = base_path.path().trim_start_matches('/');"
+      ],
+      [
+       "c",
+       "                if !prefix.is_empty() {"
+      ],
+      [
+       "d",
+       "                    config_map.insert(\"root\".to_string(), format!(\"/{}\", prefix));"
+      ],
+      [
+       "a",
+       "                    config_map.insert(\"root\".to_string(), \"/\".to_string());"
+      ],
+      [
+       "c",
+       "                }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "                Operator::from_iter::<Azblob>(config_map).map_err(|e| {"
+      ],
+      [
+       "h",
+       "@@ -133,7 +135,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "                let root_path = base_path.path().trim_start_matches('/');"
+      ],
+      [
+       "c",
+       "                if !root_path.is_empty() {"
+      ],
+      [
+       "d",
+       "                    config_map.insert(\"root\".to_string(), format!(\"/{}\", root_path));"
+      ],
+      [
+       "a",
+       "                    config_map.insert(\"root\".to_string(), \"/\".to_string());"
+      ],
+      [
+       "c",
+       "                }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "                Operator::from_iter::<Azdls>(config_map).map_err(|e| {"
+      ],
+      [
+       "h",
+       "@@ -416,6 +418,44 @@"
+      ],
+      [
+       "c",
+       "    use crate::object_store::{ObjectStoreParams, ObjectStoreRegistry, StorageOptionsAccessor};"
+      ],
+      [
+       "c",
+       "    use std::collections::HashMap;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    #[tokio::test]"
+      ],
+      [
+       "a",
+       "    async fn test_opendal_azure_uses_dataset_path_once() {"
+      ],
+      [
+       "a",
+       "        let server = wiremock::MockServer::start().await;"
+      ],
+      [
+       "a",
+       "        wiremock::Mock::given(wiremock::matchers::any())"
+      ]
+     ],
+     "truncated": true,
+     "additions": 42,
+     "deletions": 2
+    },
+    {
+     "path": "rust/lance-io/src/object_store/providers/gcp.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -231,8 +231,10 @@"
+      ],
+      [
+       "c",
+       "        // Set required OpenDAL configuration"
+      ],
+      [
+       "c",
+       "        config_map.insert(\"bucket\".to_string(), bucket);"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "        // Object paths already start with the URL path, so it must not also be"
+      ],
+      [
+       "a",
+       "        // the OpenDAL root."
+      ],
+      [
+       "c",
+       "        if !prefix.is_empty() {"
+      ],
+      [
+       "d",
+       "            config_map.insert(\"root\".to_string(), format!(\"/{}\", prefix));"
+      ],
+      [
+       "a",
+       "            config_map.insert(\"root\".to_string(), \"/\".to_string());"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        let operator = Operator::from_iter::<Gcs>(config_map)"
+      ],
+      [
+       "h",
+       "@@ -544,6 +546,48 @@"
+      ],
+      [
+       "c",
+       "        assert_eq!(result.e_tag.as_deref(), Some(\"\\\"v2\\\"\"));"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    #[tokio::test]"
+      ],
+      [
+       "a",
+       "    async fn test_opendal_gcs_uses_dataset_path_once() {"
+      ],
+      [
+       "a",
+       "        let server = MockServer::start().await;"
+      ],
+      [
+       "a",
+       "        Mock::given(wiremock::matchers::any())"
+      ],
+      [
+       "a",
+       "            .respond_with(ResponseTemplate::new(404))"
+      ],
+      [
+       "a",
+       "            .mount(&server)"
+      ],
+      [
+       "a",
+       "            .await;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "        let options = HashMap::from(["
+      ],
+      [
+       "a",
+       "            (\"use_opendal\".into(), \"true\".into()),"
+      ],
+      [
+       "a",
+       "            (\"allow_http\".into(), \"true\".into()),"
+      ],
+      [
+       "a",
+       "            (\"endpoint\".into(), server.uri()),"
+      ],
+      [
+       "a",
+       "            (\"token\".into(), \"test-token\".into()),"
+      ],
+      [
+       "a",
+       "            (\"disable_config_load\".into(), \"true\".into()),"
+      ]
+     ],
+     "truncated": true,
+     "additions": 45,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -41324,7 +42551,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-io/src/local.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -5,7 +5,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use std::collections::HashSet;"
+      ],
+      [
+       "c",
+       "use std::fs::File;"
+      ],
+      [
+       "d",
+       "use std::io::{ErrorKind, Read, SeekFrom};"
+      ],
+      [
+       "a",
+       "use std::io::{ErrorKind, SeekFrom};"
+      ],
+      [
+       "c",
+       "use std::ops::Range;"
+      ],
+      [
+       "c",
+       "#[cfg(all(target_os = \"linux\", target_pointer_width = \"64\"))]"
+      ],
+      [
+       "c",
+       "use std::os::fd::AsRawFd;"
+      ],
+      [
+       "h",
+       "@@ -546,14 +546,22 @@"
+      ],
+      [
+       "c",
+       "    #[instrument(level = \"debug\", skip(self))]"
+      ],
+      [
+       "c",
+       "    fn get_all(&self) -> BoxFuture<'_, object_store::Result<Bytes>> {"
+      ],
+      [
+       "c",
+       "        Box::pin(async move {"
+      ],
+      [
+       "d",
+       "            let mut file = self.file.clone();"
+      ],
+      [
+       "a",
+       "            let file = self.file.clone();"
+      ],
+      [
+       "c",
+       "            let io_tracker = self.io_tracker.clone();"
+      ],
+      [
+       "c",
+       "            let path = self.path.clone();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "            let metrics = io_tracker.begin_io(\"get\");"
+      ],
+      [
+       "c",
+       "            let result = join_local_io(tokio::task::spawn_blocking(move || {"
+      ],
+      [
+       "d",
+       "                let mut buf = Vec::new();"
+      ],
+      [
+       "d",
+       "                file.read_to_end(buf.as_mut())?;"
+      ],
+      [
+       "a",
+       "                // Read from offset 0 positionally. The file cursor is shared by"
+      ],
+      [
+       "a",
+       "                // every read through this handle (and positional reads move it"
+      ],
+      [
+       "a",
+       "                // on Windows), so `read_to_end` would start wherever an earlier"
+      ],
+      [
+       "a",
+       "                // read left it."
+      ],
+      [
+       "a",
+       "                let len = usize::try_from(file.metadata()?.len()).map_err(std::io::Error::other)?;"
+      ],
+      [
+       "a",
+       "                let mut buf = vec![0; len];"
+      ],
+      [
+       "a",
+       "                #[cfg(unix)]"
+      ],
+      [
+       "a",
+       "                file.read_exact_at(&mut buf, 0)?;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 32,
+     "deletions": 4
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -41363,7 +42719,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/dir/namespace.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1733,16 +1733,24 @@"
+      ],
+      [
+       "c",
+       "            .map(|f| f.bytes_on_disk as i64)"
+      ],
+      [
+       "c",
+       "            .sum();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        // Collect per-fragment row counts"
+      ],
+      [
+       "a",
+       "        // Collect per-fragment row counts, excluding deleted rows"
+      ],
+      [
+       "c",
+       "        let fragment_row_futures: Vec<_> = dataset"
+      ],
+      [
+       "c",
+       "            .get_fragments()"
+      ],
+      [
+       "c",
+       "            .into_iter()"
+      ],
+      [
+       "d",
+       "            .map(|f| async move { f.physical_rows().await })"
+      ],
+      [
+       "a",
+       "            .map(|f| async move { f.count_rows(None).await })"
+      ],
+      [
+       "c",
+       "            .collect();"
+      ],
+      [
+       "d",
+       "        let fragment_row_results = futures::future::join_all(fragment_row_futures).await;"
+      ],
+      [
+       "d",
+       "        let mut fragment_row_counts: Vec<i64> = fragment_row_results"
+      ],
+      [
+       "a",
+       "        let mut fragment_row_counts: Vec<i64> = futures::future::try_join_all(fragment_row_futures)"
+      ],
+      [
+       "a",
+       "            .await"
+      ],
+      [
+       "a",
+       "            .map_err(|e| {"
+      ],
+      [
+       "a",
+       "                Error::namespace_source("
+      ],
+      [
+       "a",
+       "                    format!("
+      ],
+      [
+       "a",
+       "                        \"Failed to count fragment rows for table at '{}': {}\","
+      ],
+      [
+       "a",
+       "                        table_uri, e"
+      ],
+      [
+       "a",
+       "                    )"
+      ],
+      [
+       "a",
+       "                    .into(),"
+      ],
+      [
+       "a",
+       "                )"
+      ],
+      [
+       "a",
+       "            })?"
+      ],
+      [
+       "c",
+       "            .into_iter()"
+      ],
+      [
+       "d",
+       "            .filter_map(|r| r.ok())"
+      ],
+      [
+       "c",
+       "            .map(|r| r as i64)"
+      ],
+      [
+       "c",
+       "            .collect();"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 13,
+     "deletions": 5
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -41413,7 +42898,108 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/dir/namespace.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -2361,15 +2361,16 @@"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        // Apply limit if specified (k is the number of results to return)"
+      ],
+      [
+       "d",
+       "        // k == 0 means no limit"
+      ],
+      [
+       "a",
+       "        // k == 0 means no limit, but an offset still applies"
+      ],
+      [
+       "c",
+       "        // Note: For vector search, limit is already applied via nearest()"
+      ],
+      [
+       "d",
+       "        if !has_vector_query && request.k > 0 {"
+      ],
+      [
+       "a",
+       "        if !has_vector_query && (request.k > 0 || request.offset.is_some()) {"
+      ],
+      [
+       "a",
+       "            let limit = (request.k > 0).then_some(request.k as i64);"
+      ],
+      [
+       "c",
+       "            let offset = request.offset.map(|o| o as i64);"
+      ],
+      [
+       "d",
+       "            scanner.limit(Some(request.k as i64), offset).map_err(|e| {"
+      ],
+      [
+       "d",
+       "                NamespaceError::InvalidInput {"
+      ],
+      [
+       "a",
+       "            scanner"
+      ],
+      [
+       "a",
+       "                .limit(limit, offset)"
+      ],
+      [
+       "a",
+       "                .map_err(|e| NamespaceError::InvalidInput {"
+      ],
+      [
+       "c",
+       "                    message: format!(\"Invalid limit/offset: {:?}\", e),"
+      ],
+      [
+       "d",
+       "                }"
+      ],
+      [
+       "d",
+       "            })?;"
+      ],
+      [
+       "a",
+       "                })?;"
+      ],
+      [
+       "c",
+       "        } else if has_vector_query && request.offset.is_some() {"
+      ],
+      [
+       "c",
+       "            // For vector search, offset is handled separately"
+      ],
+      [
+       "c",
+       "            let offset = request.offset.map(|o| o as i64);"
+      ]
+     ],
+     "truncated": false,
+     "additions": 7,
+     "deletions": 6
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -41452,7 +43038,272 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": ".github/workflows/helm-chart-tests.yml",
+     "lines": [
+      [
+       "h",
+       "@@ -416,6 +416,8 @@"
+      ],
+      [
+       "c",
+       "          printf '#!/bin/sh\\n' > \"$dir/bin/apk\""
+      ],
+      [
+       "c",
+       "          printf '#!/bin/sh\\necho token\\n' > \"$dir/bin/jwt\""
+      ],
+      [
+       "c",
+       "          cp \"$dir/bin/jwt\" \"$dir/bin/uuidgen\""
+      ],
+      [
+       "a",
+       "          # The stubbed jwt ignores the key, so openssl doesn't need to convert it."
+      ],
+      [
+       "a",
+       "          cp \"$dir/bin/apk\" \"$dir/bin/openssl\""
+      ],
+      [
+       "c",
+       "          chmod +x \"$dir/bin/\"*"
+      ],
+      [
+       "c",
+       "          # SCIM compares emails ignoring case, so the filter does too. The lookup misses raced@, as when another"
+      ],
+      [
+       "c",
+       "          # client creates it after the lookup."
+      ],
+      [
+       "h",
+       "@@ -438,9 +440,11 @@"
+      ],
+      [
+       "c",
+       "                  length = int(self.headers.get(\"Content-Length\", 0))"
+      ],
+      [
+       "c",
+       "                  body = json.loads(self.rfile.read(length)) if length else None"
+      ],
+      [
+       "c",
+       "                  query = parse_qs(url.query)"
+      ],
+      [
+       "d",
+       "                  log.write(json.dumps({\"method\": self.command, \"path\": url.path, \"query\": query, \"body\": body}) + \"\\n\")"
+      ],
+      [
+       "a",
+       "                  auth = self.headers.get(\"Authorization\")"
+      ],
+      [
+       "a",
+       "                  log.write(json.dumps({\"method\": self.command, \"path\": url.path, \"query\": query, \"body\": body,"
+      ],
+      [
+       "a",
+       "                                        \"auth\": auth}) + \"\\n\")"
+      ],
+      [
+       "c",
+       "                  log.flush()"
+      ],
+      [
+       "d",
+       "                  if self.headers.get(\"Authorization\") != \"Bearer token\":"
+      ],
+      [
+       "a",
+       "                  if auth != \"Bearer token\" and not re.fullmatch(r\"Bearer [\\w-]+\\.[\\w-]+\\.[\\w-]+\", auth or \"\"):"
+      ],
+      [
+       "c",
+       "                      return self.reply(401, {\"detail\": \"no token\"})"
+      ],
+      [
+       "c",
+       "                  if (self.command, url.path) == (\"GET\", \"/api/2.1/unity-catalog/metastore_summary\"):"
+      ],
+      [
+       "c",
+       "                      return self.reply(200, {\"metastore_id\": \"m\"})"
+      ],
+      [
+       "h",
+       "@@ -499,7 +503,8 @@"
+      ],
+      [
+       "c",
+       "            timeout 300 docker run --rm --network host -v \"$dir:$dir\" -v \"$dir/key:$(mount jwt-key-volume)\" \\"
+      ],
+      [
+       "c",
+       "              -v \"$dir/scripts:$(mount create-users)\" \"${env[@]}\" --env SERVER_URL=\"http://127.0.0.1:$port\" \\"
+      ],
+      [
+       "c",
+       "              \"$(yq \"$container | .image\" \"$dir/job.yaml\")\" /bin/sh -c \\"
+      ],
+      [
+       "d",
+       "              'apk add --no-cache curl jq > /dev/null && PATH=\"$1:$PATH\" && shift && exec \"$@\"' sh \"$dir/bin\" \"${command[@]}\""
+      ],
+      [
+       "a",
+       "              'apk add --no-cache curl jq > /dev/null && PATH=\"$1:$PATH\" && shift && exec \"$@\"' sh \"${2:-$dir/bin}\" \\"
+      ],
+      [
+       "a",
+       "              \"${command[@]}\""
+      ]
+     ],
+     "truncated": true,
+     "additions": 59,
+     "deletions": 3
+    },
+    {
+     "path": "helm/files/create-users.sh",
+     "lines": [
+      [
+       "h",
+       "@@ -10,13 +10,21 @@"
+      ],
+      [
+       "c",
+       "apk add --no-cache jwt-cli --repository=https://dl-cdn.alpinelinux.org/alpine/edge/testing/"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "if [ -f \"${KEY_DIR}/private_key.pem\" ]; then"
+      ],
+      [
+       "d",
+       "  KEY=\"${KEY_DIR}/private_key.pem\""
+      ],
+      [
+       "a",
+       "  SOURCE_KEY=\"${KEY_DIR}/private_key.pem\""
+      ],
+      [
+       "c",
+       "elif [ -f \"${KEY_DIR}/private_key.der\" ]; then"
+      ],
+      [
+       "d",
+       "  KEY=\"${KEY_DIR}/private_key.der\""
+      ],
+      [
+       "a",
+       "  SOURCE_KEY=\"${KEY_DIR}/private_key.der\""
+      ],
+      [
+       "c",
+       "else"
+      ],
+      [
+       "c",
+       "  echo \"Private key not found in ${KEY_DIR} directory. Exiting.\""
+      ],
+      [
+       "c",
+       "  exit 1"
+      ],
+      [
+       "c",
+       "fi"
+      ],
+      [
+       "a",
+       "# The server reads PKCS #8 DER, or the private key block of a PEM file that may also hold others, such as a"
+      ],
+      [
+       "a",
+       "# certificate. jwt-cli reads only a PEM file with the key alone, or PKCS #1 DER, so convert the key to that PEM."
+      ],
+      [
+       "a",
+       "# An empty password makes an encrypted key fail here instead of prompting."
+      ],
+      [
+       "a",
+       "TMP=\"$(mktemp -d)\""
+      ],
+      [
+       "a",
+       "trap 'rm -rf \"$TMP\"' EXIT"
+      ],
+      [
+       "a",
+       "KEY=\"$TMP/private_key.pem\""
+      ],
+      [
+       "a",
+       "openssl pkey -in \"${SOURCE_KEY}\" -passin pass: -out \"${KEY}\" \\"
+      ],
+      [
+       "a",
+       "  || { echo \"Cannot read the private key in ${SOURCE_KEY}; expected an unencrypted RSA private key in PKCS #8 PEM or DER, or PKCS #1 PEM\" >&2; exit 1; }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "TOKEN=$(jwt encode --jti $(uuidgen | tr '[:upper:]' '[:lower:]') --iss internal --sub admin --alg RS512 --secret \"@${KEY}\")"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 10,
+     "deletions": 2
+    },
+    {
+     "path": "helm/values.yaml",
+     "lines": [
+      [
+       "h",
+       "@@ -726,7 +726,7 @@"
+      ],
+      [
+       "c",
+       "      repository: alpine"
+      ],
+      [
+       "c",
+       "      # -- (string) Pull policy for the create users job image"
+      ],
+      [
+       "c",
+       "      pullPolicy: IfNotPresent"
+      ],
+      [
+       "d",
+       "      # -- (string) Tag for the create users job image, pinned by digest"
+      ],
+      [
+       "a",
+       "      # -- (string) Tag for the create users job image, pinned by digest. The job converts the key with OpenSSL, which must be 3.0 or later (Alpine 3.17 or later)"
+      ]
+     ],
+     "truncated": true,
+     "additions": 1,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -41553,7 +43404,272 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/auth/decorator/KeyMapper.java",
+     "lines": [
+      [
+       "h",
+       "@@ -29,6 +29,7 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.persist.VolumeRepository;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.persist.utils.ExternalLocationUtils;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.utils.NormalizedURL;"
+      ],
+      [
+       "a",
+       "import io.unitycatalog.server.utils.ValidationUtils;"
+      ],
+      [
+       "c",
+       "import java.util.HashMap;"
+      ],
+      [
+       "c",
+       "import java.util.Map;"
+      ],
+      [
+       "c",
+       "import java.util.UUID;"
+      ],
+      [
+       "h",
+       "@@ -166,7 +167,9 @@"
+      ],
+      [
+       "c",
+       "    if (!resourceKeys.containsKey(CATALOG)"
+      ],
+      [
+       "c",
+       "        && !resourceKeys.containsKey(SCHEMA)"
+      ],
+      [
+       "c",
+       "        && resourceKeys.containsKey(TABLE)) {"
+      ],
+      [
+       "d",
+       "      String fullName = (String) resourceKeys.get(TABLE);"
+      ],
+      [
+       "a",
+       "      // A request body can leave the key out or null; reject it before any lookup."
+      ],
+      [
+       "a",
+       "      String fullName ="
+      ],
+      [
+       "a",
+       "          ValidationUtils.checkNotEmpty((String) resourceKeys.get(TABLE), \"Table ID is required.\");"
+      ],
+      [
+       "c",
+       "      // If the full name contains a dot, we assume it's a full name, otherwise we assume it's an id"
+      ],
+      [
+       "c",
+       "      boolean isTableName = fullName.contains(\".\");"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -213,7 +216,10 @@"
+      ],
+      [
+       "c",
+       "    if (!resourceKeys.containsKey(CATALOG)"
+      ],
+      [
+       "c",
+       "        && !resourceKeys.containsKey(SCHEMA)"
+      ],
+      [
+       "c",
+       "        && resourceKeys.containsKey(VOLUME)) {"
+      ],
+      [
+       "d",
+       "      String fullName = (String) resourceKeys.get(VOLUME);"
+      ],
+      [
+       "a",
+       "      // A request body can leave the key out or null; reject it before any lookup."
+      ],
+      [
+       "a",
+       "      String fullName ="
+      ],
+      [
+       "a",
+       "          ValidationUtils.checkNotEmpty("
+      ],
+      [
+       "a",
+       "              (String) resourceKeys.get(VOLUME), \"Volume ID is required.\");"
+      ],
+      [
+       "c",
+       "      // If the full name contains a dot, we assume it's a full name, otherwise we assume it's an id"
+      ],
+      [
+       "c",
+       "      VolumeInfo volume ="
+      ]
+     ],
+     "truncated": true,
+     "additions": 8,
+     "deletions": 2
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/VolumeRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -151,10 +151,13 @@"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  public VolumeInfo getVolumeById(String volumeId) {"
+      ],
+      [
+       "a",
+       "    // Parsed outside the transaction on purpose: inside it, the IllegalArgumentException for a"
+      ],
+      [
+       "a",
+       "    // malformed id would be wrapped as INTERNAL instead of mapping to INVALID_ARGUMENT."
+      ],
+      [
+       "a",
+       "    UUID volumeUuid = UUID.fromString(volumeId);"
+      ],
+      [
+       "c",
+       "    return TransactionManager.executeWithTransaction("
+      ],
+      [
+       "c",
+       "        sessionFactory,"
+      ],
+      [
+       "c",
+       "        session -> {"
+      ],
+      [
+       "d",
+       "          VolumeInfoDAO volumeInfoDAO = session.get(VolumeInfoDAO.class, UUID.fromString(volumeId));"
+      ],
+      [
+       "a",
+       "          VolumeInfoDAO volumeInfoDAO = session.get(VolumeInfoDAO.class, volumeUuid);"
+      ],
+      [
+       "c",
+       "          if (volumeInfoDAO == null) {"
+      ],
+      [
+       "c",
+       "            throw new BaseException(ErrorCode.NOT_FOUND, \"Volume not found: \" + volumeId);"
+      ],
+      [
+       "c",
+       "          }"
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 1
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/service/TemporaryTableCredentialsService.java",
+     "lines": [
+      [
+       "h",
+       "@@ -19,6 +19,7 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.credential.CredentialUse;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.credential.StorageCredentialVendor;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.utils.ServerProperties;"
+      ],
+      [
+       "a",
+       "import io.unitycatalog.server.utils.ValidationUtils;"
+      ],
+      [
+       "c",
+       "import java.util.Collections;"
+      ],
+      [
+       "c",
+       "import java.util.Set;"
+      ],
+      [
+       "c",
+       "import java.util.UUID;"
+      ],
+      [
+       "h",
+       "@@ -42,7 +43,12 @@"
+      ],
+      [
+       "c",
+       "  public HttpResponse generateTemporaryTableCredential("
+      ],
+      [
+       "c",
+       "      @AuthorizeResourceKey(value = TABLE, key = \"table_id\") @AuthorizeKey(key = \"operation\")"
+      ],
+      [
+       "c",
+       "          GenerateTemporaryTableCredential generateTemporaryTableCredential) {"
+      ],
+      [
+       "d",
+       "    String tableId = generateTemporaryTableCredential.getTableId();"
+      ],
+      [
+       "a",
+       "    String tableId ="
+      ],
+      [
+       "a",
+       "        ValidationUtils.checkNotEmpty("
+      ]
+     ],
+     "truncated": true,
+     "additions": 8,
+     "deletions": 4
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -41653,7 +43769,80 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/_dataset/sharded_batch_iterator.py",
+     "lines": [
+      [
+       "h",
+       "@@ -138,6 +138,15 @@"
+      ],
+      [
+       "c",
+       "            ):"
+      ],
+      [
+       "c",
+       "                yield start, min(start + self._batch_size, total)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "        if isinstance(self._columns, dict):"
+      ],
+      [
+       "a",
+       "            # take_scan reads plain columns only; take evaluates the expressions."
+      ],
+      [
+       "a",
+       "            return ("
+      ],
+      [
+       "a",
+       "                batch"
+      ],
+      [
+       "a",
+       "                for start, end in _gen_ranges()"
+      ],
+      [
+       "a",
+       "                for batch in self._ds.take("
+      ],
+      [
+       "a",
+       "                    range(start, end), columns=self._columns"
+      ],
+      [
+       "a",
+       "                ).to_batches()"
+      ],
+      [
+       "a",
+       "            )"
+      ],
+      [
+       "c",
+       "        return self._ds._ds.take_scan("
+      ],
+      [
+       "c",
+       "            _gen_ranges(),"
+      ],
+      [
+       "c",
+       "            columns=self._columns,"
+      ]
+     ],
+     "truncated": false,
+     "additions": 9,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -41692,7 +43881,104 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/hf.py",
+     "lines": [
+      [
+       "h",
+       "@@ -20,17 +20,19 @@"
+      ],
+      [
+       "c",
+       "        \"\"\"Create HuggingFaceConverter from Huggingface dataset info\"\"\""
+      ],
+      [
+       "c",
+       "        self.ds_info = ds_info"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    def _to_pil_image(self, scalar: pa.StructScalar) -> \"PIL.Image.Image\":"
+      ],
+      [
+       "a",
+       "    def _to_pil_image(self, scalar: pa.StructScalar) -> Optional[\"PIL.Image.Image\"]:"
+      ],
+      [
+       "c",
+       "        import PIL.Image"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        row = scalar.as_py()"
+      ],
+      [
+       "a",
+       "        if row is None:"
+      ],
+      [
+       "a",
+       "            return None"
+      ],
+      [
+       "c",
+       "        if row.get(\"bytes\") is None:"
+      ],
+      [
+       "c",
+       "            return PIL.Image.open(row[\"path\"])"
+      ],
+      [
+       "c",
+       "        return PIL.Image.open(io.BytesIO(row[\"bytes\"]))"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    def to_pytorch("
+      ],
+      [
+       "c",
+       "        self, col: str, array: pa.Array"
+      ],
+      [
+       "d",
+       "    ) -> Optional[Union[\"torch.Tensor\", list[\"PIL.Image.Image\"]]]:"
+      ],
+      [
+       "a",
+       "    ) -> Optional[Union[\"torch.Tensor\", list[Optional[\"PIL.Image.Image\"]]]]:"
+      ],
+      [
+       "c",
+       "        try:"
+      ],
+      [
+       "c",
+       "            feature = self.ds_info[\"info\"][\"features\"][col]"
+      ],
+      [
+       "c",
+       "        except KeyError:"
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 2
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -41731,7 +44017,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/dataset.py",
+     "lines": [
+      [
+       "h",
+       "@@ -5350,6 +5350,27 @@"
+      ],
+      [
+       "c",
+       "            return dataset_or_uri._base_store_params"
+      ],
+      [
+       "c",
+       "        return base_store_params"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    @staticmethod"
+      ],
+      [
+       "a",
+       "    def _inherit_connection(ds: LanceDataset, source: Optional[LanceDataset]) -> None:"
+      ],
+      [
+       "a",
+       "        \"\"\"Fill connection settings the caller left unset from the source dataset."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "        The native handle of a dataset committed onto ``source`` keeps the"
+      ],
+      [
+       "a",
+       "        source's object store and commit handler. Pickling and clones rebuild"
+      ],
+      [
+       "a",
+       "        from these Python fields instead, so a restored copy would otherwise"
+      ],
+      [
+       "a",
+       "        lose the source's credentials and commit straight to storage instead"
+      ],
+      [
+       "a",
+       "        of through its namespace."
+      ],
+      [
+       "a",
+       "        \"\"\""
+      ],
+      [
+       "a",
+       "        if source is None:"
+      ],
+      [
+       "a",
+       "            return"
+      ],
+      [
+       "a",
+       "        if ds._storage_options is None:"
+      ],
+      [
+       "a",
+       "            ds._storage_options = source._storage_options"
+      ],
+      [
+       "a",
+       "        if ds._namespace_client is None and ds._table_id is None:"
+      ],
+      [
+       "a",
+       "            ds._namespace_client = source._namespace_client"
+      ],
+      [
+       "a",
+       "            ds._table_id = source._table_id"
+      ],
+      [
+       "a",
+       "            ds._namespace_client_managed_versioning = ("
+      ],
+      [
+       "a",
+       "                source._namespace_client_managed_versioning"
+      ],
+      [
+       "a",
+       "            )"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "    @staticmethod"
+      ],
+      [
+       "c",
+       "    def _commit("
+      ],
+      [
+       "c",
+       "        base_uri: Union[str, Path],"
+      ],
+      [
+       "h",
+       "@@ -5520,6 +5541,7 @@"
+      ],
+      [
+       "c",
+       "        base_store_params = LanceDataset._inherit_base_store_params("
+      ]
+     ],
+     "truncated": true,
+     "additions": 25,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -41770,7 +44185,128 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/torch/data.py",
+     "lines": [
+      [
+       "h",
+       "@@ -154,17 +154,27 @@"
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        tensor: torch.Tensor = None"
+      ],
+      [
+       "a",
+       "        tensor_type: Optional[pa.FixedShapeTensorType] = None"
+      ],
+      [
+       "c",
+       "        if (isinstance(arr.type, pa.FixedShapeTensorType)) and ("
+      ],
+      [
+       "c",
+       "            pa.types.is_floating(arr.type.value_type)"
+      ],
+      [
+       "c",
+       "            or pa.types.is_integer(arr.type.value_type)"
+      ],
+      [
+       "c",
+       "        ):"
+      ],
+      [
+       "a",
+       "            tensor_type = arr.type"
+      ],
+      [
+       "c",
+       "            arr = arr.storage"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        if (pa.types.is_fixed_size_list(arr.type)) and ("
+      ],
+      [
+       "c",
+       "            pa.types.is_floating(arr.type.value_type)"
+      ],
+      [
+       "c",
+       "            or pa.types.is_integer(arr.type.value_type)"
+      ],
+      [
+       "c",
+       "        ):"
+      ],
+      [
+       "c",
+       "            tensor = _fsl_to_tensor(arr, arr.type.list_size)"
+      ],
+      [
+       "a",
+       "            if tensor_type is not None:"
+      ],
+      [
+       "a",
+       "                # Keep every tensor dimension, laid out like"
+      ],
+      [
+       "a",
+       "                # FixedShapeTensorArray.to_numpy_ndarray()."
+      ],
+      [
+       "a",
+       "                tensor = tensor.reshape(-1, *tensor_type.shape)"
+      ],
+      [
+       "a",
+       "                if tensor_type.permutation is not None:"
+      ],
+      [
+       "a",
+       "                    tensor = tensor.permute("
+      ],
+      [
+       "a",
+       "                        0, *(1 + dim for dim in tensor_type.permutation)"
+      ],
+      [
+       "a",
+       "                    )"
+      ],
+      [
+       "c",
+       "        elif pa.types.is_fixed_size_list(arr.type) and _is_bfloat16_type("
+      ],
+      [
+       "c",
+       "            arr.type.value_type"
+      ],
+      [
+       "c",
+       "        ):"
+      ]
+     ],
+     "truncated": false,
+     "additions": 10,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -41809,7 +44345,68 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/blob.py",
+     "lines": [
+      [
+       "h",
+       "@@ -357,10 +357,10 @@"
+      ],
+      [
+       "c",
+       "        self.binary_iter = binary_iter"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    def __next__(self) -> Optional[IO[bytes]]:"
+      ],
+      [
+       "d",
+       "        value = next(self.binary_iter)"
+      ],
+      [
+       "a",
+       "        value = next(self.binary_iter).as_py()"
+      ],
+      [
+       "c",
+       "        if value is None:"
+      ],
+      [
+       "c",
+       "            return None"
+      ],
+      [
+       "d",
+       "        return io.BytesIO(value.as_py())"
+      ],
+      [
+       "a",
+       "        return io.BytesIO(value)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "class BlobColumn:"
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 2
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -41848,7 +44445,84 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/indices/builder.py",
+     "lines": [
+      [
+       "h",
+       "@@ -122,7 +122,7 @@"
+      ],
+      [
+       "c",
+       "        num_partitions = self._determine_num_partitions(num_partitions, num_rows)"
+      ],
+      [
+       "c",
+       "        self._verify_ivf_sample_rate(sample_rate, num_partitions, num_rows)"
+      ],
+      [
+       "c",
+       "        distance_type = self._normalize_distance_type(distance_type)"
+      ],
+      [
+       "d",
+       "        self._verify_ivf_params(num_partitions)"
+      ],
+      [
+       "a",
+       "        num_partitions = self._verify_ivf_params(num_partitions)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        if accelerator is None:"
+      ],
+      [
+       "c",
+       "            from lance.lance import indices"
+      ],
+      [
+       "h",
+       "@@ -599,6 +599,7 @@"
+      ],
+      [
+       "c",
+       "            num_partitions = int(num_partitions)"
+      ],
+      [
+       "c",
+       "        elif not isinstance(num_partitions, int):"
+      ],
+      [
+       "c",
+       "            raise TypeError(f\"num_partitions must be int, got {type(num_partitions)}\")"
+      ],
+      [
+       "a",
+       "        return num_partitions"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    def _normalize_distance_type(self, distance_type):"
+      ],
+      [
+       "c",
+       "        if not isinstance(distance_type, str) or distance_type.lower() not in ["
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -41887,7 +44561,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/arrow.py",
+     "lines": [
+      [
+       "h",
+       "@@ -52,6 +52,40 @@"
+      ],
+      [
+       "c",
+       "    return pa.types.is_binary(t) or pa.types.is_large_binary(t)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def _to_logical_order("
+      ],
+      [
+       "a",
+       "    tensors: pa.FixedShapeTensorArray,"
+      ],
+      [
+       "a",
+       ") -> tuple[pa.FixedSizeListArray, list[int]]:"
+      ],
+      [
+       "a",
+       "    \"\"\"Return the storage of permuted tensors in their logical order, and its shape."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    ``shape`` is the physical shape of each tensor, and logical axis ``j`` is the"
+      ],
+      [
+       "a",
+       "    physical axis ``permutation[j]``."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    tensor_type = tensors.type"
+      ],
+      [
+       "a",
+       "    shape = list(tensor_type.shape)"
+      ],
+      [
+       "a",
+       "    permutation = list(tensor_type.permutation)"
+      ],
+      [
+       "a",
+       "    storage = tensors.storage"
+      ],
+      [
+       "a",
+       "    num_tensors = len(storage)"
+      ],
+      [
+       "a",
+       "    list_size = storage.type.list_size"
+      ],
+      [
+       "a",
+       "    indices = ("
+      ],
+      [
+       "a",
+       "        np.arange(num_tensors * list_size)"
+      ],
+      [
+       "a",
+       "        .reshape((num_tensors, *shape))"
+      ],
+      [
+       "a",
+       "        .transpose(0, *(np.array(permutation) + 1))"
+      ],
+      [
+       "a",
+       "        .reshape(-1)"
+      ],
+      [
+       "a",
+       "    )"
+      ],
+      [
+       "a",
+       "    values = storage.values.slice(storage.offset * list_size, num_tensors * list_size)"
+      ],
+      [
+       "a",
+       "    validity = None"
+      ],
+      [
+       "a",
+       "    if storage.null_count:"
+      ],
+      [
+       "a",
+       "        validity = storage.is_valid().buffers()[1]"
+      ],
+      [
+       "a",
+       "    logical_storage = pa.Array.from_buffers("
+      ],
+      [
+       "a",
+       "        storage.type,"
+      ]
+     ],
+     "truncated": true,
+     "additions": 57,
+     "deletions": 10
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -41957,7 +44760,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/_arrow/bf16.py",
+     "lines": [
+      [
+       "h",
+       "@@ -133,6 +133,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "if _PANDAS_AVAILABLE:"
+      ],
+      [
+       "a",
+       "    from pandas import isna"
+      ],
+      [
+       "c",
+       "    from pandas.api.extensions import ("
+      ],
+      [
+       "c",
+       "        ExtensionArray,"
+      ],
+      [
+       "c",
+       "        ExtensionDtype,"
+      ],
+      [
+       "h",
+       "@@ -189,6 +190,47 @@"
+      ],
+      [
+       "c",
+       "        def __len__(self):"
+      ],
+      [
+       "c",
+       "            return len(self.data)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "        @property"
+      ],
+      [
+       "a",
+       "        def nbytes(self):"
+      ],
+      [
+       "a",
+       "            return self.data.nbytes"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "        def take(self, indices, *, allow_fill=False, fill_value=None):"
+      ],
+      [
+       "a",
+       "            indices = np.asarray(indices, dtype=np.intp)"
+      ],
+      [
+       "a",
+       "            n = len(self)"
+      ],
+      [
+       "a",
+       "            if allow_fill:"
+      ],
+      [
+       "a",
+       "                if not isna(fill_value):"
+      ],
+      [
+       "a",
+       "                    raise ValueError("
+      ],
+      [
+       "a",
+       "                        \"PandasBFloat16Array only supports null as fill_value\""
+      ],
+      [
+       "a",
+       "                    )"
+      ],
+      [
+       "a",
+       "                if (indices < -1).any():"
+      ],
+      [
+       "a",
+       "                    raise ValueError("
+      ],
+      [
+       "a",
+       "                        \"Invalid value in 'indices'. Must be all >= -1 \""
+      ],
+      [
+       "a",
+       "                        \"when allow_fill is True\""
+      ],
+      [
+       "a",
+       "                    )"
+      ],
+      [
+       "a",
+       "                mask = indices == -1"
+      ]
+     ],
+     "truncated": true,
+     "additions": 42,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -41996,7 +44928,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/_arrow/bf16.py",
+     "lines": [
+      [
+       "h",
+       "@@ -137,6 +137,7 @@"
+      ],
+      [
+       "c",
+       "    from pandas.api.extensions import ("
+      ],
+      [
+       "c",
+       "        ExtensionArray,"
+      ],
+      [
+       "c",
+       "        ExtensionDtype,"
+      ],
+      [
+       "a",
+       "        no_default,"
+      ],
+      [
+       "c",
+       "        register_extension_dtype,"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       "    from pandas.api.types import is_integer"
+      ],
+      [
+       "h",
+       "@@ -235,8 +236,36 @@"
+      ],
+      [
+       "c",
+       "        def isna(self):"
+      ],
+      [
+       "c",
+       "            return self.data.is_null().to_numpy(zero_copy_only=False)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        def to_numpy(self, *args, **kwargs):"
+      ],
+      [
+       "d",
+       "            return self.data.to_numpy()"
+      ],
+      [
+       "a",
+       "        def to_numpy(self, dtype=None, copy=False, na_value=no_default):"
+      ],
+      [
+       "a",
+       "            from ml_dtypes import bfloat16"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "            data = self.data"
+      ],
+      [
+       "a",
+       "            if isinstance(data, pa.ChunkedArray):"
+      ],
+      [
+       "a",
+       "                # ChunkedArray.to_numpy() returns the raw 2-byte storage values"
+      ],
+      [
+       "a",
+       "                # instead of calling BFloat16Array.to_numpy()."
+      ],
+      [
+       "a",
+       "                data = data.combine_chunks()"
+      ],
+      [
+       "a",
+       "            storage = data.storage"
+      ],
+      [
+       "a",
+       "            values = np.frombuffer("
+      ],
+      [
+       "a",
+       "                storage.buffers()[1],"
+      ],
+      [
+       "a",
+       "                dtype=bfloat16,"
+      ],
+      [
+       "a",
+       "                count=len(storage),"
+      ],
+      [
+       "a",
+       "                offset=storage.offset * 2,"
+      ],
+      [
+       "a",
+       "            )"
+      ],
+      [
+       "a",
+       "            if data.null_count > 0:"
+      ]
+     ],
+     "truncated": true,
+     "additions": 31,
+     "deletions": 2
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -42046,7 +45107,132 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
+     "lines": [
+      [
+       "h",
+       "@@ -32,7 +32,7 @@"
+      ],
+      [
+       "c",
+       "_MAX_STDERR_CHARS_IN_MESSAGE = 4096"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "# Marks a Decimal in the result file, which the runner writes as JSON."
+      ],
+      [
+       "d",
+       "DECIMAL_KEY = \"__unitycatalog_decimal__\""
+      ],
+      [
+       "a",
+       "_DECIMAL_KEY = \"__unitycatalog_decimal__\""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "def _extract_function_name(function_source: str) -> str:"
+      ],
+      [
+       "h",
+       "@@ -80,7 +80,7 @@"
+      ],
+      [
+       "c",
+       "def encode_decimal(value):"
+      ],
+      [
+       "c",
+       "    # JSON has no exact decimal type; the parent restores the text as a Decimal."
+      ],
+      [
+       "c",
+       "    if isinstance(value, decimal.Decimal):"
+      ],
+      [
+       "d",
+       "        return {{{DECIMAL_KEY!r}: str(value)}}"
+      ],
+      [
+       "a",
+       "        return {{{_DECIMAL_KEY!r}: str(value)}}"
+      ],
+      [
+       "c",
+       "    raise TypeError(f\"Object of type {{type(value).__name__}} is not JSON serializable\")"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "def limit_resources():"
+      ],
+      [
+       "h",
+       "@@ -140,8 +140,8 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "def _decode_decimal(obj: dict[str, Any]) -> Any:"
+      ],
+      [
+       "c",
+       "    # A function can return a dict that only looks like an encoded Decimal; leave it as is."
+      ],
+      [
+       "d",
+       "    value = obj.get(DECIMAL_KEY)"
+      ],
+      [
+       "d",
+       "    if obj.keys() != {DECIMAL_KEY} or not isinstance(value, str):"
+      ],
+      [
+       "a",
+       "    value = obj.get(_DECIMAL_KEY)"
+      ],
+      [
+       "a",
+       "    if obj.keys() != {_DECIMAL_KEY} or not isinstance(value, str):"
+      ],
+      [
+       "c",
+       "        return obj"
+      ],
+      [
+       "c",
+       "    with decimal.localcontext() as context:"
+      ],
+      [
+       "c",
+       "        # Without this trap, Decimal() returns NaN for text it cannot parse."
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 4
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -42092,11 +45278,108 @@
    "issue": null,
    "proof": null,
    "impact": {
-    "level": "medium",
+    "level": "low",
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/CliUtils.java",
+     "lines": [
+      [
+       "h",
+       "@@ -899,17 +899,18 @@"
+      ],
+      [
+       "c",
+       "    int start = 0;"
+      ],
+      [
+       "c",
+       "    for (int i = 0; i < columnsString.length(); i++) {"
+      ],
+      [
+       "c",
+       "      char c = columnsString.charAt(i);"
+      ],
+      [
+       "d",
+       "      if (c == '(' || c == '<') {"
+      ],
+      [
+       "a",
+       "      if (c == '(' || c == '<' || c == '[') {"
+      ],
+      [
+       "c",
+       "        depth++;"
+      ],
+      [
+       "d",
+       "      } else if (c == ')' || c == '>') {"
+      ],
+      [
+       "a",
+       "      } else if (c == ')' || c == '>' || c == ']') {"
+      ],
+      [
+       "c",
+       "        depth--;"
+      ],
+      [
+       "c",
+       "      } else if (c == ',' && depth == 0) {"
+      ],
+      [
+       "c",
+       "        specs.add(columnsString.substring(start, i).trim());"
+      ],
+      [
+       "c",
+       "        start = i + 1;"
+      ],
+      [
+       "c",
+       "      }"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "    String last = columnsString.substring(start).trim();"
+      ],
+      [
+       "d",
+       "    // Accept one trailing comma, as before column definitions were checked."
+      ],
+      [
+       "a",
+       "    // Drop the empty text after a final comma, unless it is the only definition, so parseColumns"
+      ],
+      [
+       "a",
+       "    // still rejects every other empty definition."
+      ],
+      [
+       "c",
+       "    if (specs.isEmpty() || !last.isEmpty()) {"
+      ],
+      [
+       "c",
+       "      specs.add(last);"
+      ],
+      [
+       "c",
+       "    }"
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 3
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -42152,7 +45435,7 @@
    "issue": null,
    "proof": null,
    "impact": {
-    "level": "medium",
+    "level": "low",
     "auto": true
    },
    "release": null,
@@ -42206,7 +45489,272 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-encoding/src/decoder.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -2308,12 +2308,12 @@"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    /// Waits for I/O until `scheduled_need` rows have been loaded"
+      ],
+      [
+       "a",
+       "    /// Waits for I/O until `scheduled_need` rows have been scheduled"
+      ],
+      [
+       "c",
+       "    ///"
+      ],
+      [
+       "c",
+       "    /// Note that `scheduled_need` is cumulative.  E.g. this method"
+      ],
+      [
+       "c",
+       "    /// should be called with 5, 10, 15 and not 5, 5, 5"
+      ],
+      [
+       "c",
+       "    #[instrument(level = \"debug\", skip_all)]"
+      ],
+      [
+       "d",
+       "    fn wait_for_io(&mut self, scheduled_need: u64, to_take: u64) -> Result<u64> {"
+      ],
+      [
+       "a",
+       "    fn wait_for_io(&mut self, scheduled_need: u64) -> Result<u64> {"
+      ],
+      [
+       "c",
+       "        while self.rows_scheduled < scheduled_need && !self.messages.is_empty() {"
+      ],
+      [
+       "c",
+       "            let message = self.messages.pop_front().unwrap()?;"
+      ],
+      [
+       "c",
+       "            self.rows_scheduled = message.scheduled_so_far;"
+      ],
+      [
+       "h",
+       "@@ -2334,10 +2334,6 @@"
+      ],
+      [
+       "c",
+       "                }"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "d",
+       ""
+      ],
+      [
+       "d",
+       "        let loaded_need = self.rows_drained + to_take.min(self.rows_per_batch as u64) - 1;"
+      ],
+      [
+       "d",
+       ""
+      ],
+      [
+       "d",
+       "        self.root_decoder.wait(loaded_need)?;"
+      ],
+      [
+       "c",
+       "        Ok(self.rows_scheduled)"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -2364,7 +2360,7 @@"
+      ],
+      [
+       "c",
+       "                \"Draining from scheduler (desire at least {} scheduled rows)\","
+      ],
+      [
+       "c",
+       "                desired_scheduled"
+      ],
+      [
+       "c",
+       "            );"
+      ]
+     ],
+     "truncated": true,
+     "additions": 10,
+     "deletions": 7
+    },
+    {
+     "path": "rust/lance-file/src/reader.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -63,6 +63,9 @@"
+      ],
+      [
+       "c",
+       "pub(crate) mod single_get;"
+      ],
+      [
+       "c",
+       "pub(crate) mod structural;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "#[cfg(test)]"
+      ],
+      [
+       "a",
+       "mod blocking_list_tests;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "pub use read_estimate::{ReadEstimate, ReadEstimates};"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "/// Default chunk size for reading large pages (8MiB)"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance-file/src/reader/blocking_list_tests.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -0,0 +1,86 @@"
+      ],
+      [
+       "a",
+       "// SPDX-License-Identifier: Apache-2.0"
+      ],
+      [
+       "a",
+       "// SPDX-FileCopyrightText: Copyright The Lance Authors"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "use std::sync::Arc;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "use arrow_array::{ArrayRef, Int32Array, ListArray, RecordBatch, RecordBatchIterator, StringArray};"
+      ],
+      [
+       "a",
+       "use arrow_buffer::OffsetBuffer;"
+      ],
+      [
+       "a",
+       "use arrow_schema::Field;"
+      ],
+      [
+       "a",
+       "use arrow_select::concat::concat_batches;"
+      ],
+      [
+       "a",
+       "use lance_core::ArrowResult;"
+      ],
+      [
+       "a",
+       "use lance_encoding::decoder::{DecoderPlugins, FilterExpression};"
+      ],
+      [
+       "a",
+       "use lance_io::ReadBatchParams;"
+      ],
+      [
+       "a",
+       "use rstest::rstest;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "use crate::reader::FileReaderOptions;"
+      ],
+      [
+       "a",
+       "use crate::testing::{FsFixture, open_lance_file, write_lance_file};"
+      ],
+      [
+       "a",
+       "use crate::version::ConcreteFileVersion;"
+      ],
+      [
+       "a",
+       "use crate::writer::FileWriterOptions;"
+      ],
+      [
+       "a",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 86,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -42256,7 +45804,280 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-arrow/src/schema.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -71,7 +71,9 @@"
+      ],
+      [
+       "c",
+       "    /// This is intended for display purposes and not for serialization"
+      ],
+      [
+       "c",
+       "    fn to_compact_string(&self, indent: Indentation) -> String;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    /// Check if the field is marked as a packed struct."
+      ],
+      [
+       "a",
+       "    /// Check if the field is a struct marked as a packed struct."
+      ],
+      [
+       "a",
+       "    ///"
+      ],
+      [
+       "a",
+       "    /// The packed key has no effect on any other data type."
+      ],
+      [
+       "c",
+       "    ///"
+      ],
+      [
+       "c",
+       "    /// See [`FieldEncodingConfig::from_metadata`] for accepted keys and values."
+      ],
+      [
+       "c",
+       "    fn is_packed_struct(&self) -> bool;"
+      ],
+      [
+       "h",
+       "@@ -130,7 +132,8 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    fn is_packed_struct(&self) -> bool {"
+      ],
+      [
+       "d",
+       "        FieldEncodingConfig::from_metadata(self.metadata()).is_packed"
+      ],
+      [
+       "a",
+       "        matches!(self.data_type(), DataType::Struct(_))"
+      ],
+      [
+       "a",
+       "            && FieldEncodingConfig::from_metadata(self.metadata()).is_packed"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    fn is_blob(&self) -> bool {"
+      ],
+      [
+       "h",
+       "@@ -251,6 +254,15 @@"
+      ],
+      [
+       "c",
+       "        assert!(field.is_packed_struct());"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    #[test]"
+      ],
+      [
+       "a",
+       "    fn test_packed_metadata_on_non_struct() {"
+      ],
+      [
+       "a",
+       "        let item = Field::new(\"item\", DataType::Struct(Default::default()), true);"
+      ],
+      [
+       "a",
+       "        let field = Field::new(\"l\", DataType::List(std::sync::Arc::new(item)), true).with_metadata("
+      ],
+      [
+       "a",
+       "            HashMap::from([(\"lance-encoding:packed\".to_owned(), \"true\".to_owned())]),"
+      ]
+     ],
+     "truncated": true,
+     "additions": 14,
+     "deletions": 2
+    },
+    {
+     "path": "rust/lance-core/src/datatypes/field.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1326,11 +1326,16 @@"
+      ],
+      [
+       "c",
+       "        None"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    /// Check whether metadata enables packed struct encoding."
+      ],
+      [
+       "a",
+       "    /// Check whether this is a struct whose metadata enables packed struct encoding."
+      ],
+      [
+       "a",
+       "    ///"
+      ],
+      [
+       "a",
+       "    /// Writers only pack structs and ignore the packed key on any other type, so a"
+      ],
+      [
+       "a",
+       "    /// list, fixed-size list or map carrying the key still stores its children in"
+      ],
+      [
+       "a",
+       "    /// their own columns."
+      ],
+      [
+       "c",
+       "    ///"
+      ],
+      [
+       "c",
+       "    /// See [`FieldEncodingConfig::from_metadata`] for accepted keys and values."
+      ],
+      [
+       "c",
+       "    pub fn is_packed_struct(&self) -> bool {"
+      ],
+      [
+       "d",
+       "        FieldEncodingConfig::from_metadata(&self.metadata).is_packed"
+      ],
+      [
+       "a",
+       "        self.logical_type.is_struct()"
+      ],
+      [
+       "a",
+       "            && FieldEncodingConfig::from_metadata(&self.metadata).is_packed"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    /// Return true if the field is a leaf field."
+      ]
+     ],
+     "truncated": false,
+     "additions": 7,
+     "deletions": 2
+    },
+    {
+     "path": "rust/lance-encoding/src/encodings/logical/fixed_size_list.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1032,7 +1032,7 @@"
+      ],
+      [
+       "c",
+       "        } else {"
+      ],
+      [
+       "c",
+       "            child.with_metadata(metadata)"
+      ],
+      [
+       "c",
+       "        };"
+      ],
+      [
+       "d",
+       "        let is_supported = metadata_key == PACKED_STRUCT_META_KEY && !on_scalar;"
+      ],
+      [
+       "a",
+       "        let is_supported = metadata_key == PACKED_STRUCT_META_KEY;"
+      ],
+      [
+       "c",
+       "        let decoder = StructuralFixedSizeListDecoder::new("
+      ],
+      [
+       "c",
+       "            Box::new(RepeatedChildDecoder {"
+      ],
+      [
+       "c",
+       "                data_type: child.data_type().clone(),"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
+    },
+    {
+     "path": "rust/lance-file/src/writer_tests.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -2314,6 +2314,109 @@"
+      ],
+      [
+       "c",
+       "        assert_eq!(actual.column(0), expected.column(0));"
+      ]
+     ],
+     "truncated": true,
+     "additions": 103,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -42306,7 +46127,80 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance/src/dataset/scanner/plan.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1344,9 +1344,12 @@"
+      ],
+      [
+       "c",
+       "                    OnMissing::Ignore,"
+      ],
+      [
+       "c",
+       "                )?;"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "d",
+       "            if has_deferred_filter {"
+      ],
+      [
+       "d",
+       "                pre_filter_projection ="
+      ],
+      [
+       "d",
+       "                    pre_filter_projection.union_columns([ROW_ADDR], OnMissing::Ignore)?;"
+      ],
+      [
+       "a",
+       "            if let Some(post_expr) = filter_plan.post_materialization_expr() {"
+      ],
+      [
+       "a",
+       "                // The deferred predicate can reference columns the early read"
+      ],
+      [
+       "a",
+       "                // never loaded, such as `x` in `x > 3 OR _rowoffset < 2`."
+      ],
+      [
+       "a",
+       "                pre_filter_projection = pre_filter_projection"
+      ],
+      [
+       "a",
+       "                    .union_columns(Planner::column_names_in_expr(post_expr), OnMissing::Ignore)?"
+      ],
+      [
+       "a",
+       "                    .union_columns([ROW_ADDR], OnMissing::Ignore)?;"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "c",
+       "            plan = self.take(plan, pre_filter_projection)?;"
+      ],
+      [
+       "c",
+       "        }"
+      ]
+     ],
+     "truncated": false,
+     "additions": 6,
+     "deletions": 3
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -42345,7 +46239,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/src/indices.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -3,13 +3,16 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use std::collections::BTreeMap;"
+      ],
+      [
+       "c",
+       "use std::fmt::Write;"
+      ],
+      [
+       "d",
+       "use std::sync::Arc;"
+      ],
+      [
+       "a",
+       "use std::sync::{Arc, Mutex};"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "use arrow::datatypes::{DataType, UInt64Type};"
+      ],
+      [
+       "c",
+       "use arrow::pyarrow::{PyArrowType, ToPyArrow};"
+      ],
+      [
+       "d",
+       "use arrow_array::{Array, FixedSizeListArray};"
+      ],
+      [
+       "a",
+       "use arrow_array::{Array, ArrayRef, FixedSizeListArray, cast::AsArray};"
+      ],
+      [
+       "c",
+       "use arrow_data::ArrayData;"
+      ],
+      [
+       "c",
+       "use chrono::{DateTime, Utc};"
+      ],
+      [
+       "a",
+       "use futures::TryStreamExt;"
+      ],
+      [
+       "c",
+       "use lance::dataset::Dataset as LanceDataset;"
+      ],
+      [
+       "a",
+       "use lance::dataset::rowids::load_row_id_sequence;"
+      ],
+      [
+       "c",
+       "use lance::index::vector::ivf::builder::write_vector_storage;"
+      ],
+      [
+       "c",
+       "use lance::index::vector::pq::build_pq_model_in_fragments;"
+      ],
+      [
+       "c",
+       "use lance::index::{"
+      ],
+      [
+       "h",
+       "@@ -19,15 +22,20 @@"
+      ],
+      [
+       "c",
+       "    IndexScanStatistics, IndexSegment, IndexTermStatistics, IntoIndexSegment,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "c",
+       "use lance::io::ObjectStore;"
+      ],
+      [
+       "a",
+       "use lance_arrow::list::ListArrayExt;"
+      ],
+      [
+       "a",
+       "use lance_core::ROW_ID;"
+      ],
+      [
+       "a",
+       "use lance_core::datatypes::Schema;"
+      ],
+      [
+       "c",
+       "use lance_index::progress::NoopIndexBuildProgress;"
+      ],
+      [
+       "c",
+       "use lance_index::scalar::inverted::DocumentGranularity;"
+      ],
+      [
+       "c",
+       "use lance_index::vector::ivf::shuffler::{IvfShuffler, shuffle_vectors};"
+      ],
+      [
+       "a",
+       "use lance_index::vector::utils::is_finite;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 124,
+     "deletions": 3
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -42405,7 +46428,240 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/src/indices.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -482,18 +482,16 @@"
+      ],
+      [
+       "c",
+       "    lance_index::vector::pq::validate_codebook_value_type(&codebook.value_type(), &value_type)"
+      ],
+      [
+       "c",
+       "        .infer_error()?;"
+      ],
+      [
+       "c",
+       "    let distance_type = parse_distance_type(distance_type)?;"
+      ],
+      [
+       "d",
+       "    // The IVF transform normalizes the vectors for Cosine, so the codes are"
+      ],
+      [
+       "d",
+       "    // computed with L2, as every other PQ build does."
+      ],
+      [
+       "d",
+       "    let pq_distance_type = match distance_type {"
+      ],
+      [
+       "d",
+       "        DistanceType::Cosine => DistanceType::L2,"
+      ],
+      [
+       "d",
+       "        other => other,"
+      ],
+      [
+       "d",
+       "    };"
+      ],
+      [
+       "a",
+       "    // Codes go to the nearest codeword by L2 for every metric, as every other"
+      ],
+      [
+       "a",
+       "    // PQ build does (the IVF transform has already normalized the vectors for"
+      ],
+      [
+       "a",
+       "    // Cosine). The metric itself is what `load_shuffled_vectors` writes into"
+      ],
+      [
+       "a",
+       "    // the index and what search uses."
+      ],
+      [
+       "c",
+       "    let pq = ProductQuantizer::new("
+      ],
+      [
+       "c",
+       "        num_subvectors as usize,"
+      ],
+      [
+       "c",
+       "        num_bits,"
+      ],
+      [
+       "c",
+       "        dimension,"
+      ],
+      [
+       "c",
+       "        codebook,"
+      ],
+      [
+       "d",
+       "        pq_distance_type,"
+      ],
+      [
+       "a",
+       "        DistanceType::L2,"
+      ],
+      [
+       "c",
+       "    );"
+      ],
+      [
+       "c",
+       "    rt().block_on("
+      ],
+      [
+       "c",
+       "        Some(py),"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 7
+    },
+    {
+     "path": "rust/lance/src/index/vector/pq.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -582,13 +582,8 @@"
+      ],
+      [
+       "c",
+       "            params.num_sub_vectors,"
+      ],
+      [
+       "c",
+       "            params.num_bits,"
+      ],
+      [
+       "c",
+       "        )?;"
+      ],
+      [
+       "d",
+       "        let dt = if metric_type == MetricType::Cosine {"
+      ],
+      [
+       "d",
+       "            info!(\"Normalize training data for PQ training: Cosine\");"
+      ],
+      [
+       "d",
+       "            MetricType::L2"
+      ],
+      [
+       "d",
+       "        } else {"
+      ],
+      [
+       "d",
+       "            metric_type"
+      ],
+      [
+       "d",
+       "        };"
+      ],
+      [
+       "d",
+       ""
+      ],
+      [
+       "a",
+       "        // Codes go to the nearest codeword by L2 for every metric, as with a"
+      ],
+      [
+       "a",
+       "        // trained codebook below; search takes the metric from the index."
+      ],
+      [
+       "c",
+       "        return match codebook.data_type() {"
+      ],
+      [
+       "c",
+       "            DataType::Float16 | DataType::Float32 | DataType::Float64 => Ok(ProductQuantizer::new("
+      ],
+      [
+       "c",
+       "                params.num_sub_vectors,"
+      ],
+      [
+       "h",
+       "@@ -598,7 +593,7 @@"
+      ],
+      [
+       "c",
+       "                    codebook.slice(0, codebook.len()),"
+      ],
+      [
+       "c",
+       "                    dim as i32,"
+      ],
+      [
+       "c",
+       "                )?,"
+      ],
+      [
+       "d",
+       "                dt,"
+      ],
+      [
+       "a",
+       "                MetricType::L2,"
+      ],
+      [
+       "c",
+       "            )),"
+      ],
+      [
+       "c",
+       "            _ => Err(Error::index(format!("
+      ],
+      [
+       "c",
+       "                \"Wrong codebook data type: {:?}\","
+      ],
+      [
+       "h",
+       "@@ -873,6 +868,35 @@"
+      ],
+      [
+       "c",
+       "            });"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    #[tokio::test]"
+      ]
+     ],
+     "truncated": true,
+     "additions": 32,
+     "deletions": 8
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -42444,7 +46700,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-table-runtime/src/refs.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1792,7 +1792,12 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "impl TagContents {"
+      ],
+      [
+       "c",
+       "    pub async fn from_path(path: &Path, object_store: &ObjectStore) -> Result<Self> {"
+      ],
+      [
+       "d",
+       "        from_path(path, object_store).await"
+      ],
+      [
+       "a",
+       "        let mut contents: Self = from_path(path, object_store).await?;"
+      ],
+      [
+       "a",
+       "        // Records written before the `main` alias was normalized on write can"
+      ],
+      [
+       "a",
+       "        // name the default branch \"main\". Cleanup compares this field with the"
+      ],
+      [
+       "a",
+       "        // dataset's branch, so a raw \"main\" would leave the version unprotected."
+      ],
+      [
+       "a",
+       "        contents.branch = contents.branch.as_deref().and_then(standardize_branch);"
+      ],
+      [
+       "a",
+       "        Ok(contents)"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -2109,6 +2114,32 @@"
+      ],
+      [
+       "c",
+       "        assert_eq!(tag_name_from_selector(stem).unwrap(), expected);"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// Clients before the `main` alias was normalized on write stored the"
+      ],
+      [
+       "a",
+       "    /// default branch as `\"main\"`. Cleanup only protects tags whose branch"
+      ],
+      [
+       "a",
+       "    /// matches the dataset's (`None` on the default branch), so such a tag must"
+      ],
+      [
+       "a",
+       "    /// read back on the default branch."
+      ],
+      [
+       "a",
+       "    #[tokio::test]"
+      ],
+      [
+       "a",
+       "    async fn test_tag_stored_on_main_alias_reads_as_default_branch() {"
+      ],
+      [
+       "a",
+       "        let (store, base) = ObjectStore::from_uri(\"memory:///table\").await.unwrap();"
+      ],
+      [
+       "a",
+       "        let root = BranchLocation {"
+      ],
+      [
+       "a",
+       "            path: base.clone(),"
+      ],
+      [
+       "a",
+       "            uri: \"memory:///table\".into(),"
+      ],
+      [
+       "a",
+       "            branch: None,"
+      ],
+      [
+       "a",
+       "        };"
+      ]
+     ],
+     "truncated": true,
+     "additions": 32,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -42483,7 +46868,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/dir/namespace.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -390,7 +390,18 @@"
+      ],
+      [
+       "c",
+       "    ) -> Result<CreateTableResponse> {"
+      ],
+      [
+       "c",
+       "        self.record_op(\"create_table\");"
+      ],
+      [
+       "c",
+       "        if let Some(manifest_ns) = self.manifest_ns_for_write().await? {"
+      ],
+      [
+       "d",
+       "            return manifest_ns.create_table(request, request_data).await;"
+      ],
+      [
+       "a",
+       "            let identity = request.identity.clone();"
+      ],
+      [
+       "a",
+       "            let mut response = manifest_ns.create_table(request, request_data).await?;"
+      ],
+      [
+       "a",
+       "            // The manifest namespace returns its own storage options, which can hold"
+      ],
+      [
+       "a",
+       "            // the namespace's static credentials. Hand out what describe_table would."
+      ],
+      [
+       "a",
+       "            response.storage_options = match response.location.as_deref() {"
+      ],
+      [
+       "a",
+       "                Some(location) => {"
+      ],
+      [
+       "a",
+       "                    self.get_storage_options_for_table(location, true, identity.as_deref())"
+      ],
+      [
+       "a",
+       "                        .await?"
+      ],
+      [
+       "a",
+       "                }"
+      ],
+      [
+       "a",
+       "                None => None,"
+      ],
+      [
+       "a",
+       "            };"
+      ],
+      [
+       "a",
+       "            return Ok(response);"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        Self::validate_dir_only_properties(request.properties.as_ref(), \"create_table\")?;"
+      ],
+      [
+       "h",
+       "@@ -426,10 +437,13 @@"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "c",
+       "            return Err(err);"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "a",
+       "        let storage_options = self"
+      ],
+      [
+       "a",
+       "            .get_storage_options_for_table(&table_uri, true, request.identity.as_deref())"
+      ],
+      [
+       "a",
+       "            .await?;"
+      ],
+      [
+       "c",
+       "        Ok(CreateTableResponse {"
+      ],
+      [
+       "c",
+       "            version: Some(1),"
+      ],
+      [
+       "c",
+       "            location: Some(table_uri),"
+      ]
+     ],
+     "truncated": true,
+     "additions": 16,
+     "deletions": 2
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -42522,7 +47036,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/credentials/azure.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -694,10 +694,18 @@"
+      ],
+      [
+       "c",
+       "                .to_string()"
+      ],
+      [
+       "c",
+       "        };"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        let path = url"
+      ],
+      [
+       "d",
+       "            .path()"
+      ],
+      [
+       "d",
+       "            .trim_start_matches('/')"
+      ],
+      [
+       "d",
+       "            .trim_end_matches('/')"
+      ],
+      [
+       "a",
+       "        // The URL path is percent-encoded, while the SAS canonicalized resource"
+      ],
+      [
+       "a",
+       "        // names URL-decoded blob paths. Decode it the same way lance-io maps a"
+      ],
+      [
+       "a",
+       "        // URI to an object path."
+      ],
+      [
+       "a",
+       "        let path = object_store::path::Path::from_url_path(url.path())"
+      ],
+      [
+       "a",
+       "            .map_err(|err| {"
+      ],
+      [
+       "a",
+       "                lance_core::Error::from(NamespaceError::InvalidInput {"
+      ],
+      [
+       "a",
+       "                    message: format!("
+      ],
+      [
+       "a",
+       "                        \"Azure URI '{}' has an invalid path: {}\","
+      ],
+      [
+       "a",
+       "                        table_location, err"
+      ],
+      [
+       "a",
+       "                    ),"
+      ],
+      [
+       "a",
+       "                })"
+      ],
+      [
+       "a",
+       "            })?"
+      ],
+      [
+       "c",
+       "            .to_string();"
+      ],
+      [
+       "c",
+       "        Ok((container, path))"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "h",
+       "@@ -1113,6 +1121,24 @@"
+      ],
+      [
+       "c",
+       "        assert_eq!(path, \"path/to/table\");"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// The SAS must be signed for the blob names lance reads, which are the"
+      ],
+      [
+       "a",
+       "    /// decoded URL path: `az://container/my data/t.lance` stores blobs under"
+      ],
+      [
+       "a",
+       "    /// `my data/`."
+      ]
+     ],
+     "truncated": true,
+     "additions": 30,
+     "deletions": 4
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -42561,7 +47204,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/_dataset/scanner.py",
+     "lines": [
+      [
+       "h",
+       "@@ -880,6 +880,10 @@"
+      ],
+      [
+       "c",
+       "            if key == \"nearest\" and isinstance(value, MinHashQuery):"
+      ],
+      [
+       "c",
+       "                self.minhash_search(value)"
+      ],
+      [
+       "c",
+       "                continue"
+      ],
+      [
+       "a",
+       "            if key == \"columns\":"
+      ],
+      [
+       "a",
+       "                # A dict maps output names to SQL expressions, not keywords."
+      ],
+      [
+       "a",
+       "                self.columns(value)"
+      ],
+      [
+       "a",
+       "                continue"
+      ],
+      [
+       "c",
+       "            setter = getattr(self, key, None)"
+      ],
+      [
+       "c",
+       "            if setter is None:"
+      ],
+      [
+       "c",
+       "                raise ValueError(f\"Unknown option {key}\")"
+      ],
+      [
+       "h",
+       "@@ -991,12 +995,17 @@"
+      ],
+      [
+       "c",
+       "    def columns("
+      ],
+      [
+       "c",
+       "        self, cols: Optional[Union[List[str], Dict[str, str]]] = None"
+      ],
+      [
+       "c",
+       "    ) -> ScannerBuilder:"
+      ],
+      [
+       "a",
+       "        # A projection replaces any earlier one, in either form, so an"
+      ],
+      [
+       "a",
+       "        # explicit argument overrides a default of the other form."
+      ],
+      [
+       "c",
+       "        if cols is None:"
+      ],
+      [
+       "c",
+       "            self._columns = None"
+      ],
+      [
+       "a",
+       "            self._columns_with_transform = None"
+      ],
+      [
+       "c",
+       "        elif isinstance(cols, dict):"
+      ],
+      [
+       "a",
+       "            self._columns = None"
+      ],
+      [
+       "c",
+       "            self._columns_with_transform = list(cols.items())"
+      ],
+      [
+       "c",
+       "        elif isinstance(cols, list):"
+      ],
+      [
+       "c",
+       "            self._columns = cols"
+      ],
+      [
+       "a",
+       "            self._columns_with_transform = None"
+      ],
+      [
+       "c",
+       "        else:"
+      ],
+      [
+       "c",
+       "            raise TypeError("
+      ],
+      [
+       "c",
+       "                f\"columns must be a list or dict[name, expression], got {type(cols)}\""
+      ],
+      [
+       "h",
+       "@@ -1034,9 +1043,13 @@"
+      ]
+     ],
+     "truncated": true,
+     "additions": 13,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -42613,7 +47385,96 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/_dataset/scanner.py",
+     "lines": [
+      [
+       "h",
+       "@@ -41,7 +41,7 @@"
+      ],
+      [
+       "c",
+       "    _serialize_row_addrs,"
+      ],
+      [
+       "c",
+       ")"
+      ],
+      [
+       "c",
+       "from ..query import FullTextQuery, MinHashQuery"
+      ],
+      [
+       "d",
+       "from ..types import _coerce_source, _WriteSource"
+      ],
+      [
+       "a",
+       "from ..types import _cast_source, _coerce_source, _WriteSource"
+      ],
+      [
+       "c",
+       "from ..util import _normalize_index_segment_ids"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "if TYPE_CHECKING:"
+      ],
+      [
+       "h",
+       "@@ -2064,6 +2064,10 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "@_coerce_source.register(LanceScanner)"
+      ],
+      [
+       "c",
+       "def _lance_scanner_source(data_obj: LanceScanner, schema=None) -> _WriteSource:"
+      ],
+      [
+       "a",
+       "    return _cast_source(_lance_scanner_source_uncast(data_obj), schema)"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "def _lance_scanner_source_uncast(data_obj: LanceScanner) -> _WriteSource:"
+      ],
+      [
+       "c",
+       "    if type(data_obj) is not LanceScanner:"
+      ],
+      [
+       "c",
+       "        return _WriteSource.from_reader(data_obj.to_reader())"
+      ],
+      [
+       "c",
+       "    snapshot = data_obj._snapshot"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -42652,7 +47513,184 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/sampler.py",
+     "lines": [
+      [
+       "h",
+       "@@ -153,7 +153,10 @@"
+      ],
+      [
+       "c",
+       "            batch_size=shard_size,"
+      ],
+      [
+       "c",
+       "            **({\"with_row_id\": True} if with_row_id else {}),"
+      ],
+      [
+       "c",
+       "        )"
+      ],
+      [
+       "d",
+       "        if len(columns) == 1 and filter.lower() == f\"{columns[0]} is not null\".lower():"
+      ],
+      [
+       "a",
+       "        if len(columns) == 1 and filter.lower() in ("
+      ],
+      [
+       "a",
+       "            f\"{columns[0]} is not null\".lower(),"
+      ],
+      [
+       "a",
+       "            f\"`{columns[0]}` is not null\".lower(),"
+      ],
+      [
+       "a",
+       "        ):"
+      ],
+      [
+       "c",
+       "            table = pc.drop_null(table)"
+      ],
+      [
+       "c",
+       "        elif filter is not None:"
+      ],
+      [
+       "c",
+       "            raise NotImplementedError(f\"Can't yet run filter <{filter}> in-memory\")"
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 1
+    },
+    {
+     "path": "python/python/lance/vector.py",
+     "lines": [
+      [
+       "h",
+       "@@ -266,7 +266,8 @@"
+      ],
+      [
+       "c",
+       "    k = int(k)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    if dataset.schema.field(column).nullable and filter_nan:"
+      ],
+      [
+       "d",
+       "        filt = f\"{column} is not null\""
+      ],
+      [
+       "a",
+       "        # Quote the name: it may contain spaces, hyphens or other SQL syntax."
+      ],
+      [
+       "a",
+       "        filt = f\"`{column}` is not null\""
+      ],
+      [
+       "c",
+       "    else:"
+      ],
+      [
+       "c",
+       "        filt = None"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -474,7 +475,7 @@"
+      ],
+      [
+       "c",
+       "    num_rows = dataset.count_rows()"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    if dataset.schema.field(column).nullable and filter_nan:"
+      ],
+      [
+       "d",
+       "        filt = f\"{column} is not null\""
+      ],
+      [
+       "a",
+       "        filt = f\"`{column}` is not null\""
+      ],
+      [
+       "c",
+       "    else:"
+      ],
+      [
+       "c",
+       "        filt = None"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -669,7 +670,7 @@"
+      ],
+      [
+       "c",
+       "    num_rows = dataset.count_rows()"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    if dataset.schema.field(column).nullable and filter_nan:"
+      ],
+      [
+       "d",
+       "        filt = f\"{column} is not null\""
+      ],
+      [
+       "a",
+       "        filt = f\"`{column}` is not null\""
+      ],
+      [
+       "c",
+       "    else:"
+      ],
+      [
+       "c",
+       "        filt = None"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 3
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -42691,7 +47729,124 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/vector.py",
+     "lines": [
+      [
+       "h",
+       "@@ -352,6 +352,8 @@"
+      ],
+      [
+       "c",
+       "        batch_size=batch_size,"
+      ],
+      [
+       "c",
+       "        with_row_id=False,"
+      ],
+      [
+       "c",
+       "        columns=[\"row_id\", \"partition\"] + field_names,"
+      ],
+      [
+       "a",
+       "        # Every row needs a code, even when torch.distributed is initialized."
+      ],
+      [
+       "a",
+       "        auto_detect_rank=False,"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       "    loader = torch.utils.data.DataLoader("
+      ],
+      [
+       "c",
+       "        torch_ds,"
+      ],
+      [
+       "h",
+       "@@ -485,6 +487,8 @@"
+      ],
+      [
+       "c",
+       "        columns=[column],"
+      ],
+      [
+       "c",
+       "        samples=sample_size,"
+      ],
+      [
+       "c",
+       "        filter=filt,"
+      ],
+      [
+       "a",
+       "        # Every row needs a partition, even when torch.distributed is initialized."
+      ],
+      [
+       "a",
+       "        auto_detect_rank=False,"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       "    loader = torch.utils.data.DataLoader("
+      ],
+      [
+       "c",
+       "        torch_ds,"
+      ],
+      [
+       "h",
+       "@@ -679,6 +683,8 @@"
+      ],
+      [
+       "c",
+       "        with_row_id=True,"
+      ],
+      [
+       "c",
+       "        columns=[column],"
+      ],
+      [
+       "c",
+       "        filter=filt,"
+      ],
+      [
+       "a",
+       "        # Every row needs a partition, even when torch.distributed is initialized."
+      ],
+      [
+       "a",
+       "        auto_detect_rank=False,"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       "    loader = torch.utils.data.DataLoader("
+      ],
+      [
+       "c",
+       "        torch_ds,"
+      ]
+     ],
+     "truncated": false,
+     "additions": 6,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -42730,7 +47885,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/sampler.py",
+     "lines": [
+      [
+       "h",
+       "@@ -8,7 +8,6 @@"
+      ],
+      [
+       "c",
+       "import math"
+      ],
+      [
+       "c",
+       "import operator"
+      ],
+      [
+       "c",
+       "import random"
+      ],
+      [
+       "d",
+       "import warnings"
+      ],
+      [
+       "c",
+       "from abc import ABC, abstractmethod"
+      ],
+      [
+       "c",
+       "from dataclasses import dataclass, field"
+      ],
+      [
+       "c",
+       "from heapq import heappush, heappushpop"
+      ],
+      [
+       "h",
+       "@@ -569,6 +568,7 @@"
+      ],
+      [
+       "c",
+       "        columns: Optional[Union[List[str], Dict[str, str]]],"
+      ],
+      [
+       "c",
+       "        batch_readahead: int,"
+      ],
+      [
+       "c",
+       "        filter: str,"
+      ],
+      [
+       "a",
+       "        with_row_id: bool,"
+      ],
+      [
+       "c",
+       "    ) -> Generator[pa.RecordBatch, None, None]:"
+      ],
+      [
+       "c",
+       "        accumulated_batches = []"
+      ],
+      [
+       "c",
+       "        rows_accumulated = 0"
+      ],
+      [
+       "h",
+       "@@ -578,6 +578,7 @@"
+      ],
+      [
+       "c",
+       "            batch_readahead=batch_readahead,"
+      ],
+      [
+       "c",
+       "            filter=filter,"
+      ],
+      [
+       "c",
+       "            scan_in_order=True,"
+      ],
+      [
+       "a",
+       "            with_row_id=with_row_id,"
+      ],
+      [
+       "c",
+       "        ).to_batches():"
+      ],
+      [
+       "c",
+       "            if rows_to_skip >= batch.num_rows:"
+      ],
+      [
+       "c",
+       "                # This batch ends before this rank's next row."
+      ],
+      [
+       "h",
+       "@@ -627,9 +628,10 @@"
+      ],
+      [
+       "c",
+       "        columns: Optional[Union[List[str], Dict[str, str]]],"
+      ],
+      [
+       "c",
+       "        batch_readahead: int,"
+      ],
+      [
+       "c",
+       "        filter: str,"
+      ],
+      [
+       "a",
+       "        with_row_id: bool,"
+      ],
+      [
+       "c",
+       "    ) -> Generator[pa.RecordBatch, None, None]:"
+      ]
+     ],
+     "truncated": true,
+     "additions": 27,
+     "deletions": 9
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -42765,11 +48049,140 @@
    "issue": null,
    "proof": null,
    "impact": {
-    "level": "medium",
+    "level": "low",
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/CliUtils.java",
+     "lines": [
+      [
+       "h",
+       "@@ -871,7 +871,7 @@"
+      ],
+      [
+       "c",
+       "   * Method to convert the columns string to a list of ColumnInfo objects the columns string is"
+      ],
+      [
+       "c",
+       "   * expected to be in the format: column1 type1, column2 type2, ... e.g., id INT, name String, age"
+      ],
+      [
+       "c",
+       "   * INT. Every comma separated definition must be exactly one column name and one type, otherwise"
+      ],
+      [
+       "d",
+       "   * the whole string is rejected."
+      ],
+      [
+       "a",
+       "   * the whole string is rejected. A single trailing comma is ignored."
+      ],
+      [
+       "c",
+       "   *"
+      ],
+      [
+       "c",
+       "   * @param columnsString"
+      ],
+      [
+       "c",
+       "   * @return"
+      ],
+      [
+       "h",
+       "@@ -881,6 +881,9 @@"
+      ],
+      [
+       "c",
+       "    List<ColumnInfo> columns = new ArrayList<>();"
+      ],
+      [
+       "c",
+       "    for (int position = 0; position < specs.size(); position++) {"
+      ],
+      [
+       "c",
+       "      String spec = specs.get(position);"
+      ],
+      [
+       "a",
+       "      if (spec.isEmpty()) {"
+      ],
+      [
+       "a",
+       "        throw new IllegalArgumentException(\"Empty column definition in: \" + columnsString);"
+      ],
+      [
+       "a",
+       "      }"
+      ],
+      [
+       "c",
+       "      try {"
+      ],
+      [
+       "c",
+       "        columns.add(parseColumn(spec, position));"
+      ],
+      [
+       "c",
+       "      } catch (Exception e) {"
+      ],
+      [
+       "h",
+       "@@ -896,16 +899,20 @@"
+      ],
+      [
+       "c",
+       "    int start = 0;"
+      ],
+      [
+       "c",
+       "    for (int i = 0; i < columnsString.length(); i++) {"
+      ],
+      [
+       "c",
+       "      char c = columnsString.charAt(i);"
+      ],
+      [
+       "d",
+       "      if (c == '(') {"
+      ],
+      [
+       "a",
+       "      if (c == '(' || c == '<') {"
+      ],
+      [
+       "c",
+       "        depth++;"
+      ],
+      [
+       "d",
+       "      } else if (c == ')') {"
+      ],
+      [
+       "a",
+       "      } else if (c == ')' || c == '>') {"
+      ],
+      [
+       "c",
+       "        depth--;"
+      ],
+      [
+       "c",
+       "      } else if (c == ',' && depth == 0) {"
+      ]
+     ],
+     "truncated": true,
+     "additions": 34,
+     "deletions": 14
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -42859,7 +48272,96 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance/src/dataset.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -893,6 +893,9 @@"
+      ],
+      [
+       "c",
+       "                }"
+      ],
+      [
+       "c",
+       "                let declare_request = DeclareTableRequest {"
+      ],
+      [
+       "c",
+       "                    id: Some(table_id.clone()),"
+      ],
+      [
+       "a",
+       "                    // Some servers vend credentials only when asked, and the"
+      ],
+      [
+       "a",
+       "                    // write needs them to reach the table's storage."
+      ],
+      [
+       "a",
+       "                    vend_credentials: Some(true),"
+      ],
+      [
+       "c",
+       "                    ..Default::default()"
+      ],
+      [
+       "c",
+       "                };"
+      ],
+      [
+       "c",
+       "                let response = namespace_client"
+      ],
+      [
+       "h",
+       "@@ -953,6 +956,9 @@"
+      ],
+      [
+       "c",
+       "            WriteMode::Append | WriteMode::Overwrite => {"
+      ],
+      [
+       "c",
+       "                let request = DescribeTableRequest {"
+      ],
+      [
+       "c",
+       "                    id: Some(table_id.clone()),"
+      ],
+      [
+       "a",
+       "                    // Some servers vend credentials only when asked, and the"
+      ],
+      [
+       "a",
+       "                    // write needs them to reach the table's storage."
+      ],
+      [
+       "a",
+       "                    vend_credentials: Some(true),"
+      ],
+      [
+       "c",
+       "                    ..Default::default()"
+      ],
+      [
+       "c",
+       "                };"
+      ],
+      [
+       "c",
+       "                let response = namespace_client"
+      ]
+     ],
+     "truncated": false,
+     "additions": 6,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -42898,7 +48400,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-namespace-datafusion/src/schema.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -12,6 +12,7 @@"
+      ],
+      [
+       "c",
+       "use crate::error::to_datafusion_error;"
+      ],
+      [
+       "c",
+       "use crate::namespace_level::NamespaceLevel;"
+      ],
+      [
+       "c",
+       "use lance::datafusion::LanceTableProvider;"
+      ],
+      [
+       "a",
+       "use lance_namespace::error::NamespaceError;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "/// A dynamic [`SchemaProvider`] backed directly by a [`NamespaceLevel`]."
+      ],
+      [
+       "c",
+       "///"
+      ],
+      [
+       "h",
+       "@@ -35,11 +36,13 @@"
+      ],
+      [
+       "c",
+       "        &self,"
+      ],
+      [
+       "c",
+       "        table_name: &str,"
+      ],
+      [
+       "c",
+       "    ) -> Result<Option<Arc<dyn TableProvider>>> {"
+      ],
+      [
+       "d",
+       "        let dataset = self"
+      ],
+      [
+       "d",
+       "            .ns_level"
+      ],
+      [
+       "d",
+       "            .load_dataset(table_name)"
+      ],
+      [
+       "d",
+       "            .await"
+      ],
+      [
+       "d",
+       "            .map_err(to_datafusion_error)?;"
+      ],
+      [
+       "a",
+       "        let dataset = match self.ns_level.load_dataset(table_name).await {"
+      ],
+      [
+       "a",
+       "            Ok(dataset) => dataset,"
+      ],
+      [
+       "a",
+       "            // DataFusion asks the schema about every relation name in a query,"
+      ],
+      [
+       "a",
+       "            // table functions included, and expects `None` for a missing table."
+      ],
+      [
+       "a",
+       "            Err(error) if is_table_not_found(&error) => return Ok(None),"
+      ],
+      [
+       "a",
+       "            Err(error) => return Err(to_datafusion_error(error)),"
+      ],
+      [
+       "a",
+       "        };"
+      ],
+      [
+       "c",
+       "        let dataset = Arc::new(dataset);"
+      ],
+      [
+       "c",
+       "        let table_provider = Arc::new(LanceTableProvider::new(dataset, false, false));"
+      ],
+      [
+       "c",
+       "        self.tables"
+      ],
+      [
+       "h",
+       "@@ -48,6 +51,18 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "}"
+      ]
+     ],
+     "truncated": true,
+     "additions": 20,
+     "deletions": 5
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -42937,7 +48568,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-namespace-datafusion/src/namespace_level.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -10,6 +10,12 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "const DEFAULT_NAMESPACE_NAME: &str = \"lance\";"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// The token to request the next page of a listing with, or `None` at its"
+      ],
+      [
+       "a",
+       "/// end. The spec ends a listing at a missing or empty token."
+      ],
+      [
+       "a",
+       "fn next_page_token(page_token: Option<String>) -> Option<String> {"
+      ],
+      [
+       "a",
+       "    page_token.filter(|token| !token.is_empty())"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "/// Lightweight wrapper around a Lance namespace handle and identifier."
+      ],
+      [
+       "c",
+       "#[derive(Debug, Clone)]"
+      ],
+      [
+       "c",
+       "pub struct NamespaceLevel {"
+      ],
+      [
+       "h",
+       "@@ -81,16 +87,23 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    /// List direct child namespaces."
+      ],
+      [
+       "c",
+       "    pub async fn children(&self) -> Result<Vec<Self>> {"
+      ],
+      [
+       "d",
+       "        let root = Arc::clone(&self.root);"
+      ],
+      [
+       "c",
+       "        let namespace_id = self.namespace_id.clone().unwrap_or_default();"
+      ],
+      [
+       "d",
+       "        let request = ListNamespacesRequest {"
+      ],
+      [
+       "d",
+       "            id: Some(namespace_id.clone()),"
+      ],
+      [
+       "d",
+       "            page_token: None,"
+      ],
+      [
+       "d",
+       "            limit: None,"
+      ],
+      [
+       "d",
+       "            ..Default::default()"
+      ],
+      [
+       "d",
+       "        };"
+      ],
+      [
+       "d",
+       ""
+      ],
+      [
+       "d",
+       "        let namespaces = root.list_namespaces(request).await?.namespaces;"
+      ],
+      [
+       "a",
+       "        let mut namespaces = Vec::new();"
+      ],
+      [
+       "a",
+       "        let mut page_token = None;"
+      ],
+      [
+       "a",
+       "        loop {"
+      ]
+     ],
+     "truncated": true,
+     "additions": 104,
+     "deletions": 18
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -42976,7 +48736,264 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/rest.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -528,6 +528,16 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// Percent-encode `segment` for use as a single URL path segment."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// `urlencode` applies form encoding, which writes a space as `+`. In a path a"
+      ],
+      [
+       "a",
+       "/// `+` is a literal plus sign, so servers would decode `my table` as"
+      ],
+      [
+       "a",
+       "/// `my+table`. A literal `+` is already escaped as `%2B`, so every `+` left in"
+      ],
+      [
+       "a",
+       "/// the output stands for a space."
+      ],
+      [
+       "a",
+       "fn encode_path_segment(segment: &str) -> String {"
+      ],
+      [
+       "a",
+       "    urlencode(segment).replace('+', \"%20\")"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "const ARROW_STREAM: &str = \"application/vnd.apache.arrow.stream\";"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "/// The HTTP body of a request."
+      ],
+      [
+       "h",
+       "@@ -970,7 +980,7 @@"
+      ],
+      [
+       "c",
+       "    ) -> Result<AlterTableBackfillColumnsResponse> {"
+      ],
+      [
+       "c",
+       "        self.record_op(\"alter_table_backfill_columns\");"
+      ],
+      [
+       "c",
+       "        let id = object_id_str(&request.id, &self.delimiter)?;"
+      ],
+      [
+       "d",
+       "        let encoded_id = urlencode(&id);"
+      ],
+      [
+       "a",
+       "        let encoded_id = encode_path_segment(&id);"
+      ],
+      [
+       "c",
+       "        let path = format!(\"/v1/table/{}/backfill_column\", encoded_id);"
+      ],
+      [
+       "c",
+       "        let query = [(\"delimiter\", self.delimiter.as_str())];"
+      ],
+      [
+       "c",
+       "        if extra.is_empty() {"
+      ],
+      [
+       "h",
+       "@@ -992,7 +1002,7 @@"
+      ],
+      [
+       "c",
+       "    ) -> Result<RefreshMaterializedViewResponse> {"
+      ],
+      [
+       "c",
+       "        self.record_op(\"refresh_materialized_view\");"
+      ],
+      [
+       "c",
+       "        let id = object_id_str(&request.id, &self.delimiter)?;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 63,
+     "deletions": 53
+    },
+    {
+     "path": "rust/lance-namespace-impls/src/rest_adapter.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -3142,6 +3142,54 @@"
+      ],
+      [
+       "c",
+       "            );"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "        #[tokio::test(flavor = \"multi_thread\", worker_threads = 2)]"
+      ],
+      [
+       "a",
+       "        async fn test_ids_with_spaces_round_trip() {"
+      ],
+      [
+       "a",
+       "            let fixture = RestServerFixture::new().await;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "            let ns_id = vec![\"my ns\".to_string()];"
+      ],
+      [
+       "a",
+       "            fixture"
+      ],
+      [
+       "a",
+       "                .namespace"
+      ],
+      [
+       "a",
+       "                .create_namespace(CreateNamespaceRequest {"
+      ],
+      [
+       "a",
+       "                    id: Some(ns_id.clone()),"
+      ],
+      [
+       "a",
+       "                    ..Default::default()"
+      ],
+      [
+       "a",
+       "                })"
+      ],
+      [
+       "a",
+       "                .await"
+      ],
+      [
+       "a",
+       "                .unwrap();"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "            let table_id = vec![\"my ns\".to_string(), \"my table\".to_string()];"
+      ],
+      [
+       "a",
+       "            fixture"
+      ],
+      [
+       "a",
+       "                .namespace"
+      ],
+      [
+       "a",
+       "                .create_table("
+      ],
+      [
+       "a",
+       "                    CreateTableRequest {"
+      ],
+      [
+       "a",
+       "                        id: Some(table_id.clone()),"
+      ],
+      [
+       "a",
+       "                        ..Default::default()"
+      ],
+      [
+       "a",
+       "                    },"
+      ],
+      [
+       "a",
+       "                    create_test_arrow_data(),"
+      ],
+      [
+       "a",
+       "                )"
+      ],
+      [
+       "a",
+       "                .await"
+      ],
+      [
+       "a",
+       "                .unwrap();"
+      ]
+     ],
+     "truncated": true,
+     "additions": 48,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -43015,7 +49032,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-linalg/src/distance/cosine_multivec.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -164,15 +164,27 @@"
+      ],
+      [
+       "c",
+       "        .enumerate()"
+      ],
+      [
+       "c",
+       "        .map(|(qi, q)| {"
+      ],
+      [
+       "c",
+       "            let qn = query_norms[qi];"
+      ],
+      [
+       "d",
+       "            row_vals"
+      ],
+      [
+       "d",
+       "                .chunks_exact(dim)"
+      ],
+      [
+       "d",
+       "                .map(|v| pair(q, qn, v))"
+      ],
+      [
+       "d",
+       "                .min_by(f32::total_cmp)"
+      ],
+      [
+       "d",
+       "                .unwrap_or(f32::NAN)"
+      ],
+      [
+       "a",
+       "            nearest_token_distance(row_vals.chunks_exact(dim).map(|v| pair(q, qn, v)))"
+      ],
+      [
+       "c",
+       "        })"
+      ],
+      [
+       "c",
+       "        .sum()"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// The smallest of one query token's distances to a document's tokens."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// A token whose distance is undefined (NaN, e.g. a zero vector) cannot be"
+      ],
+      [
+       "a",
+       "/// the nearest one, so it is skipped rather than ordered: under"
+      ],
+      [
+       "a",
+       "/// `f32::total_cmp` the NaN that `0.0 / 0.0` yields is negative on x86 and"
+      ],
+      [
+       "a",
+       "/// would win the minimum there, making the row's distance NaN and dropping"
+      ],
+      [
+       "a",
+       "/// the document from search results. NaN only when no token has a defined"
+      ],
+      [
+       "a",
+       "/// distance."
+      ],
+      [
+       "a",
+       "#[inline]"
+      ],
+      [
+       "a",
+       "fn nearest_token_distance(distances: impl Iterator<Item = f32>) -> f32 {"
+      ],
+      [
+       "a",
+       "    distances"
+      ],
+      [
+       "a",
+       "        .filter(|distance| !distance.is_nan())"
+      ],
+      [
+       "a",
+       "        .min_by(f32::total_cmp)"
+      ],
+      [
+       "a",
+       "        .unwrap_or(f32::NAN)"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 52,
+     "deletions": 5
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -43054,7 +49200,272 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance/src/io/exec/knn.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -72,7 +72,7 @@"
+      ],
+      [
+       "c",
+       "use tokio::sync::Notify;"
+      ],
+      [
+       "c",
+       "use uuid::Uuid;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "use crate::dataset::Dataset;"
+      ],
+      [
+       "a",
+       "use crate::dataset::{Dataset, ProjectionRequest};"
+      ],
+      [
+       "c",
+       "use crate::index::prefilter::lookup::PreparedRowAddrMask;"
+      ],
+      [
+       "c",
+       "use crate::index::prefilter::{DatasetPreFilter, mask_selects_nothing};"
+      ],
+      [
+       "c",
+       "use crate::index::vector::ivf::VectorQueryContract;"
+      ],
+      [
+       "h",
+       "@@ -1874,6 +1874,41 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// The `row_ids` whose vector in `column` is not null, in their original order."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// A vector index has no entry for a row without a vector, so probing never"
+      ],
+      [
+       "a",
+       "/// reaches one. The fewer-than-k shortcut returns the prefilter rows that"
+      ],
+      [
+       "a",
+       "/// probing has not reached without scoring them, so it must drop these first:"
+      ],
+      [
+       "a",
+       "/// no vector search matches a row that has no vector."
+      ],
+      [
+       "a",
+       "async fn retain_rows_with_vectors("
+      ],
+      [
+       "a",
+       "    dataset: &Dataset,"
+      ],
+      [
+       "a",
+       "    column: &str,"
+      ],
+      [
+       "a",
+       "    row_ids: Vec<u64>,"
+      ],
+      [
+       "a",
+       ") -> Result<Vec<u64>> {"
+      ],
+      [
+       "a",
+       "    if row_ids.is_empty() {"
+      ],
+      [
+       "a",
+       "        return Ok(row_ids);"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       "    let projection = ProjectionRequest::try_from_columns([column, ROW_ID], dataset.schema())?;"
+      ],
+      [
+       "a",
+       "    let batch = dataset.take_rows(&row_ids, projection).await?;"
+      ],
+      [
+       "a",
+       "    let vectors = KNNVectorDistanceExec::resolve_vector_column(&batch, column)?;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 72,
+     "deletions": 9
+    },
+    {
+     "path": "rust/lance/src/io/exec/knn/batch.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -394,6 +394,7 @@"
+      ],
+      [
+       "c",
+       "                pre_filter.clone(),"
+      ],
+      [
+       "c",
+       "                &mut candidates,"
+      ],
+      [
+       "c",
+       "                &metrics,"
+      ],
+      [
+       "a",
+       "                Some((ds.as_ref(), column.as_str())),"
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "c",
+       "            .await?;"
+      ],
+      [
+       "c",
+       "            // Per-query top-k merge across deltas, tagged with query_index."
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance/src/io/exec/knn/batch_probe.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -44,7 +44,11 @@"
+      ],
+      [
+       "c",
+       "use roaring::RoaringBitmap;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use super::adaptive_probe::AutoProbePolicy;"
+      ],
+      [
+       "d",
+       "use super::{AnnIndexMetrics, LateSearchBudget, restrict_to_segment, segment_owns_rows};"
+      ],
+      [
+       "a",
+       "use super::{"
+      ],
+      [
+       "a",
+       "    AnnIndexMetrics, LateSearchBudget, restrict_to_segment, retain_rows_with_vectors,"
+      ],
+      [
+       "a",
+       "    segment_owns_rows,"
+      ],
+      [
+       "a",
+       "};"
+      ],
+      [
+       "a",
+       "use crate::dataset::Dataset;"
+      ],
+      [
+       "c",
+       "use crate::index::prefilter::DatasetPreFilter;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "/// One query's probe plan against one index delta."
+      ],
+      [
+       "h",
+       "@@ -419,13 +423,18 @@"
+      ],
+      [
+       "c",
+       "/// at `+inf` distance when fewer than `k` rows can match). Rounds admit whole"
+      ],
+      [
+       "c",
+       "/// queries under a shared probe cap; deltas share each query's found count, so"
+      ],
+      [
+       "c",
+       "/// a query stops as soon as its budget is met."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// `vector_column` names the dataset and column the indexed vectors come from;"
+      ],
+      [
+       "a",
+       "/// the unseen prefilter rows are read from it to drop rows without a vector."
+      ],
+      [
+       "a",
+       "/// `None` skips that check, for indices with no backing dataset."
+      ],
+      [
+       "c",
+       "pub(super) async fn late_search("
+      ]
+     ],
+     "truncated": true,
+     "additions": 48,
+     "deletions": 8
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -43093,7 +49504,264 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-datafusion/src/numeric_coercion.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -23,7 +23,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use crate::expr::safe_coerce_scalar;"
+      ],
+      [
+       "c",
+       "use crate::logical_expr::{ColumnTypes, coerce_expr, resolve_column_type};"
+      ],
+      [
+       "d",
+       "use crate::planner::Planner;"
+      ],
+      [
+       "a",
+       "use crate::planner::{Planner, parse_decimal};"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "/// Inclusive lower and exclusive upper bounds, exactly representable as f64."
+      ],
+      [
+       "c",
+       "fn int_bounds(data_type: &DataType) -> Option<(f64, f64)> {"
+      ],
+      [
+       "h",
+       "@@ -222,7 +222,8 @@"
+      ],
+      [
+       "c",
+       "/// column's precision."
+      ],
+      [
+       "c",
+       "///"
+      ],
+      [
+       "c",
+       "/// Operands outside the precision compare as constants: Arrow requires every"
+      ],
+      [
+       "d",
+       "/// decimal value to fit its precision."
+      ],
+      [
+       "a",
+       "/// decimal value to fit its precision. A float operand, which only constant"
+      ],
+      [
+       "a",
+       "/// folding produces, compares as its shortest round-trip decimal."
+      ],
+      [
+       "c",
+       "fn lower_decimal("
+      ],
+      [
+       "c",
+       "    column: &Expr,"
+      ],
+      [
+       "c",
+       "    op: Operator,"
+      ],
+      [
+       "h",
+       "@@ -249,7 +250,30 @@"
+      ],
+      [
+       "c",
+       "            data_type,"
+      ],
+      [
+       "c",
+       "        });"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "d",
+       "    let (value, value_scale) = exact_value(&scalar)?;"
+      ],
+      [
+       "a",
+       "    let (value, value_scale) = match &scalar {"
+      ],
+      [
+       "a",
+       "        // A float operand is a constant the planner folded, such as"
+      ],
+      [
+       "a",
+       "        // `0.1 + 0.2`, so no digits as written remain. It compares as the"
+      ],
+      [
+       "a",
+       "        // shortest decimal that rounds back to the same f64."
+      ],
+      [
+       "a",
+       "        ScalarValue::Float16(_) | ScalarValue::Float32(_) | ScalarValue::Float64(_) => {"
+      ],
+      [
+       "a",
+       "            let ScalarValue::Float64(Some(float)) = scalar.cast_to(&DataType::Float64).ok()? else {"
+      ]
+     ],
+     "truncated": true,
+     "additions": 55,
+     "deletions": 7
+    },
+    {
+     "path": "rust/lance-datafusion/src/planner.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -79,7 +79,7 @@"
+      ],
+      [
+       "c",
+       "/// decimal holding exactly its digits. `None` when its digits, counting the"
+      ],
+      [
+       "c",
+       "/// zeros after the decimal point, are more than a 256-bit decimal holds, or"
+      ],
+      [
+       "c",
+       "/// its exponent puts the scale outside `i8`; such a number stays a float."
+      ],
+      [
+       "d",
+       "fn parse_decimal(number: &str, negative: bool) -> Option<ScalarValue> {"
+      ],
+      [
+       "a",
+       "pub(crate) fn parse_decimal(number: &str, negative: bool) -> Option<ScalarValue> {"
+      ],
+      [
+       "c",
+       "    let (mantissa, exponent) = match number.split_once(['e', 'E']) {"
+      ],
+      [
+       "c",
+       "        Some((mantissa, exponent)) => (mantissa, exponent.parse::<i32>().ok()?),"
+      ],
+      [
+       "c",
+       "        None => (number, 0),"
+      ],
+      [
+       "h",
+       "@@ -583,9 +583,9 @@"
+      ],
+      [
+       "c",
+       "    fn comparison(&self, left: &SQLExpr, op: Operator, right: &SQLExpr) -> Result<Expr> {"
+      ],
+      [
+       "c",
+       "        let mut left_expr = self.parse_sql_expr(left)?;"
+      ],
+      [
+       "c",
+       "        let mut right_expr = self.parse_sql_expr(right)?;"
+      ],
+      [
+       "d",
+       "        if let Some(decimal) = self.decimal_operand(right, &left_expr) {"
+      ],
+      [
+       "a",
+       "        if let Some(decimal) = self.decimal_operand(right, &left_expr)? {"
+      ],
+      [
+       "c",
+       "            right_expr = decimal;"
+      ],
+      [
+       "d",
+       "        } else if let Some(decimal) = self.decimal_operand(left, &right_expr) {"
+      ],
+      [
+       "a",
+       "        } else if let Some(decimal) = self.decimal_operand(left, &right_expr)? {"
+      ],
+      [
+       "c",
+       "            left_expr = decimal;"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "        Ok(Expr::BinaryExpr(BinaryExpr::new("
+      ],
+      [
+       "h",
+       "@@ -621,7 +621,7 @@"
+      ],
+      [
+       "c",
+       "    /// such as `0.05` and `column` is a decimal column. Parsed as a float, its"
+      ],
+      [
+       "c",
+       "    /// digits would no longer be known, so a comparison with the column could"
+      ],
+      [
+       "c",
+       "    /// neither be exact nor use an index on it."
+      ],
+      [
+       "d",
+       "    fn decimal_operand(&self, operand: &SQLExpr, column: &Expr) -> Option<Expr> {"
+      ],
+      [
+       "a",
+       "    fn decimal_operand(&self, operand: &SQLExpr, column: &Expr) -> Result<Option<Expr>> {"
+      ],
+      [
+       "c",
+       "        let (number, negative) = match operand {"
+      ],
+      [
+       "c",
+       "            SQLExpr::Value(ValueWithSpan {"
+      ],
+      [
+       "c",
+       "                value: Value::Number(number, _),"
+      ]
+     ],
+     "truncated": true,
+     "additions": 27,
+     "deletions": 17
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -43143,7 +49811,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/file.py",
+     "lines": [
+      [
+       "h",
+       "@@ -353,6 +353,7 @@"
+      ],
+      [
+       "c",
+       "        )"
+      ],
+      [
+       "c",
+       "        return LanceFileWriter("
+      ],
+      [
+       "c",
+       "            None,  # pyright: ignore[reportArgumentType]"
+      ],
+      [
+       "a",
+       "            schema,"
+      ],
+      [
+       "c",
+       "            _inner_writer=inner,"
+      ],
+      [
+       "c",
+       "        )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -627,6 +628,8 @@"
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "c",
+       "        self.closed = False"
+      ],
+      [
+       "c",
+       "        self.size_bytes: Optional[int] = None"
+      ],
+      [
+       "a",
+       "        # A writer opened without a schema takes it from the first batch."
+      ],
+      [
+       "a",
+       "        self._schema_known = schema is not None"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    def write_batch(self, batch: Union[pa.RecordBatch, pa.Table]) -> None:"
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "h",
+       "@@ -638,10 +641,17 @@"
+      ],
+      [
+       "c",
+       "            The data to write to the file"
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "c",
+       "        if isinstance(batch, pa.Table):"
+      ],
+      [
+       "d",
+       "            for batch in batch.to_batches():"
+      ],
+      [
+       "d",
+       "                self._writer.write_batch(batch)"
+      ],
+      [
+       "a",
+       "            batches = batch.to_batches()"
+      ],
+      [
+       "a",
+       "            if not batches and not self._schema_known:"
+      ],
+      [
+       "a",
+       "                # An empty table can have no batches. Still pass its schema to"
+      ],
+      [
+       "a",
+       "                # a writer that has none yet, or the file cannot be created."
+      ],
+      [
+       "a",
+       "                batches = [pa.RecordBatch.from_pylist([], schema=batch.schema)]"
+      ],
+      [
+       "a",
+       "            for record_batch in batches:"
+      ],
+      [
+       "a",
+       "                self._writer.write_batch(record_batch)"
+      ]
+     ],
+     "truncated": true,
+     "additions": 12,
+     "deletions": 2
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -43182,7 +49979,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/arrow.py",
+     "lines": [
+      [
+       "h",
+       "@@ -234,7 +234,9 @@"
+      ],
+      [
+       "c",
+       "        if isinstance(uris, (pa.StringArray, pa.LargeStringArray)):"
+      ],
+      [
+       "c",
+       "            storage = uris"
+      ],
+      [
+       "c",
+       "        elif isinstance(uris, Iterable):"
+      ],
+      [
+       "d",
+       "            storage = pa.array((str(uri) for uri in uris), type=pa.string())"
+      ],
+      [
+       "a",
+       "            storage = pa.array("
+      ],
+      [
+       "a",
+       "                (None if uri is None else str(uri) for uri in uris), type=pa.string()"
+      ],
+      [
+       "a",
+       "            )"
+      ],
+      [
+       "c",
+       "        else:"
+      ],
+      [
+       "c",
+       "            raise TypeError(\"Cannot build a ImageURIArray from {}\".format(type(uris)))"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -286,13 +288,16 @@"
+      ],
+      [
+       "c",
+       "                    )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        images = []"
+      ],
+      [
+       "d",
+       "        for uri in self.storage:"
+      ],
+      [
+       "d",
+       "            parsed_uri = urlparse(uri.as_py())"
+      ],
+      [
+       "a",
+       "        for uri in self.storage.to_pylist():"
+      ],
+      [
+       "a",
+       "            if uri is None:"
+      ],
+      [
+       "a",
+       "                images.append(None)"
+      ],
+      [
+       "a",
+       "                continue"
+      ],
+      [
+       "a",
+       "            parsed_uri = urlparse(uri)"
+      ],
+      [
+       "c",
+       "            if parsed_uri.scheme in (\"http\", \"https\"):"
+      ],
+      [
+       "c",
+       "                images.append(download(uri))"
+      ],
+      [
+       "c",
+       "            else:"
+      ],
+      [
+       "c",
+       "                filesystem, path = fs.FileSystem.from_uri(  # pyright: ignore[reportPrivateImportUsage]"
+      ],
+      [
+       "d",
+       "                    uri.as_py()"
+      ],
+      [
+       "a",
+       "                    uri"
+      ],
+      [
+       "c",
+       "                )"
+      ],
+      [
+       "c",
+       "                with filesystem.open_input_stream(path) as f:"
+      ]
+     ],
+     "truncated": true,
+     "additions": 11,
+     "deletions": 4
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -43221,7 +50147,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/arrow.py",
+     "lines": [
+      [
+       "h",
+       "@@ -566,19 +566,35 @@"
+      ],
+      [
+       "c",
+       "                \"Only support casting bfloat16 array to floating array,\""
+      ],
+      [
+       "c",
+       "                + f\"got: {target_type}\""
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "d",
+       "        np_arr = arr.to_numpy()"
+      ],
+      [
+       "a",
+       "        # Read the values directly so null slots do not make the conversion"
+      ],
+      [
+       "a",
+       "        # fail; they are masked out again below."
+      ],
+      [
+       "a",
+       "        storage = arr.storage"
+      ],
+      [
+       "a",
+       "        np_arr = np.frombuffer("
+      ],
+      [
+       "a",
+       "            storage.buffers()[1],"
+      ],
+      [
+       "a",
+       "            dtype=bfloat16,"
+      ],
+      [
+       "a",
+       "            count=len(storage),"
+      ],
+      [
+       "a",
+       "            offset=storage.offset * 2,"
+      ],
+      [
+       "a",
+       "        )"
+      ],
+      [
+       "c",
+       "        float_type = typing.cast(\"pa.DataType\", target_type)"
+      ],
+      [
+       "c",
+       "        float_arr = np_arr.astype(float_type.to_pandas_dtype())"
+      ],
+      [
+       "d",
+       "        return pa.array(float_arr)"
+      ],
+      [
+       "a",
+       "        mask = arr.is_null().to_numpy(zero_copy_only=False) if arr.null_count else None"
+      ],
+      [
+       "a",
+       "        return pa.array(float_arr, mask=mask)"
+      ],
+      [
+       "c",
+       "    elif isinstance(target_type, BFloat16Type) or target_type in [\"bfloat16\", \"bf16\"]:"
+      ],
+      [
+       "c",
+       "        if not pa.types.is_floating(arr.type):"
+      ],
+      [
+       "c",
+       "            raise ValueError("
+      ],
+      [
+       "c",
+       "                \"Only support casting floating array to bfloat16 array,\""
+      ],
+      [
+       "c",
+       "                + f\"got: {arr.type}\""
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "d",
+       "        np_arr = arr.to_numpy()"
+      ],
+      [
+       "d",
+       "        bf16_arr = np_arr.astype(bfloat16)"
+      ],
+      [
+       "d",
+       "        return BFloat16Array.from_numpy(bf16_arr)"
+      ],
+      [
+       "a",
+       "        np_arr = arr.to_numpy(zero_copy_only=False)"
+      ],
+      [
+       "a",
+       "        bf16_arr = BFloat16Array.from_numpy(np_arr.astype(bfloat16))"
+      ]
+     ],
+     "truncated": true,
+     "additions": 21,
+     "deletions": 5
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -43260,7 +50315,60 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/dataset.py",
+     "lines": [
+      [
+       "h",
+       "@@ -3737,6 +3737,10 @@"
+      ],
+      [
+       "c",
+       "                field_type = field_type.storage_type"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "            if index_type in [\"BTREE\", \"BITMAP\"]:"
+      ],
+      [
+       "a",
+       "                # Dictionary columns (e.g. pandas categoricals) are indexed by"
+      ],
+      [
+       "a",
+       "                # their values, so validate the value type."
+      ],
+      [
+       "a",
+       "                if pa.types.is_dictionary(field_type):"
+      ],
+      [
+       "a",
+       "                    field_type = field_type.value_type"
+      ],
+      [
+       "c",
+       "                if ("
+      ],
+      [
+       "c",
+       "                    not pa.types.is_integer(field_type)"
+      ],
+      [
+       "c",
+       "                    and not pa.types.is_floating(field_type)"
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -43299,7 +50407,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-file/src/reader.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1869,6 +1869,7 @@"
+      ],
+      [
+       "c",
+       "                self.take_rows_blocking(indices, batch_size, projection, filter)"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "c",
+       "            ReadBatchParams::Range(range) => {"
+      ],
+      [
+       "a",
+       "                verify_range_order(&params, range.start as u64, range.end as u64)?;"
+      ],
+      [
+       "c",
+       "                verify_bound(&params, range.end as u64, false)?;"
+      ],
+      [
+       "c",
+       "                self.read_range_blocking("
+      ],
+      [
+       "c",
+       "                    range.start as u64..range.end as u64,"
+      ],
+      [
+       "h",
+       "@@ -1880,6 +1881,7 @@"
+      ],
+      [
+       "c",
+       "            ReadBatchParams::Ranges(ranges) => {"
+      ],
+      [
+       "c",
+       "                let mut ranges_u64 = Vec::with_capacity(ranges.len());"
+      ],
+      [
+       "c",
+       "                for range in ranges.as_ref() {"
+      ],
+      [
+       "a",
+       "                    verify_range_order(&params, range.start, range.end)?;"
+      ],
+      [
+       "c",
+       "                    verify_bound(&params, range.end, false)?;"
+      ],
+      [
+       "c",
+       "                    ranges_u64.push(range.start..range.end);"
+      ],
+      [
+       "c",
+       "                }"
+      ],
+      [
+       "h",
+       "@@ -2162,6 +2164,17 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// Rejects a range whose start is past its end. The decoder computes row counts as"
+      ],
+      [
+       "a",
+       "/// `end - start`, so a reversed range would underflow."
+      ],
+      [
+       "a",
+       "fn verify_range_order(params: &ReadBatchParams, start: u64, end: u64) -> Result<()> {"
+      ],
+      [
+       "a",
+       "    if start > end {"
+      ],
+      [
+       "a",
+       "        return Err(Error::invalid_input(format!("
+      ],
+      [
+       "a",
+       "            \"cannot read {params:?}: reversed range {start}..{end}\""
+      ],
+      [
+       "a",
+       "        )));"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       "    Ok(())"
+      ],
+      [
+       "a",
+       "}"
+      ]
+     ],
+     "truncated": true,
+     "additions": 76,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -43338,7 +50575,200 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-encoding/src/array_encoding/strategy.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -132,10 +132,11 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    fn is_primitive_type(data_type: &DataType) -> bool {"
+      ],
+      [
+       "c",
+       "        if let DataType::FixedSizeList(item, _) = data_type {"
+      ],
+      [
+       "d",
+       "            // The 2.0 reader cannot decode a fixed-size list of variable-width items."
+      ],
+      [
+       "a",
+       "            // The 2.0 reader cannot decode a fixed-size list of variable-width or"
+      ],
+      [
+       "a",
+       "            // struct items."
+      ],
+      [
+       "c",
+       "            return match item.data_type() {"
+      ],
+      [
+       "c",
+       "                nested @ DataType::FixedSizeList(..) => Self::is_primitive_type(nested),"
+      ],
+      [
+       "d",
+       "                DataType::Dictionary(..) => false,"
+      ],
+      [
+       "a",
+       "                DataType::Dictionary(..) | DataType::Struct(_) => false,"
+      ],
+      [
+       "c",
+       "                item => !item.is_binary_like(),"
+      ],
+      [
+       "c",
+       "            };"
+      ],
+      [
+       "c",
+       "        }"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 2
+    },
+    {
+     "path": "rust/lance-file/src/writer_tests.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -2663,45 +2663,22 @@"
+      ],
+      [
+       "c",
+       "        writer.finish().await.unwrap();"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    /// Fixed-size-list child slots under null parent rows are not logically"
+      ],
+      [
+       "d",
+       "    /// encoded, while null structs under valid parent rows remain invalid."
+      ],
+      [
+       "d",
+       "    #[rstest]"
+      ],
+      [
+       "d",
+       "    #[case::masked_child_null(true, false, true)]"
+      ],
+      [
+       "d",
+       "    #[case::masked_non_nullable_child_null(true, true, true)]"
+      ],
+      [
+       "d",
+       "    #[case::selected_child_null(false, false, false)]"
+      ],
+      [
+       "a",
+       "    /// The 2.0 reader cannot decode a fixed-size list of structs, so the 2.0"
+      ],
+      [
+       "a",
+       "    /// writer must refuse one instead of writing a file that cannot be read."
+      ],
+      [
+       "c",
+       "    #[tokio::test]"
+      ],
+      [
+       "d",
+       "    async fn test_v2_0_writer_validates_logical_fixed_size_list_structs("
+      ],
+      [
+       "d",
+       "        #[case] mask_child_null: bool,"
+      ],
+      [
+       "d",
+       "        #[case] has_non_nullable_child_null: bool,"
+      ],
+      [
+       "d",
+       "        #[case] should_succeed: bool,"
+      ],
+      [
+       "d",
+       "    ) {"
+      ],
+      [
+       "a",
+       "    async fn test_v2_0_writer_rejects_fixed_size_list_of_structs() {"
+      ],
+      [
+       "c",
+       "        let struct_fields: ArrowFields = vec!["
+      ],
+      [
+       "d",
+       "            ArrowField::new(\"a\", DataType::Int32, !has_non_nullable_child_null),"
+      ],
+      [
+       "a",
+       "            ArrowField::new(\"a\", DataType::Int32, true),"
+      ],
+      [
+       "c",
+       "            ArrowField::new(\"b\", DataType::Int32, true),"
+      ],
+      [
+       "c",
+       "        ]"
+      ],
+      [
+       "c",
+       "        .into();"
+      ],
+      [
+       "d",
+       "        let struct_values = if has_non_nullable_child_null {"
+      ],
+      [
+       "d",
+       "            StructArray::new("
+      ],
+      [
+       "d",
+       "                struct_fields.clone(),"
+      ],
+      [
+       "d",
+       "                vec!["
+      ],
+      [
+       "d",
+       "                    Arc::new(Int32Array::from(vec![None, Some(99), Some(30)])),"
+      ]
+     ],
+     "truncated": true,
+     "additions": 22,
+     "deletions": 45
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -43377,7 +50807,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-table/src/rowids.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -698,7 +698,7 @@"
+      ],
+      [
+       "c",
+       "                    for (fragment, run) in ids.iter_runs() {"
+      ],
+      [
+       "c",
+       "                        let frag = u64::from(fragment);"
+      ],
+      [
+       "c",
+       "                        let run_start = (frag << 32) | u64::from(*run.start());"
+      ],
+      [
+       "d",
+       "                        let run_end_excl = (frag << 32) | (u64::from(*run.end()) + 1);"
+      ],
+      [
+       "a",
+       "                        let run_end_excl = (frag << 32) + u64::from(*run.end()) + 1;"
+      ],
+      [
+       "c",
+       "                        let start = run_start - range.start + offset;"
+      ],
+      [
+       "c",
+       "                        let end = run_end_excl - range.start + offset;"
+      ],
+      [
+       "c",
+       "                        match cur.as_mut() {"
+      ],
+      [
+       "h",
+       "@@ -2256,6 +2256,27 @@"
+      ],
+      [
+       "c",
+       "        RowAddrMask::from_allowed(RowAddrTreeMap::from_iter(ids.as_slice()))"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// A run that ends on the last id of an odd 2^32 block must not wrap into"
+      ],
+      [
+       "a",
+       "    /// the block's own start: row id `2 * 2^32 - 1` is followed by `2 * 2^32`."
+      ],
+      [
+       "a",
+       "    #[test]"
+      ],
+      [
+       "a",
+       "    fn test_mask_to_offset_ranges_run_ending_on_block_boundary() {"
+      ],
+      [
+       "a",
+       "        let boundary = 2_u64 << 32;"
+      ],
+      [
+       "a",
+       "        let sequence = RowIdSequence(vec![U64Segment::Range(boundary - 4..boundary + 4)]);"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "        let mask = RowAddrMask::from_block(RowAddrTreeMap::new());"
+      ],
+      [
+       "a",
+       "        assert_eq!(sequence.mask_to_offset_ranges(&mask), vec![0..8]);"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "        let mask = RowAddrMask::from_allowed(RowAddrTreeMap::from_iter(&["
+      ],
+      [
+       "a",
+       "            boundary - 2,"
+      ],
+      [
+       "a",
+       "            boundary - 1,"
+      ],
+      [
+       "a",
+       "            boundary + 1,"
+      ],
+      [
+       "a",
+       "        ]));"
+      ],
+      [
+       "a",
+       "        assert_eq!(sequence.mask_to_offset_ranges(&mask), vec![2..4, 5..6]);"
+      ],
+      [
+       "a",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 22,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -43416,7 +50975,264 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/credentials/aws.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -216,7 +216,15 @@"
+      ],
+      [
+       "c",
+       "            })?"
+      ],
+      [
+       "c",
+       "            .to_string();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        let prefix = url.path().trim_start_matches('/').to_string();"
+      ],
+      [
+       "a",
+       "        // The URL path is percent-encoded, while the policy names raw object"
+      ],
+      [
+       "a",
+       "        // keys. Decode it the same way lance-io maps a URI to an object path."
+      ],
+      [
+       "a",
+       "        let prefix = object_store::path::Path::from_url_path(url.path())"
+      ],
+      [
+       "a",
+       "            .map_err(|err| {"
+      ],
+      [
+       "a",
+       "                lance_core::Error::from(NamespaceError::InvalidInput {"
+      ],
+      [
+       "a",
+       "                    message: format!(\"S3 URI '{}' has an invalid path: {}\", uri, err),"
+      ],
+      [
+       "a",
+       "                })"
+      ],
+      [
+       "a",
+       "            })?"
+      ],
+      [
+       "a",
+       "            .to_string();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        Ok((bucket, prefix))"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "h",
+       "@@ -228,6 +236,9 @@"
+      ],
+      [
+       "c",
+       "    /// - `Write`: Full read and write access (no delete)"
+      ],
+      [
+       "c",
+       "    /// - `Admin`: Full read, write, and delete access"
+      ],
+      [
+       "c",
+       "    fn build_policy(bucket: &str, prefix: &str, permission: VendedPermission) -> String {"
+      ],
+      [
+       "a",
+       "        // An object key may contain `*`, `?` or `$`, which are wildcards or start"
+      ],
+      [
+       "a",
+       "        // a policy variable in IAM, so the credentials could reach other keys."
+      ],
+      [
+       "a",
+       "        let prefix = escape_policy_literal(prefix);"
+      ],
+      [
+       "c",
+       "        let prefix_trimmed = prefix.trim_end_matches('/');"
+      ],
+      [
+       "c",
+       "        let base_path = if prefix.is_empty() {"
+      ],
+      [
+       "c",
+       "            format!(\"arn:aws:s3:::{}/*\", bucket)"
+      ],
+      [
+       "h",
+       "@@ -655,6 +666,24 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "}"
+      ]
+     ],
+     "truncated": true,
+     "additions": 78,
+     "deletions": 1
+    },
+    {
+     "path": "rust/lance-namespace-impls/src/credentials/gcp.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -552,7 +552,16 @@"
+      ],
+      [
+       "c",
+       "            })?"
+      ],
+      [
+       "c",
+       "            .to_string();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        let prefix = url.path().trim_start_matches('/').to_string();"
+      ],
+      [
+       "a",
+       "        // The URL path is percent-encoded, while the access boundary matches"
+      ],
+      [
+       "a",
+       "        // raw object names. Decode it the same way lance-io maps a URI to an"
+      ],
+      [
+       "a",
+       "        // object path."
+      ],
+      [
+       "a",
+       "        let prefix = object_store::path::Path::from_url_path(url.path())"
+      ],
+      [
+       "a",
+       "            .map_err(|err| {"
+      ],
+      [
+       "a",
+       "                lance_core::Error::from(NamespaceError::InvalidInput {"
+      ],
+      [
+       "a",
+       "                    message: format!(\"GCS URI '{}' has an invalid path: {}\", uri, err),"
+      ],
+      [
+       "a",
+       "                })"
+      ],
+      [
+       "a",
+       "            })?"
+      ],
+      [
+       "a",
+       "            .to_string();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        Ok((bucket, prefix))"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "h",
+       "@@ -638,6 +647,9 @@"
+      ],
+      [
+       "c",
+       "        let condition = if prefix.is_empty() {"
+      ],
+      [
+       "c",
+       "            None"
+      ],
+      [
+       "c",
+       "        } else {"
+      ],
+      [
+       "a",
+       "            // The prefix goes into CEL string literals, where a `'` or `\\` in an"
+      ],
+      [
+       "a",
+       "            // object name would change the expression."
+      ],
+      [
+       "a",
+       "            let prefix = escape_cel_string(prefix);"
+      ],
+      [
+       "c",
+       "            let prefix_trimmed = prefix.trim_end_matches('/');"
+      ],
+      [
+       "c",
+       "            let list_prefix_attr ="
+      ],
+      [
+       "c",
+       "                \"api.getAttribute('storage.googleapis.com/objectListPrefix', '')\";"
+      ],
+      [
+       "h",
+       "@@ -1132,6 +1144,21 @@"
+      ],
+      [
+       "c",
+       "    Ok(token_response.access_token)"
+      ]
+     ],
+     "truncated": true,
+     "additions": 66,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -43466,7 +51282,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-table/src/io/commit/dynamodb.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -165,6 +165,19 @@"
+      ],
+      [
+       "c",
+       "    })"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// Read the `path` attribute of a manifest row back into an object store path."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// The writers store `Path::to_string()`, which keeps characters such as `~`"
+      ],
+      [
+       "a",
+       "/// or `[` as they are. `Path::from` would percent-encode them again and name a"
+      ],
+      [
+       "a",
+       "/// different object, so parse the stored string instead."
+      ],
+      [
+       "a",
+       "fn parse_path_attribute(path: &str) -> Result<Path> {"
+      ],
+      [
+       "a",
+       "    Path::parse(path).map_err(|e| {"
+      ],
+      [
+       "a",
+       "        Error::invalid_input(format!("
+      ],
+      [
+       "a",
+       "            \"dynamodb error: could not parse the manifest path {path}, error: {e}\""
+      ],
+      [
+       "a",
+       "        ))"
+      ],
+      [
+       "a",
+       "    })"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "/// The maximum number of write requests `BatchWriteItem` accepts."
+      ],
+      [
+       "c",
+       "const BATCH_WRITE_ITEM_LIMIT: usize = 25;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -429,7 +442,7 @@"
+      ],
+      [
+       "c",
+       "            .as_s()"
+      ],
+      [
+       "c",
+       "            .map_err(|_| Error::invalid_input(format!(\"key {} is not a string\", path!())))?"
+      ],
+      [
+       "c",
+       "            .as_str();"
+      ],
+      [
+       "d",
+       "        let path = Path::from(path);"
+      ],
+      [
+       "a",
+       "        let path = parse_path_attribute(path)?;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        let size = parse_size_attribute(&item)?;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -504,7 +517,7 @@"
+      ]
+     ],
+     "truncated": true,
+     "additions": 15,
+     "deletions": 2
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -43505,7 +51450,72 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/dir/namespace.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1587,8 +1587,11 @@"
+      ],
+      [
+       "c",
+       "        tables = self"
+      ],
+      [
+       "c",
+       "            .filter_declared_tables(tables, request.include_declared.unwrap_or(true))"
+      ],
+      [
+       "c",
+       "            .await?;"
+      ],
+      [
+       "d",
+       "        Self::apply_pagination(&mut tables, request.page_token, request.limit);"
+      ],
+      [
+       "d",
+       "        Ok(ListTablesResponse::new(tables))"
+      ],
+      [
+       "a",
+       "        let next_page_token ="
+      ],
+      [
+       "a",
+       "            Self::apply_pagination(&mut tables, request.page_token, request.limit);"
+      ],
+      [
+       "a",
+       "        let mut response = ListTablesResponse::new(tables);"
+      ],
+      [
+       "a",
+       "        response.page_token = next_page_token;"
+      ],
+      [
+       "a",
+       "        Ok(response)"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    async fn restore_table(&self, request: RestoreTableRequest) -> Result<RestoreTableResponse> {"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 2
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -43544,7 +51554,128 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/dataset.py",
+     "lines": [
+      [
+       "h",
+       "@@ -2008,6 +2008,13 @@"
+      ],
+      [
+       "c",
+       "        order_by: Optional[List[ColumnOrdering]] = None,"
+      ],
+      [
+       "c",
+       "        disable_scoring_autoprojection: Optional[bool] = None,"
+      ],
+      [
+       "c",
+       "        ordered_results: Optional[bool] = None,"
+      ],
+      [
+       "a",
+       "        fragments: Optional[Iterable[LanceFragment]] = None,"
+      ],
+      [
+       "a",
+       "        index_segments: Optional[Iterable[Union[str, uuid.UUID]]] = None,"
+      ],
+      [
+       "a",
+       "        fast_search: Optional[bool] = None,"
+      ],
+      [
+       "a",
+       "        include_deleted_rows: Optional[bool] = None,"
+      ],
+      [
+       "a",
+       "        scan_stats_callback: Optional[Callable[[ScanStatistics], None]] = None,"
+      ],
+      [
+       "a",
+       "        row_addr_allowlist: Optional[bytes] = None,"
+      ],
+      [
+       "a",
+       "        row_addr_blocklist: Optional[bytes] = None,"
+      ],
+      [
+       "c",
+       "        **kwargs,"
+      ],
+      [
+       "c",
+       "    ) -> Iterator[pa.RecordBatch]:"
+      ],
+      [
+       "c",
+       "        \"\"\"Read the dataset as materialized record batches."
+      ],
+      [
+       "h",
+       "@@ -2047,6 +2054,13 @@"
+      ],
+      [
+       "c",
+       "            order_by=order_by,"
+      ],
+      [
+       "c",
+       "            disable_scoring_autoprojection=disable_scoring_autoprojection,"
+      ],
+      [
+       "c",
+       "            ordered_results=ordered_results,"
+      ],
+      [
+       "a",
+       "            fragments=fragments,"
+      ],
+      [
+       "a",
+       "            index_segments=index_segments,"
+      ],
+      [
+       "a",
+       "            fast_search=fast_search,"
+      ],
+      [
+       "a",
+       "            include_deleted_rows=include_deleted_rows,"
+      ],
+      [
+       "a",
+       "            scan_stats_callback=scan_stats_callback,"
+      ],
+      [
+       "a",
+       "            row_addr_allowlist=row_addr_allowlist,"
+      ],
+      [
+       "a",
+       "            row_addr_blocklist=row_addr_blocklist,"
+      ],
+      [
+       "c",
+       "        ).to_batches()"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    def sample("
+      ]
+     ],
+     "truncated": false,
+     "additions": 14,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -43583,7 +51714,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/torch/data.py",
+     "lines": [
+      [
+       "h",
+       "@@ -343,6 +343,12 @@"
+      ],
+      [
+       "c",
+       "            dataset_options = dataset_options or {}"
+      ],
+      [
+       "c",
+       "            dataset = lance.dataset(dataset, **dataset_options)"
+      ],
+      [
+       "c",
+       "        self.dataset = dataset"
+      ],
+      [
+       "a",
+       "        # Copy the projection so that later changes to the caller's dict or list"
+      ],
+      [
+       "a",
+       "        # cannot bypass the validation and blob routing derived from it below."
+      ],
+      [
+       "a",
+       "        if isinstance(columns, dict):"
+      ],
+      [
+       "a",
+       "            columns = dict(columns)"
+      ],
+      [
+       "a",
+       "        elif columns is not None:"
+      ],
+      [
+       "a",
+       "            columns = list(columns)"
+      ],
+      [
+       "c",
+       "        self.columns = columns"
+      ],
+      [
+       "c",
+       "        self.batch_size = batch_size"
+      ],
+      [
+       "c",
+       "        self.samples: Optional[int] = samples"
+      ],
+      [
+       "h",
+       "@@ -354,6 +360,14 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        self._blob_columns = self._blob_columns()"
+      ],
+      [
+       "c",
+       "        if self._blob_columns:"
+      ],
+      [
+       "a",
+       "            if ("
+      ],
+      [
+       "a",
+       "                isinstance(columns, dict)"
+      ],
+      [
+       "a",
+       "                and columns.get(\"_rowid\", \"_rowid\").strip() != \"_rowid\""
+      ],
+      [
+       "a",
+       "            ):"
+      ],
+      [
+       "a",
+       "                raise ValueError("
+      ],
+      [
+       "a",
+       "                    \"columns cannot map '_rowid' to another expression when blob \""
+      ],
+      [
+       "a",
+       "                    \"columns are selected, because blobs are read by row ID\""
+      ],
+      [
+       "a",
+       "                )"
+      ],
+      [
+       "c",
+       "            self.with_row_id = True"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        # As Shared Dataset"
+      ],
+      [
+       "h",
+       "@@ -419,6 +433,8 @@"
+      ],
+      [
+       "c",
+       "    def schema(self) -> pa.Schema:"
+      ]
+     ],
+     "truncated": true,
+     "additions": 41,
+     "deletions": 12
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -43622,7 +51882,52 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/types.py",
+     "lines": [
+      [
+       "h",
+       "@@ -304,7 +304,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "def _polars_source(data_obj, schema=None) -> _WriteSource:"
+      ],
+      [
+       "d",
+       "    return _coerce_source(data_obj.to_arrow())"
+      ],
+      [
+       "a",
+       "    return _coerce_source(data_obj.to_arrow(), schema)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "def _hugging_face_source(data_obj, schema=None) -> _WriteSource:"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -43661,7 +51966,96 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/types.py",
+     "lines": [
+      [
+       "h",
+       "@@ -311,7 +311,18 @@"
+      ],
+      [
+       "c",
+       "    from .dependencies import datasets as hf_datasets"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    if isinstance(data_obj, hf_datasets.Dataset):"
+      ],
+      [
+       "d",
+       "        return _WriteSource.from_reader(data_obj.data.to_reader())"
+      ],
+      [
+       "a",
+       "        # ``Dataset.data`` is the backing table, which still holds the rows"
+      ],
+      [
+       "a",
+       "        # that ``select``, ``filter``, ``shuffle`` or ``train_test_split``"
+      ],
+      [
+       "a",
+       "        # removed or reordered through an indices mapping. Iterating in Arrow"
+      ],
+      [
+       "a",
+       "        # format applies that mapping. The mapped tables come in one-row"
+      ],
+      [
+       "a",
+       "        # chunks, so combine them to avoid writing one-row batches."
+      ],
+      [
+       "a",
+       "        def hf_batches():"
+      ],
+      [
+       "a",
+       "            for table in data_obj.with_format(\"arrow\").iter(batch_size=1000):"
+      ],
+      [
+       "a",
+       "                yield from table.combine_chunks().to_batches()"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "        return _WriteSource.from_reader("
+      ],
+      [
+       "a",
+       "            pa.RecordBatchReader.from_batches(data_obj.data.schema, hf_batches())"
+      ],
+      [
+       "a",
+       "        )"
+      ],
+      [
+       "c",
+       "    if isinstance(data_obj, hf_datasets.DatasetDict):"
+      ],
+      [
+       "c",
+       "        raise ValueError("
+      ],
+      [
+       "c",
+       "            \"DatasetDict is not yet supported. For now please \""
+      ]
+     ],
+     "truncated": false,
+     "additions": 12,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -43696,11 +52090,140 @@
    "issue": null,
    "proof": null,
    "impact": {
-    "level": "medium",
+    "level": "low",
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/CliUtils.java",
+     "lines": [
+      [
+       "h",
+       "@@ -845,10 +845,8 @@"
+      ],
+      [
+       "c",
+       "      columnInfo.setTypeScale(0);"
+      ],
+      [
+       "c",
+       "      return params == null ? \"\" : formatGeoParams(typeText, params);"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "d",
+       "    if (params == null) {"
+      ],
+      [
+       "d",
+       "      columnInfo.setTypePrecision(0);"
+      ],
+      [
+       "d",
+       "      columnInfo.setTypeScale(0);"
+      ],
+      [
+       "d",
+       "    }"
+      ],
+      [
+       "a",
+       "    columnInfo.setTypePrecision(0);"
+      ],
+      [
+       "a",
+       "    columnInfo.setTypeScale(0);"
+      ],
+      [
+       "c",
+       "    return \"\";"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -862,66 +860,100 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  private static final Pattern COLUMN_PATTERN ="
+      ],
+      [
+       "c",
+       "      Pattern.compile("
+      ],
+      [
+       "d",
+       "          \"(\\\\w+)\\\\s+(\\\\w+)(?:\\\\(([^)]+)\\\\)|(?<=(?i:decimal|geometry|geography))\\\\s*\\\\(([^)]*)\\\\))?\");"
+      ],
+      [
+       "a",
+       "          \"([\\\\w-]+)\\\\s+(\\\\w+)(?:\\\\s*\\\\(([^()]*)\\\\))?\", Pattern.UNICODE_CHARACTER_CLASS);"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "  private static final Pattern UNPARSED_PARAMS = Pattern.compile(\"\\\\s*[(\\\\[\\\\d]\");"
+      ],
+      [
+       "a",
+       "  private static final Pattern COLUMN_HEAD_PATTERN ="
+      ],
+      [
+       "a",
+       "      Pattern.compile(\"([\\\\w-]+)\\\\s+(\\\\w+)\", Pattern.UNICODE_CHARACTER_CLASS);"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "  private static final Set<String> NESTED_TYPES = Set.of(\"ARRAY\", \"MAP\", \"STRUCT\");"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  /**"
+      ],
+      [
+       "c",
+       "   * Method to convert the columns string to a list of ColumnInfo objects the columns string is"
+      ],
+      [
+       "c",
+       "   * expected to be in the format: column1 type1, column2 type2, ... e.g., id INT, name String, age"
+      ],
+      [
+       "d",
+       "   * INT"
+      ]
+     ],
+     "truncated": true,
+     "additions": 91,
+     "deletions": 65
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -43800,7 +52323,64 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/DeltaCommitRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -1413,8 +1413,9 @@"
+      ],
+      [
+       "c",
+       "              ErrorCode.INVALID_ARGUMENT,"
+      ],
+      [
+       "c",
+       "              \"At least one of description, properties, or schema must be set in commit.metadata\");"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "d",
+       "        if (propertiesOpt.isPresent()) {"
+      ],
+      [
+       "d",
+       "          UcManagedDeltaContract.validateTableIdProperty(propertiesOpt.get(), commit.getTableId());"
+      ],
+      [
+       "a",
+       "        if (metadata.getProperties() != null) {"
+      ],
+      [
+       "a",
+       "          UcManagedDeltaContract.validateTableIdProperty("
+      ],
+      [
+       "a",
+       "              metadata.getProperties().getProperties(), commit.getTableId());"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "      }"
+      ],
+      [
+       "c",
+       "    } else {"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 2
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -43900,7 +52480,280 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/CatalogRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -76,15 +76,16 @@"
+      ],
+      [
+       "c",
+       "        session -> {"
+      ],
+      [
+       "c",
+       "          if (storageRoot != null) {"
+      ],
+      [
+       "c",
+       "            ExternalLocationUtils.lockStorageAllocation(session);"
+      ],
+      [
+       "d",
+       "            ExternalLocationUtils.validateNotOverlapWithRegisteredTables("
+      ],
+      [
+       "d",
+       "                session, NormalizedURL.from(catalogInfo.getStorageLocation()));"
+      ],
+      [
+       "c",
+       "          }"
+      ],
+      [
+       "c",
+       "          if (RepositoryUtils.getCatalogDaoOpt(session, createCatalog.getName()).isPresent()) {"
+      ],
+      [
+       "c",
+       "            throw new BaseException("
+      ],
+      [
+       "c",
+       "                ErrorCode.CATALOG_ALREADY_EXISTS,"
+      ],
+      [
+       "c",
+       "                \"Catalog already exists: \" + createCatalog.getName());"
+      ],
+      [
+       "c",
+       "          }"
+      ],
+      [
+       "c",
+       "          if (storageRoot != null) {"
+      ],
+      [
+       "a",
+       "            ExternalLocationUtils.validateStorageRootNotInDataSecurable(session, storageRoot);"
+      ],
+      [
+       "a",
+       "            ExternalLocationUtils.validateNotOverlapWithRegisteredTables("
+      ],
+      [
+       "a",
+       "                session, NormalizedURL.from(catalogInfo.getStorageLocation()));"
+      ],
+      [
+       "c",
+       "            repositories"
+      ],
+      [
+       "c",
+       "                .getStorageLocationValidator()"
+      ],
+      [
+       "c",
+       "                .validateCatalogStorageRoot(session, storageRoot);"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 2
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/SchemaRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -91,6 +91,7 @@"
+      ],
+      [
+       "c",
+       "                .validateSchemaStorageRoot(session, storageRoot);"
+      ],
+      [
+       "c",
+       "            NormalizedURL storageLocation ="
+      ],
+      [
+       "c",
+       "                ExternalLocationUtils.getManagedLocationForSchema(storageRoot, schemaId);"
+      ],
+      [
+       "a",
+       "            ExternalLocationUtils.validateStorageRootNotInDataSecurable(session, storageRoot);"
+      ],
+      [
+       "c",
+       "            ExternalLocationUtils.validateNotOverlapWithRegisteredTables(session, storageLocation);"
+      ],
+      [
+       "c",
+       "            schemaInfo.setStorageRoot(storageRoot.toString());"
+      ],
+      [
+       "c",
+       "            schemaInfo.setStorageLocation(storageLocation.toString());"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 0
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/StagingTableRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -74,29 +74,6 @@"
+      ],
+      [
+       "c",
+       "        + createStagingTable.getName();"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "  /**"
+      ],
+      [
+       "d",
+       "   * Checks an external write directory under the allocation lock before storage I/O."
+      ],
+      [
+       "d",
+       "   *"
+      ],
+      [
+       "d",
+       "   * @param location the directory the external writer will use"
+      ],
+      [
+       "d",
+       "   */"
+      ],
+      [
+       "d",
+       "  public void validateExternalIcebergLocation(NormalizedURL location) {"
+      ],
+      [
+       "d",
+       "    ValidationUtils.checkArgument("
+      ],
+      [
+       "d",
+       "        !location.isCloudStorageRoot(),"
+      ],
+      [
+       "d",
+       "        \"External table storage location must include a non-empty path prefix: %s\","
+      ],
+      [
+       "d",
+       "        location);"
+      ],
+      [
+       "d",
+       "    TransactionManager.executeWithTransaction("
+      ],
+      [
+       "d",
+       "        sessionFactory,"
+      ],
+      [
+       "d",
+       "        session -> {"
+      ],
+      [
+       "d",
+       "          ExternalLocationUtils.lockStorageAllocation(session);"
+      ],
+      [
+       "d",
+       "          ExternalLocationUtils.validateNotOverlapWithManagedStorage(session, location);"
+      ],
+      [
+       "d",
+       "          ExternalLocationUtils.validateNotOverlapWithRegisteredTables(session, location);"
+      ],
+      [
+       "d",
+       "          return null;"
+      ],
+      [
+       "d",
+       "        },"
+      ],
+      [
+       "d",
+       "        \"Failed to validate external Iceberg storage\","
+      ],
+      [
+       "d",
+       "        /* readOnly= */ false,"
+      ],
+      [
+       "d",
+       "        Optional.of(Connection.TRANSACTION_READ_COMMITTED));"
+      ],
+      [
+       "d",
+       "  }"
+      ],
+      [
+       "d",
+       ""
+      ],
+      [
+       "c",
+       "  /**"
+      ],
+      [
+       "c",
+       "   * Creates a new staging table in the specified schema."
+      ],
+      [
+       "c",
+       "   *"
+      ]
+     ],
+     "truncated": false,
+     "additions": 0,
+     "deletions": 23
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/TableRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -837,23 +837,41 @@"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 25,
+     "deletions": 8
+    }
+   ],
    "track": {
     "feedback": [
      {
