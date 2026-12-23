@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-23T19:14:39Z",
+ "generated_at": "2026-12-23T19:36:01Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,8 +105,8 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29381,
-   "forks": 6791,
+   "stars": 29382,
+   "forks": 6792,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 22754379,
@@ -133,7 +133,7 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50957,
+   "stars": 50958,
    "forks": 20910,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
@@ -329,6 +329,273 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Write collated string columns to type_json the way Spark and Delta do",
+   "date": "2026-12-23",
+   "created_at": "2026-12-23T19:17:37Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2770,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2770"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "connectors/spark/src/main/java/io/unitycatalog/spark/UCColumnConversions.java",
+     "lines": [
+      [
+       "h",
+       "@@ -41,6 +41,10 @@"
+      ],
+      [
+       "c",
+       "  private static final String FIELD_NULLABLE = \"nullable\";"
+      ],
+      [
+       "c",
+       "  private static final String FIELD_METADATA = \"metadata\";"
+      ],
+      [
+       "c",
+       "  private static final String FIELD_COMMENT = \"comment\";"
+      ],
+      [
+       "a",
+       "  // Spark's StructField JSON writes a string type as \"string\" and records a non-default collation"
+      ],
+      [
+       "a",
+       "  // of the field's own types (the field itself, array elements, map keys and values) in this"
+      ],
+      [
+       "a",
+       "  // metadata key, keyed by path."
+      ],
+      [
+       "a",
+       "  private static final String FIELD_COLLATIONS = \"__COLLATIONS\";"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  // Delta owns these per-column physical-layout keys through its log. They are not user schema"
+      ],
+      [
+       "c",
+       "  // metadata, so loading must not hand them to Spark, which would copy them into tables created"
+      ],
+      [
+       "h",
+       "@@ -52,17 +56,13 @@"
+      ],
+      [
+       "c",
+       "   * Catalog stores in {@code ColumnInfo.type_json}: {@code {name, type, nullable, metadata}}."
+      ],
+      [
+       "c",
+       "   * Matches the shape produced by {@code StructField.toJson}. The field's {@code metadata} (which"
+      ],
+      [
+       "c",
+       "   * on a {@code StructField} already carries the column comment under the {@code \"comment\"} key) is"
+      ],
+      [
+       "d",
+       "   * emitted verbatim."
+      ],
+      [
+       "a",
+       "   * emitted verbatim, plus the {@code __COLLATIONS} key Spark adds for collated string types."
+      ],
+      [
+       "c",
+       "   */"
+      ],
+      [
+       "c",
+       "  public static String toStructFieldJson(StructField field) {"
+      ],
+      [
+       "d",
+       "    ObjectNode node = MAPPER.createObjectNode();"
+      ],
+      [
+       "d",
+       "    node.put(FIELD_NAME, field.name());"
+      ],
+      [
+       "d",
+       "    // dataType().json() / metadata().json() are already JSON documents; embed them as parsed nodes"
+      ],
+      [
+       "d",
+       "    // so they are not re-escaped as strings."
+      ],
+      [
+       "d",
+       "    node.set(FIELD_TYPE, readTree(field.dataType().json()));"
+      ],
+      [
+       "d",
+       "    node.put(FIELD_NULLABLE, field.nullable());"
+      ],
+      [
+       "d",
+       "    node.set(FIELD_METADATA, readTree(field.metadata().json()));"
+      ],
+      [
+       "d",
+       "    return writeValueAsString(node);"
+      ],
+      [
+       "a",
+       "    // Spark writes a field's collations only as part of the field, not in dataType().json(), so"
+      ],
+      [
+       "a",
+       "    // serialize the field inside a one-field struct and take it back out."
+      ],
+      [
+       "a",
+       "    JsonNode struct = readTree(new StructType(new StructField[] {field}).json());"
+      ]
+     ],
+     "truncated": true,
+     "additions": 37,
+     "deletions": 26
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-23T18:39:49Z",
+    "updated_at": "2026-12-23T19:17:39Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 454
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Iceberg REST endpoints answer unimplemented paths with a body Iceberg clients cannot parse",
+   "date": "2026-12-23",
+   "created_at": "2026-12-23T19:17:14Z",
+   "merged_at": null,
+   "reported": false,
+   "pr": {
+    "number": 2769,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2769"
+   },
+   "issue": {
+    "number": 1835,
+    "url": "https://github.com/unitycatalog/unitycatalog/issues/1835"
+   },
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/auth/decorator/UnityAccessDecorator.java",
+     "lines": [
+      [
+       "h",
+       "@@ -120,6 +120,12 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    Method method = findServiceMethod(ctx.config().service());"
+      ],
+      [
+       "c",
+       "    if (method == null) {"
+      ],
+      [
+       "a",
+       "      // No service handles this path and method. Armeria's fallback service answers 404 or 405"
+      ],
+      [
+       "a",
+       "      // (rendered as an Iceberg error document under the Iceberg API) without reaching any data,"
+      ],
+      [
+       "a",
+       "      // so there is nothing to authorize. Any other service without a method stays an error."
+      ],
+      [
+       "a",
+       "      if (ctx.config().route().isFallback()) {"
+      ],
+      [
+       "a",
+       "        return delegate.serve(ctx, req);"
+      ],
+      [
+       "a",
+       "      }"
+      ],
+      [
+       "c",
+       "      throw new RuntimeException(\"Couldn't unwrap service.\");"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 6,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-23T19:07:15Z",
+    "updated_at": "2026-12-23T19:17:15Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 453
+  },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
