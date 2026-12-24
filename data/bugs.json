@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-24T22:43:09Z",
+ "generated_at": "2026-12-24T22:48:19Z",
  "stages": [
   "reported",
   "fix sent",
@@ -22,7 +22,7 @@
     "Windows"
    ],
    "stars": 4429,
-   "forks": 813,
+   "forks": 814,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
    "downloads_month": 576544,
@@ -134,7 +134,7 @@
     "String regex"
    ],
    "stars": 50918,
-   "forks": 20897,
+   "forks": 20898,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 757033319,
@@ -329,6 +329,338 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Count total hits with the index's custom stop words",
+   "date": "2026-12-24",
+   "created_at": "2026-12-24T22:42:40Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13820,
+    "url": "https://github.com/lance-format/lance/pull/13820"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/dataset/scanner/fts_metadata.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -29,11 +29,12 @@"
+      ],
+      [
+       "c",
+       "use crate::dataset::index::IndexReadSchedulers;"
+      ],
+      [
+       "c",
+       "use crate::index::frag_reuse::resolve_query_segment_coverages;"
+      ],
+      [
+       "c",
+       "use crate::index::loading::load_all_indices;"
+      ],
+      [
+       "d",
+       "use crate::index::scalar::inverted::{load_fts_tokenizer_params, load_segment_details};"
+      ],
+      [
+       "a",
+       "use crate::index::scalar::inverted::{"
+      ],
+      [
+       "a",
+       "    load_fts_tokenizer_params, load_segment_details, load_segment_params,"
+      ],
+      [
+       "a",
+       "};"
+      ],
+      [
+       "c",
+       "use crate::index::scalar::open_scalar_index_for_pruning;"
+      ],
+      [
+       "c",
+       "use crate::io::exec::fts::default_text_tokenizer;"
+      ],
+      [
+       "c",
+       "use crate::{Error, Result};"
+      ],
+      [
+       "d",
+       "use lance_index::scalar::inverted::tokenizer::InvertedIndexParams;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "fn unsupported(reason: &str) -> MetadataExecutionError {"
+      ],
+      [
+       "c",
+       "    MetadataExecutionError::UnsupportedMetadata(reason.into())"
+      ],
+      [
+       "h",
+       "@@ -115,8 +116,12 @@"
+      ],
+      [
+       "c",
+       "                None => default_text_tokenizer(),"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "c",
+       "        } else {"
+      ],
+      [
+       "d",
+       "            let details = load_segment_details(&self.dataset, column, &segments).await?;"
+      ],
+      [
+       "d",
+       "            InvertedIndexParams::try_from(&details)?.build()?"
+      ],
+      [
+       "a",
+       "            // The details check that the segments agree, but they do not record"
+      ],
+      [
+       "a",
+       "            // custom stop words, so the analyzer comes from the segment itself."
+      ],
+      [
+       "a",
+       "            load_segment_details(&self.dataset, column, &segments).await?;"
+      ],
+      [
+       "a",
+       "            load_segment_params(&self.dataset, &segments[0])"
+      ],
+      [
+       "a",
+       "                .await?"
+      ],
+      [
+       "a",
+       "                .build()?"
+      ],
+      [
+       "c",
+       "        };"
+      ],
+      [
+       "c",
+       "        if !matches!(tokenizer.doc_type(), DocType::Text) {"
+      ],
+      [
+       "c",
+       "            return Err(unsupported("
+      ]
+     ],
+     "truncated": false,
+     "additions": 9,
+     "deletions": 4
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-23T15:49:51Z",
+    "updated_at": "2026-12-24T22:42:45Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 466
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Read the saved scan in order when sharding its window across ranks",
+   "date": "2026-12-24",
+   "created_at": "2026-12-24T22:40:46Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13819,
+    "url": "https://github.com/lance-format/lance/pull/13819"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/sampler.py",
+     "lines": [
+      [
+       "h",
+       "@@ -680,12 +680,15 @@"
+      ],
+      [
+       "c",
+       "    with_row_id: bool,"
+      ],
+      [
+       "c",
+       ") -> Generator[pa.RecordBatch, None, None]:"
+      ],
+      [
+       "c",
+       "    \"\"\"Yield the rows of the dataset's scan that are stored in *fragment_ids*.\"\"\""
+      ],
+      [
+       "a",
+       "    # Every rank runs this scan, so all of them must pick the same rows: an"
+      ],
+      [
+       "a",
+       "    # unordered scan can apply the window to a different order each time."
+      ],
+      [
+       "c",
+       "    scanner = dataset.scanner("
+      ],
+      [
+       "c",
+       "        batch_size=batch_size,"
+      ],
+      [
+       "c",
+       "        columns=columns,"
+      ],
+      [
+       "c",
+       "        filter=filter,"
+      ],
+      [
+       "c",
+       "        with_row_id=with_row_id,"
+      ],
+      [
+       "c",
+       "        batch_readahead=batch_readahead,"
+      ],
+      [
+       "a",
+       "        scan_in_order=True,"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       "    # The tags name the fragment that stored each row, also for deleted rows"
+      ],
+      [
+       "c",
+       "    # and whatever the projection calls its columns."
+      ],
+      [
+       "h",
+       "@@ -719,10 +722,12 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    If the dataset's ``default_scan_options`` hold a ``limit``, an ``offset`` or a"
+      ],
+      [
+       "c",
+       "    search, those apply to the whole scan: each rank reads the scan and keeps"
+      ],
+      [
+       "d",
+       "    the rows stored in its fragments, in scan order. ``limit`` and the ``k`` of"
+      ],
+      [
+       "d",
+       "    a search then cap the rows of all ranks together, so some ranks can receive"
+      ],
+      [
+       "d",
+       "    fewer rows or none. A fragment listed more than once in the saved scope"
+      ],
+      [
+       "d",
+       "    belongs to the rank of its first position."
+      ],
+      [
+       "a",
+       "    the rows stored in its fragments, in scan order. That scan runs in order"
+      ],
+      [
+       "a",
+       "    even if ``scan_in_order`` is saved as ``False``, so that all ranks pick"
+      ],
+      [
+       "a",
+       "    the same rows. ``limit`` and the ``k`` of a search then cap the rows of"
+      ],
+      [
+       "a",
+       "    all ranks together, so some ranks can receive fewer rows or none. A"
+      ],
+      [
+       "a",
+       "    fragment listed more than once in the saved scope belongs to the rank of"
+      ],
+      [
+       "a",
+       "    its first position."
+      ]
+     ],
+     "truncated": true,
+     "additions": 9,
+     "deletions": 4
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-24T03:36:03Z",
+    "updated_at": "2026-12-24T22:40:50Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 465
+  },
   {
    "kind": "fix",
    "repo": "lance-format/lance",
@@ -1853,7 +2185,7 @@
      "Xuanwo"
     ],
     "last_push": "2026-12-24T02:06:21Z",
-    "updated_at": "2026-12-24T02:58:23Z",
+    "updated_at": "2026-12-24T22:40:50Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -7225,11 +7557,11 @@
    "release": null,
    "files": [
     {
-     "path": "rust/lance-io/src/object_store.rs",
+     "path": "rust/lance-io/src/storage.rs",
      "lines": [
       [
        "h",
-       "@@ -814,6 +814,57 @@"
+       "@@ -876,6 +876,57 @@"
       ],
       [
        "c",
@@ -7277,7 +7609,7 @@
       ],
       [
        "a",
-       "/// # use lance_io::object_store::absolute_uri;"
+       "/// # use lance_io::storage::absolute_uri;"
       ],
       [
        "a",
@@ -7309,7 +7641,7 @@
       ],
       [
        "a",
-       "pub fn absolute_uri(uri: &str) -> Result<Cow<'_, str>> {"
+       "pub fn absolute_uri(uri: &str) -> LanceResult<Cow<'_, str>> {"
       ],
       [
        "a",
@@ -7357,11 +7689,7 @@
      "lines": [
       [
        "h",
-       "@@ -7,7 +7,7 @@"
-      ],
-      [
-       "c",
-       "use futures::StreamExt;"
+       "@@ -8,7 +8,7 @@"
       ],
       [
        "c",
@@ -7372,16 +7700,16 @@
        "use lance_core::{Error, Result};"
       ],
       [
+       "c",
+       "use lance_io::storage::Path;"
+      ],
+      [
        "d",
-       "use lance_io::object_store::{ObjectStore, ObjectStoreParams};"
+       "use lance_io::storage::{Storage, StorageParams};"
       ],
       [
        "a",
-       "use lance_io::object_store::{ObjectStore, ObjectStoreParams, absolute_uri};"
-      ],
-      [
-       "c",
-       "use lance_io::storage::Path;"
+       "use lance_io::storage::{Storage, StorageParams, absolute_uri};"
       ],
       [
        "c",
@@ -7392,8 +7720,12 @@
        "use lance_table::format::{"
       ],
       [
+       "c",
+       "    IndexMetadata, Manifest, ManifestBuildConfig, operation_may_change_schema, pb,"
+      ],
+      [
        "h",
-       "@@ -348,7 +348,7 @@"
+       "@@ -347,7 +347,7 @@"
       ],
       [
        "c",
@@ -7437,11 +7769,7 @@
      "lines": [
       [
        "h",
-       "@@ -6,7 +6,7 @@"
-      ],
-      [
-       "c",
-       "use std::sync::Arc;"
+       "@@ -7,7 +7,7 @@"
       ],
       [
        "c",
@@ -7452,16 +7780,16 @@
        "use lance_core::{Error, Result, datatypes::Schema};"
       ],
       [
+       "c",
+       "use lance_io::storage::Path;"
+      ],
+      [
        "d",
-       "use lance_io::object_store::{ObjectStore, ObjectStoreParams};"
+       "use lance_io::storage::{Storage, StorageParams};"
       ],
       [
        "a",
-       "use lance_io::object_store::{ObjectStore, ObjectStoreParams, absolute_uri};"
-      ],
-      [
-       "c",
-       "use lance_io::storage::Path;"
+       "use lance_io::storage::{Storage, StorageParams, absolute_uri};"
       ],
       [
        "c",
@@ -7470,6 +7798,10 @@
       [
        "c",
        ""
+      ],
+      [
+       "c",
+       "use super::{WriteMode, WriteParams, WriteParamsWithSession};"
       ],
       [
        "h",
