@@ -1,7 +1,23 @@
 {
- "generated_at": "2026-12-24T01:33:14Z",
+ "generated_at": "2026-12-24T02:38:23Z",
  "repo": "lance-format/lance",
  "items": [
+  {
+   "number": 13660,
+   "title": "fix(python): apply explicit FTS options to an FTS IndexConfig",
+   "url": "https://github.com/lance-format/lance/pull/13660",
+   "state": "open",
+   "createdAt": "2026-12-24T02:12:59Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "create_scalar_index and create_index_uncommitted accept an IndexConfig for a full-text index plus the usual FTS keyword options. With an IndexConfig, only document_granularity and covering_columns reached the index builder; with_position, lower_case, stem, base_tokenizer, language, max_token_length, block_size, the code analyzer flags and format_version were dropped without any error. The same call with the string type 'INVERTED' honours them.",
+    "impact": "Anyone who creates an FTS index from an IndexConfig and also passes FTS options such as with_position, lower_case, base_tokenizer or the documented format_version gets an index built without them, silently: phrase queries then fail and case-sensitive or tokenizer-specific searches return different rows. This is the sibling of the merged fix #13299, which made document_granularity and covering_columns take precedence over the config but left the other options out.",
+    "fix": "When the IndexConfig is an INVERTED/FTS config, every FTS build option the keyword path accepts is copied into the config parameters (which use the same names) when the caller passes it, so explicit options override the config as document_granularity already does. None still means 'use the default' and leaves the config alone, except for max_token_length and custom_stop_words where None has a meaning, matching the keyword path. Python-only change in _prepare_scalar_index_request plus a docstring sentence."
+   }
+  },
   {
    "number": 13659,
    "title": "fix(python): apply saved scan windows and searches across fragment shards",
@@ -402,12 +418,9 @@
    "number": 13381,
    "title": "fix(fts): read unindexed and post-filtered JSON rows",
    "url": "https://github.com/lance-format/lance/pull/13381",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T23:46:00Z",
-   "mergedAt": null,
-   "checks": null,
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-24T02:06:27Z",
    "explain": {
     "broken": "New rows are not in a text index until it is optimized, so Lance reads them directly during the search. For JSON columns it expected text but got the stored binary form, and the whole search stopped with an error. Filtering vector search results by a text match on a JSON column hit the same problem.",
     "impact": "Anyone with a full-text index on a JSON column gets an error from every boolean, boost or multi-match search with a limit as soon as new rows are appended, until the index is optimized. Vector search filtered afterwards by a text match on a JSON column always fails. Plain match and phrase searches are not affected.",
