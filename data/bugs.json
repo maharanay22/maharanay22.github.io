@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-24T02:09:10Z",
+ "generated_at": "2026-12-24T02:18:25Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,8 +105,8 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29527,
-   "forks": 6801,
+   "stars": 29535,
+   "forks": 6802,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 22811090,
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65623,
+   "stars": 65624,
    "forks": 14347,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -329,6 +329,172 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Apply explicit FTS options to an FTS IndexConfig",
+   "date": "2026-12-24",
+   "created_at": "2026-12-24T02:12:55Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13660,
+    "url": "https://github.com/lance-format/lance/pull/13660"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/dataset.py",
+     "lines": [
+      [
+       "h",
+       "@@ -145,6 +145,37 @@"
+      ],
+      [
+       "c",
+       "# Mirrors Rust's `lance::dataset::DEFAULT_COMMIT_TIMEOUT`; keep the two in sync."
+      ],
+      [
+       "c",
+       "_DEFAULT_COMMIT_TIMEOUT = timedelta(minutes=30)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "# FTS build options that create_scalar_index accepts as keyword arguments. With"
+      ],
+      [
+       "a",
+       "# an IndexConfig they are written into its parameters, which use the same names."
+      ],
+      [
+       "a",
+       "_FTS_INDEX_OPTIONS = ("
+      ],
+      [
+       "a",
+       "    \"analyzer\","
+      ],
+      [
+       "a",
+       "    \"document_granularity\","
+      ],
+      [
+       "a",
+       "    \"covering_columns\","
+      ],
+      [
+       "a",
+       "    \"with_position\","
+      ],
+      [
+       "a",
+       "    \"base_tokenizer\","
+      ],
+      [
+       "a",
+       "    \"language\","
+      ],
+      [
+       "a",
+       "    \"max_token_length\","
+      ],
+      [
+       "a",
+       "    \"lower_case\","
+      ],
+      [
+       "a",
+       "    \"stem\","
+      ],
+      [
+       "a",
+       "    \"remove_stop_words\","
+      ],
+      [
+       "a",
+       "    \"custom_stop_words\","
+      ],
+      [
+       "a",
+       "    \"ascii_folding\","
+      ],
+      [
+       "a",
+       "    \"min_ngram_length\","
+      ],
+      [
+       "a",
+       "    \"max_ngram_length\","
+      ],
+      [
+       "a",
+       "    \"prefix_only\","
+      ],
+      [
+       "a",
+       "    \"block_size\","
+      ],
+      [
+       "a",
+       "    \"split_identifiers\","
+      ],
+      [
+       "a",
+       "    \"split_on_numerics\","
+      ],
+      [
+       "a",
+       "    \"preserve_original\","
+      ],
+      [
+       "a",
+       "    \"index_operators\","
+      ],
+      [
+       "a",
+       "    \"memory_limit\","
+      ],
+      [
+       "a",
+       "    \"num_workers\","
+      ],
+      [
+       "a",
+       "    \"format_version\","
+      ]
+     ],
+     "truncated": true,
+     "additions": 41,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-24T01:26:14Z",
+    "updated_at": "2026-12-24T02:13:01Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 457
+  },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
@@ -521,7 +687,7 @@
      "lines": [
       [
        "h",
-       "@@ -614,14 +614,28 @@"
+       "@@ -614,14 +614,30 @@"
       ],
       [
        "c",
@@ -549,7 +715,15 @@
       ],
       [
        "a",
-       "        if any(defaults.get(key) is not None for key in _WHOLE_SCAN_OPTIONS) and {"
+       "        # Compare in order: a reordered (shuffled) list would apply the window"
+      ],
+      [
+       "a",
+       "        # to the new order."
+      ],
+      [
+       "a",
+       "        if any(defaults.get(key) is not None for key in _WHOLE_SCAN_OPTIONS) and ["
       ],
       [
        "a",
@@ -557,7 +731,7 @@
       ],
       [
        "a",
-       "        } != {fragment.fragment_id for fragment in _sampler_fragments(dataset)}:"
+       "        ] != [fragment.fragment_id for fragment in _sampler_fragments(dataset)]:"
       ],
       [
        "a",
@@ -569,7 +743,7 @@
       ],
       [
        "a",
-       "                fragments,"
+       "                self._owned_fragment_ids(dataset, fragments),"
       ],
       [
        "a",
@@ -630,19 +804,11 @@
       [
        "a",
        "            fragments=fragments,"
-      ],
-      [
-       "c",
-       "        )"
-      ],
-      [
-       "c",
-       "        yield from scanner.to_batches()"
       ]
      ],
      "truncated": true,
-     "additions": 68,
-     "deletions": 2
+     "additions": 93,
+     "deletions": 5
     }
    ],
    "track": {
@@ -655,20 +821,20 @@
       "maintainer": true,
       "path": "python/python/lance/sampler.py",
       "text": "*(AI-assisted review)* When the same fragment ID appears in multiple ranks’ assignments, each matching rank retains the same rows from the global scan, duplicating output and exceeding the saved `limit`. This can happen even with accurate source fragment tags because membership is keyed by fragment ID. For example, wi…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-24T00:47:22Z",
-    "updated_at": "2026-12-24T01:41:03Z",
+    "last_push": "2026-12-24T02:06:21Z",
+    "updated_at": "2026-12-24T02:13:56Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 455
   },
@@ -2566,7 +2732,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks for addressing the namespace comment validation gap. Could we document the compatibility impact and add the HTTP and persisted-state checks in the existing namespace scenario? The native schema validation gap can be followed up separately.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -2576,7 +2742,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
       "text": "[AI Assisted] Could we document the shared 65,536 UTF-16-unit and NUL restrictions for Iceberg comments, and call out the difference from UC schema comments? On H2, a comment containing NUL currently succeeds; the MySQL column definition also permits longer comments.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -2586,20 +2752,20 @@
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/service/IcebergRestCatalogServiceTest.java",
       "text": "[AI Assisted] Could we add an HTTP case to the existing namespace scenario for both create and update, checking the 400 `BadRequestException`, that create leaves no namespace, and that an update leaves the comment and other properties unchanged?",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-22T20:57:55Z",
-    "updated_at": "2026-12-24T01:03:09Z",
+    "last_push": "2026-12-24T02:00:05Z",
+    "updated_at": "2026-12-24T02:05:15Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 442
   },
@@ -9647,11 +9813,11 @@
   {
    "kind": "fix",
    "repo": "lance-format/lance",
-   "status": "review",
+   "status": "merged",
    "title": "Read unindexed and post-filtered JSON rows",
    "date": "2026-12-21",
    "created_at": "2026-12-21T23:45:57Z",
-   "merged_at": null,
+   "merged_at": "2026-12-24",
    "reported": true,
    "pr": {
     "number": 13381,
@@ -9917,16 +10083,6 @@
       "answered": true
      },
      {
-      "kind": "review commented",
-      "who": "Xuanwo",
-      "at": "2026-12-23T01:18:10Z",
-      "url": "https://github.com/lance-format/lance/pull/13381#pullrequestreview-6471552160",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI] I reproduced the [empty-query case](https://github.com/lance-format/lance/pull/13381#discussion_r5025993680) on https://github.com/lance-format/lance/commit/3ccb71255f9737e5e3d9d9089a3d39c0507421d8. The index returned `[]` with `prefilter = true`. `FlatMatchFilter` returned `[1]` with `prefilter = false`, where I…",
-      "answered": true
-     },
-     {
       "kind": "inline comment",
       "who": "Xuanwo",
       "at": "2026-12-22T16:01:49Z",
@@ -9957,17 +10113,19 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
-    "review": "commented",
-    "approved_by": [],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "Xuanwo"
+    ],
     "last_push": "2026-12-24T00:54:18Z",
-    "updated_at": "2026-12-24T01:57:23Z",
+    "updated_at": "2026-12-24T02:06:27Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
+    "state": "done",
     "waiting_on": "nobody",
-    "next": "Tests are running"
+    "next": "Merged. It ships in the project's next release"
    },
    "id": 412
   },
