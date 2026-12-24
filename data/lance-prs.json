@@ -1,7 +1,23 @@
 {
- "generated_at": "2026-12-23T20:50:45Z",
+ "generated_at": "2026-12-24T01:33:14Z",
  "repo": "lance-format/lance",
  "items": [
+  {
+   "number": 13659,
+   "title": "fix(python): apply saved scan windows and searches across fragment shards",
+   "url": "https://github.com/lance-format/lance/pull/13659",
+   "state": "open",
+   "createdAt": "2026-12-24T01:03:26Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "When a dataset is opened with default_scan_options such as a limit, an offset or a nearest-neighbour search, the fragment-sharded loader applies that option to each rank's share of the files separately instead of to the whole dataset.",
+    "impact": "Anyone training with the torch LanceDataset or ShardedFragmentSampler on more than one rank over a dataset opened with a saved limit, offset or vector/full text search gets the wrong training rows: duplicates of rows outside the window, each rank's own top-k, or no rows at all, with no error. Example: limit 15 on 40 rows returns 30 rows with 2 ranks and all 40 with 4; offset 25 returns nothing; a k=5 nearest search returns 10 rows with 2 ranks.",
+    "fix": "When such an option is saved and a rank reads only some of the fragments, the rank runs the whole saved scan and keeps only the rows stored in its own fragments, so every row of the scan goes to exactly one rank. All other cases read exactly as before."
+   }
+  },
   {
    "number": 13593,
    "title": "fix(io): pass a configured aws_security_token to the OpenDAL S3 store",
@@ -391,7 +407,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "New rows are not in a text index until it is optimized, so Lance reads them directly during the search. For JSON columns it expected text but got the stored binary form, and the whole search stopped with an error. Filtering vector search results by a text match on a JSON column hit the same problem.",
     "impact": "Anyone with a full-text index on a JSON column gets an error from every boolean, boost or multi-match search with a limit as soon as new rows are appended, until the index is optimized. Vector search filtered afterwards by a text match on a JSON column always fails. Plain match and phrase searches are not affected.",
