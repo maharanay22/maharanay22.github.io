@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-24T01:54:03Z",
+ "generated_at": "2026-12-24T02:09:10Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,8 +105,8 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29518,
-   "forks": 6799,
+   "stars": 29527,
+   "forks": 6801,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 22811090,
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65622,
+   "stars": 65623,
    "forks": 14347,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -329,6 +329,172 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Pass hibernate.connection driver properties such as sslmode to the JDBC driver again",
+   "date": "2026-12-24",
+   "created_at": "2026-12-24T01:55:32Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2772,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2772"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/utils/HibernateConfigurator.java",
+     "lines": [
+      [
+       "h",
+       "@@ -285,9 +285,43 @@"
+      ],
+      [
+       "c",
+       "    if (hikariConfig.getPoolName() == null) {"
+      ],
+      [
+       "c",
+       "      hikariConfig.setPoolName(\"unity-catalog\");"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "a",
+       "    // Hibernate's own pool gave the driver every other hibernate.connection.<name> as <name>, such"
+      ],
+      [
+       "a",
+       "    // as sslmode or sslrootcert, so this pool does too. hibernate.hikari.dataSource.<name> wins."
+      ],
+      [
+       "a",
+       "    for (String name : hibernateProperties.stringPropertyNames()) {"
+      ],
+      [
+       "a",
+       "      if (!name.startsWith(CONNECTION_PREFIX)) {"
+      ],
+      [
+       "a",
+       "        continue;"
+      ],
+      [
+       "a",
+       "      }"
+      ],
+      [
+       "a",
+       "      String driverName = name.substring(CONNECTION_PREFIX.length());"
+      ],
+      [
+       "a",
+       "      if (!NOT_DRIVER_PROPERTIES.contains(driverName)"
+      ],
+      [
+       "a",
+       "          && !hikariConfig.getDataSourceProperties().containsKey(driverName)) {"
+      ],
+      [
+       "a",
+       "        hikariConfig.addDataSourceProperty(driverName, hibernateProperties.getProperty(name));"
+      ],
+      [
+       "a",
+       "      }"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "c",
+       "    return hikariConfig;"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  private static final String CONNECTION_PREFIX = \"hibernate.connection.\";"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * The hibernate.connection names that are Hibernate's own settings, or that the pool sets itself"
+      ],
+      [
+       "a",
+       "   * (the user name and password), and so are not passed to the driver."
+      ],
+      [
+       "a",
+       "   */"
+      ],
+      [
+       "a",
+       "  private static final Set<String> NOT_DRIVER_PROPERTIES ="
+      ],
+      [
+       "a",
+       "      Set.of("
+      ],
+      [
+       "a",
+       "          \"autocommit\","
+      ],
+      [
+       "a",
+       "          \"datasource\","
+      ],
+      [
+       "a",
+       "          \"driver_class\","
+      ]
+     ],
+     "truncated": true,
+     "additions": 34,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-24T01:07:52Z",
+    "updated_at": "2026-12-24T01:55:33Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 456
+  },
   {
    "kind": "fix",
    "repo": "lance-format/lance",
@@ -2330,7 +2496,7 @@
       ],
       [
        "h",
-       "@@ -337,6 +339,26 @@"
+       "@@ -337,6 +339,28 @@"
       ],
       [
        "c",
@@ -2358,7 +2524,15 @@
       ],
       [
        "a",
-       "   * counted in UTF-16 code units, as H2 counts it, which no database exceeds."
+       "   * counted in UTF-16 code units, as H2 counts it, which no database exceeds. The limits are the"
+      ],
+      [
+       "a",
+       "   * same on every database; a schema comment set through the UC REST API is not checked here, so H2"
+      ],
+      [
+       "a",
+       "   * keeps a NUL character and MySQL a longer comment there (see docs/usage/api/iceberg.md)."
       ],
       [
        "a",
@@ -2375,18 +2549,10 @@
       [
        "a",
        "      return;"
-      ],
-      [
-       "a",
-       "    }"
-      ],
-      [
-       "a",
-       "    if (comment.indexOf('\\0') >= 0) {"
       ]
      ],
      "truncated": true,
-     "additions": 23,
+     "additions": 25,
      "deletions": 0
     }
    ],
@@ -9724,7 +9890,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 27,
+     "additions": 43,
      "deletions": 3
     }
    ],
@@ -9738,7 +9904,7 @@
       "maintainer": true,
       "path": "rust/lance/src/index/scalar/inverted.rs",
       "text": "[AI] Thanks for restoring the list behavior. I’d block on the [nested JSON case Gate reproduced](https://github.com/lance-format/lance/pull/13381#pullrequestreview-6485995164). This PR makes the mixed JSONB postfilter run where it previously errored, so silently returning the NULL row is a new wrong result. For `info.…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -9791,17 +9957,17 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-23T17:09:19Z",
-    "updated_at": "2026-12-23T19:56:54Z",
+    "last_push": "2026-12-24T00:54:18Z",
+    "updated_at": "2026-12-24T01:57:23Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Xuanwo left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 412
   },
