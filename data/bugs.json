@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-24T01:03:31Z",
+ "generated_at": "2026-12-24T01:09:42Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 29454,
+   "stars": 29471,
    "forks": 6798,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -134,7 +134,7 @@
     "String regex"
    ],
    "stars": 50913,
-   "forks": 20903,
+   "forks": 20904,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 757033319,
@@ -329,6 +329,172 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Apply saved scan windows and searches across fragment shards",
+   "date": "2026-12-24",
+   "created_at": "2026-12-24T01:03:22Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 13659,
+    "url": "https://github.com/lance-format/lance/pull/13659"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/sampler.py",
+     "lines": [
+      [
+       "h",
+       "@@ -614,14 +614,28 @@"
+      ],
+      [
+       "c",
+       "        with_row_id: bool = False,"
+      ],
+      [
+       "c",
+       "        **kwargs,"
+      ],
+      [
+       "c",
+       "    ) -> Generator[pa.RecordBatch, None, None]:"
+      ],
+      [
+       "d",
+       "        fragments = self.iter_fragments(dataset, *args, **kwargs)"
+      ],
+      [
+       "a",
+       "        fragments = list(self.iter_fragments(dataset, *args, **kwargs))"
+      ],
+      [
+       "a",
+       "        defaults = getattr(dataset, \"_default_scan_options\", None) or {}"
+      ],
+      [
+       "a",
+       "        if any(defaults.get(key) is not None for key in _WHOLE_SCAN_OPTIONS) and {"
+      ],
+      [
+       "a",
+       "            fragment.fragment_id for fragment in fragments"
+      ],
+      [
+       "a",
+       "        } != {fragment.fragment_id for fragment in _sampler_fragments(dataset)}:"
+      ],
+      [
+       "a",
+       "            yield from _scan_rows_in_fragments("
+      ],
+      [
+       "a",
+       "                dataset,"
+      ],
+      [
+       "a",
+       "                fragments,"
+      ],
+      [
+       "a",
+       "                batch_size=batch_size,"
+      ],
+      [
+       "a",
+       "                columns=columns,"
+      ],
+      [
+       "a",
+       "                filter=filter,"
+      ],
+      [
+       "a",
+       "                batch_readahead=batch_readahead,"
+      ],
+      [
+       "a",
+       "                with_row_id=with_row_id,"
+      ],
+      [
+       "a",
+       "            )"
+      ],
+      [
+       "a",
+       "            return"
+      ],
+      [
+       "c",
+       "        scanner = dataset.scanner("
+      ],
+      [
+       "c",
+       "            batch_size=batch_size,"
+      ],
+      [
+       "c",
+       "            columns=columns,"
+      ],
+      [
+       "c",
+       "            filter=filter,"
+      ],
+      [
+       "c",
+       "            with_row_id=with_row_id,"
+      ],
+      [
+       "c",
+       "            batch_readahead=batch_readahead,"
+      ],
+      [
+       "d",
+       "            fragments=list(fragments),"
+      ],
+      [
+       "a",
+       "            fragments=fragments,"
+      ],
+      [
+       "c",
+       "        )"
+      ],
+      [
+       "c",
+       "        yield from scanner.to_batches()"
+      ]
+     ],
+     "truncated": true,
+     "additions": 68,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-24T00:47:22Z",
+    "updated_at": "2026-12-24T01:03:27Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 455
+  },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
@@ -2214,18 +2380,49 @@
     }
    ],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-24T01:03:09Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2749#pullrequestreview-6489260344",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for addressing the namespace comment validation gap. Could we document the compatibility impact and add the HTTP and persisted-state checks in the existing namespace scenario? The native schema validation gap can be followed up separately.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-24T01:03:09Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2749#discussion_r5040568690",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
+      "text": "[AI Assisted] Could we document the shared 65,536 UTF-16-unit and NUL restrictions for Iceberg comments, and call out the difference from UC schema comments? On H2, a comment containing NUL currently succeeds; the MySQL column definition also permits longer comments.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-24T01:03:09Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2749#discussion_r5040568700",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/service/IcebergRestCatalogServiceTest.java",
+      "text": "[AI Assisted] Could we add an HTTP case to the existing namespace scenario for both create and update, checking the 400 `BadRequestException`, that create leaves no namespace, and that an update leaves the comment and other properties unchanged?",
+      "answered": false
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
+    "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-22T20:57:55Z",
-    "updated_at": "2026-12-23T16:05:11Z",
+    "updated_at": "2026-12-24T01:03:09Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 442
   },
@@ -12782,7 +12979,7 @@
      "lines": [
       [
        "h",
-       "@@ -2234,3 +2234,492 @@"
+       "@@ -2234,3 +2234,524 @@"
       ],
       [
        "c",
@@ -12902,7 +13099,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 489,
+     "additions": 521,
      "deletions": 0
     }
    ],
