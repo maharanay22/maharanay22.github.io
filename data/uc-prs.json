@@ -1,7 +1,50 @@
 {
- "generated_at": "2026-12-25T03:03:30Z",
+ "generated_at": "2026-12-25T04:06:14Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
+  {
+   "number": 2807,
+   "title": "[Python] Send rejected tool call arguments to the model instead of raising in generate_tool_call_messages",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2807",
+   "state": "open",
+   "createdAt": "2026-12-25T04:00:37Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": null,
+   "status": "In review"
+  },
+  {
+   "number": 2806,
+   "title": "[Server] Read server.properties that starts with a UTF-8 byte order mark, and refuse UTF-16 files",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2806",
+   "state": "open",
+   "createdAt": "2026-12-25T04:00:29Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "The server reads server.properties with Java's Properties loader, which does not understand byte order marks or UTF-16. A UTF-8 byte order mark gets glued onto the first setting's name, so that setting is silently ignored; a UTF-16 file makes every setting unreadable, so all settings fall back to defaults.",
+    "impact": "An operator who turns authorization on in a file written with Windows PowerShell (or an editor that adds a byte order mark) gets a server with authorization off and no error, so anyone who can reach it can read and change everything. Reproduced on a live server: with the byte order mark, an unauthenticated request created a catalog.",
+    "fix": "The server now skips a UTF-8 byte order mark before reading the file, and refuses to start, naming the file, when the file contains NUL bytes as UTF-16 text does."
+   }
+  },
+  {
+   "number": 2805,
+   "title": "[Python] Keep enum values the client does not know instead of failing the whole response",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2805",
+   "state": "open",
+   "createdAt": "2026-12-25T04:00:18Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "The Python client is generated from the API spec, and its enums (privileges, table types, formats and so on) accept only the values the client was built with. If a response holds any other value, the client raises a validation error for the whole response.",
+    "impact": "When the server is upgraded before the clients, one new value makes whole calls fail for Python users, for example listing every grant on the metastore, and not only the one entry with the new value. This already happens today: a server built from main with the new OpenSharing privileges granted breaks GrantsApi.get for the metastore in the released 0.8.0 Python client. The Java client has tolerated unknown values since #1177; the Python client never got the same protection.",
+    "fix": "A copy of the generator's enum template adds a hook that turns an unknown string into an enum instance that keeps the original value. Responses then load, and the value is sent back unchanged. This applies to both the main and the Delta models. Released clients cannot be changed, so this protects the clients released from now on."
+   }
+  },
   {
    "number": 2804,
    "title": "[Python] Quote wrapped helper type hints on Python 3.14 too so older Pythons can run them",
@@ -57,7 +100,7 @@
    "state": "open",
    "createdAt": "2026-12-25T01:50:21Z",
    "mergedAt": null,
-   "checks": "running",
+   "checks": "passing",
    "review": null,
    "status": "In review",
    "explain": {
