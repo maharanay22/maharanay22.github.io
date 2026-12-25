@@ -1,7 +1,39 @@
 {
- "generated_at": "2026-12-25T03:24:29Z",
+ "generated_at": "2026-12-25T04:35:03Z",
  "repo": "lance-format/lance",
  "items": [
+  {
+   "number": 13852,
+   "title": "fix(java): return JSON columns as Arrow JSON from MemWAL planner plans",
+   "url": "https://github.com/lance-format/lance/pull/13852",
+   "state": "open",
+   "createdAt": "2026-12-25T04:07:53Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "Updating after review",
+   "explain": {
+    "broken": "In Java, the plans returned by planLookup and planSearch give a JSON column as Lance's internal binary JSON (JSONB) bytes, while a normal dataset scan or LsmScanner of the same table gives JSON text. Lance's Java docs promise callers always get JSON text.",
+    "impact": "Java users of MemWAL point lookups or vector search plans on tables with a JSON column get bytes they cannot easily decode (Lance has no public JSONB decoder), and a schema that differs from a scan of the same table. No data is lost; results are just in the wrong form.",
+    "fix": "The Java plan now passes its results through the same conversion dataset scans and LsmScanner use, and its schema() reports the converted schema. Plans without JSON columns are unchanged. This is the Java half of the merged Python fix #13816, offered in that PR's review thread."
+   }
+  },
+  {
+   "number": 13851,
+   "title": "docs(format): describe schema changes that conflict with an append",
+   "url": "https://github.com/lance-format/lance/pull/13851",
+   "state": "open",
+   "createdAt": "2026-12-25T04:05:36Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "The format docs list what blocks an append from committing, but leave out two cases: another writer recast a column, or dropped a column and added a new one that reuses its internal id.",
+    "impact": "People who get this conflict cannot find it in the docs or learn that they must write their files again instead of just committing again. No behavior is wrong; only the docs are incomplete.",
+    "fix": "The docs now list both cases and show, for Rust, Python and Java, which error to expect and how to refresh the table and write the files again. The review on #13459 asked for this."
+   }
+  },
   {
    "number": 13820,
    "title": "fix(fts): count total hits with the index's custom stop words",
