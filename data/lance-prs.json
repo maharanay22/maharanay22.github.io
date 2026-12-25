@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T00:31:54Z",
+ "generated_at": "2026-12-25T03:24:29Z",
  "repo": "lance-format/lance",
  "items": [
   {
@@ -71,12 +71,9 @@
    "number": 13815,
    "title": "fix(datafusion): plan float column comparisons locally for FFI sessions",
    "url": "https://github.com/lance-format/lance/pull/13815",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-24T22:35:08Z",
-   "mergedAt": null,
-   "checks": "passing",
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-25T01:28:20Z",
    "explain": {
     "broken": "When a Lance dataset is used as a table in Python DataFusion (FFILanceTableProvider), a WHERE clause that compares two float columns, or a float column with a NaN bound, kills the Python process. Lance rewrites such comparisons into its own internal function so that -0.0 equals 0.0 and NaN signs do not matter, then asks the caller's DataFusion session to plan the filter. Across the FFI boundary that session only knows functions by name, does not know Lance's internal one, and the DataFusion FFI layer panics inside a callback that cannot unwind, which aborts the process.",
     "impact": "Anyone who queries a Lance dataset from Python DataFusion through FFILanceTableProvider and filters by comparing two float columns (for example WHERE a > b) gets the whole Python process aborted, with no exception to catch; this has been the case since 15.0.0. Comparisons with plain numbers, Dataset.to_table and Dataset.sql are not affected.",
@@ -339,7 +336,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": null,
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "When a table is opened with a relative path such as \"tbl\", creating a branch or shallow clone saves that relative path as the place to find the shared data files. Bases registered with a relative path are saved the same way.",
     "impact": "Anyone who opens a local table by a relative path and creates a branch or shallow clone (or registers a relative base) gets a branch, clone or table whose rows cannot be read from any other working directory, for example by a scheduled job. The main branch still opens, so nobody notices when the branch is made. No data is deleted: reading from the original folder still works.",
@@ -678,12 +675,9 @@
    "number": 13363,
    "title": "fix(file): return the requested children when projecting a packed struct",
    "url": "https://github.com/lance-format/lance/pull/13363",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T22:46:50Z",
-   "mergedAt": null,
-   "checks": "running",
-   "review": null,
-   "status": "Updating after review",
+   "mergedAt": "2026-12-25T03:01:44Z",
    "explain": {
     "broken": "A packed struct stores all its fields side by side in one column, and the reader takes them by position. When only one field was requested, the reader took the first field's bytes and labelled them with the requested name.",
     "impact": "Anyone who reads only some fields of a packed struct with the Python LanceFileReader (columns=[\"s.b\"]) or the Rust file reader silently gets another field's values under the requested name. In 2.0 files the rows are also mixed up, and with text fields in 2.3 the read fails with an error instead. Reading the whole struct is correct, and dataset scans returned the right values in my checks, so this affects reading Lance files directly.",
