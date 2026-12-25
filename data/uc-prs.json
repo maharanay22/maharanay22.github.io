@@ -1,7 +1,290 @@
 {
- "generated_at": "2026-12-25T00:16:47Z",
+ "generated_at": "2026-12-25T00:51:04Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
+  {
+   "number": 2800,
+   "title": "[Python] Run functions whose bodies use the CLI's \\n line separators",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2800",
+   "state": "open",
+   "createdAt": "2026-12-25T00:45:38Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "The CLI saves a multi-line Python function body on a single line, with the two characters \\n between the lines (the docs tell users to write it that way, and the sample functions are stored like that too). The CLI's own 'function call' knows to split those, but the Python library used for agent tools (unitycatalog-ai) runs the text as is, and Python rejects it with 'SyntaxError: unexpected character after line continuation character'.",
+    "impact": "Anyone who creates a function the way docs/usage/functions.md shows, or uses the sample functions, and then calls it from Python or hands it to an agent framework (LangChain, LlamaIndex, OpenAI and the other integrations) gets a SyntaxError on every call; the tool never runs. get_function_as_callable and get_function_source also return code that does not compile.",
+    "fix": "When the Python library reads a stored body, it now splits it at each \\n only if the body has no real line breaks, does not parse as it is, and does parse once split, which is exactly the CLI's format. Every other body, including a one-line body where \\n is inside a string, is read exactly as before. New tests cover both kinds."
+   }
+  },
+  {
+   "number": 2799,
+   "title": "[Python] Send the truncated flag of function results from generate_tool_call_messages",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2799",
+   "state": "open",
+   "createdAt": "2026-12-25T00:24:49Z",
+   "mergedAt": null,
+   "checks": "passing",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review"
+  },
+  {
+   "number": 2798,
+   "title": "[Server] Clean every ready storage cleanup task in each poll",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2798",
+   "state": "open",
+   "createdAt": "2026-12-25T00:24:36Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "When a managed table, volume or model is dropped, the server queues a task to delete its files later. The background worker that runs those tasks took only one task per minute, even if thousands were waiting.",
+    "impact": "Any deployment that drops more than about 1,440 managed objects a day per server never catches up: the waiting list grows forever, the files of dropped tables stay in cloud storage (and keep costing money), and their paths stay reserved. One forced delete of a catalog with 5,000 tables takes three and a half days to clean.",
+    "fix": "Each time the worker wakes up, it now keeps taking ready tasks one after another until none is left. It stops early when an attempt fails (so a task that keeps failing does not spin) or when the server shuts down."
+   }
+  },
+  {
+   "number": 2797,
+   "title": "[Python] Return the exact values of serverless table function results",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2797",
+   "state": "open",
+   "createdAt": "2026-12-25T00:24:22Z",
+   "mergedAt": null,
+   "checks": "passing",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "For a table function in serverless mode, the client turned the result into a pandas table with toPandas() and wrote it as CSV. Databricks Connect gives array columns as numpy arrays and integer columns that contain a NULL as decimals (floats), and their printed text is not the data: a long array is shortened to '[0 1 2 ... 1197 1198 1199]', doubles keep only 8 digits, structs and maps come out as Python dict text, booleans as True, binary as b'...'.",
+    "impact": "Every agent that calls a table function through DatabricksFunctionClient in serverless mode (the default) gets a CSV in which ARRAY cells with more than 1000 elements lose all but the first and last three values, doubles inside arrays are rounded to 8 digits, and BIGINT IDs in a column with any NULL come back as doubles (9007199254740993 becomes 9007199254740992.0), with no error and truncated=False. The agent then answers from or acts on numbers and IDs that are not in the data. The same function on a SQL warehouse returns the exact values.",
+    "fix": "The client now reads the rows with collect() and writes every cell with the same text a scalar result gets since #2675: JSON for arrays, maps, structs, booleans and numbers, plain text for strings, dates, timestamps, binary (base64) and decimals. Row limit, truncated flag and columns are unchanged. Tests feed both the old and the new code path the exact data Databricks Connect produces (via pyspark's own Spark Connect conversions)."
+   }
+  },
+  {
+   "number": 2796,
+   "title": "[Python] Return sandbox results without waiting for threads the function left running",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2796",
+   "state": "open",
+   "createdAt": "2026-12-25T00:24:14Z",
+   "mergedAt": null,
+   "checks": "passing",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "In sandbox mode the function runs in a separate process that sends back the result and then exits. Python's normal exit for that process waits for every thread the function started, and the client waits for the process to exit before it uses the result, all under the 20-second timeout.",
+    "impact": "A tool that finishes its work and returns, but leaves a background thread running past the timeout, is reported to the agent as 'timed out' and its result is thrown away, although the work (an email, a database write) is done; an agent that retries does it again. Shorter threads just delay every result.",
+    "fix": "The sandbox process flushes its output and exits immediately after sending the result, so leftover threads stop and cannot hold back the result. Three new tests (sync, async, printed output still written)."
+   }
+  },
+  {
+   "number": 2795,
+   "title": "[Python] Keep a function's grants when the OSS client replaces it",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2795",
+   "state": "open",
+   "createdAt": "2026-12-25T00:22:31Z",
+   "mergedAt": null,
+   "checks": "passing",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "The Python AI library replaces a function by deleting it and creating it again. The server deletes a function's grants together with the function, so after the replace nobody but the owner has any privilege on it. The call succeeds and says nothing.",
+    "impact": "Every redeploy of a Unity Catalog AI tool with replace=True through the OSS function client silently revokes all grants on the function, so every other user and agent that had EXECUTE gets PERMISSION_DENIED until someone grants them again by hand. replace=True is the documented way to update a tool, so this hits anyone who updates shared tools with authorization on.",
+    "fix": "Before deleting the old function, the client reads its grants; after creating the new one, it grants them again. If that fails, it raises an error that lists the grants so the user knows what to restore. The docs mention that a replaced function keeps its privileges."
+   }
+  },
+  {
+   "number": 2794,
+   "title": "[Python] Let filter_accessible_functions leave out functions the OSS server denies",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2794",
+   "state": "open",
+   "createdAt": "2026-12-25T00:22:03Z",
+   "mergedAt": null,
+   "checks": "passing",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "The toolkits' filter_accessible_functions option is supposed to drop functions the user is not allowed to use. It only recognizes Python's PermissionError, which the Databricks client raises. The open-source client raises its own ForbiddenException instead, so the option never kicks in with it and the toolkit fails to build.",
+    "impact": "Anyone building an agent toolkit on an OSS Unity Catalog server with authorization enabled cannot use filter_accessible_functions: if any named function is not accessible to the caller, every one of the nine integrations (for example OpenAI, LangChain, LlamaIndex and CrewAI) raises ForbiddenException and the agent gets no tools at all. A shared agent config that lists functions for several teams breaks for every user who lacks access to one of them. Verified live on a local server with two users.",
+    "fix": "The OSS client's get_function now raises FunctionPermissionError on a 403. It is both the old ForbiddenException (so existing error handling still works) and a PermissionError (so the toolkits' filter recognizes it). Three new tests cover the sync and async calls and the toolkit filtering pattern."
+   }
+  },
+  {
+   "number": 2793,
+   "title": "[Python] Stop waiting for processes the function started in local mode",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2793",
+   "state": "open",
+   "createdAt": "2026-12-25T00:21:46Z",
+   "mergedAt": null,
+   "checks": "passing",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "In local mode the Databricks function client runs the function in a child Python process and reads that process's printed output until the output channel closes. Any program the function starts inherits that channel, so the client really waits for every program the function started, not just for the function.",
+    "impact": "A tool that starts a program and returns (for example a background job) gets reported to the agent as 'timed out' after 20 seconds instead of returning its result, so the agent believes it failed. A tool waiting on a command that hangs is not stopped at the configured timeout; the agent waits until the command exits, which can be never. The docs promise a wall-clock timeout for this mode.",
+    "fix": "The child's output now goes to temporary files instead of a channel that must close, and the client waits only for the child itself with the timeout. On a timeout the child is killed, and on Linux and macOS the programs it started are killed with it. Two new tests cover a function that leaves a program running and one that waits on a slow program."
+   }
+  },
+  {
+   "number": 2792,
+   "title": "[Python] Return local-mode results without waiting for threads the function left running",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2792",
+   "state": "open",
+   "createdAt": "2026-12-25T00:21:36Z",
+   "mergedAt": null,
+   "checks": "passing",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "In the Databricks client's local mode the function runs in a child Python process that writes the result to a file and then exits. Python's normal exit waits for every thread the function started, and the client waits for the child to exit, under the 20-second timeout.",
+    "impact": "A tool that finishes its work and returns, but leaves a background thread running past the timeout, is reported to the agent as 'timed out' and its written result is thrown away, although the work is done; an agent that retries does it again. Shorter threads delay every result. This is separate from the queued fix for child processes holding the output pipes, which still waits for the child to exit.",
+    "fix": "After writing the result, the child process flushes its output and exits immediately, so leftover threads stop and cannot hold back the result. One new test; the existing stdout-logging test checks output is still flushed."
+   }
+  },
+  {
+   "number": 2791,
+   "title": "[Python] Run functions whose names are not Python function names",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2791",
+   "state": "open",
+   "createdAt": "2026-12-25T00:21:28Z",
+   "mergedAt": null,
+   "checks": "passing",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "To run a stored Python function, the AI function clients write 'def <function name>(params):' plus the stored body and run that text. Unity Catalog allows names like get-weather, fn@v2, 2fa_check or lambda, but Python does not accept them after 'def', so the text does not compile.",
+    "impact": "Any user whose Python function has a hyphen, an at sign, a leading digit or a Python keyword as its name can create it but never run it with the OSS function client (local and sandbox modes) or the Databricks client's local mode: execute_function raises SyntaxError (or ValueError) instead of returning a result, so every agent tool call to such a function fails. Hyphenated names like get-weather are a common tool naming style. Verified on a live local server: create_function('a-b.a-b.get-weather') succeeded, get_function found it, execute_function raised SyntaxError; with the fix it returned 'sunny in Oslo'.",
+    "fix": "A small helper picks the Python name used for running the function: the real name when Python accepts it (so recursive functions still work), otherwise a stand-in name '_uc_function'. The OSS client looks the function up under that same name. New tests cover the OSS client (sync and async), the Databricks local mode and the definition builder."
+   }
+  },
+  {
+   "number": 2790,
+   "title": "[Python] Release closed OSS function clients instead of keeping them until exit",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2790",
+   "state": "open",
+   "createdAt": "2026-12-25T00:21:21Z",
+   "mergedAt": null,
+   "checks": "passing",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "Every OSS function client asked Python to close it when the program exits. To do that, Python keeps a reference to the client, so no client is ever freed, even one that was already closed.",
+    "impact": "A long-running agent server that creates a client for each request and closes it, as the docs say, grows by about 0.5 MB and 4 OS handles per request (300 requests: 66 MB to 210 MB, 268 to 1466 handles) until it runs out of memory or handles and crashes. Short scripts are not affected.",
+    "fix": "The clients no longer register themselves for exit. Instead one exit hook closes whatever connections are still open, and a connection leaves that list when it is closed, so a closed client is freed. Clients that are never closed are still closed at exit. A new test creates and closes 20 clients and checks that none stays in memory."
+   }
+  },
+  {
+   "number": 2789,
+   "title": "[Build] Start the server and CLI from a checkout whose path has a space",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2789",
+   "state": "open",
+   "createdAt": "2026-12-25T00:21:12Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "The two launch scripts build the java command as one text string and let the shell split it into words. The classpath contains the checkout's folder path, so a space in that path cuts the classpath into pieces, and java reads one of the pieces as the program to run.",
+    "impact": "Anyone whose checkout path contains a space cannot start the Unity Catalog server with bin/start-uc-server or use the bin/uc command line at all; both stop immediately with 'Could not find or load main class'. The quickstart fails for them, and the automatic first-run build has the same problem.",
+    "fix": "Both scripts now hand the classpath (and the path of the build tool) to the program as a single quoted value. Two new tests run each script from a folder named 'my checkout' with a stand-in java that records what it receives, and check the classpath arrives whole."
+   }
+  },
+  {
+   "number": 2788,
+   "title": "[Helm] Refuse auth.enabled when server.config.override leaves authorization off",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2788",
+   "state": "open",
+   "createdAt": "2026-12-25T00:21:05Z",
+   "mergedAt": null,
+   "checks": "passing",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "The chart's server.config.override value replaces the whole server.properties file, including the server.authorization=enable line that auth.enabled is supposed to add. If an operator turns auth on and also uses an override (for any other setting) without copying that line, the chart renders without any warning, and the server starts with its default: authorization disabled. extraProperties can also switch it back off after the chart's line.",
+    "impact": "Anyone who can reach the Unity Catalog service of such a release can read and change every catalog, schema and table and get storage credentials without a token, even though the operator set auth.enabled: true. The deployment looks authenticated (the UI shows a sign-in page, the create-users job runs), so nobody notices.",
+    "fix": "With auth.enabled, the chart now checks the server.properties it renders: if its last server.authorization line is not 'enable', the render fails with a message saying to add server.authorization=enable to the override or to turn auth.enabled off. New render checks in the chart's CI workflow cover the passing and failing cases."
+   }
+  },
+  {
+   "number": 2787,
+   "title": "[Server] Set up and upgrade H2 databases on servers with a Turkish or Azerbaijani locale",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2787",
+   "state": "open",
+   "createdAt": "2026-12-25T00:20:58Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "One of the database setup steps (V25, and V27 the same way) looks up a database constraint by comparing the lowercased table name. On H2, lowercasing follows the machine's language settings, and in Turkish a capital I lowercases to a dotless i, so 'UC_FUNCTIONS' becomes 'uc_functıons', never matches, and the step stops with an error.",
+    "impact": "Users whose computer or server runs with Turkish or Azerbaijani language settings cannot set up Unity Catalog 0.8 on its default H2 database or upgrade an existing H2 database to 0.8: setup stops with 'Expected exactly one CHECK constraint ... found []', and a server using an in-memory database does not start at all. The same build works in any other language.",
+    "fix": "Run the database setup and check commands on H2 with the language-neutral locale, then put the previous one back. The released helper that does the lookup is left unchanged, as the repository's migration rules require. A new test sets up a database under a Turkish locale."
+   }
+  },
+  {
+   "number": 2786,
+   "title": "[Python] Inline struct references that pydantic before 2.9 wraps in allOf in Gemini tools",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2786",
+   "state": "open",
+   "createdAt": "2026-12-25T00:20:52Z",
+   "mergedAt": null,
+   "checks": "passing",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "Older pydantic versions (before 2.9) describe a struct parameter in a slightly different JSON form, with an extra 'allOf' wrapper. The Gemini toolkit only handles the newer form and passes the wrapper on, and Google's Gemini library rejects it.",
+    "impact": "Users with pydantic 2.0 to 2.8, including everyone on Databricks Runtime 16.4 LTS (pydantic 2.8.2, which pip keeps when installing unitycatalog-gemini), cannot build Gemini tools for any Unity Catalog function that has a STRUCT parameter: generate_callable_tool_list() raises 'Unknown field for Schema: allOf'. CI uses pydantic 2.12, so it never sees this.",
+    "fix": "The toolkit now unwraps the one-item allOf before it inlines the struct definition, so both pydantic forms produce the same Gemini schema. A new test feeds in the older pydantic form and checks that Gemini accepts the result."
+   }
+  },
+  {
+   "number": 2785,
+   "title": "[Python] Convert JSON arguments before running a function in Databricks local mode",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2785",
+   "state": "open",
+   "createdAt": "2026-12-25T00:20:44Z",
+   "mergedAt": null,
+   "checks": "passing",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "When Databricks runs a Python function, a DATE argument arrives in the body as a date object, BINARY as bytes, DECIMAL as an exact Decimal. The client's local mode, which runs the same body on your own machine, passed the arguments exactly as they came in: the date as the text '2024-01-15', the binary as its base64 text, the decimal as a float. Literal defaults such as DATE DEFAULT '2023-12-31' had the same problem.",
+    "impact": "Anyone developing or testing a Databricks function in local mode with a DATE, TIMESTAMP, BINARY or DECIMAL parameter gets different behavior than on Databricks: a body like 'return day.year' crashes with AttributeError, and a body that works on bytes (length, hash, decode) silently returns a wrong answer because it is working on the base64 text. LLM agents always send these values as text, so every tool call in local mode is affected.",
+    "fix": "Local mode now converts each argument (and each filled-in default) with the same converter the open-source client already uses, so the body gets date, datetime, bytes and Decimal values, also inside arrays, maps and structs. A value that can't be converted, such as a badly formatted date, now raises a clear error naming the parameter before the function runs. Serverless and SQL warehouse modes are unchanged."
+   }
+  },
+  {
+   "number": 2784,
+   "title": "[Python] Import importlib.metadata in the CrewAI toolkit module",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2784",
+   "state": "open",
+   "createdAt": "2026-12-25T00:20:37Z",
+   "mergedAt": null,
+   "checks": "passing",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "The CrewAI toolkit file uses importlib.metadata but only imports importlib. Python does not load the metadata submodule by itself, so the line only works if some other library happened to load it first.",
+    "impact": "Any script that imports the CrewAI toolkit before crewai or before creating a client crashes on import with \"module 'importlib' has no attribute 'metadata'\". The README's Databricks imports placed at the top of a file hit this. Tests miss it because the test files import crewai and the OSS client first.",
+    "fix": "The toolkit file now imports importlib.metadata directly. A new test imports the toolkit in a fresh Python process and checks that it works."
+   }
+  },
+  {
+   "number": 2783,
+   "title": "[CLI] Call functions whose names are not Python function names",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2783",
+   "state": "open",
+   "createdAt": "2026-12-25T00:20:29Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "The CLI runs a Python function by writing 'def <function name>(...)' plus the body and then evaluating '<function name>(*args)'. Unity Catalog allows names like get-weather, fn@v2, 2fa_check or lambda that Python cannot use there, and the function was defined in the engine's own globals, so a function named logging replaced the logging module.",
+    "impact": "Any user who creates a function with such a name (allowed by the server and by 'bin/uc function create') can never run it with 'bin/uc function call': it fails with SyntaxError, or AttributeError for a name like logging. Verified with the CLI against a live local server: create succeeded, call failed with SyntaxError; with the fix it printed 6.",
+    "fix": "The engine script defines the function under its own name when Python accepts it (so recursion still works) and under a stand-in name otherwise, in a copy of the engine's globals so it cannot replace what the engine uses, and calls the function object instead of eval. Two new PythonInvokerTest tests cover the names and recursion."
+   }
+  },
   {
    "number": 2780,
    "title": "[Spark] Test Delta generated and identity columns and fold the non-Delta checks",
@@ -10,7 +293,7 @@
    "createdAt": "2026-12-24T22:15:40Z",
    "mergedAt": null,
    "checks": "passing",
-   "review": null,
+   "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
     "broken": "#2711 made Unity Catalog's Spark catalog refuse generated and identity columns on non-Delta tables. No test created a Delta table with such columns, so a mistake that refused them on Delta tables too would have passed every test. The reviewer also suggested a tidier test and pointed out a stray string interpolator.",
@@ -288,7 +571,7 @@
    "state": "open",
    "createdAt": "2026-12-21T16:08:31Z",
    "mergedAt": null,
-   "checks": "running",
+   "checks": "passing",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -975,9 +1258,9 @@
    "state": "open",
    "createdAt": "2026-12-16T23:12:29Z",
    "mergedAt": null,
-   "checks": "failing",
+   "checks": "running",
    "review": "APPROVED",
-   "status": "Updating after review"
+   "status": "Approved, waiting to merge"
   },
   {
    "number": 2601,
