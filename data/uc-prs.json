@@ -1,7 +1,39 @@
 {
- "generated_at": "2026-12-25T04:06:14Z",
+ "generated_at": "2026-12-25T05:28:12Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
+  {
+   "number": 2809,
+   "title": "[Python] Send rejected tool call arguments to the model from Gemini tools",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2809",
+   "state": "open",
+   "createdAt": "2026-12-25T04:55:41Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "When Gemini calls a Unity Catalog function with bad arguments (a missing required parameter, an extra one, a value of the wrong type), the client raises an error. The Gemini tool passed that error straight up, and the Gemini SDK does not catch errors from tools, so both the automatic function calling chat and the manual generate_tool_call_messages helper stopped with an exception in the middle of the response's calls.",
+    "impact": "Any Gemini agent built with UCFunctionToolkit, through automatic function calling or generate_tool_call_messages, crashes when the model leaves out or adds an argument, after the functions of earlier calls in that response have already run; their results are lost, so sending the message again runs them twice. Example: the model asks for two transfers in one turn, the first is written, the second misses the amount. The chat raises, the history has no record of the first transfer, and resending the message writes it twice. The model is also never told what was wrong, so it cannot correct itself.",
+    "fix": "The Gemini tool function now turns that error into an error result for that call, {\"error\": \"Parameter amount is required but not provided.\"}, the same form a failing function already returns. The other calls keep their results and the model can retry the bad call. This is the Gemini counterpart of PR #2807 (OpenAI, LiteLLM and is_error helpers); it is independent of it and based on main."
+   }
+  },
+  {
+   "number": 2808,
+   "title": "[Server] Look up Casbin rules instead of matching every rule on each permission check",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2808",
+   "state": "open",
+   "createdAt": "2026-12-25T04:55:25Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "The server decides permissions with the Casbin library, which checks a request by testing it against every stored permission rule one by one until one matches. Each object (table, volume, function, model) stores at least an owner rule, so the rule list grows with the whole catalog. Requests from users who are not metastore admins make several checks per listed object, and most of those checks are denials, which always test every rule.",
+    "impact": "With authorization on, at 20,000 tables a normal (non-admin) user's table listing takes 6-8 seconds per page of 100, so walking a schema as Spark SHOW TABLES or a toolkit does takes about 20 minutes, and even a single table lookup takes 0.25-0.65 seconds. The cost keeps growing with every object anyone creates, and the CPU it burns slows the server for everyone; create requests started timing out with 500 during the measurement. Admins do not notice because their first check matches an early rule.",
+    "fix": "A small subclass of the Casbin enforcer answers the same question by direct lookups: is there a rule for this user and privilege on the object itself or one of its parents (catalog, schema), or an owner rule on the object itself. It walks up the parent links Casbin already keeps and checks Casbin's existing rule index, under the same lock. If anything unusual is present (user group rules, which the server never writes), it uses Casbin's normal path. A new test compares its answers with Casbin's own for every user, object and privilege over a random rule set; another test shows checks with 30,000 rules went from 25 s to well under 2 s. Merge note: the already-opened fix-casbin-hierarchy-role-leak PR also edits JCasbinAuthorizer and builds enforcers with new SyncedEnforcer(...) in its rebuild and deny paths; whichever lands second should make those IndexedEnforcer too, or rebuilt enforcers lose the fast lookup (answers stay correct). Your open #2801 edits the same file on other lines."
+   }
+  },
   {
    "number": 2807,
    "title": "[Python] Send rejected tool call arguments to the model instead of raising in generate_tool_call_messages",
@@ -9,7 +41,7 @@
    "state": "open",
    "createdAt": "2026-12-25T04:00:37Z",
    "mergedAt": null,
-   "checks": "running",
+   "checks": "passing",
    "review": null,
    "status": "In review"
   },
@@ -465,7 +497,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "Creating a function does not check several fields the API spec marks as required. When one is missing, the server crashes on a null value while copying the request, or the database refuses the parameter row, and the error is reported as an internal server error.",
     "impact": "Any client that creates a function without parameter_style, routine_body, security_type or function_info, or with a parameter that has no name, type_text or type_name, gets HTTP 500 INTERNAL with a Java NullPointerException or Hibernate \"not-null property\" message instead of a clear 400 saying which field is missing. Monitoring counts it as a server error, clients that retry on 5xx retry a request that can never succeed, and the message leaks internal class names. Same kind of bug as the volume, table and model version fixes, on the functions endpoint.",
@@ -561,7 +593,7 @@
    "mergedAt": null,
    "checks": "failing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "Since #2614, the local mode reads a function's result as a pickle file instead of JSON. A function can write that file itself and fill a dict with millions of different numbers that all have the same hash. Python then needs a comparison against every earlier key for each new key, so loading takes hours.",
     "impact": "The application that called the function (for example an agent) hangs while reading the result. This happens after the function's own time limit, so no timeout stops it. #2614 is not released yet, so no user has hit it.",
