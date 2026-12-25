@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-25T01:49:24Z",
+ "generated_at": "2026-12-25T02:10:25Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 30067,
+   "stars": 30068,
    "forks": 6829,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65790,
+   "stars": 65793,
    "forks": 14382,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -311,7 +311,7 @@
     "Env Vars",
     "CLI"
    ],
-   "stars": 1518,
+   "stars": 1517,
    "forks": 305,
    "package": "pydantic-settings",
    "impact": "Settings read field names correctly when validate_by_alias=False is used with pydantic 2.14.",
@@ -329,6 +329,582 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Quote wrapped helper type hints on Python 3.14 too so older Pythons can run them",
+   "date": "2026-12-25",
+   "created_at": "2026-12-25T01:50:40Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2804,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2804"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -7,7 +7,6 @@"
+      ],
+      [
+       "c",
+       "import json"
+      ],
+      [
+       "c",
+       "import math"
+      ],
+      [
+       "c",
+       "import re"
+      ],
+      [
+       "d",
+       "import sys"
+      ],
+      [
+       "c",
+       "import warnings"
+      ],
+      [
+       "c",
+       "from dataclasses import dataclass"
+      ],
+      [
+       "c",
+       "from decimal import Decimal"
+      ],
+      [
+       "h",
+       "@@ -419,12 +418,11 @@"
+      ],
+      [
+       "c",
+       "def _uses_missing_name(annotation: Optional[ast.expr], names: set[str]) -> bool:"
+      ],
+      [
+       "c",
+       "    if annotation is None:"
+      ],
+      [
+       "c",
+       "        return False"
+      ],
+      [
+       "d",
+       "    missing = _free_names(annotation) - names"
+      ],
+      [
+       "d",
+       "    if sys.version_info >= (3, 14):"
+      ],
+      [
+       "d",
+       "        # Annotations are evaluated when they are first read, so only a built-in that the body"
+      ],
+      [
+       "d",
+       "        # rebinds (and so would be read from the body) needs quoting."
+      ],
+      [
+       "d",
+       "        missing &= set(dir(builtins))"
+      ],
+      [
+       "d",
+       "    return bool(missing)"
+      ],
+      [
+       "a",
+       "    # Python 3.14 evaluates annotations only when they are read, but the stored function can run"
+      ],
+      [
+       "a",
+       "    # on an older Python, such as the Python of a Databricks runtime or of another client, that"
+      ],
+      [
+       "a",
+       "    # evaluates them when the helper is defined. So the decision does not depend on the Python"
+      ],
+      [
+       "a",
+       "    # that creates the function."
+      ],
+      [
+       "a",
+       "    return bool(_free_names(annotation) - names)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "def _target_names(statement: ast.AnnAssign) -> set[str]:"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 7
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-25T00:29:53Z",
+    "updated_at": "2026-12-25T01:50:42Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 488
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Read string defaults with raw newlines stored by earlier releases",
+   "date": "2026-12-25",
+   "created_at": "2026-12-25T01:50:32Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2803,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2803"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -596,6 +596,31 @@"
+      ],
+      [
+       "c",
+       "        return None"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "_BACKSLASH_QUOTE_STRING_RE = re.compile(r\"'(?:[^'\\\\]|\\\\.)*'\", re.DOTALL)"
+      ],
+      [
+       "a",
+       "_RAW_CONTROL_CHARACTER_RE = re.compile(r\"[\\x00-\\x1f\\x7f]\")"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "def _parse_string_with_raw_control_characters(type_name: Any, default_str: str) -> Optional[str]:"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    Parses a STRING default that holds a raw newline, carriage return or other control character,"
+      ],
+      [
+       "a",
+       "    as SQL allows ('a<newline>b'). unitycatalog-ai 0.8.0 and earlier stored string defaults this"
+      ],
+      [
+       "a",
+       "    way, and ast.literal_eval and json.loads both reject them. Returns None for any other default,"
+      ],
+      [
+       "a",
+       "    and for one that still does not parse, so the caller keeps its raw text."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    if ("
+      ],
+      [
+       "a",
+       "        str(getattr(type_name, \"value\", type_name)).upper() != \"STRING\""
+      ],
+      [
+       "a",
+       "        or not _BACKSLASH_QUOTE_STRING_RE.fullmatch(default_str)"
+      ],
+      [
+       "a",
+       "        or not _RAW_CONTROL_CHARACTER_RE.search(default_str)"
+      ],
+      [
+       "a",
+       "    ):"
+      ],
+      [
+       "a",
+       "        return None"
+      ],
+      [
+       "a",
+       "    escaped = _RAW_CONTROL_CHARACTER_RE.sub(lambda m: f\"\\\\x{ord(m.group()):02x}\", default_str)"
+      ],
+      [
+       "a",
+       "    try:"
+      ],
+      [
+       "a",
+       "        parsed = ast.literal_eval(escaped)"
+      ],
+      [
+       "a",
+       "    except (ValueError, SyntaxError):"
+      ],
+      [
+       "a",
+       "        return None"
+      ],
+      [
+       "a",
+       "    return parsed if isinstance(parsed, str) else None"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "@handle_pydantic_validation_errors"
+      ]
+     ],
+     "truncated": true,
+     "additions": 31,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-25T01:40:21Z",
+    "updated_at": "2026-12-25T01:50:33Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 487
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Keep local-mode functions that print text the locale can't encode from failing",
+   "date": "2026-12-25",
+   "created_at": "2026-12-25T01:50:26Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2802,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2802"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
+     "lines": [
+      [
+       "h",
+       "@@ -402,6 +402,11 @@"
+      ],
+      [
+       "c",
+       "    script = f\"\"\""
+      ],
+      [
+       "c",
+       "import sys, cloudpickle, json, pickle, traceback, asyncio, os, types"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "# Standard output is a pipe that is only logged. Unless Python runs in UTF-8 mode, a pipe uses the"
+      ],
+      [
+       "a",
+       "# locale encoding, such as cp1252 on Windows, so printing text it can't encode would fail the call."
+      ],
+      [
+       "a",
+       "if hasattr(sys.stdout, \"reconfigure\"):"
+      ],
+      [
+       "a",
+       "    sys.stdout.reconfigure(errors=\"backslashreplace\")"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "try:"
+      ],
+      [
+       "c",
+       "    import resource"
+      ],
+      [
+       "c",
+       "except ImportError:"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-25T01:00:11Z",
+    "updated_at": "2026-12-25T01:50:27Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 486
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Release the Casbin roles that dropped tables, volumes, functions and models leave in memory",
+   "date": "2026-12-25",
+   "created_at": "2026-12-25T01:50:19Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2801,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2801"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "high",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/auth/JCasbinAuthorizer.java",
+     "lines": [
+      [
+       "h",
+       "@@ -20,6 +20,7 @@"
+      ],
+      [
+       "c",
+       "import java.util.List;"
+      ],
+      [
+       "c",
+       "import java.util.Map;"
+      ],
+      [
+       "c",
+       "import java.util.UUID;"
+      ],
+      [
+       "a",
+       "import java.util.concurrent.atomic.AtomicLong;"
+      ],
+      [
+       "c",
+       "import java.util.concurrent.atomic.AtomicReference;"
+      ],
+      [
+       "c",
+       "import java.util.concurrent.locks.ReadWriteLock;"
+      ],
+      [
+       "c",
+       "import java.util.concurrent.locks.ReentrantReadWriteLock;"
+      ],
+      [
+       "h",
+       "@@ -80,6 +81,19 @@"
+      ],
+      [
+       "c",
+       "      \"CREATE INDEX \" + OWNER_LOOKUP_INDEX + \" ON casbin_rule (ptype, v1, v2)\";"
+      ],
+      [
+       "c",
+       "  private static final int HIERARCHY_PARENT_INDEX = 0;"
+      ],
+      [
+       "c",
+       "  private static final int HIERARCHY_CHILD_INDEX = 1;"
+      ],
+      [
+       "a",
+       "  private static final List<String> GROUPING_POLICIES = List.of(\"g\", HIERARCHY_POLICY);"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * jCasbin's role manager keeps a role object for every name that has been in a grouping link, and"
+      ],
+      [
+       "a",
+       "   * removing the link leaves both roles in it. Each dropped table, volume, function, model or"
+      ],
+      [
+       "a",
+       "   * schema would leave its roles behind until the next reload, which a single instance without"
+      ],
+      [
+       "a",
+       "   * policy refresh never does. After this many removed links (or as many as the live links, if"
+      ],
+      [
+       "a",
+       "   * there are more), the role links are rebuilt from the live policy."
+      ],
+      [
+       "a",
+       "   */"
+      ],
+      [
+       "a",
+       "  static final long MIN_REMOVED_LINKS_BEFORE_REBUILD = 10_000;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "  private final AtomicLong removedLinks = new AtomicLong();"
+      ],
+      [
+       "a",
+       "  private volatile long rebuildAfterRemovedLinks = MIN_REMOVED_LINKS_BEFORE_REBUILD;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  public JCasbinAuthorizer("
+      ],
+      [
+       "c",
+       "      HibernateConfigurator hibernateConfigurator, ServerProperties serverProperties)"
+      ],
+      [
+       "h",
+       "@@ -267,13 +281,19 @@"
+      ],
+      [
+       "c",
+       "  void reloadFromStore() {"
+      ]
+     ],
+     "truncated": true,
+     "additions": 111,
+     "deletions": 9
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-25T00:47:31Z",
+    "updated_at": "2026-12-25T01:50:20Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 485
+  },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
@@ -3780,7 +4356,7 @@
      "Xuanwo"
     ],
     "last_push": "2026-12-24T03:36:03Z",
-    "updated_at": "2026-12-24T23:28:51Z",
+    "updated_at": "2026-12-25T01:57:11Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -59607,7 +60183,7 @@
     "review": "approved",
     "approved_by": [],
     "last_push": "2026-12-10T00:52:40Z",
-    "updated_at": "2026-12-10T00:57:19Z",
+    "updated_at": "2026-12-25T01:50:34Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -61852,7 +62428,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-16T14:08:11Z",
-    "updated_at": "2026-12-16T20:30:44Z",
+    "updated_at": "2026-12-25T01:50:43Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
