@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-25T04:54:14Z",
+ "generated_at": "2026-12-25T05:03:47Z",
  "stages": [
   "reported",
   "fix sent",
@@ -284,7 +284,7 @@
     "Tool Calls"
    ],
    "stars": 65826,
-   "forks": 14387,
+   "forks": 14389,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 129870419,
@@ -329,6 +329,382 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Send rejected tool call arguments to the model from Gemini tools",
+   "date": "2026-12-25",
+   "created_at": "2026-12-25T04:55:39Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2809,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2809"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/integrations/gemini/src/unitycatalog/ai/gemini/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -12,6 +12,7 @@"
+      ],
+      [
+       "c",
+       "from pydantic import BaseModel, ConfigDict, Field, create_model, model_validator"
+      ],
+      [
+       "c",
+       "from pydantic_core import to_jsonable_python"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "from unitycatalog.ai.core.base import FunctionExecutionResult"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.client import BaseFunctionClient"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.client_utils import validate_or_set_default_client"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.function_processing_utils import ("
+      ],
+      [
+       "h",
+       "@@ -437,11 +438,18 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        def func(**kwargs: Any) -> str:"
+      ],
+      [
+       "c",
+       "            arguments = to_jsonable_python(kwargs, fallback=_function_call_value_to_python)"
+      ],
+      [
+       "d",
+       "            result = client.execute_function("
+      ],
+      [
+       "d",
+       "                function_name=function_name,"
+      ],
+      [
+       "d",
+       "                parameters=_restore_integers(arguments, params_type_json),"
+      ],
+      [
+       "d",
+       "                enable_retriever_tracing=mlflow_tracing_enabled(\"gemini\"),"
+      ],
+      [
+       "d",
+       "            )"
+      ],
+      [
+       "a",
+       "            try:"
+      ],
+      [
+       "a",
+       "                result = client.execute_function("
+      ],
+      [
+       "a",
+       "                    function_name=function_name,"
+      ],
+      [
+       "a",
+       "                    parameters=_restore_integers(arguments, params_type_json),"
+      ],
+      [
+       "a",
+       "                    enable_retriever_tracing=mlflow_tracing_enabled(\"gemini\"),"
+      ],
+      [
+       "a",
+       "                )"
+      ],
+      [
+       "a",
+       "            except ValueError as e:"
+      ],
+      [
+       "a",
+       "                # The Gemini SDK does not catch errors of a function call, so a call with"
+      ],
+      [
+       "a",
+       "                # arguments the function rejects would stop the loop over the calls of a"
+      ],
+      [
+       "a",
+       "                # response and lose the results of the calls that already ran. Send the error to"
+      ],
+      [
+       "a",
+       "                # the model instead, in the same form as the error of a function that fails."
+      ],
+      [
+       "a",
+       "                result = FunctionExecutionResult(error=str(e))"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 13,
+     "deletions": 5
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-25T04:05:20Z",
+    "updated_at": "2026-12-25T04:55:40Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 495
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Look up Casbin rules instead of matching every rule on each permission check",
+   "date": "2026-12-25",
+   "created_at": "2026-12-25T04:55:24Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2808,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2808"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/auth/IndexedEnforcer.java",
+     "lines": [
+      [
+       "h",
+       "@@ -0,0 +1,99 @@"
+      ],
+      [
+       "a",
+       "package io.unitycatalog.server.auth;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "import io.unitycatalog.server.persist.model.Privileges;"
+      ],
+      [
+       "a",
+       "import java.util.ArrayList;"
+      ],
+      [
+       "a",
+       "import java.util.HashSet;"
+      ],
+      [
+       "a",
+       "import java.util.List;"
+      ],
+      [
+       "a",
+       "import java.util.Set;"
+      ],
+      [
+       "a",
+       "import java.util.concurrent.locks.Lock;"
+      ],
+      [
+       "a",
+       "import org.casbin.jcasbin.main.SyncedEnforcer;"
+      ],
+      [
+       "a",
+       "import org.casbin.jcasbin.model.Model;"
+      ],
+      [
+       "a",
+       "import org.casbin.jcasbin.persist.Adapter;"
+      ],
+      [
+       "a",
+       "import org.casbin.jcasbin.rbac.RoleManager;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "/**"
+      ],
+      [
+       "a",
+       " * A {@link SyncedEnforcer} that decides requests from the policy and role-link indexes."
+      ],
+      [
+       "a",
+       " *"
+      ],
+      [
+       "a",
+       " * <p>jCasbin's {@code enforce} evaluates the model's matcher once for every {@code p} rule until"
+      ],
+      [
+       "a",
+       " * one allows the request, so a check that is denied, or allowed by a rule near the end, costs time"
+      ],
+      [
+       "a",
+       " * in proportion to all grants and owners in the metastore. Every table, volume, function and model"
+      ],
+      [
+       "a",
+       " * adds an OWNER rule, so with tens of thousands of objects a single check takes tens of"
+      ],
+      [
+       "a",
+       " * milliseconds, and a page of a listing filtered for a user who is not an owner or admin takes"
+      ],
+      [
+       "a",
+       " * seconds."
+      ],
+      [
+       "a",
+       " *"
+      ],
+      [
+       "a",
+       " * <p>The matcher in {@code jcasbin_auth_model.conf} allows a request when a rule names the"
+      ],
+      [
+       "a",
+       " * principal, the privilege and either the resource itself or, for privileges other than OWNER, an"
+      ],
+      [
+       "a",
+       " * ancestor that reaches the resource through {@code g2} hierarchy links. This class answers exactly"
+      ],
+      [
+       "a",
+       " * that by looking each candidate rule up in the policy index, walking up from the resource through"
+      ],
+      [
+       "a",
+       " * the role manager. The matcher's {@code g(p.sub, r.sub)} only equals {@code p.sub == r.sub} while"
+      ],
+      [
+       "a",
+       " * there are no {@code g} rules; Unity Catalog writes none, so if any are loaded, or a request has"
+      ]
+     ],
+     "truncated": true,
+     "additions": 99,
+     "deletions": 0
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/auth/JCasbinAuthorizer.java",
+     "lines": [
+      [
+       "h",
+       "@@ -203,7 +203,7 @@"
+      ],
+      [
+       "c",
+       "  private SyncedEnforcer newEnforcer() {"
+      ],
+      [
+       "c",
+       "    Model model = new Model();"
+      ],
+      [
+       "c",
+       "    model.loadModelFromText(modelText);"
+      ],
+      [
+       "d",
+       "    SyncedEnforcer enforcer = new SyncedEnforcer(model, adapter);"
+      ],
+      [
+       "a",
+       "    SyncedEnforcer enforcer = new IndexedEnforcer(model, adapter);"
+      ],
+      [
+       "c",
+       "    enforcer.enableAutoSave(true);"
+      ],
+      [
+       "c",
+       "    return enforcer;"
+      ],
+      [
+       "c",
+       "  }"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-25T04:12:58Z",
+    "updated_at": "2026-12-25T04:55:25Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 494
+  },
   {
    "kind": "fix",
    "repo": "lance-format/lance",
@@ -18549,17 +18925,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-22T03:26:25Z",
-    "updated_at": "2026-12-22T16:59:19Z",
-    "conflicts": false,
+    "last_push": "2026-12-25T04:11:01Z",
+    "updated_at": "2026-12-25T04:58:33Z",
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 404
   },
