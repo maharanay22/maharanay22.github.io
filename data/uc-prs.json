@@ -1,7 +1,71 @@
 {
- "generated_at": "2026-12-25T00:51:04Z",
+ "generated_at": "2026-12-25T01:56:44Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
+  {
+   "number": 2804,
+   "title": "[Python] Quote wrapped helper type hints on Python 3.14 too so older Pythons can run them",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2804",
+   "state": "open",
+   "createdAt": "2026-12-25T01:50:44Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "When a wrapped function is created on Python 3.14, type hints in its helper functions that use names imported outside the function (for example List or Decimal imported at the top of the module) are saved as plain code instead of as text. Python 3.14 only looks at type hints when asked, so it doesn't notice, but older Python versions read them immediately when the helper is defined.",
+    "impact": "Anyone creating wrapped functions from Python 3.14 gets a function that is saved without error but fails with NameError on every call when it runs on Python 3.10-3.13, which is what Databricks runtimes use today, or when another client on an older Python loads it. It is the same failure #2446 fixed for older Pythons, still present for 3.14 users.",
+    "fix": "The check that decides which type hints to save as text no longer has a special case for Python 3.14, so the saved function is identical whatever Python created it and runs everywhere. Tests that were skipped on 3.14 now run there, a new test simulates both versions, and the changelog and docs say the behavior holds on every version."
+   }
+  },
+  {
+   "number": 2803,
+   "title": "[Python] Read string defaults with raw newlines stored by earlier releases",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2803",
+   "state": "open",
+   "createdAt": "2026-12-25T01:50:35Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Older releases of the Python library saved a text default such as a line break as a quote, a real line break and a quote. The current library cannot read that saved form, so it passes the text with its quote marks to the function, and the callable it builds forgets the default.",
+    "impact": "Anyone who created functions with unitycatalog-ai 0.8.0 (the latest release) or earlier and uses a text default with a line break, such as a separator of \"\\n\", gets silently wrong results when an agent or user leaves that argument out: the function receives '\\n' with the quotes, so joined text comes back as x'\\n'y. The earlier fix (#2472) only changed how new functions are saved; the functions already saved keep the old form, and upgrading the library does not repair them.",
+    "fix": "When a saved text default is a single quoted value with raw line breaks or other control characters in it, the library now escapes those characters and reads the value. Anything else that cannot be read, such as a SQL expression, is left as it was."
+   }
+  },
+  {
+   "number": 2802,
+   "title": "[Python] Keep local-mode functions that print text the locale can't encode from failing",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2802",
+   "state": "open",
+   "createdAt": "2026-12-25T01:50:27Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "In local mode the function runs in a separate Python process whose printed output goes to a pipe that is only used for a debug log. On Windows, Python writes to such a pipe in the old Windows code page (for example cp1252), and any printed character that code page lacks raises an error, which kills the function call.",
+    "impact": "Windows users testing functions with DatabricksFunctionClient's local mode get an error instead of the answer whenever the function prints a character such as an emoji, a check mark, or text in another script (for example when it prints the model's input in Russian or Chinese). The agent sees a traceback rather than the tool result, while the same function works on Databricks.",
+    "fix": "The runner tells the subprocess to write characters its output encoding can't hold as escapes like \\u2713 instead of raising. Output is only logged, so nothing else changes. A new test forces the cp1252 encoding so it reproduces the problem on any platform."
+   }
+  },
+  {
+   "number": 2801,
+   "title": "[Server] Release the Casbin roles that dropped tables, volumes, functions and models leave in memory",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2801",
+   "state": "open",
+   "createdAt": "2026-12-25T01:50:21Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "When authorization is on, every object is linked to its parent in the permission library (Casbin). Dropping the object removes the link, but the library keeps an internal record for each name that was ever linked and never frees it. The server only rebuilds the library's state on a policy reload, which a single server with the default settings never does.",
+    "impact": "A long-running server with authorization on loses about 540 bytes of memory for every table, volume, function, model or schema that is dropped, and never gets it back until restart: 8,000 table drops through the API kept 8,000 extra objects and 4.3 MB; 500,000 drops kept 285 MB. Servers whose users or jobs create and drop tables all the time (ETL staging tables, test schemas) slowly fill the heap and eventually crash with out-of-memory. Nothing else grew in a soak of about 200,000 mixed requests (file handles, threads, database connections and pending requests stayed flat).",
+    "fix": "The authorizer counts the links it removes. After 10,000 removals (or as many as there are live links, if more), it builds a fresh copy of the permission state in memory from the live rules and swaps it in under the lock a reload already uses, which drops the leftover records. Permission decisions do not change; the copy reads nothing from the database. Two new unit tests drop 30,000 and 20,000 tables and count the leftover records."
+   }
+  },
   {
    "number": 2800,
    "title": "[Python] Run functions whose bodies use the CLI's \\n line separators",
@@ -9,7 +73,7 @@
    "state": "open",
    "createdAt": "2026-12-25T00:45:38Z",
    "mergedAt": null,
-   "checks": "running",
+   "checks": "passing",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
