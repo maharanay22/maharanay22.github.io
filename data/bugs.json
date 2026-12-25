@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-25T00:49:16Z",
+ "generated_at": "2026-12-25T00:58:44Z",
  "stages": [
   "reported",
   "fix sent",
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 65773,
+   "stars": 65774,
    "forks": 14381,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -333,6 +333,172 @@
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
    "status": "review",
+   "title": "Run functions whose bodies use the CLI's \\n line separators",
+   "date": "2026-12-25",
+   "created_at": "2026-12-25T00:45:37Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2800,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2800"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/code_layout.py",
+     "lines": [
+      [
+       "h",
+       "@@ -15,9 +15,11 @@"
+      ],
+      [
+       "c",
+       "the same number of columns, which restores their values for every body in that layout."
+      ],
+      [
+       "c",
+       "\"\"\""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "import ast"
+      ],
+      [
+       "c",
+       "import io"
+      ],
+      [
+       "c",
+       "import logging"
+      ],
+      [
+       "c",
+       "import os"
+      ],
+      [
+       "a",
+       "import textwrap"
+      ],
+      [
+       "c",
+       "import tokenize"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "_logger = logging.getLogger(__name__)"
+      ],
+      [
+       "h",
+       "@@ -217,6 +219,30 @@"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def _parses_as_function_body(body: str) -> bool:"
+      ],
+      [
+       "a",
+       "    lines = textwrap.dedent(body).split(\"\\n\")"
+      ],
+      [
+       "a",
+       "    try:"
+      ],
+      [
+       "a",
+       "        ast.parse(\"def _body():\\n\" + \"\\n\".join(PRIMARY_INDENT + line for line in lines))"
+      ],
+      [
+       "a",
+       "    except (SyntaxError, ValueError):"
+      ],
+      [
+       "a",
+       "        return False"
+      ],
+      [
+       "a",
+       "    return True"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "def split_escaped_line_breaks(body: str) -> str:"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    Read a body written on one line with the two characters `\\\\n` between its lines, the form that"
+      ],
+      [
+       "a",
+       "    `bin/uc function create --def \"c=a*b\\\\nreturn c\"` stores and the CLI's `function call` runs."
+      ],
+      [
+       "a",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 29,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-24T10:52:17Z",
+    "updated_at": "2026-12-25T00:45:38Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 484
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
    "title": "Send the truncated flag of function results from generate_tool_call_messages",
    "date": "2026-12-25",
    "created_at": "2026-12-25T00:24:48Z",
@@ -349,7 +515,272 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/integrations/anthropic/src/unitycatalog/ai/anthropic/utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -59,7 +59,8 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        Returns:"
+      ],
+      [
+       "c",
+       "            str: The result of the function execution, or the JSON of the execution result,"
+      ],
+      [
+       "d",
+       "            including the error, if the function failed."
+      ],
+      [
+       "a",
+       "            including the error or the truncated flag, if the function failed or its result"
+      ],
+      [
+       "a",
+       "            was truncated."
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "c",
+       "        self._is_error = False"
+      ],
+      [
+       "c",
+       "        result = client.execute_function("
+      ],
+      [
+       "h",
+       "@@ -70,6 +71,9 @@"
+      ],
+      [
+       "c",
+       "        if result.error is not None:"
+      ],
+      [
+       "c",
+       "            self._is_error = True"
+      ],
+      [
+       "c",
+       "            return result.to_json()"
+      ],
+      [
+       "a",
+       "        # A truncated result is sent with its truncated flag, so the model knows rows are missing."
+      ],
+      [
+       "a",
+       "        if result.truncated:"
+      ],
+      [
+       "a",
+       "            return result.to_json()"
+      ],
+      [
+       "c",
+       "        return result.to_text()"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    def to_tool_result_message(self, result: str) -> Dict[str, Any]:"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 1
+    },
+    {
+     "path": "ai/integrations/litellm/src/unitycatalog/ai/litellm/utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -92,10 +92,14 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        Returns:"
+      ],
+      [
+       "c",
+       "            str: The result of the function execution, or the JSON of the execution result,"
+      ],
+      [
+       "d",
+       "            including the error, if the function failed."
+      ],
+      [
+       "a",
+       "            including the error or the truncated flag, if the function failed or its result"
+      ],
+      [
+       "a",
+       "            was truncated."
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "c",
+       "        result = client.execute_function(self.function_name, self.arguments)"
+      ],
+      [
+       "d",
+       "        return result.to_json() if result.error is not None else result.to_text()"
+      ],
+      [
+       "a",
+       "        # A truncated result is sent with its truncated flag, so the model knows rows are missing."
+      ],
+      [
+       "a",
+       "        if result.error is not None or result.truncated:"
+      ],
+      [
+       "a",
+       "            return result.to_json()"
+      ],
+      [
+       "a",
+       "        return result.to_text()"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    def to_tool_result_message(self, result: str) -> dict[str, Any]:"
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ]
+     ],
+     "truncated": false,
+     "additions": 6,
+     "deletions": 2
+    },
+    {
+     "path": "ai/integrations/openai/src/unitycatalog/ai/openai/utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -58,13 +58,15 @@"
+      ],
+      [
+       "c",
+       "            result = client.execute_function("
+      ],
+      [
+       "c",
+       "                func_name, arguments, enable_retriever_tracing=mlflow_tracing_enabled(\"openai\")"
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "d",
+       "            # A success keeps its {\"content\": ...} shape, and a failure sends the execution"
+      ],
+      [
+       "d",
+       "            # result JSON so the model sees the error."
+      ],
+      [
+       "d",
+       "            content = ("
+      ],
+      [
+       "d",
+       "                result.to_json()"
+      ],
+      [
+       "d",
+       "                if result.error is not None"
+      ],
+      [
+       "d",
+       "                else json.dumps({\"content\": result.to_json_value()})"
+      ],
+      [
+       "d",
+       "            )"
+      ],
+      [
+       "a",
+       "            # A success keeps its {\"content\": ...} shape, with \"truncated\": true when rows were"
+      ],
+      [
+       "a",
+       "            # left out, and a failure sends the execution result JSON so the model sees the error."
+      ],
+      [
+       "a",
+       "            if result.error is not None:"
+      ],
+      [
+       "a",
+       "                content = result.to_json()"
+      ],
+      [
+       "a",
+       "            else:"
+      ],
+      [
+       "a",
+       "                payload = {\"content\": result.to_json_value()}"
+      ],
+      [
+       "a",
+       "                if result.truncated:"
+      ],
+      [
+       "a",
+       "                    payload[\"truncated\"] = True"
+      ],
+      [
+       "a",
+       "                content = json.dumps(payload)"
+      ],
+      [
+       "c",
+       "            function_call_result_message = {"
+      ],
+      [
+       "c",
+       "                \"role\": \"tool\","
+      ],
+      [
+       "c",
+       "                \"content\": content,"
+      ]
+     ],
+     "truncated": false,
+     "additions": 9,
+     "deletions": 7
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -364,7 +795,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 484
+   "id": 483
   },
   {
    "kind": "fix",
@@ -386,7 +817,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/cleanup/StorageCleanupWorker.java",
+     "lines": [
+      [
+       "h",
+       "@@ -97,13 +97,23 @@"
+      ],
+      [
+       "c",
+       "              thread.setDaemon(true);"
+      ],
+      [
+       "c",
+       "              return thread;"
+      ],
+      [
+       "c",
+       "            });"
+      ],
+      [
+       "a",
+       "    ScheduledExecutorService started = executor;"
+      ],
+      [
+       "c",
+       "    long millis = pollInterval.toMillis();"
+      ],
+      [
+       "d",
+       "    executor.scheduleWithFixedDelay(this::pollQuietly, millis, millis, TimeUnit.MILLISECONDS);"
+      ],
+      [
+       "a",
+       "    started.scheduleWithFixedDelay("
+      ],
+      [
+       "a",
+       "        () -> pollQuietly(started), millis, millis, TimeUnit.MILLISECONDS);"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "  private void pollQuietly() {"
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * Cleans ready tasks one after another until none is ready, an attempt fails, or {@code owner}"
+      ],
+      [
+       "a",
+       "   * shuts down. Taking only one task per poll would let a backlog of more drops than polls grow"
+      ],
+      [
+       "a",
+       "   * without bound. A failure ends the poll so a task that keeps failing is not retried in a tight"
+      ],
+      [
+       "a",
+       "   * loop. The owner is checked rather than the interrupt flag, which a cancelled attempt clears."
+      ],
+      [
+       "a",
+       "   */"
+      ],
+      [
+       "a",
+       "  void pollQuietly(ScheduledExecutorService owner) {"
+      ],
+      [
+       "c",
+       "    try {"
+      ],
+      [
+       "d",
+       "      runOnce();"
+      ],
+      [
+       "a",
+       "      while (!owner.isShutdown() && attempt() == Attempt.SUCCEEDED) {"
+      ],
+      [
+       "a",
+       "        // Claim the next ready task."
+      ],
+      [
+       "a",
+       "      }"
+      ],
+      [
+       "c",
+       "    } catch (Throwable t) {"
+      ],
+      [
+       "c",
+       "      LOGGER.warn(\"Storage cleanup poll failed; will retry on the next interval\", t);"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "h",
+       "@@ -142,9 +152,19 @@"
+      ],
+      [
+       "c",
+       "   * @return false if no task was claimed; true if a task was claimed, even if it needs a retry"
+      ],
+      [
+       "c",
+       "   */"
+      ]
+     ],
+     "truncated": true,
+     "additions": 26,
+     "deletions": 5
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 3,
@@ -401,7 +961,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 483
+   "id": 482
   },
   {
    "kind": "fix",
@@ -423,7 +983,92 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/databricks.py",
+     "lines": [
+      [
+       "h",
+       "@@ -806,9 +806,17 @@"
+      ],
+      [
+       "c",
+       "                value = _spark_scalar_result_to_text(result.collect()[0][0])"
+      ],
+      [
+       "c",
+       "                return FunctionExecutionResult(format=\"SCALAR\", value=value)"
+      ],
+      [
+       "c",
+       "            else:"
+      ],
+      [
+       "a",
+       "                import pandas as pd"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "                row_limit = UCAI_DATABRICKS_SERVERLESS_EXECUTION_RESULT_ROW_LIMIT.get()"
+      ],
+      [
+       "c",
+       "                truncated = result.count() > row_limit"
+      ],
+      [
+       "d",
+       "                pdf = result.limit(row_limit).toPandas()"
+      ],
+      [
+       "a",
+       "                limited = result.limit(row_limit)"
+      ],
+      [
+       "a",
+       "                # Each cell gets the text a scalar result of its type gets. toPandas() is not used:"
+      ],
+      [
+       "a",
+       "                # it turns an ARRAY into a numpy array, whose text drops the middle of a long"
+      ],
+      [
+       "a",
+       "                # array and rounds doubles to 8 digits, and a BIGINT column with a NULL into"
+      ],
+      [
+       "a",
+       "                # doubles, which lose digits beyond 2**53."
+      ],
+      [
+       "a",
+       "                rows = [[_spark_scalar_result_to_text(v) for v in row] for row in limited.collect()]"
+      ],
+      [
+       "a",
+       "                pdf = pd.DataFrame(rows, columns=limited.columns)"
+      ],
+      [
+       "c",
+       "                csv_buffer = StringIO()"
+      ],
+      [
+       "c",
+       "                pdf.to_csv(csv_buffer, index=False)"
+      ],
+      [
+       "c",
+       "                return FunctionExecutionResult("
+      ]
+     ],
+     "truncated": false,
+     "additions": 9,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -438,7 +1083,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 482
+   "id": 481
   },
   {
    "kind": "fix",
@@ -460,7 +1105,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/executor/local.py",
+     "lines": [
+      [
+       "h",
+       "@@ -5,6 +5,7 @@"
+      ],
+      [
+       "c",
+       "import logging"
+      ],
+      [
+       "c",
+       "import multiprocessing"
+      ],
+      [
+       "c",
+       "import multiprocessing.connection"
+      ],
+      [
+       "a",
+       "import os"
+      ],
+      [
+       "c",
+       "import pickle"
+      ],
+      [
+       "c",
+       "import sys"
+      ],
+      [
+       "c",
+       "import traceback"
+      ],
+      [
+       "h",
+       "@@ -189,6 +190,11 @@"
+      ],
+      [
+       "c",
+       "    The send happens on the calling thread, because starting a new thread"
+      ],
+      [
+       "c",
+       "    (as `multiprocessing.Queue.put` does) needs a fresh stack mapping that the"
+      ],
+      [
+       "c",
+       "    memory limit may not leave room for."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    Once the result is sent, the process exits at once, stopping any thread that the"
+      ],
+      [
+       "a",
+       "    function left running. Its normal exit would wait for those threads, and the calling"
+      ],
+      [
+       "a",
+       "    process waits for it to exit, so such a thread would hold back a result that was"
+      ],
+      [
+       "a",
+       "    already sent until the timeout discarded it."
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "c",
+       "    try:"
+      ],
+      [
+       "c",
+       "        _limit_resources(cpu_time_limit, memory_limit)"
+      ],
+      [
+       "h",
+       "@@ -201,6 +207,17 @@"
+      ],
+      [
+       "c",
+       "    except Exception:"
+      ],
+      [
+       "c",
+       "        tb = traceback.format_exc()"
+      ],
+      [
+       "c",
+       "        sender.send((False, tb))"
+      ],
+      [
+       "a",
+       "    _exit_after_result()"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "def _exit_after_result():"
+      ],
+      [
+       "a",
+       "    \"\"\"Flushes the standard streams and exits without waiting for other threads.\"\"\""
+      ],
+      [
+       "a",
+       "    for stream in (sys.stdout, sys.stderr):"
+      ]
+     ],
+     "truncated": true,
+     "additions": 17,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -475,7 +1249,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 481
+   "id": 480
   },
   {
    "kind": "fix",
@@ -497,7 +1271,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/client.py",
+     "lines": [
+      [
+       "h",
+       "@@ -56,8 +56,13 @@"
+      ],
+      [
+       "c",
+       "    FunctionParameterInfo,"
+      ],
+      [
+       "c",
+       "    FunctionParameterInfos,"
+      ],
+      [
+       "c",
+       "    FunctionsApi,"
+      ],
+      [
+       "a",
+       "    GrantsApi,"
+      ],
+      [
+       "a",
+       "    PermissionsChange,"
+      ],
+      [
+       "a",
+       "    PrivilegeAssignment,"
+      ],
+      [
+       "c",
+       "    SchemaInfo,"
+      ],
+      [
+       "c",
+       "    SchemasApi,"
+      ],
+      [
+       "a",
+       "    SecurableType,"
+      ],
+      [
+       "a",
+       "    UpdatePermissions,"
+      ],
+      [
+       "c",
+       ")"
+      ],
+      [
+       "c",
+       "from unitycatalog.client.exceptions import NotFoundException, ServiceException"
+      ],
+      [
+       "c",
+       "from unitycatalog.client.rest import RESTClientObject"
+      ],
+      [
+       "h",
+       "@@ -353,6 +358,7 @@"
+      ],
+      [
+       "c",
+       "            self._rest_client = api_client.rest_client"
+      ],
+      [
+       "c",
+       "        self.api_client = api_client"
+      ],
+      [
+       "c",
+       "        self.functions_client = FunctionsApi(api_client=api_client)"
+      ],
+      [
+       "a",
+       "        self.grants_client = GrantsApi(api_client=api_client)"
+      ],
+      [
+       "c",
+       "        self.catalogs_client = CatalogsApi(api_client=api_client)"
+      ],
+      [
+       "c",
+       "        self.schemas_client = SchemasApi(api_client=api_client)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -680,10 +686,14 @@"
+      ],
+      [
+       "c",
+       "                f\"Invalid data_type {data_type}, allowed values are {ALLOWED_DATA_TYPES}.\""
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "        grants: List[PrivilegeAssignment] = []"
+      ],
+      [
+       "c",
+       "        try:"
+      ],
+      [
+       "c",
+       "            if await self.get_function_async(str(function_name), timeout=timeout):"
+      ],
+      [
+       "c",
+       "                if replace:"
+      ]
+     ],
+     "truncated": true,
+     "additions": 48,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -512,7 +1415,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 480
+   "id": 479
   },
   {
    "kind": "fix",
@@ -534,7 +1437,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/client.py",
+     "lines": [
+      [
+       "h",
+       "@@ -59,7 +59,11 @@"
+      ],
+      [
+       "c",
+       "    SchemaInfo,"
+      ],
+      [
+       "c",
+       "    SchemasApi,"
+      ],
+      [
+       "c",
+       ")"
+      ],
+      [
+       "d",
+       "from unitycatalog.client.exceptions import NotFoundException, ServiceException"
+      ],
+      [
+       "a",
+       "from unitycatalog.client.exceptions import ("
+      ],
+      [
+       "a",
+       "    ForbiddenException,"
+      ],
+      [
+       "a",
+       "    NotFoundException,"
+      ],
+      [
+       "a",
+       "    ServiceException,"
+      ],
+      [
+       "a",
+       ")"
+      ],
+      [
+       "c",
+       "from unitycatalog.client.rest import RESTClientObject"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "nest_asyncio.apply()"
+      ],
+      [
+       "h",
+       "@@ -113,6 +117,23 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "_logger = logging.getLogger(__name__)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "class FunctionPermissionError(ForbiddenException, PermissionError):"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    Raised when the server denies access to a function (HTTP 403)."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    It is both the `ForbiddenException` the generated client raises and the `PermissionError`"
+      ],
+      [
+       "a",
+       "    that `DatabricksFunctionClient` raises, so the toolkits' `filter_accessible_functions`"
+      ],
+      [
+       "a",
+       "    option leaves the function out with either client."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    @classmethod"
+      ],
+      [
+       "a",
+       "    def from_forbidden(cls, e: ForbiddenException) -> \"FunctionPermissionError\":"
+      ],
+      [
+       "a",
+       "        error = cls(status=e.status, reason=e.reason, body=e.body, data=e.data)"
+      ]
+     ],
+     "truncated": true,
+     "additions": 27,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -549,7 +1581,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 479
+   "id": 478
   },
   {
    "kind": "fix",
@@ -571,7 +1603,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
+     "lines": [
+      [
+       "h",
+       "@@ -3,10 +3,12 @@"
+      ],
+      [
+       "c",
+       "import decimal"
+      ],
+      [
+       "c",
+       "import io"
+      ],
+      [
+       "c",
+       "import json"
+      ],
+      [
+       "a",
+       "import locale"
+      ],
+      [
+       "c",
+       "import logging"
+      ],
+      [
+       "c",
+       "import os"
+      ],
+      [
+       "c",
+       "import pickle"
+      ],
+      [
+       "c",
+       "import pickletools"
+      ],
+      [
+       "a",
+       "import signal"
+      ],
+      [
+       "c",
+       "import subprocess"
+      ],
+      [
+       "c",
+       "import sys"
+      ],
+      [
+       "c",
+       "import tempfile"
+      ],
+      [
+       "h",
+       "@@ -621,6 +623,58 @@"
+      ],
+      [
+       "c",
+       "    return f.name"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def _run_runner("
+      ],
+      [
+       "a",
+       "    args: list[str], env: dict[str, str], timeout: float"
+      ],
+      [
+       "a",
+       ") -> tuple[int | None, str, str]:"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    Runs the runner script and returns its exit code, or None when it timed out, and the text it"
+      ],
+      [
+       "a",
+       "    wrote to stdout and stderr."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    The output goes to temporary files, not pipes. A process that the function starts, such as a"
+      ],
+      [
+       "a",
+       "    command run with `subprocess` or a program left running in the background, inherits the"
+      ],
+      [
+       "a",
+       "    output of the runner, and reading a pipe would wait until that process exits too: past the"
+      ],
+      [
+       "a",
+       "    timeout, or until the timeout for a function that had already returned. On a timeout the"
+      ],
+      [
+       "a",
+       "    runner is killed, on POSIX systems with the processes it started, since it runs in its own"
+      ],
+      [
+       "a",
+       "    session."
+      ]
+     ],
+     "truncated": true,
+     "additions": 63,
+     "deletions": 14
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -586,7 +1747,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 478
+   "id": 477
   },
   {
    "kind": "fix",
@@ -608,7 +1769,76 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
+     "lines": [
+      [
+       "h",
+       "@@ -507,6 +507,14 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "if __name__ == \"__main__\":"
+      ],
+      [
+       "c",
+       "    main()"
+      ],
+      [
+       "a",
+       "    # The result file is written. Exit without waiting for threads that the function left"
+      ],
+      [
+       "a",
+       "    # running, as a normal exit would, since the calling process waits for this one to exit."
+      ],
+      [
+       "a",
+       "    for stream in (sys.stdout, sys.stderr):"
+      ],
+      [
+       "a",
+       "        try:"
+      ],
+      [
+       "a",
+       "            stream.flush()"
+      ],
+      [
+       "a",
+       "        except Exception:"
+      ],
+      [
+       "a",
+       "            pass"
+      ],
+      [
+       "a",
+       "    os._exit(0)"
+      ],
+      [
+       "c",
+       "\"\"\""
+      ],
+      [
+       "c",
+       "    return script"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 8,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -623,7 +1853,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 477
+   "id": 476
   },
   {
    "kind": "fix",
@@ -645,7 +1875,212 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/client.py",
+     "lines": [
+      [
+       "h",
+       "@@ -24,6 +24,7 @@"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.paged_list import PagedList"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.callable_utils import ("
+      ],
+      [
+       "c",
+       "    dynamically_construct_python_function,"
+      ],
+      [
+       "a",
+       "    execution_function_name,"
+      ],
+      [
+       "c",
+       "    get_callable_definition,"
+      ],
+      [
+       "c",
+       ")"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.callable_utils_oss import ("
+      ],
+      [
+       "h",
+       "@@ -1116,7 +1117,7 @@"
+      ],
+      [
+       "c",
+       "            return cached_func"
+      ],
+      [
+       "c",
+       "        namespace = {}"
+      ],
+      [
+       "c",
+       "        exec(python_function, namespace)"
+      ],
+      [
+       "d",
+       "        func = namespace[function_info.name]"
+      ],
+      [
+       "a",
+       "        func = namespace[execution_function_name(function_info.name)]"
+      ],
+      [
+       "c",
+       "        func._uc_source = python_function"
+      ],
+      [
+       "c",
+       "        self.func_cache[function_info.full_name] = func"
+      ],
+      [
+       "c",
+       "        return func"
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 1
+    },
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -5,9 +5,11 @@"
+      ],
+      [
+       "c",
+       "import inspect"
+      ],
+      [
+       "c",
+       "import itertools"
+      ],
+      [
+       "c",
+       "import json"
+      ],
+      [
+       "a",
+       "import keyword"
+      ],
+      [
+       "c",
+       "import math"
+      ],
+      [
+       "c",
+       "import re"
+      ],
+      [
+       "c",
+       "import sys"
+      ],
+      [
+       "a",
+       "import unicodedata"
+      ],
+      [
+       "c",
+       "import warnings"
+      ],
+      [
+       "c",
+       "from dataclasses import dataclass"
+      ],
+      [
+       "c",
+       "from decimal import Decimal"
+      ],
+      [
+       "h",
+       "@@ -1869,6 +1871,29 @@"
+      ],
+      [
+       "c",
+       "    return func_def"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "# The name a function is defined under for execution when its Unity Catalog name is not a valid"
+      ],
+      [
+       "a",
+       "# Python function name."
+      ],
+      [
+       "a",
+       "_STAND_IN_FUNCTION_NAME = \"_uc_function\""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "def execution_function_name(name: str) -> str:"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    The name that `get_callable_definition` defines a function under: its Unity Catalog name when"
+      ],
+      [
+       "a",
+       "    that is a Python function name, otherwise a stand-in. A Unity Catalog name can hold hyphens"
+      ],
+      [
+       "a",
+       "    or at signs, start with a digit, or be a Python keyword, such as `get-weather`, `2fa_check`"
+      ],
+      [
+       "a",
+       "    or `lambda`, and `def` would not compile with it."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    if ("
+      ],
+      [
+       "a",
+       "        name.isidentifier()"
+      ]
+     ],
+     "truncated": true,
+     "additions": 26,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -660,7 +2095,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 476
+   "id": 475
   },
   {
    "kind": "fix",
@@ -682,7 +2117,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/client.py",
+     "lines": [
+      [
+       "h",
+       "@@ -121,6 +121,18 @@"
+      ],
+      [
+       "c",
+       "_OTHER_PROCESS = ("
+      ],
+      [
+       "c",
+       "    \"The ApiClient was set up in another process. Create a new ApiClient in the child process.\""
+      ],
+      [
+       "c",
+       ")"
+      ],
+      [
+       "a",
+       "# REST client adapters that are not closed yet, closed when the interpreter exits. A closed one is"
+      ],
+      [
+       "a",
+       "# removed, so a long-running process that creates and closes clients doesn't keep every one alive."
+      ],
+      [
+       "a",
+       "_OPEN_REST_CLIENTS: set[\"_SingleLoopRESTClient\"] = set()"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "@atexit.register"
+      ],
+      [
+       "a",
+       "def _close_open_rest_clients():"
+      ],
+      [
+       "a",
+       "    for rest_client in _OPEN_REST_CLIENTS.copy():"
+      ],
+      [
+       "a",
+       "        try:"
+      ],
+      [
+       "a",
+       "            rest_client.shutdown()"
+      ],
+      [
+       "a",
+       "        except Exception as e:"
+      ],
+      [
+       "a",
+       "            _logger.error(f\"Error while closing ApiClient: {e}\")"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "def _running_loop() -> Optional[asyncio.AbstractEventLoop]:"
+      ],
+      [
+       "h",
+       "@@ -209,6 +221,7 @@"
+      ],
+      [
+       "c",
+       "        self._teardown_done = threading.Event()"
+      ],
+      [
+       "c",
+       "        self._loop: Optional[asyncio.AbstractEventLoop] = None"
+      ],
+      [
+       "c",
+       "        self._thread: Optional[threading.Thread] = None"
+      ],
+      [
+       "a",
+       "        _OPEN_REST_CLIENTS.add(self)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    async def request(self, *args, **kwargs):"
+      ],
+      [
+       "c",
+       "        if os.getpid() != self._pid:"
+      ],
+      [
+       "h",
+       "@@ -245,6 +258,7 @@"
+      ],
+      [
+       "c",
+       "            if first:"
+      ],
+      [
+       "c",
+       "                loop = self._started_loop()"
+      ]
+     ],
+     "truncated": true,
+     "additions": 14,
+     "deletions": 10
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -697,7 +2261,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 475
+   "id": 474
   },
   {
    "kind": "fix",
@@ -719,7 +2283,256 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "bin/start-uc-server",
+     "lines": [
+      [
+       "h",
+       "@@ -9,17 +9,15 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "# This function generates the unity catalog jars using sbt"
+      ],
+      [
+       "c",
+       "generate_jar() {"
+      ],
+      [
+       "d",
+       "  local GENERATE_JAR_COMMAND=\"$ROOT_DIR/build/sbt -info clean package\""
+      ],
+      [
+       "d",
+       "  echo \"Running SBT to generate Server JAR: $GENERATE_JAR_COMMAND\""
+      ],
+      [
+       "d",
+       "  $GENERATE_JAR_COMMAND || exit"
+      ],
+      [
+       "a",
+       "  echo \"Running SBT to generate Server JAR: $ROOT_DIR/build/sbt -info clean package\""
+      ],
+      [
+       "a",
+       "  \"$ROOT_DIR/build/sbt\" -info clean package || exit"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "# This function builds the quickstart's sample database (etc/db/h2db.mv.db) using sbt. A source"
+      ],
+      [
+       "c",
+       "# checkout does not hold it; the tarball and the Docker image ship one."
+      ],
+      [
+       "c",
+       "build_sample_database() {"
+      ],
+      [
+       "d",
+       "  local BUILD_SAMPLE_DATABASE_COMMAND=\"$ROOT_DIR/build/sbt -info buildSampleDatabase\""
+      ],
+      [
+       "d",
+       "  echo \"Running SBT to build the sample database $SAMPLE_DATABASE: $BUILD_SAMPLE_DATABASE_COMMAND\""
+      ],
+      [
+       "d",
+       "  if ! $BUILD_SAMPLE_DATABASE_COMMAND; then"
+      ],
+      [
+       "a",
+       "  echo \"Running SBT to build the sample database $SAMPLE_DATABASE: $ROOT_DIR/build/sbt -info buildSampleDatabase\""
+      ],
+      [
+       "a",
+       "  if ! \"$ROOT_DIR/build/sbt\" -info buildSampleDatabase; then"
+      ],
+      [
+       "c",
+       "    echo \"Could not build the sample database $SAMPLE_DATABASE; starting the server anyway.\" >&2"
+      ],
+      [
+       "c",
+       "  fi"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "h",
+       "@@ -77,11 +75,13 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "# This function starts the unity catalog server. exec makes the JVM this process, so it receives"
+      ],
+      [
+       "c",
+       "# SIGTERM itself (as PID 1 in a container) and drains before exiting. The server stops Log4j after"
+      ],
+      [
+       "d",
+       "# that drain, so Log4j's own shutdown hook, which would stop logging during it, is off."
+      ],
+      [
+       "a",
+       "# that drain, so Log4j's own shutdown hook, which would stop logging during it, is off. The classpath"
+      ],
+      [
+       "a",
+       "# is one quoted argument, so a checkout in a folder whose path has a space still starts."
+      ],
+      [
+       "c",
+       "run_uc_server_java_command() {"
+      ]
+     ],
+     "truncated": true,
+     "additions": 9,
+     "deletions": 9
+    },
+    {
+     "path": "bin/uc",
+     "lines": [
+      [
+       "h",
+       "@@ -8,20 +8,17 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "# This function generates the unity catalog jars using sbt"
+      ],
+      [
+       "c",
+       "generate_jar() {"
+      ],
+      [
+       "d",
+       "  GENERATE_JAR_COMMAND=\"$ROOT_DIR/build/sbt -info clean package\""
+      ],
+      [
+       "d",
+       "  echo \"Running SBT to generate CLI JAR: $GENERATE_JAR_COMMAND\""
+      ],
+      [
+       "d",
+       "  $GENERATE_JAR_COMMAND || exit"
+      ],
+      [
+       "a",
+       "  echo \"Running SBT to generate CLI JAR: $ROOT_DIR/build/sbt -info clean package\""
+      ],
+      [
+       "a",
+       "  \"$ROOT_DIR/build/sbt\" -info clean package || exit"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "# This function runs the java command to run the CLI"
+      ],
+      [
+       "a",
+       "# This function runs the java command to run the CLI. The classpath is one quoted argument, so a"
+      ],
+      [
+       "a",
+       "# checkout in a folder whose path has a space still runs."
+      ],
+      [
+       "c",
+       "run_cli_java_command() {"
+      ],
+      [
+       "d",
+       "  CLI_JAVA_COMMAND=\"java -cp $(cat \"$1\") io.unitycatalog.cli.UnityCatalogCli\""
+      ],
+      [
+       "a",
+       "  local classpath"
+      ],
+      [
+       "a",
+       "  classpath=\"$(cat \"$1\")\""
+      ],
+      [
+       "c",
+       "  shift"
+      ],
+      [
+       "d",
+       ""
+      ],
+      [
+       "d",
+       "  # Print the quoted arguments for debugging"
+      ],
+      [
+       "d",
+       "  # echo \"Quoted arguments: $quoted_args_str\""
+      ],
+      [
+       "d",
+       "  # echo \"Running command: $CLI_JAVA_COMMAND\""
+      ],
+      [
+       "d",
+       "  $CLI_JAVA_COMMAND \"$@\"  || exit"
+      ],
+      [
+       "a",
+       "  java -cp \"$classpath\" io.unitycatalog.cli.UnityCatalogCli \"$@\" || exit"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "# This function runs the CLI using the source code"
+      ]
+     ],
+     "truncated": false,
+     "additions": 7,
+     "deletions": 10
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 3,
@@ -734,7 +2547,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 474
+   "id": 473
   },
   {
    "kind": "fix",
@@ -756,7 +2569,204 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": ".github/workflows/helm-chart-tests.yml",
+     "lines": [
+      [
+       "h",
+       "@@ -344,6 +344,29 @@"
+      ],
+      [
+       "c",
+       "            out=\"$(helm template uc helm -f \"$values\")\""
+      ],
+      [
+       "c",
+       "            ! grep -qE 'JDK_JAVA_OPTIONS|mysql-driver' <<<\"$out\" || exit 1"
+      ],
+      [
+       "c",
+       "          done"
+      ],
+      [
+       "a",
+       "          # With auth.enabled, the server.properties that server.config.override and extraProperties render must turn"
+      ],
+      [
+       "a",
+       "          # authorization on: the server reads the last line that sets it, and without one it runs with it off."
+      ],
+      [
+       "a",
+       "          auth=(--set auth.enabled=true --set auth.clientSecretName=ci-oauth)"
+      ],
+      [
+       "a",
+       "          authz_dir=\"$(mktemp -d)\""
+      ],
+      [
+       "a",
+       "          printf 'server:\\n  config:\\n    override: |\\n      server.env=prod\\n      server.authorization = Enable\\n' \\"
+      ],
+      [
+       "a",
+       "            >\"$authz_dir/on.yaml\""
+      ],
+      [
+       "a",
+       "          for args in \"\" \"-f $authz_dir/on.yaml\" \"--set-string server.config.override=server.authorization:enable\" \\"
+      ],
+      [
+       "a",
+       "            \"--set-string server.config.override=server.env=prod --set-string server.config.extraProperties.server\\.authorization=enable\"; do"
+      ],
+      [
+       "a",
+       "            helm template uc helm \"${auth[@]}\" $args >/dev/null"
+      ],
+      [
+       "a",
+       "          done"
+      ],
+      [
+       "a",
+       "          for args in \"--set-string server.config.override=server.env=prod\" \\"
+      ],
+      [
+       "a",
+       "            \"--set-string server.config.override=#server.authorization=enable\" \\"
+      ],
+      [
+       "a",
+       "            \"--set-string server.config.override=server.authorization-url=https://idp.example.com\" \\"
+      ],
+      [
+       "a",
+       "            \"--set-string server.config.extraProperties.server\\.authorization=disable\" \\"
+      ],
+      [
+       "a",
+       "            \"-f $authz_dir/on.yaml --set-string server.config.extraProperties.server\\.authorization=disable\"; do"
+      ],
+      [
+       "a",
+       "            if err=\"$(helm template uc helm \"${auth[@]}\" $args 2>&1)\"; then"
+      ],
+      [
+       "a",
+       "              echo \"expected the render to fail for $args\""
+      ],
+      [
+       "a",
+       "              exit 1"
+      ],
+      [
+       "a",
+       "            fi"
+      ],
+      [
+       "a",
+       "            grep -qF 'server.properties does not end up with server.authorization=enable' <<<\"$err\""
+      ],
+      [
+       "a",
+       "          done"
+      ],
+      [
+       "a",
+       "          # Without auth.enabled, an override needs no authorization line."
+      ],
+      [
+       "a",
+       "          helm template uc helm --set-string server.config.override=server.env=prod >/dev/null"
+      ],
+      [
+       "c",
+       "          # Storage secrets reach the server as UC_ variables, not through server.properties."
+      ],
+      [
+       "c",
+       "          secrets=(-f helm/ci/secrets-values.yaml --set auth.enabled=true --set auth.clientSecretName=ci-oauth)"
+      ],
+      [
+       "c",
+       "          out=\"$(helm template uc helm \"${secrets[@]}\" --set server.config.extraProperties=null)\""
+      ]
+     ],
+     "truncated": false,
+     "additions": 23,
+     "deletions": 0
+    },
+    {
+     "path": "helm/templates/server/configmap.yaml",
+     "lines": [
+      [
+       "h",
+       "@@ -1,4 +1,14 @@"
+      ],
+      [
+       "c",
+       "{{- if .Values.server.enabled -}}"
+      ],
+      [
+       "a",
+       "{{- if .Values.auth.enabled }}"
+      ],
+      [
+       "a",
+       "{{- /* server.config.override replaces the whole file, the lines auth.enabled adds too, and extraProperties can set the"
+      ],
+      [
+       "a",
+       "key again. The server reads the last line that sets it, and without one it runs with authorization off. */}}"
+      ],
+      [
+       "a",
+       "{{- $config := include \"unitycatalog.server.configTemplate\" . }}"
+      ],
+      [
+       "a",
+       "{{- $line := \"(?m)^[ \\\\t\\\\f]*server\\\\.authorization(?:[ \\\\t\\\\f]*[=:]|[ \\\\t\\\\f]+)[ \\\\t\\\\f]*(.*)$\" }}"
+      ],
+      [
+       "a",
+       "{{- $authorization := regexReplaceAll $line (regexFindAll $line $config -1 | last | default \"\") \"${1}\" | trim | lower }}"
+      ],
+      [
+       "a",
+       "{{- if ne $authorization \"enable\" }}"
+      ],
+      [
+       "a",
+       "{{- fail \"auth.enabled is true, but with server.config.override and server.config.extraProperties, server.properties does not end up with server.authorization=enable, so the server would accept every request without authentication. Add server.authorization=enable and the other server.* auth settings to the override, or set auth.enabled=false.\" }}"
+      ],
+      [
+       "a",
+       "{{- end }}"
+      ],
+      [
+       "a",
+       "{{- end }}"
+      ],
+      [
+       "c",
+       "apiVersion: v1"
+      ],
+      [
+       "c",
+       "kind: ConfigMap"
+      ],
+      [
+       "c",
+       "metadata:"
+      ]
+     ],
+     "truncated": false,
+     "additions": 10,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -771,7 +2781,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 473
+   "id": 472
   },
   {
    "kind": "fix",
@@ -793,7 +2803,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/migrate/SchemaMigrator.java",
+     "lines": [
+      [
+       "h",
+       "@@ -40,6 +40,7 @@"
+      ],
+      [
+       "c",
+       "import java.util.concurrent.locks.ReentrantLock;"
+      ],
+      [
+       "c",
+       "import java.util.function.BiConsumer;"
+      ],
+      [
+       "c",
+       "import java.util.function.BiFunction;"
+      ],
+      [
+       "a",
+       "import java.util.function.Supplier;"
+      ],
+      [
+       "c",
+       "import java.util.regex.Matcher;"
+      ],
+      [
+       "c",
+       "import java.util.regex.Pattern;"
+      ],
+      [
+       "c",
+       "import java.util.stream.Collectors;"
+      ],
+      [
+       "h",
+       "@@ -627,6 +628,10 @@"
+      ],
+      [
+       "c",
+       "   * for the first: on H2, one in this process. Returns the number of steps it ran or recorded."
+      ],
+      [
+       "c",
+       "   */"
+      ],
+      [
+       "c",
+       "  public int upgradeSchema() {"
+      ],
+      [
+       "a",
+       "    return inRootLocaleOnH2(this::upgradeSchemaUnderLock);"
+      ],
+      [
+       "a",
+       "  }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "  private int upgradeSchemaUnderLock() {"
+      ],
+      [
+       "c",
+       "    try (RunLock lock = RunLock.acquire(dataSource, kind)) {"
+      ],
+      [
+       "c",
+       "      refuseIfUnsupported(state());"
+      ],
+      [
+       "c",
+       "      requireValidHistory(true);"
+      ],
+      [
+       "h",
+       "@@ -697,6 +702,33 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  /** {@link #checkSchema(PrintStream)} printing in {@code style}. */"
+      ],
+      [
+       "c",
+       "  int checkSchema(PrintStream out, ConsoleTable style) {"
+      ],
+      [
+       "a",
+       "    return inRootLocaleOnH2(() -> checkSchemaInCurrentLocale(out, style));"
+      ],
+      [
+       "a",
+       "  }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * Runs {@code action} with {@link Locale#ROOT} as the JVM's default locale when the database is"
+      ],
+      [
+       "a",
+       "   * H2, whose LOWER() and UPPER() follow that default. In Turkish or Azerbaijani, LOWER() turns the"
+      ],
+      [
+       "a",
+       "   * I of UC_FUNCTIONS into a dotless i, so the CHECK lookup of V25 finds nothing and setting up or"
+      ]
+     ],
+     "truncated": true,
+     "additions": 32,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 3,
@@ -808,7 +2947,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 472
+   "id": 471
   },
   {
    "kind": "fix",
@@ -830,7 +2969,72 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/integrations/gemini/src/unitycatalog/ai/gemini/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -40,6 +40,13 @@"
+      ],
+      [
+       "c",
+       "    neither of which Gemini's Schema accepts. `content_types._build_schema` inlines a `$ref` only"
+      ],
+      [
+       "c",
+       "    directly on a property or its `items`, not one inside `anyOf`, as in a nullable array of structs."
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    if len(schema.get(\"allOf\", ())) == 1:"
+      ],
+      [
+       "a",
+       "        # Before 2.9, pydantic wraps a `$ref` that has sibling keywords, such as the description of"
+      ],
+      [
+       "a",
+       "        # a STRUCT parameter, in a one-item `allOf`, which Gemini's Schema rejects too."
+      ],
+      [
+       "a",
+       "        schema = {"
+      ],
+      [
+       "a",
+       "            **schema[\"allOf\"][0],"
+      ],
+      [
+       "a",
+       "            **{key: value for key, value in schema.items() if key != \"allOf\"},"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "c",
+       "    if \"$ref\" in schema:"
+      ],
+      [
+       "c",
+       "        schema = {**defs[schema[\"$ref\"].split(\"/\")[-1]], **schema}"
+      ],
+      [
+       "c",
+       "        del schema[\"$ref\"]"
+      ]
+     ],
+     "truncated": false,
+     "additions": 7,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -845,7 +3049,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 471
+   "id": 470
   },
   {
    "kind": "fix",
@@ -867,7 +3071,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/databricks.py",
+     "lines": [
+      [
+       "h",
+       "@@ -40,6 +40,7 @@"
+      ],
+      [
+       "c",
+       "    is_null_default,"
+      ],
+      [
+       "c",
+       "    process_function_parameter_defaults,"
+      ],
+      [
+       "c",
+       ")"
+      ],
+      [
+       "a",
+       "from unitycatalog.ai.core.utils.json_argument_utils import _parameter_type, convert_json_argument"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.retry_utils import retry_on_session_expiration"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.type_utils import ("
+      ],
+      [
+       "c",
+       "    column_type_to_python_type,"
+      ],
+      [
+       "h",
+       "@@ -840,7 +841,7 @@"
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "c",
+       "        _logger.info(\"Using local sandbox to execute functions.\")"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        parameters = _fill_literal_parameter_defaults(function_info, parameters)"
+      ],
+      [
+       "a",
+       "        parameters = _local_execution_arguments(function_info, parameters)"
+      ],
+      [
+       "c",
+       "        python_def = get_callable_definition(function_info)"
+      ],
+      [
+       "c",
+       "        succeeded, result = run_in_sandbox_subprocess(python_def, parameters)"
+      ],
+      [
+       "c",
+       "        if not succeeded:"
+      ],
+      [
+       "h",
+       "@@ -923,15 +924,23 @@"
+      ],
+      [
+       "c",
+       "        )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "def _fill_literal_parameter_defaults("
+      ],
+      [
+       "a",
+       "def _local_execution_arguments("
+      ],
+      [
+       "c",
+       "    function_info: \"FunctionInfo\", parameters: Dict[str, Any]"
+      ],
+      [
+       "c",
+       ") -> Dict[str, Any]:"
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "d",
+       "    Fills omitted parameters with their literal defaults for local execution, which runs only"
+      ],
+      [
+       "d",
+       "    the Python body and cannot evaluate a SQL expression default such as current_date()."
+      ],
+      [
+       "a",
+       "    Returns the arguments for local execution. Omitted parameters get their literal defaults,"
+      ],
+      [
+       "a",
+       "    since local execution runs only the Python body and cannot evaluate a SQL expression default"
+      ]
+     ],
+     "truncated": true,
+     "additions": 19,
+     "deletions": 6
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -882,7 +3215,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 470
+   "id": 469
   },
   {
    "kind": "fix",
@@ -904,7 +3237,40 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/integrations/crewai/src/unitycatalog/ai/crewai/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1,4 +1,5 @@"
+      ],
+      [
+       "c",
+       "import importlib"
+      ],
+      [
+       "a",
+       "import importlib.metadata"
+      ],
+      [
+       "c",
+       "import logging"
+      ],
+      [
+       "c",
+       "from typing import Any, Callable, Dict, List, Optional"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -919,7 +3285,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 469
+   "id": 468
   },
   {
    "kind": "fix",
@@ -941,7 +3307,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "etc/data/function/python_engine.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1,7 +1,9 @@"
+      ],
+      [
+       "c",
+       "import ast"
+      ],
+      [
+       "a",
+       "import keyword"
+      ],
+      [
+       "c",
+       "import sys"
+      ],
+      [
+       "c",
+       "import json"
+      ],
+      [
+       "c",
+       "import logging"
+      ],
+      [
+       "a",
+       "import unicodedata"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "# Configure logging"
+      ],
+      [
+       "c",
+       "logging.basicConfig(filename='python_engine.log', level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')"
+      ],
+      [
+       "h",
+       "@@ -25,14 +27,31 @@"
+      ],
+      [
+       "c",
+       "            raise original from None"
+      ],
+      [
+       "c",
+       "        return block.body"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def python_name(func_name):"
+      ],
+      [
+       "a",
+       "    # Unity Catalog accepts function names that Python does not, such as get-weather, 2fa_check"
+      ],
+      [
+       "a",
+       "    # or lambda. Such a function is defined under a stand-in name; any other keeps its own, so a"
+      ],
+      [
+       "a",
+       "    # body can still call the function by name."
+      ],
+      [
+       "a",
+       "    if ("
+      ],
+      [
+       "a",
+       "        func_name.isidentifier()"
+      ],
+      [
+       "a",
+       "        and not keyword.iskeyword(func_name)"
+      ],
+      [
+       "a",
+       "        and unicodedata.normalize('NFKC', func_name) == func_name"
+      ],
+      [
+       "a",
+       "    ):"
+      ],
+      [
+       "a",
+       "        return func_name"
+      ],
+      [
+       "a",
+       "    return '_uc_function'"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "def define_function(func_name, routine_body, param_names):"
+      ],
+      [
+       "d",
+       "    func_def = ast.parse(f\"def {func_name}({', '.join(param_names)}):\\n    pass\")"
+      ],
+      [
+       "a",
+       "    name = python_name(func_name)"
+      ],
+      [
+       "a",
+       "    func_def = ast.parse(f\"def {name}({', '.join(param_names)}):\\n    pass\")"
+      ]
+     ],
+     "truncated": true,
+     "additions": 23,
+     "deletions": 4
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 3,
@@ -956,7 +3451,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 468
+   "id": 467
   },
   {
    "kind": "fix",
@@ -978,7 +3473,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance/src/dataset/scanner/fts_metadata.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -29,11 +29,12 @@"
+      ],
+      [
+       "c",
+       "use crate::dataset::index::IndexReadSchedulers;"
+      ],
+      [
+       "c",
+       "use crate::index::frag_reuse::resolve_query_segment_coverages;"
+      ],
+      [
+       "c",
+       "use crate::index::loading::load_all_indices;"
+      ],
+      [
+       "d",
+       "use crate::index::scalar::inverted::{load_fts_tokenizer_params, load_segment_details};"
+      ],
+      [
+       "a",
+       "use crate::index::scalar::inverted::{"
+      ],
+      [
+       "a",
+       "    load_fts_tokenizer_params, load_segment_details, load_segment_params,"
+      ],
+      [
+       "a",
+       "};"
+      ],
+      [
+       "c",
+       "use crate::index::scalar::open_scalar_index_for_pruning;"
+      ],
+      [
+       "c",
+       "use crate::io::exec::fts::default_text_tokenizer;"
+      ],
+      [
+       "c",
+       "use crate::{Error, Result};"
+      ],
+      [
+       "d",
+       "use lance_index::scalar::inverted::tokenizer::InvertedIndexParams;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "fn unsupported(reason: &str) -> MetadataExecutionError {"
+      ],
+      [
+       "c",
+       "    MetadataExecutionError::UnsupportedMetadata(reason.into())"
+      ],
+      [
+       "h",
+       "@@ -115,8 +116,12 @@"
+      ],
+      [
+       "c",
+       "                None => default_text_tokenizer(),"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "c",
+       "        } else {"
+      ],
+      [
+       "d",
+       "            let details = load_segment_details(&self.dataset, column, &segments).await?;"
+      ],
+      [
+       "d",
+       "            InvertedIndexParams::try_from(&details)?.build()?"
+      ],
+      [
+       "a",
+       "            // The details check that the segments agree, but they do not record"
+      ],
+      [
+       "a",
+       "            // custom stop words, so the analyzer comes from the segment itself."
+      ],
+      [
+       "a",
+       "            load_segment_details(&self.dataset, column, &segments).await?;"
+      ],
+      [
+       "a",
+       "            load_segment_params(&self.dataset, &segments[0])"
+      ],
+      [
+       "a",
+       "                .await?"
+      ],
+      [
+       "a",
+       "                .build()?"
+      ],
+      [
+       "c",
+       "        };"
+      ],
+      [
+       "c",
+       "        if !matches!(tokenizer.doc_type(), DocType::Text) {"
+      ],
+      [
+       "c",
+       "            return Err(unsupported("
+      ]
+     ],
+     "truncated": false,
+     "additions": 9,
+     "deletions": 4
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -995,7 +3619,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 467
+   "id": 466
   },
   {
    "kind": "fix",
@@ -1017,7 +3641,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/sampler.py",
+     "lines": [
+      [
+       "h",
+       "@@ -680,12 +680,15 @@"
+      ],
+      [
+       "c",
+       "    with_row_id: bool,"
+      ],
+      [
+       "c",
+       ") -> Generator[pa.RecordBatch, None, None]:"
+      ],
+      [
+       "c",
+       "    \"\"\"Yield the rows of the dataset's scan that are stored in *fragment_ids*.\"\"\""
+      ],
+      [
+       "a",
+       "    # Every rank runs this scan, so all of them must pick the same rows: an"
+      ],
+      [
+       "a",
+       "    # unordered scan can apply the window to a different order each time."
+      ],
+      [
+       "c",
+       "    scanner = dataset.scanner("
+      ],
+      [
+       "c",
+       "        batch_size=batch_size,"
+      ],
+      [
+       "c",
+       "        columns=columns,"
+      ],
+      [
+       "c",
+       "        filter=filter,"
+      ],
+      [
+       "c",
+       "        with_row_id=with_row_id,"
+      ],
+      [
+       "c",
+       "        batch_readahead=batch_readahead,"
+      ],
+      [
+       "a",
+       "        scan_in_order=True,"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       "    # The tags name the fragment that stored each row, also for deleted rows"
+      ],
+      [
+       "c",
+       "    # and whatever the projection calls its columns."
+      ],
+      [
+       "h",
+       "@@ -719,10 +722,12 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    If the dataset's ``default_scan_options`` hold a ``limit``, an ``offset`` or a"
+      ],
+      [
+       "c",
+       "    search, those apply to the whole scan: each rank reads the scan and keeps"
+      ],
+      [
+       "d",
+       "    the rows stored in its fragments, in scan order. ``limit`` and the ``k`` of"
+      ],
+      [
+       "d",
+       "    a search then cap the rows of all ranks together, so some ranks can receive"
+      ],
+      [
+       "d",
+       "    fewer rows or none. A fragment listed more than once in the saved scope"
+      ],
+      [
+       "d",
+       "    belongs to the rank of its first position."
+      ],
+      [
+       "a",
+       "    the rows stored in its fragments, in scan order. That scan runs in order"
+      ],
+      [
+       "a",
+       "    even if ``scan_in_order`` is saved as ``False``, so that all ranks pick"
+      ],
+      [
+       "a",
+       "    the same rows. ``limit`` and the ``k`` of a search then cap the rows of"
+      ],
+      [
+       "a",
+       "    all ranks together, so some ranks can receive fewer rows or none. A"
+      ],
+      [
+       "a",
+       "    fragment listed more than once in the saved scope belongs to the rank of"
+      ],
+      [
+       "a",
+       "    its first position."
+      ]
+     ],
+     "truncated": true,
+     "additions": 9,
+     "deletions": 4
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -1034,7 +3787,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 466
+   "id": 465
   },
   {
    "kind": "fix",
@@ -1215,7 +3968,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 465
+   "id": 464
   },
   {
    "kind": "fix",
@@ -1327,7 +4080,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 464
+   "id": 463
   },
   {
    "kind": "fix",
@@ -1495,7 +4248,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 463
+   "id": 462
   },
   {
    "kind": "fix",
@@ -1523,7 +4276,7 @@
      "lines": [
       [
        "h",
-       "@@ -1693,12 +1693,32 @@"
+       "@@ -1693,12 +1693,37 @@"
       ],
       [
        "c",
@@ -1555,7 +4308,7 @@
       ],
       [
        "a",
-       "    /// planned here with the session's execution properties."
+       "    /// planned here with the session's execution properties and configuration."
       ],
       [
        "c",
@@ -1615,53 +4368,53 @@
       ],
       [
        "a",
+       "            // A session behind the FFI returns default execution properties, so"
+      ],
+      [
+       "a",
+       "            // take the configuration (such as the time zone) from the session"
+      ],
+      [
+       "a",
+       "            // itself; the other functions in the filter must see it too."
+      ],
+      [
+       "a",
+       "            let mut props = session.execution_props().clone();"
+      ],
+      [
+       "a",
+       "            props.config_options = Some(Arc::new(session.config_options().clone()));"
+      ],
+      [
+       "a",
        "            return Ok(datafusion::physical_expr::create_physical_expr("
       ],
       [
        "a",
        "                expr,"
-      ],
-      [
-       "a",
-       "                &df_schema,"
-      ],
-      [
-       "a",
-       "                session.execution_props(),"
-      ],
-      [
-       "a",
-       "                &PhysicalPlanningContext::default(),"
-      ],
-      [
-       "a",
-       "            )?);"
-      ],
-      [
-       "a",
-       "        }"
       ]
      ],
      "truncated": true,
-     "additions": 20,
+     "additions": 25,
      "deletions": 0
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-23T17:16:01Z",
-    "updated_at": "2026-12-24T23:10:30Z",
+    "last_push": "2026-12-24T23:57:19Z",
+    "updated_at": "2026-12-25T00:50:35Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
-   "id": 462
+   "id": 461
   },
   {
    "kind": "fix",
@@ -1842,7 +4595,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 461
+   "id": 460
   },
   {
    "kind": "fix",
@@ -2010,7 +4763,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 460
+   "id": 459
   },
   {
    "kind": "fix",
@@ -2092,7 +4845,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 459
+   "id": 458
   },
   {
    "kind": "fix",
@@ -2260,7 +5013,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 458
+   "id": 457
   },
   {
    "kind": "fix",
@@ -2426,7 +5179,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 457
+   "id": 456
   },
   {
    "kind": "fix",
@@ -2605,7 +5358,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 456
+   "id": 455
   },
   {
    "kind": "fix",
@@ -2771,7 +5524,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 455
+   "id": 454
   },
   {
    "kind": "fix",
@@ -2872,7 +5625,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 454
+   "id": 453
   },
   {
    "kind": "fix",
@@ -3038,7 +5791,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 453
+   "id": 452
   },
   {
    "kind": "fix",
@@ -3206,7 +5959,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 452
+   "id": 451
   },
   {
    "kind": "fix",
@@ -3500,7 +6253,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 451
+   "id": 450
   },
   {
    "kind": "fix",
@@ -3578,7 +6331,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 450
+   "id": 449
   },
   {
    "kind": "fix",
@@ -3700,7 +6453,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 449
+   "id": 448
   },
   {
    "kind": "fix",
@@ -3868,7 +6621,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 448
+   "id": 447
   },
   {
    "kind": "fix",
@@ -3905,7 +6658,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 447
+   "id": 446
   },
   {
    "kind": "fix",
@@ -3987,7 +6740,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 446
+   "id": 445
   },
   {
    "kind": "fix",
@@ -4153,7 +6906,7 @@
     "waiting_on": "maintainers",
     "next": "A test job failed for a reason outside this change. Waiting for a maintainer to re-run it"
    },
-   "id": 445
+   "id": 444
   },
   {
    "kind": "fix",
@@ -4271,7 +7024,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 444
+   "id": 443
   },
   {
    "kind": "fix",
@@ -4536,7 +7289,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 443
+   "id": 442
   },
   {
    "kind": "fix",
@@ -4704,7 +7457,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 442
+   "id": 441
   },
   {
    "kind": "fix",
@@ -4883,7 +7636,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 441
+   "id": 440
   },
   {
    "kind": "fix",
@@ -5071,7 +7824,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 440
+   "id": 439
   },
   {
    "kind": "fix",
@@ -5386,7 +8139,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 439
+   "id": 438
   },
   {
    "kind": "fix",
@@ -5682,7 +8435,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 438
+   "id": 437
   },
   {
    "kind": "fix",
@@ -5978,7 +8731,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 437
+   "id": 436
   },
   {
    "kind": "fix",
@@ -6146,7 +8899,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 436
+   "id": 435
   },
   {
    "kind": "fix",
@@ -6453,7 +9206,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 435
+   "id": 434
   },
   {
    "kind": "fix",
@@ -6557,7 +9310,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 434
+   "id": 433
   },
   {
    "kind": "fix",
@@ -6853,7 +9606,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 433
+   "id": 432
   },
   {
    "kind": "fix",
@@ -7092,7 +9845,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 432
+   "id": 431
   },
   {
    "kind": "fix",
@@ -7263,7 +10016,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 431
+   "id": 430
   },
   {
    "kind": "fix",
@@ -7494,7 +10247,7 @@
     "waiting_on": "you",
     "next": "shba24 commented. Reply or update the PR"
    },
-   "id": 430
+   "id": 429
   },
   {
    "kind": "fix",
@@ -7650,7 +10403,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 429
+   "id": 428
   },
   {
    "kind": "fix",
@@ -7946,7 +10699,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 428
+   "id": 427
   },
   {
    "kind": "fix",
@@ -8299,7 +11052,7 @@
     "waiting_on": "you",
     "next": "Xuanwo left review comments. Reply or update the PR"
    },
-   "id": 427
+   "id": 426
   },
   {
    "kind": "fix",
@@ -8595,7 +11348,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 426
+   "id": 425
   },
   {
    "kind": "fix",
@@ -8774,7 +11527,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 425
+   "id": 424
   },
   {
    "kind": "fix",
@@ -9081,7 +11834,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 424
+   "id": 423
   },
   {
    "kind": "fix",
@@ -9406,7 +12159,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 423
+   "id": 422
   },
   {
    "kind": "fix",
@@ -9702,7 +12455,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 422
+   "id": 421
   },
   {
    "kind": "fix",
@@ -9998,7 +12751,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 421
+   "id": 420
   },
   {
    "kind": "fix",
@@ -10333,7 +13086,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 420
+   "id": 419
   },
   {
    "kind": "fix",
@@ -10596,7 +13349,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 419
+   "id": 418
   },
   {
    "kind": "fix",
@@ -10864,7 +13617,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 418
+   "id": 417
   },
   {
    "kind": "fix",
@@ -10988,7 +13741,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 417
+   "id": 416
   },
   {
    "kind": "fix",
@@ -11295,7 +14048,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 416
+   "id": 415
   },
   {
    "kind": "fix",
@@ -11463,7 +14216,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 415
+   "id": 414
   },
   {
    "kind": "fix",
@@ -11587,7 +14340,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 414
+   "id": 413
   },
   {
    "kind": "fix",
@@ -11906,7 +14659,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 413
+   "id": 412
   },
   {
    "kind": "fix",
@@ -12210,7 +14963,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 412
+   "id": 411
   },
   {
    "kind": "fix",
@@ -12506,7 +15259,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 411
+   "id": 410
   },
   {
    "kind": "fix",
@@ -12790,7 +15543,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 410
+   "id": 409
   },
   {
    "kind": "fix",
@@ -13086,7 +15839,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 409
+   "id": 408
   },
   {
    "kind": "fix",
@@ -13366,7 +16119,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 408
+   "id": 407
   },
   {
    "kind": "fix",
@@ -13691,7 +16444,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 407
+   "id": 406
   },
   {
    "kind": "fix",
@@ -14003,7 +16756,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 406
+   "id": 405
   },
   {
    "kind": "fix",
@@ -14297,7 +17050,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 405
+   "id": 404
   },
   {
    "kind": "fix",
@@ -14465,7 +17218,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 404
+   "id": 403
   },
   {
    "kind": "fix",
@@ -14769,7 +17522,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 403
+   "id": 402
   },
   {
    "kind": "fix",
@@ -14937,7 +17690,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 402
+   "id": 401
   },
   {
    "kind": "fix",
@@ -15282,7 +18035,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 401
+   "id": 400
   },
   {
    "kind": "fix",
@@ -15510,7 +18263,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 400
+   "id": 399
   },
   {
    "kind": "fix",
@@ -15806,7 +18559,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 399
+   "id": 398
   },
   {
    "kind": "fix",
@@ -15970,7 +18723,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 398
+   "id": 397
   },
   {
    "kind": "fix",
@@ -16266,7 +19019,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 397
+   "id": 396
   },
   {
    "kind": "fix",
@@ -16434,7 +19187,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 396
+   "id": 395
   },
   {
    "kind": "fix",
@@ -16746,7 +19499,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 395
+   "id": 394
   },
   {
    "kind": "fix",
@@ -17042,7 +19795,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 394
+   "id": 393
   },
   {
    "kind": "fix",
@@ -17346,7 +20099,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 393
+   "id": 392
   },
   {
    "kind": "fix",
@@ -17514,7 +20267,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 392
+   "id": 391
   },
   {
    "kind": "fix",
@@ -17646,7 +20399,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 391
+   "id": 390
   },
   {
    "kind": "fix",
@@ -17814,7 +20567,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 390
+   "id": 389
   },
   {
    "kind": "fix",
@@ -18003,7 +20756,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 389
+   "id": 388
   },
   {
    "kind": "fix",
@@ -18202,7 +20955,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 388
+   "id": 387
   },
   {
    "kind": "fix",
@@ -18391,7 +21144,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 387
+   "id": 386
   },
   {
    "kind": "fix",
@@ -18559,7 +21312,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 386
+   "id": 385
   },
   {
    "kind": "fix",
@@ -18727,7 +21480,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 385
+   "id": 384
   },
   {
    "kind": "fix",
@@ -19031,7 +21784,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 384
+   "id": 383
   },
   {
    "kind": "fix",
@@ -19199,7 +21952,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 383
+   "id": 382
   },
   {
    "kind": "fix",
@@ -19327,7 +22080,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 382
+   "id": 381
   },
   {
    "kind": "fix",
@@ -19411,7 +22164,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 381
+   "id": 380
   },
   {
    "kind": "fix",
@@ -19579,7 +22332,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 380
+   "id": 379
   },
   {
    "kind": "fix",
@@ -19683,7 +22436,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 379
+   "id": 378
   },
   {
    "kind": "fix",
@@ -19872,7 +22625,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 378
+   "id": 377
   },
   {
    "kind": "fix",
@@ -20168,7 +22921,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 377
+   "id": 376
   },
   {
    "kind": "fix",
@@ -20336,7 +23089,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 376
+   "id": 375
   },
   {
    "kind": "fix",
@@ -20504,7 +23257,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 375
+   "id": 374
   },
   {
    "kind": "fix",
@@ -20811,7 +23564,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 374
+   "id": 373
   },
   {
    "kind": "fix",
@@ -20990,7 +23743,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 373
+   "id": 372
   },
   {
    "kind": "fix",
@@ -21305,7 +24058,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 372
+   "id": 371
   },
   {
    "kind": "fix",
@@ -21514,7 +24267,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 371
+   "id": 370
   },
   {
    "kind": "fix",
@@ -21831,7 +24584,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review. Sergey-Bar approved it as a community reviewer"
    },
-   "id": 370
+   "id": 369
   },
   {
    "kind": "fix",
@@ -22050,7 +24803,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 369
+   "id": 368
   },
   {
    "kind": "fix",
@@ -22341,7 +25094,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 368
+   "id": 367
   },
   {
    "kind": "fix",
@@ -22668,7 +25421,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 367
+   "id": 366
   },
   {
    "kind": "fix",
@@ -23023,7 +25776,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 366
+   "id": 365
   },
   {
    "kind": "fix",
@@ -23176,7 +25929,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 365
+   "id": 364
   },
   {
    "kind": "fix",
@@ -23293,7 +26046,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 364
+   "id": 363
   },
   {
    "kind": "fix",
@@ -23522,7 +26275,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 363
+   "id": 362
   },
   {
    "kind": "fix",
@@ -23749,7 +26502,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review. Sergey-Bar approved it as a community reviewer"
    },
-   "id": 362
+   "id": 361
   },
   {
    "kind": "fix",
@@ -23819,7 +26572,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 361
+   "id": 360
   },
   {
    "kind": "fix",
@@ -23899,7 +26652,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 360
+   "id": 359
   },
   {
    "kind": "fix",
@@ -24030,7 +26783,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 359
+   "id": 358
   },
   {
    "kind": "fix",
@@ -24219,7 +26972,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 358
+   "id": 357
   },
   {
    "kind": "fix",
@@ -24554,7 +27307,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 357
+   "id": 356
   },
   {
    "kind": "fix",
@@ -24831,7 +27584,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 356
+   "id": 355
   },
   {
    "kind": "fix",
@@ -25106,7 +27859,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 355
+   "id": 354
   },
   {
    "kind": "fix",
@@ -25259,7 +28012,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 354
+   "id": 353
   },
   {
    "kind": "fix",
@@ -25624,7 +28377,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 353
+   "id": 352
   },
   {
    "kind": "fix",
@@ -25788,7 +28541,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 352
+   "id": 351
   },
   {
    "kind": "fix",
@@ -25892,7 +28645,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 351
+   "id": 350
   },
   {
    "kind": "fix",
@@ -26060,7 +28813,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 350
+   "id": 349
   },
   {
    "kind": "fix",
@@ -26228,7 +28981,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 349
+   "id": 348
   },
   {
    "kind": "fix",
@@ -26457,7 +29210,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 348
+   "id": 347
   },
   {
    "kind": "fix",
@@ -26625,7 +29378,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 347
+   "id": 346
   },
   {
    "kind": "fix",
@@ -26854,7 +29607,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 346
+   "id": 345
   },
   {
    "kind": "fix",
@@ -27067,7 +29820,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 345
+   "id": 344
   },
   {
    "kind": "fix",
@@ -27296,7 +30049,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 344
+   "id": 343
   },
   {
    "kind": "fix",
@@ -27505,7 +30258,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by shba24. Waiting to be merged"
    },
-   "id": 343
+   "id": 342
   },
   {
    "kind": "fix",
@@ -27870,7 +30623,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by shba24. Waiting to be merged"
    },
-   "id": 342
+   "id": 341
   },
   {
    "kind": "fix",
@@ -28241,7 +30994,7 @@
     "waiting_on": "maintainers",
     "next": "Requested changes are pushed. Waiting for yili-db to look again"
    },
-   "id": 341
+   "id": 340
   },
   {
    "kind": "fix",
@@ -28460,7 +31213,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 340
+   "id": 339
   },
   {
    "kind": "fix",
@@ -28785,7 +31538,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 339
+   "id": 338
   },
   {
    "kind": "fix",
@@ -28964,7 +31717,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 338
+   "id": 337
   },
   {
    "kind": "fix",
@@ -29052,7 +31805,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 337
+   "id": 336
   },
   {
    "kind": "fix",
@@ -29311,7 +32064,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 336
+   "id": 335
   },
   {
    "kind": "fix",
@@ -29602,7 +32355,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 335
+   "id": 334
   },
   {
    "kind": "fix",
@@ -29846,7 +32599,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 334
+   "id": 333
   },
   {
    "kind": "fix",
@@ -29958,7 +32711,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 333
+   "id": 332
   },
   {
    "kind": "fix",
@@ -30126,7 +32879,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 332
+   "id": 331
   },
   {
    "kind": "fix",
@@ -30369,7 +33122,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 331
+   "id": 330
   },
   {
    "kind": "fix",
@@ -30537,7 +33290,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 330
+   "id": 329
   },
   {
    "kind": "fix",
@@ -30844,7 +33597,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 329
+   "id": 328
   },
   {
    "kind": "fix",
@@ -31171,7 +33924,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 328
+   "id": 327
   },
   {
    "kind": "fix",
@@ -31295,7 +34048,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 327
+   "id": 326
   },
   {
    "kind": "fix",
@@ -31463,7 +34216,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 326
+   "id": 325
   },
   {
    "kind": "fix",
@@ -31759,7 +34512,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 325
+   "id": 324
   },
   {
    "kind": "fix",
@@ -31938,7 +34691,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 324
+   "id": 323
   },
   {
    "kind": "fix",
@@ -32234,7 +34987,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 323
+   "id": 322
   },
   {
    "kind": "fix",
@@ -32423,7 +35176,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 322
+   "id": 321
   },
   {
    "kind": "fix",
@@ -32671,7 +35424,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 321
+   "id": 320
   },
   {
    "kind": "fix",
@@ -33008,7 +35761,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 320
+   "id": 319
   },
   {
    "kind": "fix",
@@ -33292,7 +36045,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 319
+   "id": 318
   },
   {
    "kind": "fix",
@@ -33408,7 +36161,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 318
+   "id": 317
   },
   {
    "kind": "fix",
@@ -33597,7 +36350,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 317
+   "id": 316
   },
   {
    "kind": "fix",
@@ -33765,7 +36518,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 316
+   "id": 315
   },
   {
    "kind": "fix",
@@ -33865,7 +36618,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 315
+   "id": 314
   },
   {
    "kind": "fix",
@@ -34092,7 +36845,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 314
+   "id": 313
   },
   {
    "kind": "report",
@@ -34124,7 +36877,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 313
+   "id": 312
   },
   {
    "kind": "report",
@@ -34156,7 +36909,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 312
+   "id": 311
   },
   {
    "kind": "fix",
@@ -34321,7 +37074,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 311
+   "id": 310
   },
   {
    "kind": "fix",
@@ -34506,7 +37259,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 310
+   "id": 309
   },
   {
    "kind": "fix",
@@ -34619,7 +37372,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 309
+   "id": 308
   },
   {
    "kind": "fix",
@@ -34669,7 +37422,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 308
+   "id": 307
   },
   {
    "kind": "fix",
@@ -34866,7 +37619,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 307
+   "id": 306
   },
   {
    "kind": "report",
@@ -34909,7 +37662,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 306
+   "id": 305
   },
   {
    "kind": "fix",
@@ -35118,7 +37871,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 305
+   "id": 304
   },
   {
    "kind": "fix",
@@ -35491,7 +38244,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 304
+   "id": 303
   },
   {
    "kind": "fix",
@@ -35680,7 +38433,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 303
+   "id": 302
   },
   {
    "kind": "fix",
@@ -35879,7 +38632,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 302
+   "id": 301
   },
   {
    "kind": "fix",
@@ -36236,7 +38989,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 301
+   "id": 300
   },
   {
    "kind": "fix",
@@ -36602,7 +39355,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 300
+   "id": 299
   },
   {
    "kind": "fix",
@@ -36920,7 +39673,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 299
+   "id": 298
   },
   {
    "kind": "fix",
@@ -37129,7 +39882,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 298
+   "id": 297
   },
   {
    "kind": "fix",
@@ -37494,7 +40247,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 297
+   "id": 296
   },
   {
    "kind": "fix",
@@ -37860,7 +40613,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 296
+   "id": 295
   },
   {
    "kind": "fix",
@@ -38228,7 +40981,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 295
+   "id": 294
   },
   {
    "kind": "fix",
@@ -38457,7 +41210,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 294
+   "id": 293
   },
   {
    "kind": "fix",
@@ -38666,7 +41419,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 293
+   "id": 292
   },
   {
    "kind": "fix",
@@ -38875,7 +41628,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 292
+   "id": 291
   },
   {
    "kind": "report",
@@ -38910,7 +41663,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 291
+   "id": 290
   },
   {
    "kind": "fix",
@@ -39206,7 +41959,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 290
+   "id": 289
   },
   {
    "kind": "fix",
@@ -39311,7 +42064,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 289
+   "id": 288
   },
   {
    "kind": "fix",
@@ -39548,7 +42301,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 288
+   "id": 287
   },
   {
    "kind": "fix",
@@ -39889,7 +42642,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 287
+   "id": 286
   },
   {
    "kind": "fix",
@@ -40215,7 +42968,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 286
+   "id": 285
   },
   {
    "kind": "fix",
@@ -40570,7 +43323,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 285
+   "id": 284
   },
   {
    "kind": "fix",
@@ -40789,7 +43542,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 284
+   "id": 283
   },
   {
    "kind": "fix",
@@ -41114,7 +43867,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 283
+   "id": 282
   },
   {
    "kind": "fix",
@@ -41313,7 +44066,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 282
+   "id": 281
   },
   {
    "kind": "fix",
@@ -41660,7 +44413,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 281
+   "id": 280
   },
   {
    "kind": "fix",
@@ -42017,7 +44770,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 280
+   "id": 279
   },
   {
    "kind": "fix",
@@ -42168,7 +44921,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 279
+   "id": 278
   },
   {
    "kind": "fix",
@@ -42550,7 +45303,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by shba24, yili-db. Waiting to be merged"
    },
-   "id": 278
+   "id": 277
   },
   {
    "kind": "fix",
@@ -42600,7 +45353,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 277
+   "id": 276
   },
   {
    "kind": "fix",
@@ -42660,7 +45413,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 276
+   "id": 275
   },
   {
    "kind": "fix",
@@ -42710,7 +45463,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 275
+   "id": 274
   },
   {
    "kind": "fix",
@@ -42810,7 +45563,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 274
+   "id": 273
   },
   {
    "kind": "fix",
@@ -43005,7 +45758,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 273
+   "id": 272
   },
   {
    "kind": "fix",
@@ -43173,7 +45926,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 272
+   "id": 271
   },
   {
    "kind": "fix",
@@ -43341,7 +46094,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 271
+   "id": 270
   },
   {
    "kind": "fix",
@@ -43706,7 +46459,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 270
+   "id": 269
   },
   {
    "kind": "fix",
@@ -44019,7 +46772,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 269
+   "id": 268
   },
   {
    "kind": "fix",
@@ -44304,7 +47057,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 268
+   "id": 267
   },
   {
    "kind": "fix",
@@ -44533,7 +47286,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 267
+   "id": 266
   },
   {
    "kind": "fix",
@@ -44888,7 +47641,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 266
+   "id": 265
   },
   {
    "kind": "fix",
@@ -45027,7 +47780,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 265
+   "id": 264
   },
   {
    "kind": "fix",
@@ -45206,7 +47959,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 264
+   "id": 263
   },
   {
    "kind": "fix",
@@ -45513,7 +48266,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 263
+   "id": 262
   },
   {
    "kind": "fix",
@@ -45681,7 +48434,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 262
+   "id": 261
   },
   {
    "kind": "fix",
@@ -45860,7 +48613,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 261
+   "id": 260
   },
   {
    "kind": "fix",
@@ -46000,7 +48753,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 260
+   "id": 259
   },
   {
    "kind": "fix",
@@ -46366,7 +49119,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 259
+   "id": 258
   },
   {
    "kind": "fix",
@@ -46731,7 +49484,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 258
+   "id": 257
   },
   {
    "kind": "fix",
@@ -46843,7 +49596,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 257
+   "id": 256
   },
   {
    "kind": "fix",
@@ -46979,7 +49732,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 256
+   "id": 255
   },
   {
    "kind": "fix",
@@ -47147,7 +49900,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 255
+   "id": 254
   },
   {
    "kind": "fix",
@@ -47307,7 +50060,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 254
+   "id": 253
   },
   {
    "kind": "fix",
@@ -47407,7 +50160,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 253
+   "id": 252
   },
   {
    "kind": "fix",
@@ -47523,7 +50276,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 252
+   "id": 251
   },
   {
    "kind": "fix",
@@ -47722,7 +50475,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 251
+   "id": 250
   },
   {
    "kind": "fix",
@@ -47890,7 +50643,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 250
+   "id": 249
   },
   {
    "kind": "fix",
@@ -48069,7 +50822,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 249
+   "id": 248
   },
   {
    "kind": "fix",
@@ -48244,7 +50997,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 248
+   "id": 247
   },
   {
    "kind": "fix",
@@ -48401,7 +51154,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 247
+   "id": 246
   },
   {
    "kind": "fix",
@@ -48451,7 +51204,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 246
+   "id": 245
   },
   {
    "kind": "fix",
@@ -48766,7 +51519,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 245
+   "id": 244
   },
   {
    "kind": "fix",
@@ -49089,7 +51842,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 244
+   "id": 243
   },
   {
    "kind": "fix",
@@ -49201,7 +51954,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 243
+   "id": 242
   },
   {
    "kind": "fix",
@@ -49390,7 +52143,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 242
+   "id": 241
   },
   {
    "kind": "fix",
@@ -49662,7 +52415,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 241
+   "id": 240
   },
   {
    "kind": "fix",
@@ -49830,7 +52583,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 240
+   "id": 239
   },
   {
    "kind": "fix",
@@ -49998,7 +52751,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 239
+   "id": 238
   },
   {
    "kind": "fix",
@@ -50166,7 +52919,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 238
+   "id": 237
   },
   {
    "kind": "fix",
@@ -50347,7 +53100,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 237
+   "id": 236
   },
   {
    "kind": "fix",
@@ -50475,7 +53228,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 236
+   "id": 235
   },
   {
    "kind": "fix",
@@ -50691,7 +53444,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 235
+   "id": 234
   },
   {
    "kind": "fix",
@@ -50847,7 +53600,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 234
+   "id": 233
   },
   {
    "kind": "fix",
@@ -51015,7 +53768,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 233
+   "id": 232
   },
   {
    "kind": "fix",
@@ -51234,7 +53987,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 232
+   "id": 231
   },
   {
    "kind": "fix",
@@ -51362,7 +54115,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 231
+   "id": 230
   },
   {
    "kind": "fix",
@@ -51530,7 +54283,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 230
+   "id": 229
   },
   {
    "kind": "fix",
@@ -51698,7 +54451,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 229
+   "id": 228
   },
   {
    "kind": "fix",
@@ -51994,7 +54747,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 228
+   "id": 227
   },
   {
    "kind": "fix",
@@ -52162,7 +54915,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 227
+   "id": 226
   },
   {
    "kind": "fix",
@@ -52466,7 +55219,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 226
+   "id": 225
   },
   {
    "kind": "fix",
@@ -52773,7 +55526,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 225
+   "id": 224
   },
   {
    "kind": "fix",
@@ -52941,7 +55694,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 224
+   "id": 223
   },
   {
    "kind": "fix",
@@ -53109,7 +55862,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 223
+   "id": 222
   },
   {
    "kind": "fix",
@@ -53277,7 +56030,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 222
+   "id": 221
   },
   {
    "kind": "fix",
@@ -53369,7 +56122,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 221
+   "id": 220
   },
   {
    "kind": "fix",
@@ -53537,7 +56290,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 220
+   "id": 219
   },
   {
    "kind": "fix",
@@ -53769,7 +56522,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 219
+   "id": 218
   },
   {
    "kind": "fix",
@@ -53937,7 +56690,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 218
+   "id": 217
   },
   {
    "kind": "fix",
@@ -54244,7 +56997,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 217
+   "id": 216
   },
   {
    "kind": "fix",
@@ -54412,7 +57165,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 216
+   "id": 215
   },
   {
    "kind": "fix",
@@ -54516,7 +57269,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 215
+   "id": 214
   },
   {
    "kind": "fix",
@@ -54676,7 +57429,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 214
+   "id": 213
   },
   {
    "kind": "fix",
@@ -54844,7 +57597,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 213
+   "id": 212
   },
   {
    "kind": "fix",
@@ -54928,7 +57681,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 212
+   "id": 211
   },
   {
    "kind": "fix",
@@ -55056,7 +57809,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 211
+   "id": 210
   },
   {
    "kind": "fix",
@@ -55285,7 +58038,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 210
+   "id": 209
   },
   {
    "kind": "fix",
@@ -55442,7 +58195,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 209
+   "id": 208
   },
   {
    "kind": "fix",
@@ -55819,7 +58572,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 208
+   "id": 207
   },
   {
    "kind": "fix",
@@ -56048,7 +58801,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 207
+   "id": 206
   },
   {
    "kind": "fix",
@@ -56413,7 +59166,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 206
+   "id": 205
   },
   {
    "kind": "fix",
@@ -56642,7 +59395,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 205
+   "id": 204
   },
   {
    "kind": "fix",
@@ -56859,7 +59612,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 204
+   "id": 203
   },
   {
    "kind": "fix",
@@ -57150,7 +59903,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 203
+   "id": 202
   },
   {
    "kind": "fix",
@@ -57515,7 +60268,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 202
+   "id": 201
   },
   {
    "kind": "fix",
@@ -57870,7 +60623,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 201
+   "id": 200
   },
   {
    "kind": "fix",
@@ -58117,7 +60870,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 200
+   "id": 199
   },
   {
    "kind": "report",
@@ -58149,7 +60902,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 199
+   "id": 198
   },
   {
    "kind": "fix",
@@ -58379,7 +61132,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 198
+   "id": 197
   },
   {
    "kind": "fix",
@@ -58739,7 +61492,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 197
+   "id": 196
   },
   {
    "kind": "fix",
@@ -59104,7 +61857,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 196
+   "id": 195
   },
   {
    "kind": "fix",
@@ -59466,7 +62219,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 195
+   "id": 194
   },
   {
    "kind": "fix",
@@ -59823,7 +62576,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 194
+   "id": 193
   },
   {
    "kind": "fix",
@@ -60192,7 +62945,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 193
+   "id": 192
   },
   {
    "kind": "fix",
@@ -60293,7 +63046,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 192
+   "id": 191
   },
   {
    "kind": "fix",
@@ -60673,7 +63426,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 191
+   "id": 190
   },
   {
    "kind": "fix",
@@ -60892,7 +63645,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 190
+   "id": 189
   },
   {
    "kind": "report",
@@ -60935,7 +63688,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 189
+   "id": 188
   },
   {
    "kind": "report",
@@ -60981,7 +63734,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 188
+   "id": 187
   },
   {
    "kind": "fix",
@@ -61085,7 +63838,7 @@
     "waiting_on": "maintainers",
     "next": "A bot closed the PR until maintainers label the issue `ready`. It gets reopened once they do"
    },
-   "id": 187
+   "id": 186
   },
   {
    "kind": "fix",
@@ -61284,7 +64037,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 186
+   "id": 185
   },
   {
    "kind": "fix",
@@ -61658,7 +64411,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 185
+   "id": 184
   },
   {
    "kind": "fix",
@@ -62023,7 +64776,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 184
+   "id": 183
   },
   {
    "kind": "fix",
@@ -62252,7 +65005,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 183
+   "id": 182
   },
   {
    "kind": "fix",
@@ -62521,7 +65274,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 182
+   "id": 181
   },
   {
    "kind": "fix",
@@ -62887,7 +65640,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 181
+   "id": 180
   },
   {
    "kind": "fix",
@@ -62937,7 +65690,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 180
+   "id": 179
   },
   {
    "kind": "fix",
@@ -63306,7 +66059,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 179
+   "id": 178
   },
   {
    "kind": "report",
@@ -63338,7 +66091,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 178
+   "id": 177
   },
   {
    "kind": "report",
@@ -63373,7 +66126,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 177
+   "id": 176
   },
   {
    "kind": "report",
@@ -63405,7 +66158,7 @@
     "waiting_on": "nobody",
     "next": "Closed"
    },
-   "id": 176
+   "id": 175
   },
   {
    "kind": "report",
@@ -63461,7 +66214,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 175
+   "id": 174
   },
   {
    "kind": "report",
@@ -63496,7 +66249,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 174
+   "id": 173
   },
   {
    "kind": "report",
@@ -63531,7 +66284,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 173
+   "id": 172
   },
   {
    "kind": "fix",
@@ -63890,7 +66643,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 172
+   "id": 171
   },
   {
    "kind": "fix",
@@ -64203,7 +66956,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 171
+   "id": 170
   },
   {
    "kind": "fix",
@@ -64432,7 +67185,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 170
+   "id": 169
   },
   {
    "kind": "fix",
@@ -64651,7 +67404,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 169
+   "id": 168
   },
   {
    "kind": "fix",
@@ -64882,7 +67635,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 168
+   "id": 167
   },
   {
    "kind": "fix",
@@ -65104,7 +67857,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 167
+   "id": 166
   },
   {
    "kind": "fix",
@@ -65275,7 +68028,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 166
+   "id": 165
   },
   {
    "kind": "fix",
@@ -65640,7 +68393,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 165
+   "id": 164
   },
   {
    "kind": "fix",
@@ -65869,7 +68622,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 164
+   "id": 163
   },
   {
    "kind": "fix",
@@ -66039,7 +68792,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 163
+   "id": 162
   },
   {
    "kind": "fix",
@@ -66306,7 +69059,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 162
+   "id": 161
   },
   {
    "kind": "fix",
@@ -66529,7 +69282,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 161
+   "id": 160
   },
   {
    "kind": "fix",
@@ -66884,7 +69637,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 160
+   "id": 159
   },
   {
    "kind": "fix",
@@ -67158,7 +69911,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 159
+   "id": 158
   },
   {
    "kind": "fix",
@@ -67293,7 +70046,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 158
+   "id": 157
   },
   {
    "kind": "fix",
@@ -67512,7 +70265,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 157
+   "id": 156
   },
   {
    "kind": "report",
@@ -67547,7 +70300,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 156
+   "id": 155
   },
   {
    "kind": "fix",
@@ -67629,7 +70382,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 155
+   "id": 154
   },
   {
    "kind": "fix",
@@ -67810,7 +70563,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. A maintainer's approval is required before it can merge"
    },
-   "id": 154
+   "id": 153
   },
   {
    "kind": "fix",
@@ -68135,7 +70888,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 153
+   "id": 152
   },
   {
    "kind": "fix",
@@ -68494,7 +71247,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 152
+   "id": 151
   },
   {
    "kind": "fix",
@@ -68809,7 +71562,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 151
+   "id": 150
   },
   {
    "kind": "fix",
@@ -69113,7 +71866,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 150
+   "id": 149
   },
   {
    "kind": "fix",
@@ -69420,7 +72173,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 149
+   "id": 148
   },
   {
    "kind": "fix",
@@ -69727,7 +72480,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 148
+   "id": 147
   },
   {
    "kind": "fix",
@@ -69777,7 +72530,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 147
+   "id": 146
   },
   {
    "kind": "fix",
@@ -70083,7 +72836,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 146
+   "id": 145
   },
   {
    "kind": "fix",
@@ -70456,7 +73209,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 145
+   "id": 144
   },
   {
    "kind": "fix",
@@ -70685,7 +73438,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 144
+   "id": 143
   },
   {
    "kind": "fix",
@@ -70895,7 +73648,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 143
+   "id": 142
   },
   {
    "kind": "fix",
@@ -71094,7 +73847,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 142
+   "id": 141
   },
   {
    "kind": "fix",
@@ -71253,7 +74006,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 141
+   "id": 140
   },
   {
    "kind": "fix",
@@ -71452,7 +74205,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 140
+   "id": 139
   },
   {
    "kind": "fix",
@@ -71681,7 +74434,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 139
+   "id": 138
   },
   {
    "kind": "fix",
@@ -72018,7 +74771,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 138
+   "id": 137
   },
   {
    "kind": "report",
@@ -72053,7 +74806,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 137
+   "id": 136
   },
   {
    "kind": "fix",
@@ -72418,7 +75171,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 136
+   "id": 135
   },
   {
    "kind": "fix",
@@ -72739,7 +75492,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 135
+   "id": 134
   },
   {
    "kind": "fix",
@@ -72976,7 +75729,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 134
+   "id": 133
   },
   {
    "kind": "fix",
@@ -73195,7 +75948,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 133
+   "id": 132
   },
   {
    "kind": "fix",
@@ -73510,7 +76263,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 132
+   "id": 131
   },
   {
    "kind": "fix",
@@ -73689,7 +76442,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 131
+   "id": 130
   },
   {
    "kind": "fix",
@@ -73985,7 +76738,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 130
+   "id": 129
   },
   {
    "kind": "fix",
@@ -74289,7 +77042,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 129
+   "id": 128
   },
   {
    "kind": "fix",
@@ -74457,7 +77210,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 128
+   "id": 127
   },
   {
    "kind": "fix",
@@ -74761,7 +77514,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 127
+   "id": 126
   },
   {
    "kind": "fix",
@@ -75057,7 +77810,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 126
+   "id": 125
   },
   {
    "kind": "fix",
@@ -75225,7 +77978,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 125
+   "id": 124
   },
   {
    "kind": "report",
@@ -75260,7 +78013,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 124
+   "id": 123
   },
   {
    "kind": "fix",
@@ -75310,7 +78063,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 123
+   "id": 122
   },
   {
    "kind": "fix",
@@ -75473,7 +78226,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 122
+   "id": 121
   },
   {
    "kind": "fix",
@@ -75692,7 +78445,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 121
+   "id": 120
   },
   {
    "kind": "fix",
@@ -75955,7 +78708,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 120
+   "id": 119
   },
   {
    "kind": "fix",
@@ -76005,7 +78758,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 119
+   "id": 118
   },
   {
    "kind": "fix",
@@ -76313,7 +79066,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 118
+   "id": 117
   },
   {
    "kind": "fix",
@@ -76678,7 +79431,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 117
+   "id": 116
   },
   {
    "kind": "fix",
@@ -76897,7 +79650,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 116
+   "id": 115
   },
   {
    "kind": "fix",
@@ -77125,7 +79878,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 115
+   "id": 114
   },
   {
    "kind": "fix",
@@ -77283,7 +80036,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 114
+   "id": 113
   },
   {
    "kind": "fix",
@@ -77647,7 +80400,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 113
+   "id": 112
   },
   {
    "kind": "fix",
@@ -78020,7 +80773,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 112
+   "id": 111
   },
   {
    "kind": "fix",
@@ -78248,7 +81001,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 111
+   "id": 110
   },
   {
    "kind": "fix",
@@ -78490,371 +81243,6 @@
     ],
     "last_push": "2026-11-15T03:43:01Z",
     "updated_at": "2026-11-15T16:40:34Z",
-    "conflicts": false,
-    "last_comment": null,
-    "state": "done",
-    "waiting_on": "nobody",
-    "next": "Merged. It ships in the project's next release"
-   },
-   "id": 110
-  },
-  {
-   "kind": "fix",
-   "repo": "unitycatalog/unitycatalog",
-   "status": "merged",
-   "title": "Also check URL changes and count catalog and schema storage when deleting external locations",
-   "date": "2026-11-15",
-   "created_at": "2026-11-15T03:16:52Z",
-   "merged_at": "2026-11-19",
-   "reported": true,
-   "pr": {
-    "number": 2240,
-    "url": "https://github.com/unitycatalog/unitycatalog/pull/2240"
-   },
-   "issue": null,
-   "proof": null,
-   "impact": {
-    "level": "high"
-   },
-   "release": null,
-   "files": [
-    {
-     "path": "api/all.yaml",
-     "lines": [
-      [
-       "h",
-       "@@ -1464,11 +1464,14 @@"
-      ],
-      [
-       "c",
-       "        Deletes the specified external location from the metastore."
-      ],
-      [
-       "c",
-       "        The caller must be a metastore admin, the external location owner,"
-      ],
-      [
-       "c",
-       "        or have MANAGE on the external location."
-      ],
-      [
-       "a",
-       "        Unless force is true, the deletion fails while the location is in use: a table, volume"
-      ],
-      [
-       "a",
-       "        or registered model is stored under it, a catalog or schema keeps its managed storage"
-      ],
-      [
-       "a",
-       "        under it, or a storage cleanup is pending there."
-      ],
-      [
-       "c",
-       "      operationId: deleteExternalLocation"
-      ],
-      [
-       "c",
-       "      parameters:"
-      ],
-      [
-       "c",
-       "        - name: force"
-      ],
-      [
-       "c",
-       "          in: query"
-      ],
-      [
-       "d",
-       "          description: Force deletion even if there are dependent external tables or mounts."
-      ],
-      [
-       "a",
-       "          description: Force deletion even if the external location is in use."
-      ],
-      [
-       "c",
-       "          required: false"
-      ],
-      [
-       "c",
-       "          schema:"
-      ],
-      [
-       "c",
-       "            type: boolean"
-      ],
-      [
-       "h",
-       "@@ -1483,6 +1486,8 @@"
-      ],
-      [
-       "c",
-       "        Updates an external location in the metastore."
-      ],
-      [
-       "c",
-       "        The caller must be a metastore admin, the external location owner,"
-      ],
-      [
-       "c",
-       "        or have MANAGE on the external location."
-      ],
-      [
-       "a",
-       "        Unless force is true, changing the url fails if the location is in use (as described for"
-      ],
-      [
-       "a",
-       "        deleting it), unless the new url is the same as, or a parent of, the old one."
-      ],
-      [
-       "c",
-       "        EXPERIMENTAL: a location whose credential is `s3_compatible` must have an `s3://` URL;"
-      ],
-      [
-       "c",
-       "        otherwise the request fails with `INVALID_ARGUMENT`."
-      ],
-      [
-       "c",
-       "      operationId: updateExternalLocation"
-      ],
-      [
-       "h",
-       "@@ -3216,6 +3221,9 @@"
-      ],
-      [
-       "c",
-       "        new_name:"
-      ],
-      [
-       "c",
-       "          description: New name for the external location."
-      ],
-      [
-       "c",
-       "          type: string"
-      ],
-      [
-       "a",
-       "        force:"
-      ]
-     ],
-     "truncated": true,
-     "additions": 9,
-     "deletions": 1
-    },
-    {
-     "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/CliParams.java",
-     "lines": [
-      [
-       "h",
-       "@@ -65,7 +65,7 @@"
-      ],
-      [
-       "c",
-       "      \"To indicate CLI output format preference. Supported values are json and jsonPretty.\","
-      ],
-      [
-       "c",
-       "      \"output\"),"
-      ],
-      [
-       "c",
-       "  VERSION(\"version\", \"Version number of a registered model entity.\", \"version\"),"
-      ],
-      [
-       "d",
-       "  FORCE(\"force\", \"To force delete the entity\", \"force\"),"
-      ],
-      [
-       "a",
-       "  FORCE(\"force\", \"To force the operation even if it would otherwise be refused\", \"force\"),"
-      ],
-      [
-       "c",
-       "  SECURABLE_TYPE(\"securable_type\", \"The type of the securable\", \"securable_type\"),"
-      ],
-      [
-       "c",
-       "  PRINCIPAL(\"principal\", \"The target principal of the permission change\", \"principal\"),"
-      ],
-      [
-       "c",
-       "  PRIVILEGE(\"privilege\", \"The privilege to grant or revoke\", \"privilege\"),"
-      ]
-     ],
-     "truncated": false,
-     "additions": 1,
-     "deletions": 1
-    },
-    {
-     "path": "examples/cli/src/main/java/io/unitycatalog/cli/utils/CliUtils.java",
-     "lines": [
-      [
-       "h",
-       "@@ -26,6 +26,7 @@"
-      ],
-      [
-       "c",
-       "import java.util.Locale;"
-      ],
-      [
-       "c",
-       "import java.util.Map;"
-      ],
-      [
-       "c",
-       "import java.util.Properties;"
-      ],
-      [
-       "a",
-       "import java.util.Set;"
-      ],
-      [
-       "c",
-       "import java.util.regex.Matcher;"
-      ],
-      [
-       "c",
-       "import java.util.regex.Pattern;"
-      ],
-      [
-       "c",
-       "import java.util.stream.Collectors;"
-      ],
-      [
-       "h",
-       "@@ -71,6 +72,9 @@"
-      ],
-      [
-       "c",
-       "  public static final int TABLE_WIDTH = 120;"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "  public static class CliOptions {"
-      ],
-      [
-       "a",
-       "    /** Optional params that change how an operation is checked, not what it changes. */"
-      ],
-      [
-       "a",
-       "    private static final Set<CliParams> MODIFIER_PARAMS = Set.of(CliParams.FORCE);"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "c",
-       "    List<CliParams> necessaryParams;"
-      ],
-      [
-       "c",
-       "    List<CliParams> optionalParams;"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "h",
-       "@@ -86,6 +90,15 @@"
-      ],
-      [
-       "c",
-       "    public List<CliParams> getOptionalParams() {"
-      ],
-      [
-       "c",
-       "      return optionalParams;"
-      ]
-     ],
-     "truncated": true,
-     "additions": 19,
-     "deletions": 5
-    }
-   ],
-   "track": {
-    "feedback": [
-     {
-      "kind": "review approved",
-      "who": "yili-db",
-      "at": "2026-11-18T23:02:26Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2240#pullrequestreview-5966589762",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] The earlier items are addressed. The PR description should say that a PATCH carrying `url` on a location with an unparseable stored URL is refused as a whole, with the \"cannot be checked\" message, and that omitting `url` or setting `force=true` works. The two inline comments are non-blocking nits. #2252…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-11-18T23:02:26Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2240#discussion_r4622052525",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
-      "text": "[AI Assisted] Nit, not blocking: the Javadoc says \"without throwing\". The probe avoids throwing only because a location in use is reported as a value, not an error. Query and URL-processing failures still propagate. Could we reword it to \"without throwing merely because the location is in use\"?",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-11-18T23:02:26Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2240#discussion_r4622052537",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
-      "text": "[AI Assisted] Nit, not blocking: `stillCovers` and `isSameOrUnder` decide when the in-use check is skipped, and neither has a direct test. A unit test could cover the same URL, a parent, a narrowed URL, a prefix sibling such as `s3://b/ab` against `s3://b/a`, and a different bucket or scheme. Could `isSameOrUnder` be…",
-      "answered": true
-     },
-     {
-      "kind": "review commented",
-      "who": "yili-db",
-      "at": "2026-11-18T07:51:03Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2240#pullrequestreview-5952632235",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] N-G and N-I are addressed. The inline comments cover the forced-delete test, the message for a stored URL that the current parser rejects, and the remaining exception-handling point. Verdict: comment, no blocker.",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-11-18T07:51:03Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2240#discussion_r4610654739",
-      "maintainer": true,
-      "path": "server/src/test/java/io/unitycatalog/server/base/externallocation/BaseExternalLocationCRUDTest.java",
-      "text": "[AI Assisted] The final forced delete runs after the location has moved to `anotherTestUrl()`, but the cleanup task created at the old root no longer overlaps it. So this delete no longer shows that `force` bypasses a pending cleanup. Could we create the cleanup task under the new URL before the forced delete, and ass…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-11-18T07:51:03Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2240#discussion_r4610654762",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/persist/ExternalLocationRepository.java",
-      "text": "[AI Assisted] Refusing is the safe choice here. However, the message names a stored URL the caller did not send. A URL-only PATCH on a location created by v0.6.0 with a URL the current parser rejects now fails, where main allowed it. Could the PR description call that out, and could the message say that the stored URL…",
-      "answered": true
-     }
-    ],
-    "stage": 5,
-    "checks": "passing",
-    "review": "approved",
-    "approved_by": [
-     "yili-db",
-     "tdas"
-    ],
-    "last_push": "2026-11-18T23:58:36Z",
-    "updated_at": "2026-11-19T01:00:31Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
