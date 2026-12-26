@@ -1,7 +1,23 @@
 {
- "generated_at": "2026-12-26T02:29:46Z",
+ "generated_at": "2026-12-26T05:39:03Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
+  {
+   "number": 2810,
+   "title": "[Python] Keep large integer DECIMAL arguments exact in LangChain, CrewAI, AutoGen and DSPy tools",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2810",
+   "state": "open",
+   "createdAt": "2026-12-26T02:50:15Z",
+   "mergedAt": null,
+   "checks": "passing",
+   "review": "REVIEW_REQUIRED",
+   "status": "In review",
+   "explain": {
+    "broken": "The tools check the model's arguments with a generated pydantic model. A DECIMAL parameter is declared there as 'Decimal or float', and for a whole number pydantic picks float. A float only holds about 15-16 digits, so a longer whole number is rounded: 123456789012345678 becomes 123456789012345680. The same happens inside lists, maps and structs.",
+    "impact": "Any LangChain, CrewAI (agent), AutoGen or DSPy tool for a function with a DECIMAL parameter silently rounds a long whole-number argument, such as a customer or order ID kept as DECIMAL(38, 0), before the function runs. The function then reads, updates or returns the wrong record and nobody sees an error. Calling the same function directly, or through the OpenAI, Gemini, LiteLLM or LlamaIndex integrations, passes the exact number.",
+    "fix": "A small wrapper on the DECIMAL type lets whole numbers through unchanged and leaves every other value to the existing check. The tool schemas shown to the model are byte-for-byte the same. A new test covers plain, ARRAY, MAP and STRUCT decimals."
+   }
+  },
   {
    "number": 2809,
    "title": "[Python] Send rejected tool call arguments to the model from Gemini tools",
@@ -11,7 +27,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "When Gemini calls a Unity Catalog function with bad arguments (a missing required parameter, an extra one, a value of the wrong type), the client raises an error. The Gemini tool passed that error straight up, and the Gemini SDK does not catch errors from tools, so both the automatic function calling chat and the manual generate_tool_call_messages helper stopped with an exception in the middle of the response's calls.",
     "impact": "Any Gemini agent built with UCFunctionToolkit, through automatic function calling or generate_tool_call_messages, crashes when the model leaves out or adds an argument, after the functions of earlier calls in that response have already run; their results are lost, so sending the message again runs them twice. Example: the model asks for two transfers in one turn, the first is written, the second misses the amount. The chat raises, the history has no record of the first transfer, and resending the message writes it twice. The model is also never told what was wrong, so it cannot correct itself.",
@@ -43,7 +59,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review"
+   "status": "In review"
   },
   {
    "number": 2806,
@@ -102,7 +118,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "Older releases of the Python library saved a text default such as a line break as a quote, a real line break and a quote. The current library cannot read that saved form, so it passes the text with its quote marks to the function, and the callable it builds forgets the default.",
     "impact": "Anyone who created functions with unitycatalog-ai 0.8.0 (the latest release) or earlier and uses a text default with a line break, such as a separator of \"\\n\", gets silently wrong results when an agent or user leaves that argument out: the function receives '\\n' with the quotes, so joined text comes back as x'\\n'y. The earlier fix (#2472) only changed how new functions are saved; the functions already saved keep the old form, and upgrading the library does not repair them.",
@@ -150,7 +166,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "The CLI saves a multi-line Python function body on a single line, with the two characters \\n between the lines (the docs tell users to write it that way, and the sample functions are stored like that too). The CLI's own 'function call' knows to split those, but the Python library used for agent tools (unitycatalog-ai) runs the text as is, and Python rejects it with 'SyntaxError: unexpected character after line continuation character'.",
     "impact": "Anyone who creates a function the way docs/usage/functions.md shows, or uses the sample functions, and then calls it from Python or hands it to an agent framework (LangChain, LlamaIndex, OpenAI and the other integrations) gets a SyntaxError on every call; the tool never runs. get_function_as_callable and get_function_source also return code that does not compile.",
@@ -177,7 +193,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "When a managed table, volume or model is dropped, the server queues a task to delete its files later. The background worker that runs those tasks took only one task per minute, even if thousands were waiting.",
     "impact": "Any deployment that drops more than about 1,440 managed objects a day per server never catches up: the waiting list grows forever, the files of dropped tables stay in cloud storage (and keep costing money), and their paths stay reserved. One forced delete of a catalog with 5,000 tables takes three and a half days to clean.",
@@ -193,7 +209,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "For a table function in serverless mode, the client turned the result into a pandas table with toPandas() and wrote it as CSV. Databricks Connect gives array columns as numpy arrays and integer columns that contain a NULL as decimals (floats), and their printed text is not the data: a long array is shortened to '[0 1 2 ... 1197 1198 1199]', doubles keep only 8 digits, structs and maps come out as Python dict text, booleans as True, binary as b'...'.",
     "impact": "Every agent that calls a table function through DatabricksFunctionClient in serverless mode (the default) gets a CSV in which ARRAY cells with more than 1000 elements lose all but the first and last three values, doubles inside arrays are rounded to 8 digits, and BIGINT IDs in a column with any NULL come back as doubles (9007199254740993 becomes 9007199254740992.0), with no error and truncated=False. The agent then answers from or acts on numbers and IDs that are not in the data. The same function on a SQL warehouse returns the exact values.",
@@ -209,7 +225,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "In sandbox mode the function runs in a separate process that sends back the result and then exits. Python's normal exit for that process waits for every thread the function started, and the client waits for the process to exit before it uses the result, all under the 20-second timeout.",
     "impact": "A tool that finishes its work and returns, but leaves a background thread running past the timeout, is reported to the agent as 'timed out' and its result is thrown away, although the work (an email, a database write) is done; an agent that retries does it again. Shorter threads just delay every result.",
@@ -225,7 +241,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "The Python AI library replaces a function by deleting it and creating it again. The server deletes a function's grants together with the function, so after the replace nobody but the owner has any privilege on it. The call succeeds and says nothing.",
     "impact": "Every redeploy of a Unity Catalog AI tool with replace=True through the OSS function client silently revokes all grants on the function, so every other user and agent that had EXECUTE gets PERMISSION_DENIED until someone grants them again by hand. replace=True is the documented way to update a tool, so this hits anyone who updates shared tools with authorization on.",
@@ -257,7 +273,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "In local mode the Databricks function client runs the function in a child Python process and reads that process's printed output until the output channel closes. Any program the function starts inherits that channel, so the client really waits for every program the function started, not just for the function.",
     "impact": "A tool that starts a program and returns (for example a background job) gets reported to the agent as 'timed out' after 20 seconds instead of returning its result, so the agent believes it failed. A tool waiting on a command that hangs is not stopped at the configured timeout; the agent waits until the command exits, which can be never. The docs promise a wall-clock timeout for this mode.",
@@ -273,7 +289,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "In the Databricks client's local mode the function runs in a child Python process that writes the result to a file and then exits. Python's normal exit waits for every thread the function started, and the client waits for the child to exit, under the 20-second timeout.",
     "impact": "A tool that finishes its work and returns, but leaves a background thread running past the timeout, is reported to the agent as 'timed out' and its written result is thrown away, although the work is done; an agent that retries does it again. Shorter threads delay every result. This is separate from the queued fix for child processes holding the output pipes, which still waits for the child to exit.",
@@ -289,7 +305,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "To run a stored Python function, the AI function clients write 'def <function name>(params):' plus the stored body and run that text. Unity Catalog allows names like get-weather, fn@v2, 2fa_check or lambda, but Python does not accept them after 'def', so the text does not compile.",
     "impact": "Any user whose Python function has a hyphen, an at sign, a leading digit or a Python keyword as its name can create it but never run it with the OSS function client (local and sandbox modes) or the Databricks client's local mode: execute_function raises SyntaxError (or ValueError) instead of returning a result, so every agent tool call to such a function fails. Hyphenated names like get-weather are a common tool naming style. Verified on a live local server: create_function('a-b.a-b.get-weather') succeeded, get_function found it, execute_function raised SyntaxError; with the fix it returned 'sunny in Oslo'.",
@@ -305,7 +321,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "Every OSS function client asked Python to close it when the program exits. To do that, Python keeps a reference to the client, so no client is ever freed, even one that was already closed.",
     "impact": "A long-running agent server that creates a client for each request and closes it, as the docs say, grows by about 0.5 MB and 4 OS handles per request (300 requests: 66 MB to 210 MB, 268 to 1466 handles) until it runs out of memory or handles and crashes. Short scripts are not affected.",
@@ -321,7 +337,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "The two launch scripts build the java command as one text string and let the shell split it into words. The classpath contains the checkout's folder path, so a space in that path cuts the classpath into pieces, and java reads one of the pieces as the program to run.",
     "impact": "Anyone whose checkout path contains a space cannot start the Unity Catalog server with bin/start-uc-server or use the bin/uc command line at all; both stop immediately with 'Could not find or load main class'. The quickstart fails for them, and the automatic first-run build has the same problem.",
@@ -353,7 +369,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "One of the database setup steps (V25, and V27 the same way) looks up a database constraint by comparing the lowercased table name. On H2, lowercasing follows the machine's language settings, and in Turkish a capital I lowercases to a dotless i, so 'UC_FUNCTIONS' becomes 'uc_functıons', never matches, and the step stops with an error.",
     "impact": "Users whose computer or server runs with Turkish or Azerbaijani language settings cannot set up Unity Catalog 0.8 on its default H2 database or upgrade an existing H2 database to 0.8: setup stops with 'Expected exactly one CHECK constraint ... found []', and a server using an in-memory database does not start at all. The same build works in any other language.",
@@ -417,7 +433,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "The CLI runs a Python function by writing 'def <function name>(...)' plus the body and then evaluating '<function name>(*args)'. Unity Catalog allows names like get-weather, fn@v2, 2fa_check or lambda that Python cannot use there, and the function was defined in the engine's own globals, so a function named logging replaced the logging module.",
     "impact": "Any user who creates a function with such a name (allowed by the server and by 'bin/uc function create') can never run it with 'bin/uc function call': it fails with SyntaxError, or AttributeError for a name like logging. Verified with the CLI against a live local server: create succeeded, call failed with SyntaxError; with the fix it printed 6.",
@@ -449,7 +465,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "Hibernate lets you give the database driver extra settings by writing hibernate.connection.<setting> in hibernate.properties, for example hibernate.connection.sslmode=verify-full to require a checked TLS connection. Unity Catalog used to honor these. In 0.7.0 the server switched to its own connection pool (#1863), and that pool only takes the URL, user, password and hibernate.hikari.* settings. Every other hibernate.connection.<setting> is dropped without a warning.",
     "impact": "Operators who asked for verified TLS to their database get a connection that does not verify it and can fall back to plain text, without any sign of it: the server starts normally. Whoever sits on the network path can read the database password and everything the catalog stores. Other driver settings written this way (timeouts, encodings, MySQL's sslMode) are lost the same way.",
@@ -625,7 +641,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "Since #2632, a schema created or changed through the Iceberg REST catalog keeps its comment in the schema's comment column instead of as a property, so the checks that stop property values the database cannot store no longer looked at the comment.",
     "impact": "A client that sends a namespace comment with a NUL character (PostgreSQL) or one longer than 65,536 characters gets a server error instead of a clear 400 telling it what is wrong. Rare, but it is a regression #2632 introduced.",
