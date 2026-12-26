@@ -1,17 +1,127 @@
 {
- "generated_at": "2026-12-25T06:28:27Z",
+ "generated_at": "2026-12-26T03:10:34Z",
  "repo": "lance-format/lance",
  "items": [
   {
-   "number": 13852,
-   "title": "fix(java): return JSON columns as Arrow JSON from MemWAL planner plans",
-   "url": "https://github.com/lance-format/lance/pull/13852",
+   "number": 14025,
+   "title": "fix(python): accept Float64 Arrow and pandas vectors as single queries",
+   "url": "https://github.com/lance-format/lance/pull/14025",
    "state": "open",
-   "createdAt": "2026-12-25T04:07:53Z",
+   "createdAt": "2026-12-26T02:38:09Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "nearest rejects a single Series, Arrow array, chunked array or list scalar unless its precision matches the column, although a list, a NumPy array or a batch with the same values works.",
+    "impact": "Vector search from Python fails for a query given as a pandas Series or an Arrow array of doubles, the default type of both, on an ordinary Float32 vector column. The error is clear and converting the query by hand avoids it; no results are wrong.",
+    "fix": "A single query is converted to the column's element type the same way as a batch of queries."
+   }
+  },
+  {
+   "number": 14022,
+   "title": "fix(python): filter second and millisecond timestamps with PyArrow datetimes",
+   "url": "https://github.com/lance-format/lance/pull/14022",
+   "state": "open",
+   "createdAt": "2026-12-26T02:22:23Z",
    "mergedAt": null,
    "checks": "passing",
    "review": null,
    "status": "In review",
+   "explain": {
+    "broken": "Filtering a timestamp column stored in seconds or milliseconds with a PyArrow expression and a datetime that has microseconds fails with 'Substrait is only capable of representing unsafe casts'.",
+    "impact": "Anyone filtering, counting or deleting rows of a second or millisecond timestamp column with a PyArrow expression and a normal Python datetime (for example datetime.now()) gets an error instead of rows. The error is loud, no wrong rows are returned.",
+    "fix": "When PyArrow refuses the filter, Lance's existing retry now also describes these columns in microseconds. Rows are still compared using the stored values."
+   }
+  },
+  {
+   "number": 14021,
+   "title": "fix(namespace): return k rows after the offset in vector queries",
+   "url": "https://github.com/lance-format/lance/pull/14021",
+   "state": "merged",
+   "createdAt": "2026-12-26T02:21:12Z",
+   "mergedAt": "2026-12-26T02:54:40Z",
+   "explain": {
+    "broken": "A query can ask for k results after skipping the first few (the offset). For vector searches Lance looked up only k results and then skipped some of those, so fewer than k were left, or none.",
+    "impact": "Anyone paging through a vector search with the directory namespace's query_table gets short pages, and an empty result from the second page on, although more matching rows exist. No error is shown. Text searches and plain queries page correctly.",
+    "fix": "Lance now looks up k plus the offset results, so k remain after the skip. Queries without an offset do not change. A very large offset costs as much as a very large k already does."
+   }
+  },
+  {
+   "number": 14020,
+   "title": "fix(namespace): keep tables intact when a drop or overwrite races another change",
+   "url": "https://github.com/lance-format/lance/pull/14020",
+   "state": "merged",
+   "createdAt": "2026-12-26T02:20:17Z",
+   "mergedAt": "2026-12-26T02:54:29Z",
+   "explain": {
+    "broken": "Renaming a table only changes its name in the catalog; the files stay in the same folder. Drop looks up the folder, removes the name, then deletes the folder, without noticing that a rename in between gave the folder to another name. Overwrite has a similar gap: it puts the old name back into the catalog, pointing at the same folder. Drop is also supposed to refuse when a second name uses the folder, but it checks only once at the start and misses a name added a moment later.",
+    "impact": "Anyone sharing a directory catalog (manifest enabled) where one client renames a table while another drops or overwrites it: both calls can report success, but the renamed table's files are deleted, or two table names end up sharing one directory so writes to one change the other. It needs the two calls to overlap in time. In a Python stress test on a build of main that forced overlap, a drop destroyed the renamed table in 21 of 40 rounds, and a table registered at the same folder in 18 of 21 rounds.",
+    "fix": "Drop now deletes the files only if it removed the catalog entry itself and that entry still pointed at the same folder. It also checks again for other names using the folder at that moment. Overwrite only updates an entry that is still there. Otherwise the call fails with a 'concurrently removed, renamed or replaced' error. One behavior change: when two clients drop the same table at once, the second now gets this error instead of success. An overwrite that loses to a rename has already written its data, so the renamed table shows the new data, with the old version still in its history."
+   }
+  },
+  {
+   "number": 14019,
+   "title": "fix(namespace): refuse to drop a namespace while a child is being added",
+   "url": "https://github.com/lance-format/lance/pull/14019",
+   "state": "merged",
+   "createdAt": "2026-12-26T02:19:09Z",
+   "mergedAt": "2026-12-26T02:59:57Z",
+   "explain": {
+    "broken": "Creating a table first checks that its namespace exists, then writes the data, then adds the table to the catalog. Dropping a namespace first checks that it is empty, then removes it. Neither looks again at the last moment, so a drop that lands while a table is being written goes unnoticed by both.",
+    "impact": "Anyone sharing a directory catalog where one client drops an empty namespace while another creates a table in it: both calls succeed, but the new table sits in a namespace that no longer exists, so browsing the catalog does not show it and overwriting or renaming it fails. The data is not lost: opening the table by its full name still works, and creating the namespace again brings it back. The larger the table being written, the longer the window.",
+    "fix": "Both checks now run again as part of the catalog change itself. Whichever call finishes second gets a normal \"namespace not found\" or \"namespace not empty\" error."
+   }
+  },
+  {
+   "number": 14018,
+   "title": "fix(namespace-datafusion): skip declared tables that have no data in information_schema",
+   "url": "https://github.com/lance-format/lance/pull/14018",
+   "state": "merged",
+   "createdAt": "2026-12-26T02:18:25Z",
+   "mergedAt": "2026-12-26T02:54:57Z",
+   "explain": {
+    "broken": "Creating a table through a namespace first reserves its name and then writes the data. In between, or forever if the create stops halfway, the table has a name and no data. Listing the tables of a SQL session tried to open it and gave up with an error.",
+    "impact": "One table that is declared but not written yet makes SHOW TABLES and information_schema fail for the whole SQL session. No other table can be listed until the unfinished table is written or dropped. Queries on other tables still work and no data is damaged.",
+    "fix": "A table with no data is now treated as not there yet, so the listing skips it. It appears by itself after the first write."
+   }
+  },
+  {
+   "number": 14017,
+   "title": "fix(namespace): accept a type object as data_type in alter_table_alter_columns",
+   "url": "https://github.com/lance-format/lance/pull/14017",
+   "state": "open",
+   "createdAt": "2026-12-26T02:17:39Z",
+   "mergedAt": null,
+   "checks": "running",
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "The namespace API says a new column type is sent as a small object, such as {\"type\": \"int64\"}. The directory namespace refused objects and only took plain text, which the Python client cannot send.",
+    "impact": "Changing a column's type through a namespace always fails for Python clients, locally and over REST. Clients that can send text still could not ask for types that need a size, such as fixed-size vectors or decimals. Nothing is damaged: the request fails with an error.",
+    "fix": "The namespace now reads the type object with the same code that reads table schemas. Plain text still works as before."
+   }
+  },
+  {
+   "number": 14016,
+   "title": "fix(python): train accelerated IVF_PQ indices under torch.distributed",
+   "url": "https://github.com/lance-format/lance/pull/14016",
+   "state": "merged",
+   "createdAt": "2026-12-26T02:16:39Z",
+   "mergedAt": "2026-12-26T02:59:08Z",
+   "explain": {
+    "broken": "Building an IVF_PQ index with an accelerator fails in a process that belongs to a torch.distributed group: 'partial sampling is not supported with multiple shards'. On a small table, a rank without data fails with 'Cannot initialize centroids', and a rank with data trains on only its share.",
+    "impact": "Anyone building an IVF_PQ index with a PyTorch accelerator inside a torch.distributed job (for example on rank 0 of a training run) gets an error on any table larger than the training sample. The error is loud. Without a process group the same build works.",
+    "fix": "The four reads that collect training samples no longer pick up the rank of the surrounding job, as the reads that assign rows to partitions already do."
+   }
+  },
+  {
+   "number": 13852,
+   "title": "fix(java): return JSON columns as Arrow JSON from MemWAL planner plans",
+   "url": "https://github.com/lance-format/lance/pull/13852",
+   "state": "merged",
+   "createdAt": "2026-12-25T04:07:53Z",
+   "mergedAt": "2026-12-26T02:48:34Z",
    "explain": {
     "broken": "In Java, the plans returned by planLookup and planSearch give a JSON column as Lance's internal binary JSON (JSONB) bytes, while a normal dataset scan or LsmScanner of the same table gives JSON text. Lance's Java docs promise callers always get JSON text.",
     "impact": "Java users of MemWAL point lookups or vector search plans on tables with a JSON column get bytes they cannot easily decode (Lance has no public JSONB decoder), and a schema that differs from a scan of the same table. No data is lost; results are just in the wrong form.",
@@ -652,12 +762,9 @@
    "number": 13367,
    "title": "fix(encoding): read structs nested in packed structs in 2.0 files",
    "url": "https://github.com/lance-format/lance/pull/13367",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-21T22:48:54Z",
-   "mergedAt": null,
-   "checks": "passing",
-   "review": null,
-   "status": "In review",
+   "mergedAt": "2026-12-26T02:49:04Z",
    "explain": {
     "broken": "The 2.0 writer stores the inner struct's values inside the outer rows, but the reader does not know how wide an inner struct is and panics before it reads anything.",
     "impact": "Anyone who writes a packed struct containing another struct to a 2.0 file gets a successful write, and then cannot read that column back: every read panics. It needs file version 2.0, which is no longer the default, together with the packed setting.",
