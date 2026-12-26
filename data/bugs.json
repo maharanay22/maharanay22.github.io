@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-26T06:23:26Z",
+ "generated_at": "2026-12-26T06:28:35Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 30393,
+   "stars": 30395,
    "forks": 6852,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -480,18 +480,59 @@
     }
    ],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-26T06:21:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2810#discussion_r5059184222",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+      "text": "we keep the `int` in the validator, but the field still declares `Decimal | float` so pydantic warns on serialization (and on older versions like 2.0–2.8 a `DECIMAL` in a struct can turn into a string or rounded float). when warnings are treated as errors, AutoGen and CrewAI fail before calling `execute_function`. sho…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-26T06:21:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2810#discussion_r5059184227",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+      "text": "now that `_keep_integer` passes a plain `int` through, what happens on Databricks serverless when a scalar value is outside signed 64-bit range (like the 27-digit id in the test)? `ai/core/src/unitycatalog/ai/core/databricks.py:1108` only binds `Decimal` as `CAST(... AS ...)` text, so Spark Connect tries to send a pla…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-26T06:21:21Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2810#discussion_r5059184231",
+      "maintainer": true,
+      "path": "ai/core/tests/core/test_utils.py",
+      "text": "here we only pass `{\"x\": validated.x}` to `to_tool_call_parameters` and reuse scalar `DECIMAL` metadata for nested shapes, so this misses the serialization warning on full `model_dump(by_alias=True)` / JSON output (and line 243 only checks callback identity). could we drop the callback check, use matching metadata per…",
+      "answered": false
+     },
+     {
+      "kind": "review commented",
+      "who": "timothyw553",
+      "at": "2026-12-26T06:21:20Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2810#pullrequestreview-6512817531",
+      "maintainer": true,
+      "path": null,
+      "text": "keeping the python `int` makes sense, though i left two blocking comments on serialization (`WrapSerializer`) and serverless 64-bit limits, plus one on test coverage. happy to take another look once those are addressed.",
+      "answered": false
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
+    "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-25T05:04:19Z",
-    "updated_at": "2026-12-26T02:50:12Z",
+    "updated_at": "2026-12-26T06:21:21Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "timothyw553 left review comments. Reply or update the PR"
    },
    "id": 504
   },
