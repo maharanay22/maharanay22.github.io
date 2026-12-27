@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-27T19:28:34Z",
+ "generated_at": "2026-12-27T19:33:38Z",
  "stages": [
   "reported",
   "fix sent",
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 66227,
+   "stars": 66228,
    "forks": 14463,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -349,7 +349,264 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/databricks.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1105,14 +1105,15 @@"
+      ],
+      [
+       "c",
+       "                        else param_value"
+      ],
+      [
+       "c",
+       "                    )"
+      ],
+      [
+       "c",
+       "                    arg_clause += interval_str"
+      ],
+      [
+       "d",
+       "                elif param_info.type_name == ColumnTypeName.DECIMAL and isinstance("
+      ],
+      [
+       "d",
+       "                    param_value, Decimal"
+      ],
+      [
+       "a",
+       "                elif param_info.type_name == ColumnTypeName.DECIMAL and _is_exact_decimal("
+      ],
+      [
+       "a",
+       "                    param_value"
+      ],
+      [
+       "c",
+       "                ):"
+      ],
+      [
+       "c",
+       "                    # Bind the exact digits as text. A bound Decimal gets a literal type inferred"
+      ],
+      [
+       "c",
+       "                    # from its digits, which can exceed precision 38 before the cast to the"
+      ],
+      [
+       "d",
+       "                    # parameter's type."
+      ],
+      [
+       "a",
+       "                    # parameter's type. A bound int is sent as a 64-bit integer, which a"
+      ],
+      [
+       "a",
+       "                    # DECIMAL(38, 0) value can exceed."
+      ],
+      [
+       "c",
+       "                    arg_clause += f\"CAST(:{param_info.name} AS {param_info.type_text})\""
+      ],
+      [
+       "d",
+       "                    params_dict[param_info.name] = format(param_value, \"f\")"
+      ],
+      [
+       "a",
+       "                    params_dict[param_info.name] = format(Decimal(param_value), \"f\")"
+      ],
+      [
+       "c",
+       "                else:"
+      ],
+      [
+       "c",
+       "                    arg_clause += f\":{param_info.name}\""
+      ],
+      [
+       "c",
+       "                    params_dict[param_info.name] = param_value"
+      ],
+      [
+       "h",
+       "@@ -1128,6 +1129,11 @@"
+      ],
+      [
+       "c",
+       "    parameters: List[\"StatementParameterListItem\"]"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def _is_exact_decimal(value: Any) -> bool:"
+      ],
+      [
+       "a",
+       "    \"\"\"Whether `value` is a `Decimal` or an `int`, whose digits are sent as text. Not a `bool`.\"\"\""
+      ],
+      [
+       "a",
+       "    return isinstance(value, Decimal) or type(value) is int"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "def _unused_param_name(name: str, taken: Set[str]) -> str:"
+      ]
+     ],
+     "truncated": true,
+     "additions": 13,
+     "deletions": 7
+    },
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -12,7 +12,15 @@"
+      ],
+      [
+       "c",
+       "from io import StringIO"
+      ],
+      [
+       "c",
+       "from typing import Annotated, Any, Callable, Dict, List, Optional, Set, Tuple, Union"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "from pydantic import BaseModel, BeforeValidator, Field, PlainSerializer, create_model"
+      ],
+      [
+       "a",
+       "from pydantic import ("
+      ],
+      [
+       "a",
+       "    BaseModel,"
+      ],
+      [
+       "a",
+       "    BeforeValidator,"
+      ],
+      [
+       "a",
+       "    Field,"
+      ],
+      [
+       "a",
+       "    PlainSerializer,"
+      ],
+      [
+       "a",
+       "    WrapSerializer,"
+      ],
+      [
+       "a",
+       "    WrapValidator,"
+      ],
+      [
+       "a",
+       "    create_model,"
+      ],
+      [
+       "a",
+       ")"
+      ],
+      [
+       "c",
+       "from pydantic_core import to_jsonable_python"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.callable_utils import ServiceCredential"
+      ],
+      [
+       "h",
+       "@@ -100,6 +108,10 @@"
+      ],
+      [
+       "c",
+       "                f\"Type {uc_type_json} is not supported. Supported \""
+      ],
+      [
+       "c",
+       "                f\"types are: {UC_TYPE_JSON_MAPPING.keys()}\""
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "a",
+       "        if type_name.startswith(\"DECIMAL\"):"
+      ],
+      [
+       "a",
+       "            pydantic_type = Annotated["
+      ],
+      [
+       "a",
+       "                pydantic_type, WrapValidator(_keep_integer), WrapSerializer(_keep_integer)"
+      ],
+      [
+       "a",
+       "            ]"
+      ],
+      [
+       "c",
+       "        if type_name == \"BINARY\":"
+      ],
+      [
+       "c",
+       "            pydantic_type = Annotated["
+      ],
+      [
+       "c",
+       "                pydantic_type,"
+      ],
+      [
+       "h",
+       "@@ -362,6 +374,15 @@"
+      ],
+      [
+       "c",
+       "    return PydanticFunctionInputParams(pydantic_model=model, strict=strict)"
+      ]
+     ],
+     "truncated": true,
+     "additions": 22,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [
      {
@@ -427,7 +684,112 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/_dataset/scanner.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1084,6 +1084,14 @@"
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "c",
+       "        if not is_int8_target:"
+      ],
+      [
+       "c",
+       "            query = query.cast(query_float_type)"
+      ],
+      [
+       "a",
+       "    elif ("
+      ],
+      [
+       "a",
+       "        target_element_type is not None"
+      ],
+      [
+       "a",
+       "        and not is_int8_target"
+      ],
+      [
+       "a",
+       "        and query.type != target_element_type"
+      ],
+      [
+       "a",
+       "    ):"
+      ],
+      [
+       "a",
+       "        # Arrow arrays and Series keep their own precision up to here, and the"
+      ],
+      [
+       "a",
+       "        # scanner only converts Float32 queries to the column's element type."
+      ],
+      [
+       "a",
+       "        query = _cast_query_array(query, query_float_type)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    if is_int8_target:"
+      ],
+      [
+       "c",
+       "        query = query.cast(target_element_type)"
+      ],
+      [
+       "h",
+       "@@ -1145,7 +1153,7 @@"
+      ],
+      [
+       "c",
+       "        The query vector. For fixed-size vector columns, this may be a 2-D"
+      ],
+      [
+       "c",
+       "        array-like or an Arrow list, large-list, or fixed-size-list array of query"
+      ],
+      [
+       "c",
+       "        vectors. Arrow arrays of one-dimensional fixed-shape tensors are also"
+      ],
+      [
+       "d",
+       "        accepted. Arrow inputs may be chunked. Nested Arrow inputs keep their"
+      ],
+      [
+       "a",
+       "        accepted. Arrow inputs may be chunked. Arrow and pandas inputs keep their"
+      ],
+      [
+       "c",
+       "        element type when it matches the search column and use Float32 otherwise."
+      ],
+      [
+       "c",
+       "        Python lists and NumPy arrays retain double precision on Float64 columns."
+      ],
+      [
+       "c",
+       "        Batch queries return up to ``k`` rows per query vector and include a"
+      ]
+     ],
+     "truncated": false,
+     "additions": 9,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -466,7 +828,56 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/_dataset/scanner.py",
+     "lines": [
+      [
+       "h",
+       "@@ -528,6 +528,9 @@"
+      ],
+      [
+       "c",
+       "        return pa.struct([])"
+      ],
+      [
+       "c",
+       "    if pa.types.is_integer(t):"
+      ],
+      [
+       "c",
+       "        return pa.int64()"
+      ],
+      [
+       "a",
+       "    if pa.types.is_timestamp(t) and t.unit in (\"s\", \"ms\"):"
+      ],
+      [
+       "a",
+       "        # Python datetimes have microseconds, which these units cannot hold."
+      ],
+      [
+       "a",
+       "        return pa.timestamp(\"us\", t.tz)"
+      ],
+      [
+       "c",
+       "    if pa.types.is_float32(t):"
+      ],
+      [
+       "c",
+       "        return pa.float64()"
+      ],
+      [
+       "c",
+       "    if pa.types.is_fixed_size_binary(t):"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -503,7 +914,128 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/dir/query.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -199,8 +199,15 @@"
+      ],
+      [
+       "c",
+       "            } else {"
+      ],
+      [
+       "c",
+       "                10"
+      ],
+      [
+       "c",
+       "            };"
+      ],
+      [
+       "a",
+       "            // The scanner takes the offset out of the neighbors it finds, so find that many"
+      ],
+      [
+       "a",
+       "            // more to return k rows after it. A negative offset is rejected below."
+      ],
+      [
+       "a",
+       "            let num_skipped = request"
+      ],
+      [
+       "a",
+       "                .offset"
+      ],
+      [
+       "a",
+       "                .and_then(|offset| usize::try_from(offset).ok())"
+      ],
+      [
+       "a",
+       "                .unwrap_or(0);"
+      ],
+      [
+       "a",
+       "            let num_neighbors = k.saturating_add(num_skipped);"
+      ],
+      [
+       "c",
+       "            scanner"
+      ],
+      [
+       "d",
+       "                .nearest(vector_column, query_array.as_ref(), k)"
+      ],
+      [
+       "a",
+       "                .nearest(vector_column, query_array.as_ref(), num_neighbors)"
+      ],
+      [
+       "c",
+       "                .map_err(|e| NamespaceError::InvalidInput {"
+      ],
+      [
+       "c",
+       "                    message: format!(\"Invalid vector search: {:?}\", e),"
+      ],
+      [
+       "c",
+       "                })?;"
+      ],
+      [
+       "h",
+       "@@ -323,8 +330,8 @@"
+      ],
+      [
+       "c",
+       "            scanner.with_row_id();"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        // Vector search applies k in nearest(). A scalar query uses a scan limit"
+      ],
+      [
+       "d",
+       "        // only when k is positive. Both can apply an offset independently."
+      ],
+      [
+       "a",
+       "        // Vector search applies k in nearest(), on top of the offset. A scalar query uses"
+      ],
+      [
+       "a",
+       "        // a scan limit only when k is positive. Both skip the offset here."
+      ],
+      [
+       "c",
+       "        let limit = (!has_vector_query && request.k > 0).then_some(i64::from(request.k));"
+      ],
+      [
+       "c",
+       "        let offset = request.offset.map(i64::from);"
+      ],
+      [
+       "c",
+       "        if limit.is_some() || offset.is_some() {"
+      ]
+     ],
+     "truncated": false,
+     "additions": 10,
+     "deletions": 3
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -542,7 +1074,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/dir/manifest.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -579,6 +579,9 @@"
+      ],
+      [
+       "c",
+       "                    .into());"
+      ],
+      [
+       "c",
+       "                }"
+      ],
+      [
+       "c",
+       "                WhenMatched::UpdateAll => {"
+      ],
+      [
+       "a",
+       "                    if row.location != self.entries[index].location {"
+      ],
+      [
+       "a",
+       "                        return Err(table_changed_error(&row.object_id));"
+      ],
+      [
+       "a",
+       "                    }"
+      ],
+      [
+       "c",
+       "                    self.matched[index] = true;"
+      ],
+      [
+       "c",
+       "                    output.append(index_data, self.entry_row(index))?;"
+      ],
+      [
+       "c",
+       "                    return Ok(());"
+      ],
+      [
+       "h",
+       "@@ -614,6 +617,9 @@"
+      ],
+      [
+       "c",
+       "    ) -> Result<()> {"
+      ],
+      [
+       "c",
+       "        for index in 0..self.entries.len() {"
+      ],
+      [
+       "c",
+       "            if !self.matched[index] {"
+      ],
+      [
+       "a",
+       "                if matches!(self.when_matched, WhenMatched::UpdateAll) {"
+      ],
+      [
+       "a",
+       "                    return Err(table_changed_error(&self.entries[index].object_id));"
+      ],
+      [
+       "a",
+       "                }"
+      ],
+      [
+       "c",
+       "                output.append(index_data, self.entry_row(index))?;"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "h",
+       "@@ -631,30 +637,91 @@"
+      ],
+      [
+       "c",
+       "            WhenMatched::Fail => ConflictResolution::FailIfExists("
+      ],
+      [
+       "c",
+       "                self.entries.iter().map(|e| e.object_id.clone()).collect(),"
+      ],
+      [
+       "c",
+       "            ),"
+      ],
+      [
+       "d",
+       "            // Metadata upsert is last-writer-wins: re-read and re-apply."
+      ],
+      [
+       "a",
+       "            // Metadata update is last-writer-wins: re-read and re-apply."
+      ],
+      [
+       "c",
+       "            _ => ConflictResolution::Retry,"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "}"
+      ]
+     ],
+     "truncated": true,
+     "additions": 387,
+     "deletions": 33
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -581,7 +1242,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/dir/manifest.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -66,7 +66,7 @@"
+      ],
+      [
+       "c",
+       "use roaring::RoaringBitmap;"
+      ],
+      [
+       "c",
+       "use std::time::{SystemTime, UNIX_EPOCH};"
+      ],
+      [
+       "c",
+       "use std::{"
+      ],
+      [
+       "d",
+       "    collections::{BTreeMap, HashMap, HashSet},"
+      ],
+      [
+       "a",
+       "    collections::{BTreeMap, BTreeSet, HashMap, HashSet},"
+      ],
+      [
+       "c",
+       "    hash::{DefaultHasher, Hash, Hasher},"
+      ],
+      [
+       "c",
+       "    ops::{Deref, DerefMut},"
+      ],
+      [
+       "c",
+       "    sync::{Arc, LazyLock, Mutex as StdMutex, MutexGuard as StdMutexGuard},"
+      ],
+      [
+       "h",
+       "@@ -513,12 +513,50 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// The namespaces that must exist for a new object, checked against the rows a rewrite"
+      ],
+      [
+       "a",
+       "/// reads, so that a namespace dropped after the caller's own check is noticed."
+      ],
+      [
+       "a",
+       "struct ParentNamespaces {"
+      ],
+      [
+       "a",
+       "    /// Object ids not seen yet. Ordered, so the outermost missing level is reported."
+      ],
+      [
+       "a",
+       "    missing: BTreeSet<String>,"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "impl ParentNamespaces {"
+      ],
+      [
+       "a",
+       "    fn new<'a>(object_ids: impl IntoIterator<Item = &'a str>) -> Self {"
+      ],
+      [
+       "a",
+       "        // Names escape the delimiter, so each one in an id ends the id of a parent."
+      ],
+      [
+       "a",
+       "        let missing = object_ids"
+      ],
+      [
+       "a",
+       "            .into_iter()"
+      ],
+      [
+       "a",
+       "            .flat_map(|id| {"
+      ],
+      [
+       "a",
+       "                id.match_indices(DELIMITER)"
+      ],
+      [
+       "a",
+       "                    .map(move |(end, _)| id[..end].to_string())"
+      ],
+      [
+       "a",
+       "            })"
+      ],
+      [
+       "a",
+       "            .collect();"
+      ]
+     ],
+     "truncated": true,
+     "additions": 342,
+     "deletions": 4
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -620,7 +1410,80 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-namespace-datafusion/src/schema.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -82,10 +82,14 @@"
+      ],
+      [
+       "c",
+       "    false"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "/// Whether `error` is the namespace reporting that the table does not exist."
+      ],
+      [
+       "a",
+       "/// Whether `error` reports that there is no table to read: the namespace does"
+      ],
+      [
+       "a",
+       "/// not have it, or it is declared and nothing has been written to it yet."
+      ],
+      [
+       "c",
+       "fn is_table_not_found(error: &lance::Error) -> bool {"
+      ],
+      [
+       "c",
+       "    let mut source: Option<&(dyn std::error::Error + 'static)> = Some(error);"
+      ],
+      [
+       "c",
+       "    while let Some(error) = source {"
+      ],
+      [
+       "a",
+       "        if let Some(lance::Error::DatasetNotFound { .. }) = error.downcast_ref::<lance::Error>() {"
+      ],
+      [
+       "a",
+       "            return true;"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "c",
+       "        if let Some(error) = error.downcast_ref::<NamespaceError>() {"
+      ],
+      [
+       "c",
+       "            return matches!(error, NamespaceError::TableNotFound { .. });"
+      ],
+      [
+       "c",
+       "        }"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -659,7 +1522,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "rust/lance-namespace-impls/src/dir.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -108,19 +108,23 @@"
+      ],
+      [
+       "c",
+       "            if let Some(data_type) = &entry.data_type"
+      ],
+      [
+       "c",
+       "                && !data_type.is_null()"
+      ],
+      [
+       "c",
+       "            {"
+      ],
+      [
+       "d",
+       "                let type_str = data_type.as_str().ok_or_else(|| {"
+      ],
+      [
+       "d",
+       "                    Error::invalid_input(format!("
+      ],
+      [
+       "d",
+       "                        \"data_type for column '{}' must be a JSON string, got: {}\","
+      ],
+      [
+       "d",
+       "                        entry.path, data_type"
+      ],
+      [
+       "d",
+       "                    ))"
+      ],
+      [
+       "d",
+       "                })?;"
+      ],
+      [
+       "d",
+       "                let json_type ="
+      ],
+      [
+       "d",
+       "                    lance_namespace::models::JsonArrowDataType::new(type_str.to_string());"
+      ],
+      [
+       "a",
+       "                // The spec's form is a type object. A bare string is only its type name."
+      ],
+      [
+       "a",
+       "                let json_type = match data_type.as_str() {"
+      ],
+      [
+       "a",
+       "                    Some(type_name) => {"
+      ],
+      [
+       "a",
+       "                        lance_namespace::models::JsonArrowDataType::new(type_name.to_string())"
+      ],
+      [
+       "a",
+       "                    }"
+      ],
+      [
+       "a",
+       "                    None => serde_json::from_value(data_type.clone()).map_err(|e| {"
+      ],
+      [
+       "a",
+       "                        Error::invalid_input(format!("
+      ],
+      [
+       "a",
+       "                            \"data_type for column '{}' must be a JSON Arrow data type, got {}: {}\","
+      ],
+      [
+       "a",
+       "                            entry.path, data_type, e"
+      ],
+      [
+       "a",
+       "                        ))"
+      ],
+      [
+       "a",
+       "                    })?,"
+      ],
+      [
+       "a",
+       "                };"
+      ],
+      [
+       "c",
+       "                let dt ="
+      ],
+      [
+       "c",
+       "                    lance_namespace::schema::convert_json_arrow_type(&json_type).map_err(|e| {"
+      ],
+      [
+       "c",
+       "                        Error::invalid_input(format!("
+      ],
+      [
+       "d",
+       "                            \"Failed to parse data_type '{}' for column '{}': {}\","
+      ],
+      [
+       "d",
+       "                            type_str, entry.path, e"
+      ],
+      [
+       "a",
+       "                            \"Failed to parse data_type {} for column '{}': {}\","
+      ]
+     ],
+     "truncated": true,
+     "additions": 14,
+     "deletions": 10
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -698,7 +1690,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "python/python/lance/vector.py",
+     "lines": [
+      [
+       "h",
+       "@@ -193,6 +193,9 @@"
+      ],
+      [
+       "c",
+       "        batch_size=256,"
+      ],
+      [
+       "c",
+       "        columns=field_names,"
+      ],
+      [
+       "c",
+       "        samples=256,"
+      ],
+      [
+       "a",
+       "        # Index builds are single-node, so train on a sample of the whole dataset"
+      ],
+      [
+       "a",
+       "        # even when torch.distributed is initialized."
+      ],
+      [
+       "a",
+       "        auto_detect_rank=False,"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    init_centroids = next(iter(ds_init))"
+      ],
+      [
+       "h",
+       "@@ -203,6 +206,7 @@"
+      ],
+      [
+       "c",
+       "        columns=field_names,"
+      ],
+      [
+       "c",
+       "        samples=sample_size,"
+      ],
+      [
+       "c",
+       "        cache=True,"
+      ],
+      [
+       "a",
+       "        auto_detect_rank=False,"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    for sub_vector in range(num_sub_vectors):"
+      ],
+      [
+       "h",
+       "@@ -311,6 +315,9 @@"
+      ],
+      [
+       "c",
+       "        columns=[column],"
+      ],
+      [
+       "c",
+       "        samples=sample_size,"
+      ],
+      [
+       "c",
+       "        filter=filt,"
+      ],
+      [
+       "a",
+       "        # Index builds are single-node, so train on a sample of the whole dataset"
+      ],
+      [
+       "a",
+       "        # even when torch.distributed is initialized."
+      ],
+      [
+       "a",
+       "        auto_detect_rank=False,"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    init_centroids = _sample_init_centroids(ds, k, filter_nan)"
+      ],
+      [
+       "h",
+       "@@ -323,6 +330,7 @@"
+      ],
+      [
+       "c",
+       "        samples=sample_size,"
+      ]
+     ],
+     "truncated": true,
+     "additions": 8,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -737,7 +1858,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/integrations/gemini/src/unitycatalog/ai/gemini/toolkit.py",
+     "lines": [
+      [
+       "h",
+       "@@ -12,6 +12,7 @@"
+      ],
+      [
+       "c",
+       "from pydantic import BaseModel, ConfigDict, Field, create_model, model_validator"
+      ],
+      [
+       "c",
+       "from pydantic_core import to_jsonable_python"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "from unitycatalog.ai.core.base import FunctionExecutionResult"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.client import BaseFunctionClient"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.client_utils import validate_or_set_default_client"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.function_processing_utils import ("
+      ],
+      [
+       "h",
+       "@@ -437,11 +438,18 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        def func(**kwargs: Any) -> str:"
+      ],
+      [
+       "c",
+       "            arguments = to_jsonable_python(kwargs, fallback=_function_call_value_to_python)"
+      ],
+      [
+       "d",
+       "            result = client.execute_function("
+      ],
+      [
+       "d",
+       "                function_name=function_name,"
+      ],
+      [
+       "d",
+       "                parameters=_restore_integers(arguments, params_type_json),"
+      ],
+      [
+       "d",
+       "                enable_retriever_tracing=mlflow_tracing_enabled(\"gemini\"),"
+      ],
+      [
+       "d",
+       "            )"
+      ],
+      [
+       "a",
+       "            try:"
+      ],
+      [
+       "a",
+       "                result = client.execute_function("
+      ],
+      [
+       "a",
+       "                    function_name=function_name,"
+      ],
+      [
+       "a",
+       "                    parameters=_restore_integers(arguments, params_type_json),"
+      ],
+      [
+       "a",
+       "                    enable_retriever_tracing=mlflow_tracing_enabled(\"gemini\"),"
+      ],
+      [
+       "a",
+       "                )"
+      ],
+      [
+       "a",
+       "            except ValueError as e:"
+      ],
+      [
+       "a",
+       "                # The Gemini SDK does not catch errors of a function call, so a call with"
+      ],
+      [
+       "a",
+       "                # arguments the function rejects would stop the loop over the calls of a"
+      ],
+      [
+       "a",
+       "                # response and lose the results of the calls that already ran. Send the error to"
+      ],
+      [
+       "a",
+       "                # the model instead, in the same form as the error of a function that fails."
+      ],
+      [
+       "a",
+       "                result = FunctionExecutionResult(error=str(e))"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 13,
+     "deletions": 5
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -774,7 +2024,180 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/auth/IndexedEnforcer.java",
+     "lines": [
+      [
+       "h",
+       "@@ -0,0 +1,99 @@"
+      ],
+      [
+       "a",
+       "package io.unitycatalog.server.auth;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "import io.unitycatalog.server.persist.model.Privileges;"
+      ],
+      [
+       "a",
+       "import java.util.ArrayList;"
+      ],
+      [
+       "a",
+       "import java.util.HashSet;"
+      ],
+      [
+       "a",
+       "import java.util.List;"
+      ],
+      [
+       "a",
+       "import java.util.Set;"
+      ],
+      [
+       "a",
+       "import java.util.concurrent.locks.Lock;"
+      ],
+      [
+       "a",
+       "import org.casbin.jcasbin.main.SyncedEnforcer;"
+      ],
+      [
+       "a",
+       "import org.casbin.jcasbin.model.Model;"
+      ],
+      [
+       "a",
+       "import org.casbin.jcasbin.persist.Adapter;"
+      ],
+      [
+       "a",
+       "import org.casbin.jcasbin.rbac.RoleManager;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "/**"
+      ],
+      [
+       "a",
+       " * A {@link SyncedEnforcer} that decides requests from the policy and role-link indexes."
+      ],
+      [
+       "a",
+       " *"
+      ],
+      [
+       "a",
+       " * <p>jCasbin's {@code enforce} evaluates the model's matcher once for every {@code p} rule until"
+      ],
+      [
+       "a",
+       " * one allows the request, so a check that is denied, or allowed by a rule near the end, costs time"
+      ],
+      [
+       "a",
+       " * in proportion to all grants and owners in the metastore. Every table, volume, function and model"
+      ],
+      [
+       "a",
+       " * adds an OWNER rule, so with tens of thousands of objects a single check takes tens of"
+      ],
+      [
+       "a",
+       " * milliseconds, and a page of a listing filtered for a user who is not an owner or admin takes"
+      ],
+      [
+       "a",
+       " * seconds."
+      ],
+      [
+       "a",
+       " *"
+      ],
+      [
+       "a",
+       " * <p>The matcher in {@code jcasbin_auth_model.conf} allows a request when a rule names the"
+      ],
+      [
+       "a",
+       " * principal, the privilege and either the resource itself or, for privileges other than OWNER, an"
+      ],
+      [
+       "a",
+       " * ancestor that reaches the resource through {@code g2} hierarchy links. This class answers exactly"
+      ],
+      [
+       "a",
+       " * that by looking each candidate rule up in the policy index, walking up from the resource through"
+      ],
+      [
+       "a",
+       " * the role manager. The matcher's {@code g(p.sub, r.sub)} only equals {@code p.sub == r.sub} while"
+      ],
+      [
+       "a",
+       " * there are no {@code g} rules; Unity Catalog writes none, so if any are loaded, or a request has"
+      ]
+     ],
+     "truncated": true,
+     "additions": 99,
+     "deletions": 0
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/auth/JCasbinAuthorizer.java",
+     "lines": [
+      [
+       "h",
+       "@@ -203,7 +203,7 @@"
+      ],
+      [
+       "c",
+       "  private SyncedEnforcer newEnforcer() {"
+      ],
+      [
+       "c",
+       "    Model model = new Model();"
+      ],
+      [
+       "c",
+       "    model.loadModelFromText(modelText);"
+      ],
+      [
+       "d",
+       "    SyncedEnforcer enforcer = new SyncedEnforcer(model, adapter);"
+      ],
+      [
+       "a",
+       "    SyncedEnforcer enforcer = new IndexedEnforcer(model, adapter);"
+      ],
+      [
+       "c",
+       "    enforcer.enableAutoSave(true);"
+      ],
+      [
+       "c",
+       "    return enforcer;"
+      ],
+      [
+       "c",
+       "  }"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -811,7 +2234,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "java/lance-jni/src/mem_wal.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -19,10 +19,14 @@"
+      ],
+      [
+       "c",
+       "    Array, ArrayRef, FixedSizeListArray, Float32Array, RecordBatch, RecordBatchIterator,"
+      ],
+      [
+       "c",
+       "    RecordBatchReader, StructArray, make_array,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "d",
+       "use arrow_schema::{DataType, Field, Schema as ArrowSchema};"
+      ],
+      [
+       "a",
+       "use arrow_schema::{DataType, Field, Schema as ArrowSchema, SchemaRef};"
+      ],
+      [
+       "c",
+       "use datafusion::common::ScalarValue;"
+      ],
+      [
+       "d",
+       "use datafusion::physical_plan::{ExecutionPlan, collect, displayable};"
+      ],
+      [
+       "a",
+       "use datafusion::physical_plan::stream::RecordBatchStreamAdapter;"
+      ],
+      [
+       "a",
+       "use datafusion::physical_plan::{"
+      ],
+      [
+       "a",
+       "    ExecutionPlan, SendableRecordBatchStream, displayable, execute_stream,"
+      ],
+      [
+       "a",
+       "};"
+      ],
+      [
+       "c",
+       "use datafusion::prelude::SessionContext;"
+      ],
+      [
+       "a",
+       "use futures::TryStreamExt;"
+      ],
+      [
+       "c",
+       "use jni::JNIEnv;"
+      ],
+      [
+       "c",
+       "use jni::objects::{JClass, JMap, JObject, JString, JValueGen};"
+      ],
+      [
+       "c",
+       "use jni::sys::{jdouble, jint, jlong};"
+      ],
+      [
+       "h",
+       "@@ -39,6 +43,7 @@"
+      ],
+      [
+       "c",
+       "    arrow_schema_with_field_ids, evaluate_sharding_spec_with_source_paths,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "c",
+       "use lance::dataset::scanner::DatasetRecordBatchStream;"
+      ],
+      [
+       "a",
+       "use lance::io::RecordBatchStream;"
+      ],
+      [
+       "c",
+       "use lance_index::mem_wal::{MemWalIndexDetails, ShardManifest, ShardingField, ShardingSpec};"
+      ],
+      [
+       "c",
+       "use lance_index::vector::hnsw::builder::HnswBuildParams;"
+      ],
+      [
+       "c",
+       "use lance_io::ffi::to_ffi_arrow_array_stream;"
+      ],
+      [
+       "h",
+       "@@ -705,8 +710,8 @@"
+      ],
+      [
+       "c",
+       "        }?;"
+      ],
+      [
+       "c",
+       "        guard.plan.schema()"
+      ],
+      [
+       "c",
+       "    };"
+      ],
+      [
+       "d",
+       "    // Describes the stream from `toReader`, so it carries the same widening."
+      ]
+     ],
+     "truncated": true,
+     "additions": 28,
+     "deletions": 7
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 5,
@@ -846,7 +2398,7 @@
    "issue": null,
    "proof": null,
    "impact": {
-    "level": "medium",
+    "level": "low",
     "auto": true
    },
    "release": null,
@@ -887,7 +2439,280 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/base.py",
+     "lines": [
+      [
+       "h",
+       "@@ -209,8 +209,14 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        Returns:"
+      ],
+      [
+       "c",
+       "            FunctionExecutionResult: The result of executing the function."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "        Raises:"
+      ],
+      [
+       "a",
+       "            ValueError: If the function does not exist, or the parameters do not match its"
+      ],
+      [
+       "a",
+       "                input parameters."
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "c",
+       "        function_info = self.get_function(function_name, **kwargs)"
+      ],
+      [
+       "a",
+       "        if function_info is None:"
+      ],
+      [
+       "a",
+       "            raise ValueError(f\"Function {function_name} does not exist.\")"
+      ],
+      [
+       "c",
+       "        parameters = self._prepare_parameters(function_info, parameters or {})"
+      ],
+      [
+       "c",
+       "        self.validate_input_params(function_info.input_params, parameters)"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 6,
+     "deletions": 0
+    },
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/client.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1161,6 +1161,8 @@"
+      ],
+      [
+       "c",
+       "            **kwargs: Additional keyword arguments."
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "c",
+       "        function_info = await self.get_function_async(function_name, **kwargs)"
+      ],
+      [
+       "a",
+       "        if function_info is None:"
+      ],
+      [
+       "a",
+       "            raise ValueError(f\"Function {function_name} does not exist.\")"
+      ],
+      [
+       "c",
+       "        parameters = self._prepare_parameters(function_info, parameters or {})"
+      ],
+      [
+       "c",
+       "        self.validate_input_params(function_info.input_params, parameters)"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 0
+    },
+    {
+     "path": "ai/integrations/anthropic/src/unitycatalog/ai/anthropic/utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -4,14 +4,28 @@"
+      ],
+      [
+       "c",
+       "from pydantic import BaseModel, Field, ValidationError"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "from anthropic.types import ContentBlock, Message, ToolUseBlock"
+      ],
+      [
+       "d",
+       "from unitycatalog.ai.core.base import BaseFunctionClient"
+      ],
+      [
+       "a",
+       "from unitycatalog.ai.core.base import BaseFunctionClient, FunctionExecutionResult"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.client_utils import validate_or_set_default_client"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.function_processing_utils import construct_original_function_name"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.utils.validation_utils import mlflow_tracing_enabled"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "_logger = logging.getLogger(__name__)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def _execute_function("
+      ],
+      [
+       "a",
+       "    client: BaseFunctionClient, function_name: str, arguments: Dict[str, Any], **kwargs: Any"
+      ],
+      [
+       "a",
+       ") -> FunctionExecutionResult:"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    Executes the function, and returns an error result instead of raising when the function does"
+      ],
+      [
+       "a",
+       "    not exist or rejects the arguments, so the model can correct the call and the results of the"
+      ],
+      [
+       "a",
+       "    other tool calls in the response are kept."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    try:"
+      ],
+      [
+       "a",
+       "        return client.execute_function(function_name, arguments, **kwargs)"
+      ],
+      [
+       "a",
+       "    except ValueError as e:"
+      ],
+      [
+       "a",
+       "        return FunctionExecutionResult(error=str(e))"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "class ConversationMessage(BaseModel):"
+      ],
+      [
+       "c",
+       "    role: str = Field("
+      ],
+      [
+       "c",
+       "        ..., description=\"The role of the message sender, e.g., 'user' or 'assistant'.\""
+      ]
+     ],
+     "truncated": true,
+     "additions": 18,
+     "deletions": 3
+    },
+    {
+     "path": "ai/integrations/litellm/src/unitycatalog/ai/litellm/utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -4,6 +4,7 @@"
+      ],
+      [
+       "c",
+       "from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "from litellm.types.utils import ChatCompletionMessageToolCall, Choices, Message"
+      ],
+      [
+       "a",
+       "from unitycatalog.ai.core.base import FunctionExecutionResult"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.client import BaseFunctionClient"
+      ]
+     ],
+     "truncated": true,
+     "additions": 17,
+     "deletions": 2
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -924,7 +2749,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/utils/ServerProperties.java",
+     "lines": [
+      [
+       "h",
+       "@@ -7,8 +7,8 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.credential.aws.S3StorageConfig;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.credential.azure.ADLSStorageConfig;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.credential.gcp.GcsStorageConfig;"
+      ],
+      [
+       "a",
+       "import java.io.ByteArrayInputStream;"
+      ],
+      [
+       "c",
+       "import java.io.IOException;"
+      ],
+      [
+       "d",
+       "import java.io.InputStream;"
+      ],
+      [
+       "c",
+       "import java.net.MalformedURLException;"
+      ],
+      [
+       "c",
+       "import java.net.URI;"
+      ],
+      [
+       "c",
+       "import java.net.URISyntaxException;"
+      ],
+      [
+       "h",
+       "@@ -509,8 +509,8 @@"
+      ],
+      [
+       "c",
+       "    // Open the file directly instead of checking File.exists() first: exists() also returns false"
+      ],
+      [
+       "c",
+       "    // when the file cannot be looked up at all, for example without permission on a parent folder,"
+      ],
+      [
+       "c",
+       "    // and only a file that is really missing may fall back to the defaults."
+      ],
+      [
+       "d",
+       "    try (InputStream input = Files.newInputStream(path)) {"
+      ],
+      [
+       "d",
+       "      properties.load(input);"
+      ],
+      [
+       "a",
+       "    try {"
+      ],
+      [
+       "a",
+       "      properties.load(new ByteArrayInputStream(propertiesText(Files.readAllBytes(path), path)));"
+      ],
+      [
+       "c",
+       "      // Remove empty values. In server.properties these lines are for demonstration purpose."
+      ],
+      [
+       "c",
+       "      properties"
+      ],
+      [
+       "c",
+       "          .entrySet()"
+      ],
+      [
+       "h",
+       "@@ -526,6 +526,32 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  private static final byte[] UTF8_BYTE_ORDER_MARK = {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * The content of a properties file without a UTF-8 byte order mark. {@link Properties} reads the"
+      ],
+      [
+       "a",
+       "   * mark as part of the first key, so that setting, such as {@code server.authorization=enable},"
+      ]
+     ],
+     "truncated": true,
+     "additions": 29,
+     "deletions": 3
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -961,7 +2915,224 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "build.sbt",
+     "lines": [
+      [
+       "h",
+       "@@ -339,14 +339,17 @@"
+      ],
+      [
+       "c",
+       "              apiPackage = \"delta.api\","
+      ],
+      [
+       "c",
+       "              modelPackage = \"delta.models\","
+      ],
+      [
+       "c",
+       "              additionalProperties = commonProps,"
+      ],
+      [
+       "d",
+       "              globalProperties = Map(\"apis\" -> \"\", \"models\" -> \"\", \"supportingFiles\" -> \"__init__.py\")"
+      ],
+      [
+       "a",
+       "              globalProperties = Map(\"apis\" -> \"\", \"models\" -> \"\", \"supportingFiles\" -> \"__init__.py\"),"
+      ],
+      [
+       "a",
+       "              // For model_enum.mustache: this run writes no api_client.py or rest.py."
+      ],
+      [
+       "a",
+       "              templateDir = (baseDirectory.value / \"build\" / \"templates\").getAbsolutePath"
+      ],
+      [
+       "c",
+       "            ),"
+      ],
+      [
+       "c",
+       "            OpenApiSpec("
+      ],
+      [
+       "c",
+       "              inputSpec = (baseDirectory.value.getParentFile.getParentFile / \"api\" / \"all.yaml\").getAbsolutePath,"
+      ],
+      [
+       "c",
+       "              packageName = s\"$artifactNamePrefix.client\","
+      ],
+      [
+       "c",
+       "              additionalProperties = commonProps,"
+      ],
+      [
+       "c",
+       "              // Overrides python/asyncio/rest.mustache with the v7.11.0 version (see its header for when to"
+      ],
+      [
+       "d",
+       "              // remove it) and python/api_client.mustache so the shared ApiClient also resolves Delta models."
+      ],
+      [
+       "a",
+       "              // remove it), python/api_client.mustache so the shared ApiClient also resolves Delta models,"
+      ],
+      [
+       "a",
+       "              // and python/model_enum.mustache so enums keep values a newer server adds."
+      ],
+      [
+       "c",
+       "              templateDir = (baseDirectory.value / \"build\" / \"templates\").getAbsolutePath"
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "c",
+       "          )"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 2
+    },
+    {
+     "path": "clients/python/build/templates/model_enum.mustache",
+     "lines": [
+      [
+       "h",
+       "@@ -0,0 +1,52 @@"
+      ],
+      [
+       "a",
+       "{{! Copied from OpenAPI Generator v7.9.0 (python/model_enum.mustache), with _missing_ added so a value"
+      ],
+      [
+       "a",
+       "    that a newer server sends and this client does not list yet, such as a new privilege, still"
+      ],
+      [
+       "a",
+       "    deserializes, keeping its value, instead of failing the whole response. The Java client does the"
+      ],
+      [
+       "a",
+       "    same with enumUnknownDefaultCase."
+      ],
+      [
+       "a",
+       "    Re-sync this copy from the new version whenever sbt-openapi-generator in project/plugins.sbt is"
+      ],
+      [
+       "a",
+       "    upgraded. }}"
+      ],
+      [
+       "a",
+       "from __future__ import annotations"
+      ],
+      [
+       "a",
+       "import json"
+      ],
+      [
+       "a",
+       "from enum import Enum"
+      ],
+      [
+       "a",
+       "{{#vendorExtensions.x-py-other-imports}}"
+      ],
+      [
+       "a",
+       "{{{.}}}"
+      ],
+      [
+       "a",
+       "{{/vendorExtensions.x-py-other-imports}}"
+      ],
+      [
+       "a",
+       "from typing_extensions import Self"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "class {{classname}}({{vendorExtensions.x-py-enum-type}}, Enum):"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    {{{description}}}{{^description}}{{{classname}}}{{/description}}"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    allowed enum values"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "{{#allowableValues}}"
+      ],
+      [
+       "a",
+       "    {{#enumVars}}"
+      ],
+      [
+       "a",
+       "    {{{name}}} = {{{value}}}"
+      ],
+      [
+       "a",
+       "    {{/enumVars}}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    @classmethod"
+      ]
+     ],
+     "truncated": true,
+     "additions": 52,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -998,7 +3169,120 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/callable_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -7,7 +7,6 @@"
+      ],
+      [
+       "c",
+       "import json"
+      ],
+      [
+       "c",
+       "import math"
+      ],
+      [
+       "c",
+       "import re"
+      ],
+      [
+       "d",
+       "import sys"
+      ],
+      [
+       "c",
+       "import warnings"
+      ],
+      [
+       "c",
+       "from dataclasses import dataclass"
+      ],
+      [
+       "c",
+       "from decimal import Decimal"
+      ],
+      [
+       "h",
+       "@@ -419,12 +418,11 @@"
+      ],
+      [
+       "c",
+       "def _uses_missing_name(annotation: Optional[ast.expr], names: set[str]) -> bool:"
+      ],
+      [
+       "c",
+       "    if annotation is None:"
+      ],
+      [
+       "c",
+       "        return False"
+      ],
+      [
+       "d",
+       "    missing = _free_names(annotation) - names"
+      ],
+      [
+       "d",
+       "    if sys.version_info >= (3, 14):"
+      ],
+      [
+       "d",
+       "        # Annotations are evaluated when they are first read, so only a built-in that the body"
+      ],
+      [
+       "d",
+       "        # rebinds (and so would be read from the body) needs quoting."
+      ],
+      [
+       "d",
+       "        missing &= set(dir(builtins))"
+      ],
+      [
+       "d",
+       "    return bool(missing)"
+      ],
+      [
+       "a",
+       "    # Python 3.14 evaluates annotations only when they are read, but the stored function can run"
+      ],
+      [
+       "a",
+       "    # on an older Python, such as the Python of a Databricks runtime or of another client, that"
+      ],
+      [
+       "a",
+       "    # evaluates them when the helper is defined. So the decision does not depend on the Python"
+      ],
+      [
+       "a",
+       "    # that creates the function."
+      ],
+      [
+       "a",
+       "    return bool(_free_names(annotation) - names)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "def _target_names(statement: ast.AnnAssign) -> set[str]:"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 7
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -1035,7 +3319,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/function_processing_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -596,6 +596,31 @@"
+      ],
+      [
+       "c",
+       "        return None"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "_BACKSLASH_QUOTE_STRING_RE = re.compile(r\"'(?:[^'\\\\]|\\\\.)*'\", re.DOTALL)"
+      ],
+      [
+       "a",
+       "_RAW_CONTROL_CHARACTER_RE = re.compile(r\"[\\x00-\\x1f\\x7f]\")"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "def _parse_string_with_raw_control_characters(type_name: Any, default_str: str) -> Optional[str]:"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    Parses a STRING default that holds a raw newline, carriage return or other control character,"
+      ],
+      [
+       "a",
+       "    as SQL allows ('a<newline>b'). unitycatalog-ai 0.8.0 and earlier stored string defaults this"
+      ],
+      [
+       "a",
+       "    way, and ast.literal_eval and json.loads both reject them. Returns None for any other default,"
+      ],
+      [
+       "a",
+       "    and for one that still does not parse, so the caller keeps its raw text."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    if ("
+      ],
+      [
+       "a",
+       "        str(getattr(type_name, \"value\", type_name)).upper() != \"STRING\""
+      ],
+      [
+       "a",
+       "        or not _BACKSLASH_QUOTE_STRING_RE.fullmatch(default_str)"
+      ],
+      [
+       "a",
+       "        or not _RAW_CONTROL_CHARACTER_RE.search(default_str)"
+      ],
+      [
+       "a",
+       "    ):"
+      ],
+      [
+       "a",
+       "        return None"
+      ],
+      [
+       "a",
+       "    escaped = _RAW_CONTROL_CHARACTER_RE.sub(lambda m: f\"\\\\x{ord(m.group()):02x}\", default_str)"
+      ],
+      [
+       "a",
+       "    try:"
+      ],
+      [
+       "a",
+       "        parsed = ast.literal_eval(escaped)"
+      ],
+      [
+       "a",
+       "    except (ValueError, SyntaxError):"
+      ],
+      [
+       "a",
+       "        return None"
+      ],
+      [
+       "a",
+       "    return parsed if isinstance(parsed, str) else None"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "@handle_pydantic_validation_errors"
+      ]
+     ],
+     "truncated": true,
+     "additions": 31,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -1072,7 +3485,64 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
+     "lines": [
+      [
+       "h",
+       "@@ -402,6 +402,11 @@"
+      ],
+      [
+       "c",
+       "    script = f\"\"\""
+      ],
+      [
+       "c",
+       "import sys, cloudpickle, json, pickle, traceback, asyncio, os, types"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "# Standard output is a pipe that is only logged. Unless Python runs in UTF-8 mode, a pipe uses the"
+      ],
+      [
+       "a",
+       "# locale encoding, such as cp1252 on Windows, so printing text it can't encode would fail the call."
+      ],
+      [
+       "a",
+       "if hasattr(sys.stdout, \"reconfigure\"):"
+      ],
+      [
+       "a",
+       "    sys.stdout.reconfigure(errors=\"backslashreplace\")"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "try:"
+      ],
+      [
+       "c",
+       "    import resource"
+      ],
+      [
+       "c",
+       "except ImportError:"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -1109,7 +3579,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/auth/JCasbinAuthorizer.java",
+     "lines": [
+      [
+       "h",
+       "@@ -20,6 +20,7 @@"
+      ],
+      [
+       "c",
+       "import java.util.List;"
+      ],
+      [
+       "c",
+       "import java.util.Map;"
+      ],
+      [
+       "c",
+       "import java.util.UUID;"
+      ],
+      [
+       "a",
+       "import java.util.concurrent.atomic.AtomicLong;"
+      ],
+      [
+       "c",
+       "import java.util.concurrent.atomic.AtomicReference;"
+      ],
+      [
+       "c",
+       "import java.util.concurrent.locks.ReadWriteLock;"
+      ],
+      [
+       "c",
+       "import java.util.concurrent.locks.ReentrantReadWriteLock;"
+      ],
+      [
+       "h",
+       "@@ -80,6 +81,19 @@"
+      ],
+      [
+       "c",
+       "      \"CREATE INDEX \" + OWNER_LOOKUP_INDEX + \" ON casbin_rule (ptype, v1, v2)\";"
+      ],
+      [
+       "c",
+       "  private static final int HIERARCHY_PARENT_INDEX = 0;"
+      ],
+      [
+       "c",
+       "  private static final int HIERARCHY_CHILD_INDEX = 1;"
+      ],
+      [
+       "a",
+       "  private static final List<String> GROUPING_POLICIES = List.of(\"g\", HIERARCHY_POLICY);"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * jCasbin's role manager keeps a role object for every name that has been in a grouping link, and"
+      ],
+      [
+       "a",
+       "   * removing the link leaves both roles in it. Each dropped table, volume, function, model or"
+      ],
+      [
+       "a",
+       "   * schema would leave its roles behind until the next reload, which a single instance without"
+      ],
+      [
+       "a",
+       "   * policy refresh never does. After this many removed links (or as many as the live links, if"
+      ],
+      [
+       "a",
+       "   * there are more), the role links are rebuilt from the live policy."
+      ],
+      [
+       "a",
+       "   */"
+      ],
+      [
+       "a",
+       "  static final long MIN_REMOVED_LINKS_BEFORE_REBUILD = 10_000;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "  private final AtomicLong removedLinks = new AtomicLong();"
+      ],
+      [
+       "a",
+       "  private volatile long rebuildAfterRemovedLinks = MIN_REMOVED_LINKS_BEFORE_REBUILD;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  public JCasbinAuthorizer("
+      ],
+      [
+       "c",
+       "      HibernateConfigurator hibernateConfigurator, ServerProperties serverProperties)"
+      ],
+      [
+       "h",
+       "@@ -267,13 +281,19 @@"
+      ],
+      [
+       "c",
+       "  void reloadFromStore() {"
+      ]
+     ],
+     "truncated": true,
+     "additions": 111,
+     "deletions": 9
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -1146,7 +3745,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/code_layout.py",
+     "lines": [
+      [
+       "h",
+       "@@ -15,9 +15,11 @@"
+      ],
+      [
+       "c",
+       "the same number of columns, which restores their values for every body in that layout."
+      ],
+      [
+       "c",
+       "\"\"\""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "import ast"
+      ],
+      [
+       "c",
+       "import io"
+      ],
+      [
+       "c",
+       "import logging"
+      ],
+      [
+       "c",
+       "import os"
+      ],
+      [
+       "a",
+       "import textwrap"
+      ],
+      [
+       "c",
+       "import tokenize"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "_logger = logging.getLogger(__name__)"
+      ],
+      [
+       "h",
+       "@@ -217,6 +219,30 @@"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def _parses_as_function_body(body: str) -> bool:"
+      ],
+      [
+       "a",
+       "    lines = textwrap.dedent(body).split(\"\\n\")"
+      ],
+      [
+       "a",
+       "    try:"
+      ],
+      [
+       "a",
+       "        ast.parse(\"def _body():\\n\" + \"\\n\".join(PRIMARY_INDENT + line for line in lines))"
+      ],
+      [
+       "a",
+       "    except (SyntaxError, ValueError):"
+      ],
+      [
+       "a",
+       "        return False"
+      ],
+      [
+       "a",
+       "    return True"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "def split_escaped_line_breaks(body: str) -> str:"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    Read a body written on one line with the two characters `\\\\n` between its lines, the form that"
+      ],
+      [
+       "a",
+       "    `bin/uc function create --def \"c=a*b\\\\nreturn c\"` stores and the CLI's `function call` runs."
+      ],
+      [
+       "a",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 29,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -1183,7 +3911,272 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/integrations/anthropic/src/unitycatalog/ai/anthropic/utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -59,7 +59,8 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        Returns:"
+      ],
+      [
+       "c",
+       "            str: The result of the function execution, or the JSON of the execution result,"
+      ],
+      [
+       "d",
+       "            including the error, if the function failed."
+      ],
+      [
+       "a",
+       "            including the error or the truncated flag, if the function failed or its result"
+      ],
+      [
+       "a",
+       "            was truncated."
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "c",
+       "        self._is_error = False"
+      ],
+      [
+       "c",
+       "        result = client.execute_function("
+      ],
+      [
+       "h",
+       "@@ -70,6 +71,9 @@"
+      ],
+      [
+       "c",
+       "        if result.error is not None:"
+      ],
+      [
+       "c",
+       "            self._is_error = True"
+      ],
+      [
+       "c",
+       "            return result.to_json()"
+      ],
+      [
+       "a",
+       "        # A truncated result is sent with its truncated flag, so the model knows rows are missing."
+      ],
+      [
+       "a",
+       "        if result.truncated:"
+      ],
+      [
+       "a",
+       "            return result.to_json()"
+      ],
+      [
+       "c",
+       "        return result.to_text()"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    def to_tool_result_message(self, result: str) -> Dict[str, Any]:"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 1
+    },
+    {
+     "path": "ai/integrations/litellm/src/unitycatalog/ai/litellm/utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -92,10 +92,14 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        Returns:"
+      ],
+      [
+       "c",
+       "            str: The result of the function execution, or the JSON of the execution result,"
+      ],
+      [
+       "d",
+       "            including the error, if the function failed."
+      ],
+      [
+       "a",
+       "            including the error or the truncated flag, if the function failed or its result"
+      ],
+      [
+       "a",
+       "            was truncated."
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "c",
+       "        result = client.execute_function(self.function_name, self.arguments)"
+      ],
+      [
+       "d",
+       "        return result.to_json() if result.error is not None else result.to_text()"
+      ],
+      [
+       "a",
+       "        # A truncated result is sent with its truncated flag, so the model knows rows are missing."
+      ],
+      [
+       "a",
+       "        if result.error is not None or result.truncated:"
+      ],
+      [
+       "a",
+       "            return result.to_json()"
+      ],
+      [
+       "a",
+       "        return result.to_text()"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    def to_tool_result_message(self, result: str) -> dict[str, Any]:"
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ]
+     ],
+     "truncated": false,
+     "additions": 6,
+     "deletions": 2
+    },
+    {
+     "path": "ai/integrations/openai/src/unitycatalog/ai/openai/utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -58,13 +58,15 @@"
+      ],
+      [
+       "c",
+       "            result = client.execute_function("
+      ],
+      [
+       "c",
+       "                func_name, arguments, enable_retriever_tracing=mlflow_tracing_enabled(\"openai\")"
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "d",
+       "            # A success keeps its {\"content\": ...} shape, and a failure sends the execution"
+      ],
+      [
+       "d",
+       "            # result JSON so the model sees the error."
+      ],
+      [
+       "d",
+       "            content = ("
+      ],
+      [
+       "d",
+       "                result.to_json()"
+      ],
+      [
+       "d",
+       "                if result.error is not None"
+      ],
+      [
+       "d",
+       "                else json.dumps({\"content\": result.to_json_value()})"
+      ],
+      [
+       "d",
+       "            )"
+      ],
+      [
+       "a",
+       "            # A success keeps its {\"content\": ...} shape, with \"truncated\": true when rows were"
+      ],
+      [
+       "a",
+       "            # left out, and a failure sends the execution result JSON so the model sees the error."
+      ],
+      [
+       "a",
+       "            if result.error is not None:"
+      ],
+      [
+       "a",
+       "                content = result.to_json()"
+      ],
+      [
+       "a",
+       "            else:"
+      ],
+      [
+       "a",
+       "                payload = {\"content\": result.to_json_value()}"
+      ],
+      [
+       "a",
+       "                if result.truncated:"
+      ],
+      [
+       "a",
+       "                    payload[\"truncated\"] = True"
+      ],
+      [
+       "a",
+       "                content = json.dumps(payload)"
+      ],
+      [
+       "c",
+       "            function_call_result_message = {"
+      ],
+      [
+       "c",
+       "                \"role\": \"tool\","
+      ],
+      [
+       "c",
+       "                \"content\": content,"
+      ]
+     ],
+     "truncated": false,
+     "additions": 9,
+     "deletions": 7
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -1220,7 +4213,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/cleanup/StorageCleanupWorker.java",
+     "lines": [
+      [
+       "h",
+       "@@ -97,13 +97,23 @@"
+      ],
+      [
+       "c",
+       "              thread.setDaemon(true);"
+      ],
+      [
+       "c",
+       "              return thread;"
+      ],
+      [
+       "c",
+       "            });"
+      ],
+      [
+       "a",
+       "    ScheduledExecutorService started = executor;"
+      ],
+      [
+       "c",
+       "    long millis = pollInterval.toMillis();"
+      ],
+      [
+       "d",
+       "    executor.scheduleWithFixedDelay(this::pollQuietly, millis, millis, TimeUnit.MILLISECONDS);"
+      ],
+      [
+       "a",
+       "    started.scheduleWithFixedDelay("
+      ],
+      [
+       "a",
+       "        () -> pollQuietly(started), millis, millis, TimeUnit.MILLISECONDS);"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "  private void pollQuietly() {"
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * Cleans ready tasks one after another until none is ready, an attempt fails, or {@code owner}"
+      ],
+      [
+       "a",
+       "   * shuts down. Taking only one task per poll would let a backlog of more drops than polls grow"
+      ],
+      [
+       "a",
+       "   * without bound. A failure ends the poll so a task that keeps failing is not retried in a tight"
+      ],
+      [
+       "a",
+       "   * loop. The owner is checked rather than the interrupt flag, which a cancelled attempt clears."
+      ],
+      [
+       "a",
+       "   */"
+      ],
+      [
+       "a",
+       "  void pollQuietly(ScheduledExecutorService owner) {"
+      ],
+      [
+       "c",
+       "    try {"
+      ],
+      [
+       "d",
+       "      runOnce();"
+      ],
+      [
+       "a",
+       "      while (!owner.isShutdown() && attempt() == Attempt.SUCCEEDED) {"
+      ],
+      [
+       "a",
+       "        // Claim the next ready task."
+      ],
+      [
+       "a",
+       "      }"
+      ],
+      [
+       "c",
+       "    } catch (Throwable t) {"
+      ],
+      [
+       "c",
+       "      LOGGER.warn(\"Storage cleanup poll failed; will retry on the next interval\", t);"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "h",
+       "@@ -142,9 +152,19 @@"
+      ],
+      [
+       "c",
+       "   * @return false if no task was claimed; true if a task was claimed, even if it needs a retry"
+      ],
+      [
+       "c",
+       "   */"
+      ]
+     ],
+     "truncated": true,
+     "additions": 26,
+     "deletions": 5
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -1257,7 +4379,92 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/databricks.py",
+     "lines": [
+      [
+       "h",
+       "@@ -806,9 +806,17 @@"
+      ],
+      [
+       "c",
+       "                value = _spark_scalar_result_to_text(result.collect()[0][0])"
+      ],
+      [
+       "c",
+       "                return FunctionExecutionResult(format=\"SCALAR\", value=value)"
+      ],
+      [
+       "c",
+       "            else:"
+      ],
+      [
+       "a",
+       "                import pandas as pd"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "                row_limit = UCAI_DATABRICKS_SERVERLESS_EXECUTION_RESULT_ROW_LIMIT.get()"
+      ],
+      [
+       "c",
+       "                truncated = result.count() > row_limit"
+      ],
+      [
+       "d",
+       "                pdf = result.limit(row_limit).toPandas()"
+      ],
+      [
+       "a",
+       "                limited = result.limit(row_limit)"
+      ],
+      [
+       "a",
+       "                # Each cell gets the text a scalar result of its type gets. toPandas() is not used:"
+      ],
+      [
+       "a",
+       "                # it turns an ARRAY into a numpy array, whose text drops the middle of a long"
+      ],
+      [
+       "a",
+       "                # array and rounds doubles to 8 digits, and a BIGINT column with a NULL into"
+      ],
+      [
+       "a",
+       "                # doubles, which lose digits beyond 2**53."
+      ],
+      [
+       "a",
+       "                rows = [[_spark_scalar_result_to_text(v) for v in row] for row in limited.collect()]"
+      ],
+      [
+       "a",
+       "                pdf = pd.DataFrame(rows, columns=limited.columns)"
+      ],
+      [
+       "c",
+       "                csv_buffer = StringIO()"
+      ],
+      [
+       "c",
+       "                pdf.to_csv(csv_buffer, index=False)"
+      ],
+      [
+       "c",
+       "                return FunctionExecutionResult("
+      ]
+     ],
+     "truncated": false,
+     "additions": 9,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -1294,7 +4501,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/executor/local.py",
+     "lines": [
+      [
+       "h",
+       "@@ -5,6 +5,7 @@"
+      ],
+      [
+       "c",
+       "import logging"
+      ],
+      [
+       "c",
+       "import multiprocessing"
+      ],
+      [
+       "c",
+       "import multiprocessing.connection"
+      ],
+      [
+       "a",
+       "import os"
+      ],
+      [
+       "c",
+       "import pickle"
+      ],
+      [
+       "c",
+       "import sys"
+      ],
+      [
+       "c",
+       "import traceback"
+      ],
+      [
+       "h",
+       "@@ -189,6 +190,11 @@"
+      ],
+      [
+       "c",
+       "    The send happens on the calling thread, because starting a new thread"
+      ],
+      [
+       "c",
+       "    (as `multiprocessing.Queue.put` does) needs a fresh stack mapping that the"
+      ],
+      [
+       "c",
+       "    memory limit may not leave room for."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    Once the result is sent, the process exits at once, stopping any thread that the"
+      ],
+      [
+       "a",
+       "    function left running. Its normal exit would wait for those threads, and the calling"
+      ],
+      [
+       "a",
+       "    process waits for it to exit, so such a thread would hold back a result that was"
+      ],
+      [
+       "a",
+       "    already sent until the timeout discarded it."
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "c",
+       "    try:"
+      ],
+      [
+       "c",
+       "        _limit_resources(cpu_time_limit, memory_limit)"
+      ],
+      [
+       "h",
+       "@@ -201,6 +207,17 @@"
+      ],
+      [
+       "c",
+       "    except Exception:"
+      ],
+      [
+       "c",
+       "        tb = traceback.format_exc()"
+      ],
+      [
+       "c",
+       "        sender.send((False, tb))"
+      ],
+      [
+       "a",
+       "    _exit_after_result()"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "def _exit_after_result():"
+      ],
+      [
+       "a",
+       "    \"\"\"Flushes the standard streams and exits without waiting for other threads.\"\"\""
+      ],
+      [
+       "a",
+       "    for stream in (sys.stdout, sys.stderr):"
+      ]
+     ],
+     "truncated": true,
+     "additions": 17,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -1331,7 +4667,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/client.py",
+     "lines": [
+      [
+       "h",
+       "@@ -56,8 +56,13 @@"
+      ],
+      [
+       "c",
+       "    FunctionParameterInfo,"
+      ],
+      [
+       "c",
+       "    FunctionParameterInfos,"
+      ],
+      [
+       "c",
+       "    FunctionsApi,"
+      ],
+      [
+       "a",
+       "    GrantsApi,"
+      ],
+      [
+       "a",
+       "    PermissionsChange,"
+      ],
+      [
+       "a",
+       "    PrivilegeAssignment,"
+      ],
+      [
+       "c",
+       "    SchemaInfo,"
+      ],
+      [
+       "c",
+       "    SchemasApi,"
+      ],
+      [
+       "a",
+       "    SecurableType,"
+      ],
+      [
+       "a",
+       "    UpdatePermissions,"
+      ],
+      [
+       "c",
+       ")"
+      ],
+      [
+       "c",
+       "from unitycatalog.client.exceptions import NotFoundException, ServiceException"
+      ],
+      [
+       "c",
+       "from unitycatalog.client.rest import RESTClientObject"
+      ],
+      [
+       "h",
+       "@@ -353,6 +358,7 @@"
+      ],
+      [
+       "c",
+       "            self._rest_client = api_client.rest_client"
+      ],
+      [
+       "c",
+       "        self.api_client = api_client"
+      ],
+      [
+       "c",
+       "        self.functions_client = FunctionsApi(api_client=api_client)"
+      ],
+      [
+       "a",
+       "        self.grants_client = GrantsApi(api_client=api_client)"
+      ],
+      [
+       "c",
+       "        self.catalogs_client = CatalogsApi(api_client=api_client)"
+      ],
+      [
+       "c",
+       "        self.schemas_client = SchemasApi(api_client=api_client)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -680,10 +686,14 @@"
+      ],
+      [
+       "c",
+       "                f\"Invalid data_type {data_type}, allowed values are {ALLOWED_DATA_TYPES}.\""
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "        grants: List[PrivilegeAssignment] = []"
+      ],
+      [
+       "c",
+       "        try:"
+      ],
+      [
+       "c",
+       "            if await self.get_function_async(str(function_name), timeout=timeout):"
+      ],
+      [
+       "c",
+       "                if replace:"
+      ]
+     ],
+     "truncated": true,
+     "additions": 48,
+     "deletions": 0
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
@@ -1368,7 +4833,136 @@
     "auto": true
    },
    "release": null,
-   "files": [],
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/client.py",
+     "lines": [
+      [
+       "h",
+       "@@ -59,7 +59,11 @@"
+      ],
+      [
+       "c",
+       "    SchemaInfo,"
+      ],
+      [
+       "c",
+       "    SchemasApi,"
+      ],
+      [
+       "c",
+       ")"
+      ],
+      [
+       "d",
+       "from unitycatalog.client.exceptions import NotFoundException, ServiceException"
+      ],
+      [
+       "a",
+       "from unitycatalog.client.exceptions import ("
+      ],
+      [
+       "a",
+       "    ForbiddenException,"
+      ],
+      [
+       "a",
+       "    NotFoundException,"
+      ],
+      [
+       "a",
+       "    ServiceException,"
+      ],
+      [
+       "a",
+       ")"
+      ],
+      [
+       "c",
+       "from unitycatalog.client.rest import RESTClientObject"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "nest_asyncio.apply()"
+      ],
+      [
+       "h",
+       "@@ -113,6 +117,23 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "_logger = logging.getLogger(__name__)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "class FunctionPermissionError(ForbiddenException, PermissionError):"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    Raised when the server denies access to a function (HTTP 403)."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    It is both the `ForbiddenException` the generated client raises and the `PermissionError`"
+      ],
+      [
+       "a",
+       "    that `DatabricksFunctionClient` raises, so the toolkits' `filter_accessible_functions`"
+      ],
+      [
+       "a",
+       "    option leaves the function out with either client."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    @classmethod"
+      ],
+      [
+       "a",
+       "    def from_forbidden(cls, e: ForbiddenException) -> \"FunctionPermissionError\":"
+      ],
+      [
+       "a",
+       "        error = cls(status=e.status, reason=e.reason, body=e.body, data=e.data)"
+      ]
+     ],
+     "truncated": true,
+     "additions": 27,
+     "deletions": 1
+    }
+   ],
    "track": {
     "feedback": [],
     "stage": 4,
