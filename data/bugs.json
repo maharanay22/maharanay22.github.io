@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-27T08:48:24Z",
+ "generated_at": "2026-12-27T08:53:55Z",
  "stages": [
   "reported",
   "fix sent",
@@ -28239,24 +28239,64 @@
    "track": {
     "feedback": [
      {
-      "kind": "review approved",
-      "who": "Sergey-Bar",
-      "at": "2026-12-22T04:21:01Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#pullrequestreview-6453014203",
-      "maintainer": false,
+      "kind": "review commented",
+      "who": "timothyw553",
+      "at": "2026-12-27T08:48:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#pullrequestreview-6520238675",
+      "maintainer": true,
       "path": null,
-      "text": "Verified the follow-up: `isUCCatalogOnServer()` catches per-catalog load failures and only omits that catalog, while the new lineage/creation-context tests cover unknown/remote/session catalogs and replacement under a UC schema. Thanks for addressing it.",
-      "answered": true
+      "text": "left a few comments, mostly on preserving stored lineage during spark 4.2 property edits, filtering metric views and nested namespaces, and handling missing creation context. also one small comment on test assertions.",
+      "answered": false
      },
      {
-      "kind": "review commented",
-      "who": "Sergey-Bar",
-      "at": "2026-12-22T00:00:57Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#pullrequestreview-6450693076",
-      "maintainer": false,
-      "path": null,
-      "text": "Filtering dependencies through `UCSingleCatalog.isAddressableTableName()` and the `isUCCatalog` catalog manager check correctly drops file-path relations and non-UC session tables while keeping UC names; tests cover both unit and end-to-end. One edge to consider: `catalogManager.catalog(name)` throws when a referenced…",
-      "answered": true
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-27T08:48:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#discussion_r5065369609",
+      "maintainer": true,
+      "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCProxyViewSupport.scala",
+      "text": "on spark 4.2, `ALTER VIEW ... SET TBLPROPERTIES` doesn't pass `viewDependencies` through, so if `spark_catalog` was backed by uc at creation time and loads as spark's built-in catalog during the property edit, the filter drops its tables and erases the stored lineage (or fails with 404 if a retained source table was d…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-27T08:48:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#discussion_r5065369613",
+      "maintainer": true,
+      "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCViewDependencies.scala",
+      "text": "if a non-uc catalog `ext` is active and has a nested namespace `nest.s.t`, spark resolves it as `ext.nest.s.t`, whereas `qualify` leaves it 3 parts so `isUCCatalog(qualified.head)` tries to load `nest` as a catalog and wipes out the whole dependency list (including valid uc tables in the same query). could we use the…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-27T08:48:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#discussion_r5065369618",
+      "maintainer": true,
+      "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCProxyViewSupport.scala",
+      "text": "to my understanding, spark fills `view.viewDependencies()` directly for metric views, so they hit this `Some(deps)` branch and still send non-uc sources like `spark_catalog.default.metric_src`. should we apply the same-server filter to spark-supplied dependencies when saving a metric view definition (without filtering…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-27T08:48:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#discussion_r5065369621",
+      "maintainer": true,
+      "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCProxyViewSupport.scala",
+      "text": "a rest-created view won't have the saved creation context properties, so `toView` falls back to `(t.getCatalogName, Array(t.getSchemaName))`, whereas returning `false` here treats a missing context as unchanged and leaves stored lineage empty on a same-sql replace under a different schema. should we share the `toView`…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-27T08:48:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#discussion_r5065369624",
+      "maintainer": true,
+      "path": "connectors/spark/src/test/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCViewDDLIntegrationTest.java",
+      "text": "this doesn't check that the view actually started with empty lineage before the replace, which is the branch being tested. also the pr description says `testReplaceViewKeepsStoredLineageWhenASourceCatalogCannotBeLoaded` failed at the merge base, though it actually passed there and guards the `f0a3086b` follow-up. [cod…",
+      "answered": false
      }
     ],
     "stage": 4,
@@ -28266,12 +28306,12 @@
      "Sergey-Bar"
     ],
     "last_push": "2026-12-22T16:30:30Z",
-    "updated_at": "2026-12-22T19:54:44Z",
+    "updated_at": "2026-12-27T08:48:10Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review. Sergey-Bar approved it as a community reviewer"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "timothyw553 left review comments. Reply or update the PR"
    },
    "id": 369
   },
