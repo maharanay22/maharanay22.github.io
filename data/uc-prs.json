@@ -1,7 +1,311 @@
 {
- "generated_at": "2026-12-28T05:12:50Z",
+ "generated_at": "2026-12-28T05:45:54Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
+  {
+   "number": 2847,
+   "title": "[Python] Reject different wrapped helpers that have the same name",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2847",
+   "state": "open",
+   "createdAt": "2026-12-28T05:36:54Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "create_wrapped_function copies all helpers into one function body. When two helpers from different modules have the same name, the last one replaces the first without an error.",
+    "impact": "The stored function silently returns wrong results: in the test example 'ABAB' instead of 'abAB', because the helpers of the first module call the second module's _clean. Agents and users act on that result.",
+    "fix": "create_wrapped_function now refuses such a pair with a ValueError that names both modules and says to rename one. The same helper passed twice, and same-named decorators, are still accepted."
+   }
+  },
+  {
+   "number": 2846,
+   "title": "[Python] Keep wrapped helpers apart from same-named variables of the primary function",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2846",
+   "state": "open",
+   "createdAt": "2026-12-28T05:36:49Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "create_wrapped_function copies the helper functions into the body of the main function. There they share its local names, which they do not do in the original code. A parameter called format then replaces Python's own format() inside the helpers, and a helper replaces a parameter that has the same name.",
+    "impact": "A function that works in the user's own code fails with \"'str' object is not callable\" once stored, or returns wrong text such as '<function title_case at 0x...> Ann Lee' instead of 'Dr Ann Lee' with no error, which an agent then uses as the answer. Nothing warns the user when the function is created.",
+    "fix": "Only when there is such a name clash, the helpers are stored inside a small function of their own, so each side keeps its own names. All other wrapped functions are stored exactly as before."
+   }
+  },
+  {
+   "number": 2845,
+   "title": "[Python] Store the first decorator and the last lines of function bodies",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2845",
+   "state": "open",
+   "createdAt": "2026-12-28T05:36:43Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "When the Python library saves a function to Unity Catalog, it cuts the body out of the source code by line numbers. If the body starts with a decorated inner function or class, the decorator lines are skipped. If the source contains an unusual line-separator character (common in text pasted from documents), the last lines are cut off.",
+    "impact": "The function saved in the catalog is not the function the user wrote, and no error is shown. A tool that should retry, validate or repeat runs without that step and returns a different answer, or a function loses its return line and returns nothing. This affects both the open source and the Databricks client.",
+    "fix": "The library now starts at the first decorator and counts lines the same way Python does, so every line of the body is saved. One side effect: a decorator imported only outside the function, which used to be silently dropped, now gives a NameError when run, like anywhere else in the body."
+   }
+  },
+  {
+   "number": 2844,
+   "title": "[Python] Store the body of functions whose __name__ was changed",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2844",
+   "state": "open",
+   "createdAt": "2026-12-28T05:36:37Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "The library names the stored function after the Python function's __name__. If a user changes __name__ to pick a different catalog name, the library then looks for that new name in the source code, does not find it, and saves an empty function without any error.",
+    "impact": "The saved function has no code in it. Every call fails with an IndentationError, or, for a function created with helpers, runs and returns nothing. Creating it with replace=True overwrites a working function with the empty one.",
+    "fix": "The library now takes the function that the source starts with, whatever its current name is. Functions that were not renamed are saved exactly as before."
+   }
+  },
+  {
+   "number": 2843,
+   "title": "[Python] Keep parameter defaults when running functions that call themselves",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2843",
+   "state": "open",
+   "createdAt": "2026-12-28T05:36:31Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "When the Python library runs a stored function, it rebuilds the function without its default values. That is fine for the first call, because the library fills in the defaults itself, but not when the function calls itself and leaves an argument out.",
+    "impact": "A recursive function with a default argument (such as a depth or running total) can be saved without problems, but calling it fails with \"missing 1 required positional argument\" as soon as it calls itself. The original works, and so does the version from get_function_as_callable; only execute_function and the agent tools fail.",
+    "fix": "The rebuilt function now keeps its defaults, using the same code that get_function_as_callable already uses. Functions that do not call themselves receive the same arguments as before."
+   }
+  },
+  {
+   "number": 2842,
+   "title": "[Python] Load functions that return None in get_function_as_callable",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2842",
+   "state": "open",
+   "createdAt": "2026-12-28T05:36:25Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "get_function_as_callable and get_function_source rebuild a stored function as Python text. For a function that returns nothing (-> None) they wrote '-> NoneType', a name Python does not know without an import, so the text fails as soon as it is loaded.",
+    "impact": "Every function annotated -> None (functions that only send, write or log something) can be created and executed, but cannot be loaded back as a callable on Python 3.10 to 3.13: get_function_as_callable raises NameError. Python 3.14 is not hit at load time because it reads annotations later. Databricks does not accept NULL as a return type, so this mainly affects the open source client.",
+    "fix": "The rebuilt function now says '-> None'. It is a three-line change in the helper that writes type names, with a test that creates, runs, loads and calls such a function."
+   }
+  },
+  {
+   "number": 2841,
+   "title": "[Python] Escape dependencies with environment markers in Databricks function SQL",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2841",
+   "state": "open",
+   "createdAt": "2026-12-28T05:36:19Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "The list of packages a function needs is written as JSON inside a SQL string. JSON puts a backslash before each double quote, but SQL removes single backslashes when it reads the string. A dependency such as tomli; python_version < \"3.11\" therefore arrives as broken JSON.",
+    "impact": "Anyone who gives DatabricksFunctionClient a dependency with an environment marker, which the Databricks docs advise for wheels with native extensions, sends an ENVIRONMENT clause whose dependency list is not valid JSON, so the function cannot be created as asked; the single-quoted spelling is refused by the client, so create_python_function has no way to declare a marker. Not confirmed on a live Databricks workspace: that the literal decodes to broken JSON is shown with Spark 4.1's own parser and the documented escape rules, and that Databricks then rejects it is inferred. Writing the CREATE FUNCTION statement by hand and passing it to create_function is a workaround.",
+    "fix": "Each backslash in the JSON is doubled, so the SQL string gives back exactly the JSON that was written. One line of code, a test with three cases and a changelog entry. Statements for ordinary dependencies do not change."
+   }
+  },
+  {
+   "number": 2840,
+   "title": "[Python] Stop patching asyncio on import so asyncio.run(loop_factory=...) and uvloop work",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2840",
+   "state": "open",
+   "createdAt": "2026-12-28T05:36:13Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Importing the Unity Catalog AI client quietly replaces Python's asyncio.run for the whole program (it applies the nest_asyncio library at import). The replacement doesn't accept the loop_factory argument that newer Python and tools such as uvicorn and uvloop use, doesn't close its event loop, and the client's sync methods only work on event loops that library can patch, which excludes uvloop.",
+    "impact": "Any web app or agent service that imports the client can fail: uvicorn.run(app) and uvloop.run(main()) crash at startup with a TypeError on Python 3.12 and later, and on Linux servers that use uvloop (the default when uvicorn[standard] or fastapi[standard] is installed) every async endpoint or async agent step that calls a sync client method, such as execute_function, fails with 'this event loop is already running'. The import also changes asyncio.run for unrelated code in the same program.",
+    "fix": "The client no longer patches asyncio. When a sync method is called while an event loop is running on the same thread, the call runs on a short-lived helper thread with its own loop and the caller waits for it; otherwise it runs with the normal asyncio.run. Local function execution does the same so functions that use asyncio.run still work, and a sync close on the loop that owns an already used original connection schedules that connection's close on its loop. Four new tests fail before and pass after."
+   }
+  },
+  {
+   "number": 2839,
+   "title": "[Server] Start and upgrade on a PostgreSQL database restored from a pg_dump backup",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2839",
+   "state": "open",
+   "createdAt": "2026-12-28T05:36:07Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Before it starts, the server compares the database's rules with the ones it expects, as text. PostgreSQL writes some of these rules slightly differently after a backup is restored, although they mean the same. The server takes that for damage and refuses to start.",
+    "impact": "An operator on PostgreSQL who restores a backup the way docs/server/upgrades.md says (pg_dump, pg_restore) gets a database the server refuses to start on, so disaster recovery and the documented rollback end in an outage; a database moved this way before upgrading from 0.7.0 cannot be upgraded either. The error tells the operator to repair the differences or restore the backup, and restoring again gives the same result.",
+    "fix": "The check now treats the two ways PostgreSQL writes the same rule as equal. A rule whose allowed values really changed is still reported."
+   }
+  },
+  {
+   "number": 2838,
+   "title": "[Server] Set the isolation level inside the transaction on PostgreSQL, so it works behind a transaction pooler",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2838",
+   "state": "open",
+   "createdAt": "2026-12-28T05:36:01Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "The server chooses how strictly each database transaction is isolated, but on PostgreSQL it did so by changing a setting of the whole database session. Connection poolers such as PgBouncer share those sessions between transactions, so the setting landed on the wrong transactions.",
+    "impact": "Behind such a pooler, valid updates that touch the same catalog or schema at the same time fail with HTTP 500 (28% in a deliberately contended test), and some reads and commits run with weaker protection than intended. Tested with a stand-in pooler, not PgBouncer itself.",
+    "fix": "The server now sets the level inside the transaction itself, so it applies to that transaction only and leaves the shared session alone."
+   }
+  },
+  {
+   "number": 2837,
+   "title": "[Server] Accept MySQL tables converted to the documented collation at startup and upgrade",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2837",
+   "state": "open",
+   "createdAt": "2026-12-28T05:35:55Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "On MySQL the server warns that text is compared ignoring case and points to a docs page with the command to convert existing tables. After running it, the server's schema check treats every converted text column as an unexpected change and refuses to start.",
+    "impact": "An operator on MySQL who follows the server's own collation warning and the documented ALTER TABLE ... CONVERT TO step can no longer start the server or run --upgrade-schema: the catalog is down until the database default is changed too, which the docs did not say. The error lists many 'unexpected column' lines and does not hint at the cause.",
+    "fix": "The check now reports a column's collation only when it differs from both its table's default and the database's default, so converted tables pass and a collation changed on a single column is still caught. The docs now also say to change the database default, so tables added by later upgrades match."
+   }
+  },
+  {
+   "number": 2836,
+   "title": "[Server] Let an Iceberg table registration run past the 10 second request timeout",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2836",
+   "state": "open",
+   "createdAt": "2026-12-28T05:35:48Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Registering an existing Iceberg table reads the manifest files of every snapshot it still keeps, one after another. The web server cancels any request after 10 seconds unless told otherwise, and nobody told it otherwise for this call.",
+    "impact": "Tables with a long history cannot be brought into Unity Catalog through the Iceberg register call: it returns HTTP 500 after 10 seconds, no table is created, and trying again fails the same way. A table with 250 small commits failed against a local S3 emulator. That emulator is slower than real S3, so the exact size at which real S3 fails was not measured.",
+    "fix": "The register call alone may now run for up to one hour, which is how long the storage credentials it uses stay valid. All other calls keep the 10 second limit. The docs tell users to raise client and proxy timeouts to match."
+   }
+  },
+  {
+   "number": 2835,
+   "title": "[Server] Load an Iceberg table with `snapshots=refs` when an older snapshot has statistics",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2835",
+   "state": "open",
+   "createdAt": "2026-12-28T05:35:43Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "An Iceberg client can ask for a table without its old snapshots, to keep the response small. When one of those old snapshots had a statistics file, the server failed to build the answer and returned \"Cannot set metadata location with changes to table metadata\".",
+    "impact": "Any Iceberg client set to load only current snapshots (snapshot-loading-mode=refs) cannot open such a table at all: every load returns a 400. It happens after someone computes table statistics and then one more write lands. Loading with the default setting still works, and no data is lost.",
+    "fix": "The server now builds the shorter answer correctly. It also keeps the statistics files of the old snapshots in the answer, because the table still uses them and cleanup tools read that list to decide which files are safe to delete. A new unit test covers both."
+   }
+  },
+  {
+   "number": 2834,
+   "title": "[Server] Answer Iceberg table loads and commits that take longer than 10 seconds",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2834",
+   "state": "open",
+   "createdAt": "2026-12-28T05:35:36Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "The server never sets a request timeout, so its web framework answers any request that takes longer than 10 seconds with a 500. The work behind the request is not stopped. Iceberg commits, creates, loads and unregisters read or write files in cloud storage, and storage retries alone can take longer than that: in a local test, one small write that storage throttled three times took 11.5 seconds and then succeeded.",
+    "impact": "An Iceberg job can be told that its commit has an unknown outcome although the commit is stored, so the job fails, and running an append again adds the same rows twice. A create reports a failure but leaves the table behind, so a retry gets \"already exists\". An unregister removes the table but loses the response naming the metadata file needed to register it again. A table whose load takes longer than 10 seconds cannot be read.",
+    "fix": "These four calls may now run for up to one hour, which is how long their storage credentials last. Other endpoints keep the 10 second limit. A new test runs each call against stubs slower than the limit."
+   }
+  },
+  {
+   "number": 2833,
+   "title": "[Server] Clear the Casbin rules of a cascade delete at once instead of one resource at a time",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2833",
+   "state": "open",
+   "createdAt": "2026-12-28T05:35:31Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "When a schema or catalog is deleted with force=true, the server removes the permission rules of every deleted table, volume, function and model one at a time. Each removal makes the permission library rebuild its index of all rules in the metastore, so the cleanup costs the number of deleted objects times the number of all rules.",
+    "impact": "Dropping a schema of about 1,000 tables on a server with about 20,000 other tables returns HTTP 500 after 10 seconds even though the schema is gone, and the server spends about 30 more seconds cleaning up while permission checks for every other user wait. Spark's DROP SCHEMA CASCADE reports a failure and a retry gets 'not found'. The bigger the metastore, the worse it gets: a schema with 20,000 tables would take minutes.",
+    "fix": "The rules of all deleted objects are removed together: a few SQL DELETE statements and one in-memory rebuild of the remaining rules, swapped in under the existing reload lock. Auditing and the OPA authorizer pass the new call through and record the same audit entries as before. Unlike the old one-by-one removals, the SQL deletes are not retried on a passing database error; they run in one transaction, so a failure only leaves unused rules for objects that are already gone."
+   }
+  },
+  {
+   "number": 2832,
+   "title": "[Server] Start with authorization in a second schema of a PostgreSQL database",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2832",
+   "state": "open",
+   "createdAt": "2026-12-28T05:35:25Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "The Casbin database library looks for its table in every schema of the database. When it finds one in another schema, it skips creating the number sequence, and then creating the table in this server's schema fails because the sequence is missing.",
+    "impact": "A second Unity Catalog with authorization on cannot start in its own schema of a PostgreSQL database that another Unity Catalog already uses. It stops at startup with 'relation \"casbin_sequence\" does not exist', which does not point to the cause. Servers with a database of their own are not affected.",
+    "fix": "Before the library creates its table, the server creates the missing sequence itself, only on PostgreSQL and only when its own schema has no such table yet. Existing databases are not changed."
+   }
+  },
+  {
+   "number": 2831,
+   "title": "[Server] Replace a dead Casbin database connection instead of blocking every permission check",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2831",
+   "state": "open",
+   "createdAt": "2026-12-28T05:35:20Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "The permission system keeps one database connection open for the life of the server and never checks that it still works. If the network or a database failover drops it silently, the next grant waits on the dead connection while holding the lock that every permission check needs.",
+    "impact": "One grant or revoke after a database failover can make every request that needs a permission check fail on that server, reads included, for about 15 minutes or until someone restarts it. The rest of the server recovers in seconds.",
+    "fix": "Before each use, the server asks the database for a quick answer on that connection. If none comes within 5 seconds, it drops the connection and takes a new one."
+   }
+  },
+  {
+   "number": 2830,
+   "title": "[Server] Save the bootstrap admin and its metastore OWNER grant in one transaction",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2830",
+   "state": "open",
+   "createdAt": "2026-12-28T05:35:14Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "On its first start with authorization enabled, the server creates the \"admin\" user and then, in a second, separate database write, gives it OWNER on the metastore. If the server stops between those two writes, the user exists but the grant does not. On every later start the server sees that \"admin\" exists and skips the setup, so the grant is never written.",
+    "impact": "A first start that is interrupted at the wrong moment leaves the server with no metastore owner: the admin gets PERMISSION_DENIED when creating catalogs, adding users or granting anything, and restarting does not help. The only ways out are inserting a row into the casbin_rule table by hand or starting over with an empty database. Reproduced on a real server with PostgreSQL by killing it while its grant write waited on a table lock.",
+    "fix": "The admin user and its OWNER grant are now written in the same database transaction (the way new catalogs and tables already save their owner grant), so either both are saved or neither is and the next start simply runs the setup again. After the commit the running authorizer loads the saved grant. A new test simulates the server stopping right after the user is created and checks that the next start leaves the admin owning the metastore."
+   }
+  },
+  {
+   "number": 2829,
+   "title": "[Server] Link objects created without authorization to their parents when authorization starts",
+   "url": "https://github.com/unitycatalog/unitycatalog/pull/2829",
+   "state": "open",
+   "createdAt": "2026-12-28T05:35:09Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Unity Catalog decides whether a grant on a catalog or schema covers the objects inside it by following parent links that it saves only while authorization is turned on. Anything created while authorization was off (the bundled sample catalog, or a server that was used for a while before authorization was enabled) has no such link.",
+    "impact": "Once authorization is enabled, catalog and schema grants do not reach any object that existed before the switch, so users who were granted access to a whole catalog cannot see or read its existing schemas, tables, volumes, functions or models, while the grant shows as present. The admin has to grant every old object one by one; nothing is exposed that should not be.",
+    "fix": "When the server starts with authorization enabled, it adds the missing parent link for every schema, table, volume, function and registered model that lacks one, then reloads permissions. Later starts find nothing to add. Owners are left as they are."
+   }
+  },
   {
    "number": 2810,
    "title": "[Python] Keep large integer DECIMAL arguments exact in LangChain, CrewAI, AutoGen and DSPy tools",
@@ -84,7 +388,7 @@
    "state": "open",
    "createdAt": "2026-12-25T04:00:17Z",
    "mergedAt": null,
-   "checks": "passing",
+   "checks": "running",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -191,7 +495,7 @@
    "state": "open",
    "createdAt": "2026-12-25T00:24:28Z",
    "mergedAt": null,
-   "checks": "passing",
+   "checks": "running",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -223,7 +527,7 @@
    "state": "open",
    "createdAt": "2026-12-25T00:24:13Z",
    "mergedAt": null,
-   "checks": "running",
+   "checks": "passing",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -303,7 +607,7 @@
    "state": "open",
    "createdAt": "2026-12-25T00:21:27Z",
    "mergedAt": null,
-   "checks": "running",
+   "checks": "passing",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -335,7 +639,7 @@
    "state": "open",
    "createdAt": "2026-12-25T00:21:11Z",
    "mergedAt": null,
-   "checks": "passing",
+   "checks": "running",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -367,7 +671,7 @@
    "state": "open",
    "createdAt": "2026-12-25T00:20:57Z",
    "mergedAt": null,
-   "checks": "passing",
+   "checks": "running",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -431,7 +735,7 @@
    "state": "open",
    "createdAt": "2026-12-25T00:20:27Z",
    "mergedAt": null,
-   "checks": "passing",
+   "checks": "running",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -495,7 +799,7 @@
    "state": "open",
    "createdAt": "2026-12-23T19:17:14Z",
    "mergedAt": null,
-   "checks": "passing",
+   "checks": "running",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -511,7 +815,7 @@
    "state": "open",
    "createdAt": "2026-12-23T17:15:20Z",
    "mergedAt": null,
-   "checks": "failing",
+   "checks": "running",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -543,7 +847,7 @@
    "state": "open",
    "createdAt": "2026-12-23T01:50:32Z",
    "mergedAt": null,
-   "checks": "running",
+   "checks": "passing",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -559,7 +863,7 @@
    "state": "open",
    "createdAt": "2026-12-23T01:05:18Z",
    "mergedAt": null,
-   "checks": "passing",
+   "checks": "running",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -575,7 +879,7 @@
    "state": "open",
    "createdAt": "2026-12-23T00:05:10Z",
    "mergedAt": null,
-   "checks": "passing",
+   "checks": "running",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -606,7 +910,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "Since #2614, the local mode reads a function's result as a pickle file instead of JSON. A function can write that file itself and fill a dict with millions of different numbers that all have the same hash. Python then needs a comparison against every earlier key for each new key, so loading takes hours.",
     "impact": "The application that called the function (for example an agent) hangs while reading the result. This happens after the function's own time limit, so no timeout stops it. #2614 is not released yet, so no user has hit it.",
@@ -665,7 +969,7 @@
    "state": "open",
    "createdAt": "2026-12-22T14:55:11Z",
    "mergedAt": null,
-   "checks": "passing",
+   "checks": "running",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -694,7 +998,7 @@
    "state": "open",
    "createdAt": "2026-12-21T16:08:43Z",
    "mergedAt": null,
-   "checks": "passing",
+   "checks": "running",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
