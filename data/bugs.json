@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-28T05:43:48Z",
+ "generated_at": "2026-12-28T05:54:17Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 30660,
+   "stars": 30661,
    "forks": 6870,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -133,7 +133,7 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50989,
+   "stars": 50990,
    "forks": 20913,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 66260,
+   "stars": 66261,
    "forks": 14474,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -329,6 +329,2230 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Leave null hashes out of hamming clustering samples and ranges",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:48:21Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14224,
+    "url": "https://github.com/lance-format/lance/pull/14224"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/index/vector/hamming.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -18,7 +18,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use arrow_array::cast::AsArray;"
+      ],
+      [
+       "c",
+       "use arrow_array::types::UInt64Type;"
+      ],
+      [
+       "d",
+       "use arrow_array::{Array, BooleanArray, FixedSizeListArray, RecordBatchReader};"
+      ],
+      [
+       "a",
+       "use arrow_array::{Array, BooleanArray, FixedSizeListArray, RecordBatch, RecordBatchReader};"
+      ],
+      [
+       "c",
+       "use arrow_schema::DataType;"
+      ],
+      [
+       "c",
+       "use lance_core::{Error, Result};"
+      ],
+      [
+       "c",
+       "use lance_index::metrics::NoOpMetricsCollector;"
+      ],
+      [
+       "h",
+       "@@ -471,6 +471,19 @@"
+      ],
+      [
+       "c",
+       "    get_ivf_partition_info_impl(dataset, index_name, Some(segment_ids)).await"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// Drops rows whose hash is null, as an IVF_FLAT index does. Such a row has"
+      ],
+      [
+       "a",
+       "/// no hash to compare, but the bytes left in its slot (usually zeros) would"
+      ],
+      [
+       "a",
+       "/// match every other null hash and be reported as a duplicate."
+      ],
+      [
+       "a",
+       "fn drop_null_hashes(batch: RecordBatch, column: &str) -> Result<RecordBatch> {"
+      ],
+      [
+       "a",
+       "    match batch.column_by_name(column) {"
+      ],
+      [
+       "a",
+       "        Some(hashes) if hashes.null_count() > 0 => {"
+      ],
+      [
+       "a",
+       "            let keep = arrow::compute::is_not_null(hashes)?;"
+      ],
+      [
+       "a",
+       "            Ok(arrow::compute::filter_record_batch(&batch, &keep)?)"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "a",
+       "        _ => Ok(batch),"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "/// Information about an IVF partition."
+      ],
+      [
+       "c",
+       "#[derive(Debug, Clone)]"
+      ],
+      [
+       "c",
+       "pub struct PartitionInfo {"
+      ],
+      [
+       "h",
+       "@@ -538,6 +551,7 @@"
+      ]
+     ],
+     "truncated": true,
+     "additions": 105,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T02:38:51Z",
+    "updated_at": "2026-12-28T05:48:24Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 538
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Skip deleted rows in hamming clustering",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:47:48Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14223,
+    "url": "https://github.com/lance-format/lance/pull/14223"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/index/vector/hamming.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -22,6 +22,7 @@"
+      ],
+      [
+       "c",
+       "use arrow_schema::DataType;"
+      ],
+      [
+       "c",
+       "use lance_core::{Error, Result};"
+      ],
+      [
+       "c",
+       "use lance_index::metrics::NoOpMetricsCollector;"
+      ],
+      [
+       "a",
+       "use lance_index::prefilter::PreFilter;"
+      ],
+      [
+       "c",
+       "use lance_index::vector::VectorIndex;"
+      ],
+      [
+       "c",
+       "use lance_index::vector::flat::index::{FlatBinQuantizer, FlatIndex};"
+      ],
+      [
+       "c",
+       "use lance_index::vector::flat::storage::FLAT_COLUMN;"
+      ],
+      [
+       "h",
+       "@@ -32,15 +33,18 @@"
+      ],
+      [
+       "c",
+       "    extract_binary_hashes_from_fixed_list, pairwise_hamming_distance_binary_parallel,"
+      ],
+      [
+       "c",
+       "    pairwise_hamming_distance_parallel,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "a",
+       "use lance_select::RowAddrMask;"
+      ],
+      [
+       "c",
+       "use lance_table::format::IndexMetadata;"
+      ],
+      [
+       "c",
+       "use rand::rng;"
+      ],
+      [
+       "c",
+       "use rand::seq::index::sample;"
+      ],
+      [
+       "c",
+       "use uuid::Uuid;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use crate::dataset::Dataset;"
+      ],
+      [
+       "a",
+       "use crate::dataset::rowids::RowAddrToRowId;"
+      ],
+      [
+       "c",
+       "use crate::index::vector::vector_segments_row_addr_to_row_id;"
+      ],
+      [
+       "c",
+       "use crate::index::{"
+      ],
+      [
+       "d",
+       "    DatasetIndexExt, loading::DatasetIndexInternalExt, prewarm::filter_index_segments_by_ids,"
+      ],
+      [
+       "a",
+       "    DatasetIndexExt, loading::DatasetIndexInternalExt, prefilter::DatasetPreFilter,"
+      ],
+      [
+       "a",
+       "    prewarm::filter_index_segments_by_ids,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use super::ivf::v2::IVFIndex;"
+      ],
+      [
+       "h",
+       "@@ -138,6 +142,22 @@"
+      ],
+      [
+       "c",
+       "    Ok(())"
+      ]
+     ],
+     "truncated": true,
+     "additions": 220,
+     "deletions": 31
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T02:38:51Z",
+    "updated_at": "2026-12-28T05:47:52Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 537
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Read TIMESTAMP as microseconds inside function calls",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:47:14Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14222,
+    "url": "https://github.com/lance-format/lance/pull/14222"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-datafusion/src/planner.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -955,6 +955,7 @@"
+      ],
+      [
+       "c",
+       "            DFSchema::try_from(self.schema.as_ref().clone())?"
+      ],
+      [
+       "c",
+       "        };"
+      ],
+      [
+       "c",
+       "        let mut function = function;"
+      ],
+      [
+       "a",
+       "        set_default_timestamp_precision(&mut function);"
+      ],
+      [
+       "c",
+       "        let marked = mark_typed_strings(&mut function);"
+      ],
+      [
+       "c",
+       "        let expr = sql_to_rel"
+      ],
+      [
+       "c",
+       "            .sql_to_expr(function, &schema, &mut planner_context)"
+      ],
+      [
+       "h",
+       "@@ -1837,6 +1838,24 @@"
+      ],
+      [
+       "c",
+       "    ArrowDataType::Timestamp(unit, has_offset.then(|| Arc::from(\"+00:00\")))"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// Writes out the default precision of each `TIMESTAMP` type in `expr`, which is"
+      ],
+      [
+       "a",
+       "/// microseconds, as [`Planner::parse_type`] reads it. DataFusion's default is"
+      ],
+      [
+       "a",
+       "/// nanoseconds, which end in 2262: in `coalesce(ts, TIMESTAMP '2024-01-01')` it casts"
+      ],
+      [
+       "a",
+       "/// the column to them too, and fails on a row such as 9999-12-31."
+      ],
+      [
+       "a",
+       "fn set_default_timestamp_precision(expr: &mut SQLExpr) {"
+      ],
+      [
+       "a",
+       "    const MICROSECONDS: u64 = 6;"
+      ],
+      [
+       "a",
+       "    let _ = visit_expressions_mut(expr, |expr| {"
+      ],
+      [
+       "a",
+       "        if let SQLExpr::TypedString(TypedString { data_type, .. }) | SQLExpr::Cast { data_type, .. } ="
+      ],
+      [
+       "a",
+       "            expr"
+      ],
+      [
+       "a",
+       "            && let SQLDataType::Timestamp(precision, _) = data_type"
+      ],
+      [
+       "a",
+       "            && precision.is_none()"
+      ],
+      [
+       "a",
+       "        {"
+      ],
+      [
+       "a",
+       "            *precision = Some(MICROSECONDS);"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "a",
+       "        ControlFlow::<()>::Continue(())"
+      ],
+      [
+       "a",
+       "    });"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 66,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T07:00:42Z",
+    "updated_at": "2026-12-28T05:47:18Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 536
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Resolve FTS index options in one place",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:46:40Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14221,
+    "url": "https://github.com/lance-format/lance/pull/14221"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/dataset.py",
+     "lines": [
+      [
+       "h",
+       "@@ -147,36 +147,6 @@"
+      ],
+      [
+       "c",
+       "# Mirrors Rust's `lance::dataset::DEFAULT_COMMIT_TIMEOUT`; keep the two in sync."
+      ],
+      [
+       "c",
+       "_DEFAULT_COMMIT_TIMEOUT = timedelta(minutes=30)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "# FTS build options that create_scalar_index accepts as keyword arguments. With"
+      ],
+      [
+       "d",
+       "# an IndexConfig they are written into its parameters, which use the same names."
+      ],
+      [
+       "d",
+       "_FTS_INDEX_OPTIONS = ("
+      ],
+      [
+       "d",
+       "    \"analyzer\","
+      ],
+      [
+       "d",
+       "    \"document_granularity\","
+      ],
+      [
+       "d",
+       "    \"covering_columns\","
+      ],
+      [
+       "d",
+       "    \"with_position\","
+      ],
+      [
+       "d",
+       "    \"base_tokenizer\","
+      ],
+      [
+       "d",
+       "    \"language\","
+      ],
+      [
+       "d",
+       "    \"max_token_length\","
+      ],
+      [
+       "d",
+       "    \"lower_case\","
+      ],
+      [
+       "d",
+       "    \"stem\","
+      ],
+      [
+       "d",
+       "    \"remove_stop_words\","
+      ],
+      [
+       "d",
+       "    \"custom_stop_words\","
+      ],
+      [
+       "d",
+       "    \"ascii_folding\","
+      ],
+      [
+       "d",
+       "    \"min_ngram_length\","
+      ],
+      [
+       "d",
+       "    \"max_ngram_length\","
+      ],
+      [
+       "d",
+       "    \"prefix_only\","
+      ],
+      [
+       "d",
+       "    \"block_size\","
+      ],
+      [
+       "d",
+       "    \"split_identifiers\","
+      ],
+      [
+       "d",
+       "    \"split_on_numerics\","
+      ],
+      [
+       "d",
+       "    \"preserve_original\","
+      ],
+      [
+       "d",
+       "    \"index_operators\","
+      ],
+      [
+       "d",
+       "    \"memory_limit\","
+      ],
+      [
+       "d",
+       "    \"num_workers\","
+      ],
+      [
+       "d",
+       "    \"format_version\","
+      ]
+     ],
+     "truncated": true,
+     "additions": 2,
+     "deletions": 41
+    },
+    {
+     "path": "python/src/dataset.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -81,7 +81,7 @@"
+      ],
+      [
+       "c",
+       "use lance_index::{"
+      ],
+      [
+       "c",
+       "    FtsPrewarmOptions, IndexParams, IndexType, PrewarmOptions,"
+      ],
+      [
+       "c",
+       "    progress::IndexBuildProgress,"
+      ],
+      [
+       "d",
+       "    scalar::inverted::{DocumentGranularity, InvertedListFormatVersion},"
+      ],
+      [
+       "a",
+       "    scalar::inverted::DocumentGranularity,"
+      ],
+      [
+       "c",
+       "    scalar::{FullTextSearchQuery, InvertedIndexParams, ScalarIndexParams},"
+      ],
+      [
+       "c",
+       "    vector::{"
+      ],
+      [
+       "c",
+       "        hnsw::builder::HnswBuildParams, ivf::IvfBuildParams, pq::PQBuildParams,"
+      ],
+      [
+       "h",
+       "@@ -101,7 +101,7 @@"
+      ],
+      [
+       "c",
+       "use crate::executor::attach_callback;"
+      ],
+      [
+       "c",
+       "use crate::file::storage_from_uri_or_path;"
+      ],
+      [
+       "c",
+       "use crate::fragment::FileFragment;"
+      ],
+      [
+       "d",
+       "use crate::fts::FtsTokenizerOptions;"
+      ],
+      [
+       "a",
+       "use crate::fts::{resolve_fts_config, resolve_fts_params};"
+      ],
+      [
+       "c",
+       "use crate::indices::{"
+      ],
+      [
+       "c",
+       "    PyIndexConfig, PyIndexDescription, PyIndexLabelStatistics, PyIndexNGramStatistics,"
+      ],
+      [
+       "c",
+       "    PyIndexScanStatistics, PyIndexTermStatistics, extract_index_segments, parse_index_segment_ids,"
+      ],
+      [
+       "h",
+       "@@ -3491,9 +3491,13 @@"
+      ],
+      [
+       "c",
+       "                    ));"
+      ],
+      [
+       "c",
+       "                };"
+      ],
+      [
+       "c",
+       "                let config: PyIndexConfig = config.extract()?;"
+      ],
+      [
+       "a",
+       "                let params = match config.index_type.to_uppercase().as_str() {"
+      ],
+      [
+       "a",
+       "                    \"INVERTED\" | \"FTS\" => resolve_fts_config(&config.config, kwargs)?,"
+      ],
+      [
+       "a",
+       "                    _ => config.config.clone(),"
+      ],
+      [
+       "a",
+       "                };"
+      ],
+      [
+       "c",
+       "                Box::new(ScalarIndexParams {"
+      ],
+      [
+       "c",
+       "                    index_type: config.index_type.clone(),"
+      ],
+      [
+       "d",
+       "                    params: Some(config.config.clone()),"
+      ],
+      [
+       "a",
+       "                    params: Some(params),"
+      ]
+     ],
+     "truncated": true,
+     "additions": 8,
+     "deletions": 45
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T02:20:53Z",
+    "updated_at": "2026-12-28T05:46:43Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 535
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Reject trailing clauses in update and projection expressions",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:44:46Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14220,
+    "url": "https://github.com/lance-format/lance/pull/14220"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-datafusion/src/sql.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -6,7 +6,7 @@"
+      ],
+      [
+       "c",
+       "use std::any::TypeId;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use datafusion::sql::sqlparser::{"
+      ],
+      [
+       "d",
+       "    ast::{Expr, SelectItem, SetExpr, Statement},"
+      ],
+      [
+       "a",
+       "    ast::Expr,"
+      ],
+      [
+       "c",
+       "    dialect::{Dialect, GenericDialect},"
+      ],
+      [
+       "c",
+       "    keywords::Keyword,"
+      ],
+      [
+       "c",
+       "    parser::{Parser, ParserError},"
+      ],
+      [
+       "h",
+       "@@ -83,52 +83,34 @@"
+      ],
+      [
+       "c",
+       "/// The filter must be exactly one expression, optionally ended by `;`: trailing"
+      ],
+      [
+       "c",
+       "/// clauses such as `LIMIT 1` are rejected rather than ignored."
+      ],
+      [
+       "c",
+       "pub(crate) fn parse_sql_filter(filter: &str) -> Result<Expr> {"
+      ],
+      [
+       "a",
+       "    parse_one_expression(filter, \"Error parsing filter\")"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "/// Parse a SQL value expression, such as a projection or an update assignment."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// Like a filter, it must be exactly one expression, optionally ended by `;`. A"
+      ],
+      [
+       "a",
+       "/// trailing `WHERE id = 1` would otherwise be dropped and the expression applied"
+      ],
+      [
+       "a",
+       "/// to every row."
+      ],
+      [
+       "a",
+       "pub(crate) fn parse_sql_expr(expr: &str) -> Result<Expr> {"
+      ],
+      [
+       "a",
+       "    parse_one_expression(expr, \"Expression is not valid\")"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "fn parse_one_expression(sql: &str, error_prefix: &str) -> Result<Expr> {"
+      ],
+      [
+       "c",
+       "    let dialect = LanceDialect::new();"
+      ],
+      [
+       "d",
+       "    let mut parser = Parser::new(&dialect).with_tokens(tokenize(&dialect, filter)?);"
+      ],
+      [
+       "a",
+       "    let mut parser = Parser::new(&dialect).with_tokens(tokenize(&dialect, sql)?);"
+      ],
+      [
+       "c",
+       "    let expr = parser"
+      ]
+     ],
+     "truncated": true,
+     "additions": 47,
+     "deletions": 35
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T02:38:12Z",
+    "updated_at": "2026-12-28T05:44:50Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 534
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Reject dropping the only stored children of a nested column",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:44:09Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14219,
+    "url": "https://github.com/lance-format/lance/pull/14219"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-table/src/format.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -43,8 +43,8 @@"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "c",
+       "#[doc(hidden)]"
+      ],
+      [
+       "c",
+       "pub use schema_evolution::apply_column_metadata_alteration;"
+      ],
+      [
+       "d",
+       "pub(crate) use schema_evolution::validate_packed_struct_drop;"
+      ],
+      [
+       "c",
+       "pub use schema_evolution::{ColumnAlteration, plan_drop_columns, plan_metadata_alter_columns};"
+      ],
+      [
+       "a",
+       "pub(crate) use schema_evolution::{validate_packed_struct_drop, validate_stored_child_drop};"
+      ],
+      [
+       "c",
+       "pub use transaction::{Transaction, operation_may_change_schema};"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use lance_core::{Error, Result};"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
+    },
+    {
+     "path": "rust/lance-table/src/format/schema_evolution.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -205,17 +205,73 @@"
+      ],
+      [
+       "c",
+       "    exclude_with(source, other, exclude)"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "/// A surviving packed column needs its full child layout while its file is reused."
+      ],
+      [
+       "d",
+       "pub fn validate_packed_struct_drop(manifest: &Manifest, schema: &Schema) -> Result<()> {"
+      ],
+      [
+       "d",
+       "    fn drops_child(original: &[Field], projected: &[Field]) -> bool {"
+      ],
+      [
+       "d",
+       "        original.iter().any(|child| {"
+      ],
+      [
+       "d",
+       "            projected"
+      ],
+      [
+       "a",
+       "fn drops_child(original: &[Field], projected: &[Field]) -> bool {"
+      ],
+      [
+       "a",
+       "    original.iter().any(|child| {"
+      ],
+      [
+       "a",
+       "        projected"
+      ],
+      [
+       "a",
+       "            .iter()"
+      ],
+      [
+       "a",
+       "            .find(|remaining| remaining.id == child.id)"
+      ],
+      [
+       "a",
+       "            .is_none_or(|remaining| drops_child(&child.children, &remaining.children))"
+      ],
+      [
+       "a",
+       "    })"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "/// Check that every fragment that stores a nested field still stores one of its"
+      ],
+      [
+       "a",
+       "/// children under `schema`."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// From file version 2.1 on, the nulls and list lengths of a nested field are"
+      ],
+      [
+       "a",
+       "/// stored with its children. A fragment can lack some of them: they were added"
+      ],
+      [
+       "a",
+       "/// later, or left out of an append. Dropping the children it does store would turn"
+      ],
+      [
+       "a",
+       "/// the whole field into nulls."
+      ],
+      [
+       "a",
+       "pub fn validate_stored_child_drop(manifest: &Manifest, schema: &Schema) -> Result<()> {"
+      ],
+      [
+       "a",
+       "    let mut parents = HashSet::new();"
+      ],
+      [
+       "a",
+       "    let mut top_level = HashSet::new();"
+      ],
+      [
+       "a",
+       "    for field in manifest.schema.fields_pre_order() {"
+      ],
+      [
+       "a",
+       "        let keeps_part = schema"
+      ]
+     ],
+     "truncated": true,
+     "additions": 114,
+     "deletions": 8
+    },
+    {
+     "path": "rust/lance-table/src/transaction/validate.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -7,7 +7,7 @@"
+      ],
+      [
+       "c",
+       "//! a fragment list that disagrees with the schema, a merge that silently dropped"
+      ],
+      [
+       "c",
+       "//! or rewrote data files — before any manifest is written."
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "use crate::format::{Fragment, Manifest, validate_packed_struct_drop};"
+      ],
+      [
+       "a",
+       "use crate::format::{Fragment, Manifest, validate_packed_struct_drop, validate_stored_child_drop};"
+      ],
+      [
+       "c",
+       "use crate::io::deletion::relative_deletion_file_path;"
+      ],
+      [
+       "c",
+       "use crate::transaction::action::Action;"
+      ],
+      [
+       "c",
+       "use crate::transaction::{Operation, UpdateMode, UpdatedFragmentOffsets};"
+      ],
+      [
+       "h",
+       "@@ -595,6 +595,7 @@"
+      ],
+      [
+       "c",
+       "        Operation::Project { schema, .. } => {"
+      ],
+      [
+       "c",
+       "            // Recheck the actual input files after rebasing over other commits."
+      ],
+      [
+       "c",
+       "            validate_packed_struct_drop(manifest, schema)?;"
+      ],
+      [
+       "a",
+       "            validate_stored_child_drop(manifest, schema)?;"
+      ],
+      [
+       "c",
+       "            schema_fragments_valid(Some(manifest), schema, manifest.fragments.as_ref())"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "        Operation::Merge {"
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T02:41:29Z",
+    "updated_at": "2026-12-28T05:44:13Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 533
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Compare integer dictionaries with any number",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:43:16Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14218,
+    "url": "https://github.com/lance-format/lance/pull/14218"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-datafusion/src/numeric_coercion.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -152,10 +152,15 @@"
+      ],
+      [
+       "c",
+       "    let (op, value) = match comparison {"
+      ],
+      [
+       "c",
+       "        Comparison::Literal(op, value) => (op, value),"
+      ],
+      [
+       "c",
+       "        // Domain bounds keep NULL rows NULL and stay indexable."
+      ],
+      [
+       "d",
+       "        Comparison::Constant(value) => ("
+      ],
+      [
+       "d",
+       "            if value { Operator::GtEq } else { Operator::Lt },"
+      ],
+      [
+       "d",
+       "            ScalarValue::min(data_type)?,"
+      ],
+      [
+       "d",
+       "        ),"
+      ],
+      [
+       "a",
+       "        Comparison::Constant(value) => {"
+      ],
+      [
+       "a",
+       "            let min = match data_type {"
+      ],
+      [
+       "a",
+       "                DataType::Dictionary(key_type, value_type) => {"
+      ],
+      [
+       "a",
+       "                    dictionary_scalar(key_type, ScalarValue::min(value_type)?)"
+      ],
+      [
+       "a",
+       "                }"
+      ],
+      [
+       "a",
+       "                _ => ScalarValue::min(data_type)?,"
+      ],
+      [
+       "a",
+       "            };"
+      ],
+      [
+       "a",
+       "            (if value { Operator::GtEq } else { Operator::Lt }, min)"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "c",
+       "    };"
+      ],
+      [
+       "c",
+       "    Some(Expr::BinaryExpr(BinaryExpr::new("
+      ],
+      [
+       "c",
+       "        Box::new(column.clone()),"
+      ],
+      [
+       "h",
+       "@@ -164,6 +169,12 @@"
+      ],
+      [
+       "c",
+       "    )))"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// `value` as a literal of a dictionary column with keys of `key_type`, which is"
+      ],
+      [
+       "a",
+       "/// how `safe_coerce_scalar` writes a literal compared with such a column."
+      ],
+      [
+       "a",
+       "fn dictionary_scalar(key_type: &DataType, value: ScalarValue) -> ScalarValue {"
+      ],
+      [
+       "a",
+       "    ScalarValue::Dictionary(Box::new(key_type.clone()), Box::new(value))"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 103,
+     "deletions": 7
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T03:08:23Z",
+    "updated_at": "2026-12-28T05:43:20Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 532
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Deep clone blob tables with bases to another store",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:42:27Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14217,
+    "url": "https://github.com/lance-format/lance/pull/14217"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-table-runtime/src/blob/clone.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -316,6 +316,21 @@"
+      ],
+      [
+       "c",
+       "    target.state.base = base;"
+      ],
+      [
+       "c",
+       "    target.state.uri = uri.to_string();"
+      ],
+      [
+       "c",
+       "    target.state.clear_base_stores();"
+      ],
+      [
+       "a",
+       "    // The registered bases still belong to the source. Bind them to the params the"
+      ],
+      [
+       "a",
+       "    // source reads them with, which cannot be derived from the target's URI."
+      ],
+      [
+       "a",
+       "    let mut base_store_params = source"
+      ],
+      [
+       "a",
+       "        .state"
+      ],
+      [
+       "a",
+       "        .base_store_params"
+      ],
+      [
+       "a",
+       "        .as_deref()"
+      ],
+      [
+       "a",
+       "        .cloned()"
+      ],
+      [
+       "a",
+       "        .unwrap_or_default();"
+      ],
+      [
+       "a",
+       "    for base in manifest.base_paths.values() {"
+      ],
+      [
+       "a",
+       "        base_store_params.insert("
+      ],
+      [
+       "a",
+       "            base.path.clone(),"
+      ],
+      [
+       "a",
+       "            source.state.store_params_for_base(Some(base)),"
+      ],
+      [
+       "a",
+       "        );"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       "    target.state.base_store_params = Some(Arc::new(base_store_params));"
+      ],
+      [
+       "c",
+       "    target.manifest = Arc::new(manifest.clone());"
+      ],
+      [
+       "c",
+       "    let target = &target;"
+      ],
+      [
+       "c",
+       "    let copies: BlobCopies = stream::iter(requirements)"
+      ]
+     ],
+     "truncated": false,
+     "additions": 15,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance/src/dataset/blob/clone.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -5,7 +5,7 @@"
+      ],
+      [
+       "c",
+       "use std::sync::Arc;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use lance_io::storage::Path;"
+      ],
+      [
+       "d",
+       "use lance_io::storage::{Storage, is_local_storage_uri};"
+      ],
+      [
+       "a",
+       "use lance_io::storage::{Storage, is_same_storage_authority};"
+      ],
+      [
+       "c",
+       "use lance_table::format::Manifest;"
+      ],
+      [
+       "c",
+       "use lance_table::io::commit::InitialHistoryLock;"
+      ],
+      [
+       "c",
+       "use roaring::RoaringBitmap;"
+      ],
+      [
+       "h",
+       "@@ -39,11 +39,9 @@"
+      ],
+      [
+       "c",
+       "    manifest: &mut Manifest,"
+      ],
+      [
+       "c",
+       "    initial_lock: Option<&InitialHistoryLock>,"
+      ],
+      [
+       "c",
+       ") -> Result<()> {"
+      ],
+      [
+       "d",
+       "    let remote_target = !is_local_storage_uri(uri)?;"
+      ],
+      [
+       "c",
+       "    let mut external_bases = RoaringBitmap::new();"
+      ],
+      [
+       "c",
+       "    let source_table = source.table_view().to_table();"
+      ],
+      [
+       "d",
+       "    let requirements ="
+      ],
+      [
+       "d",
+       "        clone_requirements(&source, remote_target.then_some(&mut external_bases)).await?;"
+      ],
+      [
+       "a",
+       "    let requirements = clone_requirements(&source, Some(&mut external_bases)).await?;"
+      ],
+      [
+       "c",
+       "    let hook = Arc::new(LanceWriteSeedHook::new(source.session.clone()));"
+      ],
+      [
+       "c",
+       "    // Each payload streams from the store of its own base, which may be remote"
+      ],
+      [
+       "c",
+       "    // even when the primary store and the target are local."
+      ],
+      [
+       "h",
+       "@@ -70,18 +68,17 @@"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       "    .await?;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    if remote_target {"
+      ],
+      [
+       "d",
+       "        // Copied files and Managed payloads use the target root. Only live"
+      ],
+      [
+       "d",
+       "        // External descriptors can still refer to a local base."
+      ],
+      [
+       "d",
+       "        let mut unused_local_bases = Vec::new();"
+      ]
+     ],
+     "truncated": true,
+     "additions": 12,
+     "deletions": 15
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T03:46:37Z",
+    "updated_at": "2026-12-28T05:42:31Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 531
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Split merged filter batches whose dictionaries exceed the key type",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:40:25Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14216,
+    "url": "https://github.com/lance-format/lance/pull/14216"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/io/exec/filtered_read/budgeted.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -9,6 +9,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use tokio_util::sync::CancellationToken;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "use super::stream::concat_or_split;"
+      ],
+      [
+       "c",
+       "use super::*;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "pub(super) type FragmentUnit = (Arc<OpenedFragmentRead>, ReadUnit);"
+      ],
+      [
+       "h",
+       "@@ -382,7 +383,8 @@"
+      ],
+      [
+       "c",
+       "        Ok(())"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    /// Takes up to `rows` rows from the front of `pending_input`."
+      ],
+      [
+       "a",
+       "    /// Takes up to `rows` rows from the front of `pending_input`, fewer when no"
+      ],
+      [
+       "a",
+       "    /// single batch can represent them (see [`concat_or_split`])."
+      ],
+      [
+       "c",
+       "    fn take_pending(&mut self, rows: usize) -> DataFusionResult<Option<RecordBatch>> {"
+      ],
+      [
+       "c",
+       "        if self.pending_rows == 0 || rows == 0 {"
+      ],
+      [
+       "c",
+       "            return Ok(None);"
+      ],
+      [
+       "h",
+       "@@ -407,14 +409,17 @@"
+      ],
+      [
+       "c",
+       "                parts.push(head);"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "d",
+       "        if parts.is_empty() {"
+      ],
+      [
+       "d",
+       "            Ok(None)"
+      ],
+      [
+       "d",
+       "        } else if parts.len() == 1 {"
+      ],
+      [
+       "d",
+       "            Ok(parts.pop())"
+      ],
+      [
+       "d",
+       "        } else {"
+      ],
+      [
+       "d",
+       "            let schema = parts[0].schema();"
+      ],
+      [
+       "d",
+       "            Ok(Some(arrow::compute::concat_batches(&schema, &parts)?))"
+      ],
+      [
+       "a",
+       "        let Some(schema) = parts.first().map(|part| part.schema()) else {"
+      ]
+     ],
+     "truncated": true,
+     "additions": 13,
+     "deletions": 8
+    },
+    {
+     "path": "rust/lance/src/io/exec/filtered_read/stream.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1,6 +1,10 @@"
+      ],
+      [
+       "c",
+       "// SPDX-License-Identifier: Apache-2.0"
+      ],
+      [
+       "c",
+       "// SPDX-FileCopyrightText: Copyright The Lance Authors"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "use std::collections::VecDeque;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "use arrow_schema::ArrowError;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "use super::*;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "/// Given a sorted iterator of deleted row offsets, return a sorted iterator of valid row ranges"
+      ],
+      [
+       "h",
+       "@@ -123,9 +127,39 @@"
+      ],
+      [
+       "c",
+       "    builder.build()"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// Append the concatenation of `batches` to `output`, in order."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// Usually that is one batch. Batches of several data files can hold more"
+      ],
+      [
+       "a",
+       "/// dictionary values than the key type addresses, or more bytes than 32-bit"
+      ],
+      [
+       "a",
+       "/// offsets do, and no single array can represent those. The batches are then"
+      ],
+      [
+       "a",
+       "/// halved until each part fits."
+      ],
+      [
+       "a",
+       "pub(super) fn concat_or_split("
+      ],
+      [
+       "a",
+       "    schema: &SchemaRef,"
+      ],
+      [
+       "a",
+       "    batches: &[RecordBatch],"
+      ],
+      [
+       "a",
+       "    output: &mut VecDeque<RecordBatch>,"
+      ],
+      [
+       "a",
+       ") -> DataFusionResult<()> {"
+      ],
+      [
+       "a",
+       "    if let [batch] = batches {"
+      ],
+      [
+       "a",
+       "        output.push_back(batch.clone());"
+      ],
+      [
+       "a",
+       "        return Ok(());"
+      ],
+      [
+       "a",
+       "    }"
+      ]
+     ],
+     "truncated": true,
+     "additions": 52,
+     "deletions": 21
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-27T22:34:10Z",
+    "updated_at": "2026-12-28T05:40:28Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 530
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Accept numeric literals in array_has on uint64 and decimal lists",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:39:29Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14215,
+    "url": "https://github.com/lance-format/lance/pull/14215"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-datafusion/src/numeric_coercion.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -16,7 +16,8 @@"
+      ],
+      [
+       "c",
+       "use datafusion::common::DFSchema;"
+      ],
+      [
+       "c",
+       "use datafusion::common::tree_node::{Transformed, TreeNode};"
+      ],
+      [
+       "c",
+       "use datafusion::error::Result as DFResult;"
+      ],
+      [
+       "d",
+       "use datafusion::logical_expr::expr::InList;"
+      ],
+      [
+       "a",
+       "use datafusion::logical_expr::expr::{InList, ScalarFunction};"
+      ],
+      [
+       "a",
+       "use datafusion::logical_expr::type_coercion::functions::fields_with_udf;"
+      ],
+      [
+       "c",
+       "use datafusion::logical_expr::{Between, BinaryExpr, ExprSchemable, Operator};"
+      ],
+      [
+       "c",
+       "use datafusion::prelude::{Expr, lit};"
+      ],
+      [
+       "c",
+       "use datafusion::scalar::ScalarValue;"
+      ],
+      [
+       "h",
+       "@@ -175,8 +176,17 @@"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "fn lower(column: &Expr, op: Operator, operand: &Expr, schema: &dyn ColumnTypes) -> Option<Lowered> {"
+      ],
+      [
+       "a",
+       "    lower_to_type(column, op, operand, resolve_column_type(column, schema)?)"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "/// Lowers a comparison of `column`, whose values are of type `data_type`."
+      ],
+      [
+       "a",
+       "fn lower_to_type("
+      ],
+      [
+       "a",
+       "    column: &Expr,"
+      ],
+      [
+       "a",
+       "    op: Operator,"
+      ],
+      [
+       "a",
+       "    operand: &Expr,"
+      ],
+      [
+       "a",
+       "    data_type: DataType,"
+      ],
+      [
+       "a",
+       ") -> Option<Lowered> {"
+      ],
+      [
+       "c",
+       "    use Operator::*;"
+      ],
+      [
+       "d",
+       "    let data_type = resolve_column_type(column, schema)?;"
+      ],
+      [
+       "c",
+       "    if is_decimal(&data_type) {"
+      ],
+      [
+       "c",
+       "        return lower_decimal(column, op, operand, data_type);"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "h",
+       "@@ -521,6 +531,71 @@"
+      ]
+     ],
+     "truncated": true,
+     "additions": 145,
+     "deletions": 3
+    },
+    {
+     "path": "rust/lance-datafusion/src/planner.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -15,7 +15,9 @@"
+      ],
+      [
+       "c",
+       "    ColumnTypes, coerce_filter_type_to_boolean, get_as_string_scalar_opt, resolve_expr,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "c",
+       "use crate::membership::protect_memberships;"
+      ],
+      [
+       "d",
+       "use crate::numeric_coercion::{fold_decimal_casts, unwrap_widening_casts};"
+      ],
+      [
+       "a",
+       "use crate::numeric_coercion::{"
+      ],
+      [
+       "a",
+       "    coerce_array_has_numbers, fold_decimal_casts, unwrap_widening_casts,"
+      ],
+      [
+       "a",
+       "};"
+      ],
+      [
+       "c",
+       "use crate::signed_zero::{normalize_float_comparisons, rewrite_float_comparisons};"
+      ],
+      [
+       "c",
+       "use crate::sql::{parse_sql_expr, parse_sql_filter};"
+      ],
+      [
+       "c",
+       "use crate::timestamp_coercion::unwrap_timestamp_widening_casts;"
+      ],
+      [
+       "h",
+       "@@ -964,6 +966,8 @@"
+      ],
+      [
+       "c",
+       "        } else {"
+      ],
+      [
+       "c",
+       "            expr"
+      ],
+      [
+       "c",
+       "        };"
+      ],
+      [
+       "a",
+       "        // Before the filter is typed, which fails on a call DataFusion cannot coerce."
+      ],
+      [
+       "a",
+       "        let expr = coerce_array_has_numbers(expr, &schema)?;"
+      ],
+      [
+       "c",
+       "        // DataFusion keeps the operand of a simple CASE in an argument, which"
+      ],
+      [
+       "c",
+       "        // resolution lowers to one equality per WHEN, so reject a volatile"
+      ],
+      [
+       "c",
+       "        // operand as `parse_sql_expr` does."
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T14:31:39Z",
+    "updated_at": "2026-12-28T05:39:32Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 529
+  },
   {
    "kind": "fix",
    "repo": "lance-format/lance",
@@ -537,7 +2761,7 @@
     "waiting_on": "you",
     "next": "Some tests failed. Check the logs"
    },
-   "id": 527
+   "id": 528
   },
   {
    "kind": "fix",
@@ -691,8 +2915,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T10:23:04Z",
@@ -700,10 +2924,10 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 526
+   "id": 527
   },
   {
    "kind": "fix",
@@ -857,8 +3081,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T10:22:58Z",
@@ -866,10 +3090,10 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 525
+   "id": 526
   },
   {
    "kind": "fix",
@@ -1007,8 +3231,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T07:22:45Z",
@@ -1016,10 +3240,10 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 524
+   "id": 525
   },
   {
    "kind": "fix",
@@ -1173,8 +3397,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T07:23:21Z",
@@ -1182,10 +3406,10 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 523
+   "id": 524
   },
   {
    "kind": "fix",
@@ -1339,8 +3563,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T07:23:01Z",
@@ -1348,10 +3572,10 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 522
+   "id": 523
   },
   {
    "kind": "fix",
@@ -1425,8 +3649,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T08:24:10Z",
@@ -1434,10 +3658,10 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 521
+   "id": 522
   },
   {
    "kind": "fix",
@@ -1519,8 +3743,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T07:21:49Z",
@@ -1528,10 +3752,10 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 520
+   "id": 521
   },
   {
    "kind": "fix",
@@ -1813,8 +4037,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T05:57:30Z",
@@ -1822,10 +4046,10 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 519
+   "id": 520
   },
   {
    "kind": "fix",
@@ -1991,7 +4215,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 518
+   "id": 519
   },
   {
    "kind": "fix",
@@ -2157,7 +4381,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 517
+   "id": 518
   },
   {
    "kind": "fix",
@@ -2323,7 +4547,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 516
+   "id": 517
   },
   {
    "kind": "fix",
@@ -2489,7 +4713,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 515
+   "id": 516
   },
   {
    "kind": "fix",
@@ -2655,7 +4879,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 514
+   "id": 515
   },
   {
    "kind": "fix",
@@ -2821,7 +5045,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 513
+   "id": 514
   },
   {
    "kind": "fix",
@@ -3115,7 +5339,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 512
+   "id": 513
   },
   {
    "kind": "fix",
@@ -3281,7 +5505,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 511
+   "id": 512
   },
   {
    "kind": "fix",
@@ -3447,7 +5671,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 510
+   "id": 511
   },
   {
    "kind": "fix",
@@ -3741,7 +5965,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 509
+   "id": 510
   },
   {
    "kind": "fix",
@@ -3947,7 +6171,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 508
+   "id": 509
   },
   {
    "kind": "fix",
@@ -4106,14 +6330,14 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T02:38:12Z",
-    "updated_at": "2026-12-28T05:28:33Z",
+    "updated_at": "2026-12-28T05:47:21Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
     "waiting_on": "you",
     "next": "Some tests failed. Check the logs"
    },
-   "id": 507
+   "id": 508
   },
   {
    "kind": "fix",
@@ -4400,14 +6624,14 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T17:16:45Z",
-    "updated_at": "2026-12-28T05:27:49Z",
+    "updated_at": "2026-12-28T05:45:11Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 506
+   "id": 507
   },
   {
    "kind": "fix",
@@ -4742,7 +6966,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 505
+   "id": 506
   },
   {
    "kind": "fix",
@@ -4886,7 +7110,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 504
+   "id": 505
   },
   {
    "kind": "fix",
@@ -4972,7 +7196,7 @@
     "waiting_on": "you",
     "next": "The branch conflicts with main. Rebase it"
    },
-   "id": 503
+   "id": 504
   },
   {
    "kind": "fix",
@@ -5132,7 +7356,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 502
+   "id": 503
   },
   {
    "kind": "fix",
@@ -5300,7 +7524,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 501
+   "id": 502
   },
   {
    "kind": "fix",
@@ -5468,7 +7692,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 500
+   "id": 501
   },
   {
    "kind": "fix",
@@ -5580,7 +7804,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 499
+   "id": 500
   },
   {
    "kind": "fix",
@@ -5748,7 +7972,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 498
+   "id": 499
   },
   {
    "kind": "fix",
@@ -5916,7 +8140,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 497
+   "id": 498
   },
   {
    "kind": "fix",
@@ -6210,7 +8434,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 496
+   "id": 497
   },
   {
    "kind": "fix",
@@ -6420,7 +8644,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 495
+   "id": 496
   },
   {
    "kind": "fix",
@@ -6588,7 +8812,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 494
+   "id": 495
   },
   {
    "kind": "fix",
@@ -6625,7 +8849,7 @@
     "waiting_on": "you",
     "next": "Some tests failed. Check the logs"
    },
-   "id": 493
+   "id": 494
   },
   {
    "kind": "fix",
@@ -6919,7 +9143,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 492
+   "id": 493
   },
   {
    "kind": "fix",
@@ -7085,7 +9309,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 491
+   "id": 492
   },
   {
    "kind": "fix",
@@ -7387,7 +9611,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 490
+   "id": 491
   },
   {
    "kind": "fix",
@@ -7537,7 +9761,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 489
+   "id": 490
   },
   {
    "kind": "fix",
@@ -7703,7 +9927,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 488
+   "id": 489
   },
   {
    "kind": "fix",
@@ -7797,7 +10021,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 487
+   "id": 488
   },
   {
    "kind": "fix",
@@ -7963,7 +10187,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 486
+   "id": 487
   },
   {
    "kind": "fix",
@@ -8129,7 +10353,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 485
+   "id": 486
   },
   {
    "kind": "fix",
@@ -8431,7 +10655,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 484
+   "id": 485
   },
   {
    "kind": "fix",
@@ -8597,7 +10821,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 483
+   "id": 484
   },
   {
    "kind": "fix",
@@ -8763,7 +10987,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 482
+   "id": 483
   },
   {
    "kind": "fix",
@@ -8929,7 +11153,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 481
+   "id": 482
   },
   {
    "kind": "fix",
@@ -9095,7 +11319,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 480
+   "id": 481
   },
   {
    "kind": "fix",
@@ -9261,7 +11485,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 479
+   "id": 480
   },
   {
    "kind": "fix",
@@ -9427,7 +11651,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 478
+   "id": 479
   },
   {
    "kind": "fix",
@@ -9593,7 +11817,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 477
+   "id": 478
   },
   {
    "kind": "fix",
@@ -9835,7 +12059,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 476
+   "id": 477
   },
   {
    "kind": "fix",
@@ -10001,7 +12225,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 475
+   "id": 476
   },
   {
    "kind": "fix",
@@ -10303,7 +12527,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 474
+   "id": 475
   },
   {
    "kind": "fix",
@@ -10537,7 +12761,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 473
+   "id": 474
   },
   {
    "kind": "fix",
@@ -10703,7 +12927,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 472
+   "id": 473
   },
   {
    "kind": "fix",
@@ -10805,7 +13029,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 471
+   "id": 472
   },
   {
    "kind": "fix",
@@ -10971,7 +13195,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 470
+   "id": 471
   },
   {
    "kind": "fix",
@@ -11041,7 +13265,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 469
+   "id": 470
   },
   {
    "kind": "fix",
@@ -11207,7 +13431,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 468
+   "id": 469
   },
   {
    "kind": "fix",
@@ -11375,7 +13599,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 467
+   "id": 468
   },
   {
    "kind": "fix",
@@ -11543,7 +13767,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 466
+   "id": 467
   },
   {
    "kind": "fix",
@@ -11724,7 +13948,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 465
+   "id": 466
   },
   {
    "kind": "fix",
@@ -11836,7 +14060,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 464
+   "id": 465
   },
   {
    "kind": "fix",
@@ -12004,7 +14228,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 463
+   "id": 464
   },
   {
    "kind": "fix",
@@ -12172,7 +14396,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 462
+   "id": 463
   },
   {
    "kind": "fix",
@@ -12353,7 +14577,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 461
+   "id": 462
   },
   {
    "kind": "fix",
@@ -12521,7 +14745,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 460
+   "id": 461
   },
   {
    "kind": "fix",
@@ -12603,7 +14827,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 459
+   "id": 460
   },
   {
    "kind": "fix",
@@ -12764,14 +14988,14 @@
      "Xuanwo"
     ],
     "last_push": "2026-12-24T22:05:59Z",
-    "updated_at": "2026-12-24T23:46:42Z",
+    "updated_at": "2026-12-28T05:46:42Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 458
+   "id": 459
   },
   {
    "kind": "fix",
@@ -13066,8 +15290,8 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-27T06:32:08Z",
@@ -13075,10 +15299,10 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 457
+   "id": 458
   },
   {
    "kind": "fix",
@@ -13257,7 +15481,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 456
+   "id": 457
   },
   {
    "kind": "fix",
@@ -13423,7 +15647,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 455
+   "id": 456
   },
   {
    "kind": "fix",
@@ -13555,7 +15779,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 454
+   "id": 455
   },
   {
    "kind": "fix",
@@ -13849,7 +16073,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 453
+   "id": 454
   },
   {
    "kind": "fix",
@@ -14017,7 +16241,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 452
+   "id": 453
   },
   {
    "kind": "fix",
@@ -14311,7 +16535,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 451
+   "id": 452
   },
   {
    "kind": "fix",
@@ -14398,8 +16622,8 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-26T22:28:30Z",
@@ -14411,10 +16635,10 @@
      "maintainer": false
     },
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 450
+   "id": 451
   },
   {
    "kind": "fix",
@@ -14629,7 +16853,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 449
+   "id": 450
   },
   {
    "kind": "fix",
@@ -14797,7 +17021,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 448
+   "id": 449
   },
   {
    "kind": "fix",
@@ -14855,7 +17079,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 447
+   "id": 448
   },
   {
    "kind": "fix",
@@ -14950,7 +17174,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 446
+   "id": 447
   },
   {
    "kind": "fix",
@@ -15116,7 +17340,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 445
+   "id": 446
   },
   {
    "kind": "fix",
@@ -15313,7 +17537,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 444
+   "id": 445
   },
   {
    "kind": "fix",
@@ -15608,7 +17832,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 443
+   "id": 444
   },
   {
    "kind": "fix",
@@ -15776,7 +18000,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 442
+   "id": 443
   },
   {
    "kind": "fix",
@@ -15955,7 +18179,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 441
+   "id": 442
   },
   {
    "kind": "fix",
@@ -16143,7 +18367,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 440
+   "id": 441
   },
   {
    "kind": "fix",
@@ -16458,7 +18682,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 439
+   "id": 440
   },
   {
    "kind": "fix",
@@ -16754,7 +18978,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 438
+   "id": 439
   },
   {
    "kind": "fix",
@@ -17050,7 +19274,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 437
+   "id": 438
   },
   {
    "kind": "fix",
@@ -17218,7 +19442,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 436
+   "id": 437
   },
   {
    "kind": "fix",
@@ -17525,7 +19749,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 435
+   "id": 436
   },
   {
    "kind": "fix",
@@ -17629,7 +19853,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 434
+   "id": 435
   },
   {
    "kind": "fix",
@@ -17925,7 +20149,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 433
+   "id": 434
   },
   {
    "kind": "fix",
@@ -18164,7 +20388,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 432
+   "id": 433
   },
   {
    "kind": "fix",
@@ -18335,7 +20559,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 431
+   "id": 432
   },
   {
    "kind": "fix",
@@ -18676,7 +20900,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by shba24. Waiting to be merged"
    },
-   "id": 430
+   "id": 431
   },
   {
    "kind": "fix",
@@ -18832,7 +21056,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 429
+   "id": 430
   },
   {
    "kind": "fix",
@@ -19128,7 +21352,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 428
+   "id": 429
   },
   {
    "kind": "fix",
@@ -19481,7 +21705,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 427
+   "id": 428
   },
   {
    "kind": "fix",
@@ -19777,7 +22001,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 426
+   "id": 427
   },
   {
    "kind": "fix",
@@ -19956,7 +22180,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 425
+   "id": 426
   },
   {
    "kind": "fix",
@@ -20263,7 +22487,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 424
+   "id": 425
   },
   {
    "kind": "fix",
@@ -20588,7 +22812,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 423
+   "id": 424
   },
   {
    "kind": "fix",
@@ -20884,7 +23108,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 422
+   "id": 423
   },
   {
    "kind": "fix",
@@ -21180,7 +23404,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 421
+   "id": 422
   },
   {
    "kind": "fix",
@@ -21515,7 +23739,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 420
+   "id": 421
   },
   {
    "kind": "fix",
@@ -21778,7 +24002,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 419
+   "id": 420
   },
   {
    "kind": "fix",
@@ -22046,7 +24270,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 418
+   "id": 419
   },
   {
    "kind": "fix",
@@ -22170,7 +24394,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 417
+   "id": 418
   },
   {
    "kind": "fix",
@@ -22477,7 +24701,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 416
+   "id": 417
   },
   {
    "kind": "fix",
@@ -22645,7 +24869,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 415
+   "id": 416
   },
   {
    "kind": "fix",
@@ -22769,7 +24993,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 414
+   "id": 415
   },
   {
    "kind": "fix",
@@ -23088,7 +25312,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 413
+   "id": 414
   },
   {
    "kind": "fix",
@@ -23392,7 +25616,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 412
+   "id": 413
   },
   {
    "kind": "fix",
@@ -23688,7 +25912,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 411
+   "id": 412
   },
   {
    "kind": "fix",
@@ -23972,7 +26196,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 410
+   "id": 411
   },
   {
    "kind": "fix",
@@ -24268,7 +26492,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 409
+   "id": 410
   },
   {
    "kind": "fix",
@@ -24548,7 +26772,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 408
+   "id": 409
   },
   {
    "kind": "fix",
@@ -24873,7 +27097,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 407
+   "id": 408
   },
   {
    "kind": "fix",
@@ -25185,7 +27409,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 406
+   "id": 407
   },
   {
    "kind": "fix",
@@ -25492,7 +27716,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 405
+   "id": 406
   },
   {
    "kind": "fix",
@@ -25660,7 +27884,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 404
+   "id": 405
   },
   {
    "kind": "fix",
@@ -25964,7 +28188,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 403
+   "id": 404
   },
   {
    "kind": "fix",
@@ -26132,7 +28356,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 402
+   "id": 403
   },
   {
    "kind": "fix",
@@ -26479,7 +28703,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 401
+   "id": 402
   },
   {
    "kind": "fix",
@@ -26707,7 +28931,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 400
+   "id": 401
   },
   {
    "kind": "fix",
@@ -27003,7 +29227,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 399
+   "id": 400
   },
   {
    "kind": "fix",
@@ -27167,7 +29391,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 398
+   "id": 399
   },
   {
    "kind": "fix",
@@ -27463,7 +29687,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 397
+   "id": 398
   },
   {
    "kind": "fix",
@@ -27631,7 +29855,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 396
+   "id": 397
   },
   {
    "kind": "fix",
@@ -27943,7 +30167,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 395
+   "id": 396
   },
   {
    "kind": "fix",
@@ -28239,7 +30463,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 394
+   "id": 395
   },
   {
    "kind": "fix",
@@ -28543,7 +30767,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 393
+   "id": 394
   },
   {
    "kind": "fix",
@@ -28711,7 +30935,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 392
+   "id": 393
   },
   {
    "kind": "fix",
@@ -28843,7 +31067,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 391
+   "id": 392
   },
   {
    "kind": "fix",
@@ -29011,7 +31235,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 390
+   "id": 391
   },
   {
    "kind": "fix",
@@ -29200,7 +31424,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 389
+   "id": 390
   },
   {
    "kind": "fix",
@@ -29399,7 +31623,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 388
+   "id": 389
   },
   {
    "kind": "fix",
@@ -29588,7 +31812,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 387
+   "id": 388
   },
   {
    "kind": "fix",
@@ -29756,7 +31980,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 386
+   "id": 387
   },
   {
    "kind": "fix",
@@ -29924,7 +32148,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 385
+   "id": 386
   },
   {
    "kind": "fix",
@@ -30228,7 +32452,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 384
+   "id": 385
   },
   {
    "kind": "fix",
@@ -30396,7 +32620,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 383
+   "id": 384
   },
   {
    "kind": "fix",
@@ -30524,7 +32748,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 382
+   "id": 383
   },
   {
    "kind": "fix",
@@ -30608,7 +32832,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 381
+   "id": 382
   },
   {
    "kind": "fix",
@@ -30776,7 +33000,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 380
+   "id": 381
   },
   {
    "kind": "fix",
@@ -30880,7 +33104,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 379
+   "id": 380
   },
   {
    "kind": "fix",
@@ -31069,7 +33293,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 378
+   "id": 379
   },
   {
    "kind": "fix",
@@ -31365,7 +33589,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 377
+   "id": 378
   },
   {
    "kind": "fix",
@@ -31533,7 +33757,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 376
+   "id": 377
   },
   {
    "kind": "fix",
@@ -31701,7 +33925,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 375
+   "id": 376
   },
   {
    "kind": "fix",
@@ -32008,7 +34232,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 374
+   "id": 375
   },
   {
    "kind": "fix",
@@ -32187,7 +34411,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 373
+   "id": 374
   },
   {
    "kind": "fix",
@@ -32502,7 +34726,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 372
+   "id": 373
   },
   {
    "kind": "fix",
@@ -32711,7 +34935,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 371
+   "id": 372
   },
   {
    "kind": "fix",
@@ -33068,7 +35292,7 @@
     "waiting_on": "nobody",
     "next": "Tests are running"
    },
-   "id": 370
+   "id": 371
   },
   {
    "kind": "fix",
@@ -33287,7 +35511,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 369
+   "id": 370
   },
   {
    "kind": "fix",
@@ -33590,7 +35814,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by yili-db. Waiting to be merged"
    },
-   "id": 368
+   "id": 369
   },
   {
    "kind": "fix",
@@ -33917,7 +36141,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 367
+   "id": 368
   },
   {
    "kind": "fix",
@@ -34272,7 +36496,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 366
+   "id": 367
   },
   {
    "kind": "fix",
@@ -34445,7 +36669,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review"
    },
-   "id": 365
+   "id": 366
   },
   {
    "kind": "fix",
@@ -34562,7 +36786,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 364
+   "id": 365
   },
   {
    "kind": "fix",
@@ -34791,7 +37015,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 363
+   "id": 364
   },
   {
    "kind": "fix",
@@ -35038,7 +37262,7 @@
     "waiting_on": "maintainers",
     "next": "Tests pass. Waiting for a maintainer to review. Sergey-Bar approved it as a community reviewer"
    },
-   "id": 362
+   "id": 363
   },
   {
    "kind": "fix",
@@ -35108,7 +37332,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 361
+   "id": 362
   },
   {
    "kind": "fix",
@@ -35188,7 +37412,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 360
+   "id": 361
   },
   {
    "kind": "fix",
@@ -35319,7 +37543,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 359
+   "id": 360
   },
   {
    "kind": "fix",
@@ -35508,7 +37732,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 358
+   "id": 359
   },
   {
    "kind": "fix",
@@ -35843,7 +38067,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 357
+   "id": 358
   },
   {
    "kind": "fix",
@@ -36120,7 +38344,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 356
+   "id": 357
   },
   {
    "kind": "fix",
@@ -36395,7 +38619,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 355
+   "id": 356
   },
   {
    "kind": "fix",
@@ -36548,7 +38772,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 354
+   "id": 355
   },
   {
    "kind": "fix",
@@ -36913,7 +39137,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 353
+   "id": 354
   },
   {
    "kind": "fix",
@@ -37077,7 +39301,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 352
+   "id": 353
   },
   {
    "kind": "fix",
@@ -37181,7 +39405,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 351
+   "id": 352
   },
   {
    "kind": "fix",
@@ -37349,7 +39573,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 350
+   "id": 351
   },
   {
    "kind": "fix",
@@ -37517,7 +39741,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 349
+   "id": 350
   },
   {
    "kind": "fix",
@@ -37746,7 +39970,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 348
+   "id": 349
   },
   {
    "kind": "fix",
@@ -37914,7 +40138,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 347
+   "id": 348
   },
   {
    "kind": "fix",
@@ -38143,7 +40367,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 346
+   "id": 347
   },
   {
    "kind": "fix",
@@ -38356,7 +40580,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 345
+   "id": 346
   },
   {
    "kind": "fix",
@@ -38585,7 +40809,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 344
+   "id": 345
   },
   {
    "kind": "fix",
@@ -38830,7 +41054,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by shba24. Waiting to be merged"
    },
-   "id": 343
+   "id": 344
   },
   {
    "kind": "fix",
@@ -39195,7 +41419,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by shba24. Waiting to be merged"
    },
-   "id": 342
+   "id": 343
   },
   {
    "kind": "fix",
@@ -39566,7 +41790,7 @@
     "waiting_on": "maintainers",
     "next": "Requested changes are pushed. Waiting for yili-db to look again"
    },
-   "id": 341
+   "id": 342
   },
   {
    "kind": "fix",
@@ -39785,7 +42009,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 340
+   "id": 341
   },
   {
    "kind": "fix",
@@ -40110,7 +42334,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 339
+   "id": 340
   },
   {
    "kind": "fix",
@@ -40289,7 +42513,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 338
+   "id": 339
   },
   {
    "kind": "fix",
@@ -40377,7 +42601,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 337
+   "id": 338
   },
   {
    "kind": "fix",
@@ -40636,7 +42860,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 336
+   "id": 337
   },
   {
    "kind": "fix",
@@ -40927,7 +43151,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 335
+   "id": 336
   },
   {
    "kind": "fix",
@@ -41171,7 +43395,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 334
+   "id": 335
   },
   {
    "kind": "fix",
@@ -41283,7 +43507,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 333
+   "id": 334
   },
   {
    "kind": "fix",
@@ -41451,7 +43675,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 332
+   "id": 333
   },
   {
    "kind": "fix",
@@ -41694,7 +43918,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 331
+   "id": 332
   },
   {
    "kind": "fix",
@@ -41862,7 +44086,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 330
+   "id": 331
   },
   {
    "kind": "fix",
@@ -42169,7 +44393,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 329
+   "id": 330
   },
   {
    "kind": "fix",
@@ -42496,7 +44720,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 328
+   "id": 329
   },
   {
    "kind": "fix",
@@ -42620,7 +44844,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 327
+   "id": 328
   },
   {
    "kind": "fix",
@@ -42788,7 +45012,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 326
+   "id": 327
   },
   {
    "kind": "fix",
@@ -43084,7 +45308,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 325
+   "id": 326
   },
   {
    "kind": "fix",
@@ -43263,7 +45487,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 324
+   "id": 325
   },
   {
    "kind": "fix",
@@ -43559,7 +45783,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 323
+   "id": 324
   },
   {
    "kind": "fix",
@@ -43748,7 +45972,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 322
+   "id": 323
   },
   {
    "kind": "fix",
@@ -43996,7 +46220,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 321
+   "id": 322
   },
   {
    "kind": "fix",
@@ -44333,7 +46557,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 320
+   "id": 321
   },
   {
    "kind": "fix",
@@ -44617,7 +46841,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 319
+   "id": 320
   },
   {
    "kind": "fix",
@@ -44733,7 +46957,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 318
+   "id": 319
   },
   {
    "kind": "fix",
@@ -44922,7 +47146,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 317
+   "id": 318
   },
   {
    "kind": "fix",
@@ -45090,7 +47314,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 316
+   "id": 317
   },
   {
    "kind": "fix",
@@ -45190,7 +47414,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 315
+   "id": 316
   },
   {
    "kind": "fix",
@@ -45417,7 +47641,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 314
+   "id": 315
   },
   {
    "kind": "report",
@@ -45449,7 +47673,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 313
+   "id": 314
   },
   {
    "kind": "report",
@@ -45481,7 +47705,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 312
+   "id": 313
   },
   {
    "kind": "fix",
@@ -45646,7 +47870,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 311
+   "id": 312
   },
   {
    "kind": "fix",
@@ -45831,7 +48055,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 310
+   "id": 311
   },
   {
    "kind": "fix",
@@ -45944,7 +48168,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 309
+   "id": 310
   },
   {
    "kind": "fix",
@@ -45994,7 +48218,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 308
+   "id": 309
   },
   {
    "kind": "fix",
@@ -46191,7 +48415,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 307
+   "id": 308
   },
   {
    "kind": "report",
@@ -46234,7 +48458,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 306
+   "id": 307
   },
   {
    "kind": "fix",
@@ -46443,7 +48667,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 305
+   "id": 306
   },
   {
    "kind": "fix",
@@ -46816,7 +49040,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 304
+   "id": 305
   },
   {
    "kind": "fix",
@@ -47005,7 +49229,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 303
+   "id": 304
   },
   {
    "kind": "fix",
@@ -47204,7 +49428,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 302
+   "id": 303
   },
   {
    "kind": "fix",
@@ -47561,7 +49785,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 301
+   "id": 302
   },
   {
    "kind": "fix",
@@ -47927,7 +50151,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 300
+   "id": 301
   },
   {
    "kind": "fix",
@@ -48245,7 +50469,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 299
+   "id": 300
   },
   {
    "kind": "fix",
@@ -48454,7 +50678,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 298
+   "id": 299
   },
   {
    "kind": "fix",
@@ -48819,7 +51043,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 297
+   "id": 298
   },
   {
    "kind": "fix",
@@ -49179,6 +51403,374 @@
     ],
     "last_push": "2026-12-18T00:13:39Z",
     "updated_at": "2026-12-19T01:20:23Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 297
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "merged",
+   "title": "Use an Iceberg namespace's location and comment as the schema's storage root and comment",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T03:37:02Z",
+   "merged_at": "2026-12-22",
+   "reported": true,
+   "pr": {
+    "number": 2632,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2632"
+   },
+   "issue": {
+    "number": 2665,
+    "url": "https://github.com/unitycatalog/unitycatalog/issues/2665"
+   },
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/auth/AuthorizeExpressions.java",
+     "lines": [
+      [
+       "h",
+       "@@ -96,8 +96,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  /**"
+      ],
+      [
+       "c",
+       "   * Catalog tier for creating a schema: catalog {@code OWNER}, or {@code USE_CATALOG} + {@code"
+      ],
+      [
+       "d",
+       "   * CREATE_SCHEMA}. Used directly by Iceberg {@code createNamespace} (no storage root); {@link"
+      ],
+      [
+       "d",
+       "   * #CREATE_SCHEMA_WITH_STORAGE_ROOT} wraps it for the UC REST endpoint."
+      ],
+      [
+       "a",
+       "   * CREATE_SCHEMA}. {@link #CREATE_SCHEMA_WITH_STORAGE_ROOT} wraps it for the create endpoints."
+      ],
+      [
+       "c",
+       "   */"
+      ],
+      [
+       "c",
+       "  public static final String CREATE_SCHEMA ="
+      ],
+      [
+       "c",
+       "      \"\"\""
+      ],
+      [
+       "h",
+       "@@ -106,9 +105,10 @@"
+      ],
+      [
+       "c",
+       "      \"\"\";"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  /**"
+      ],
+      [
+       "d",
+       "   * UC REST create-schema policy: the {@link #CREATE_SCHEMA} catalog tier plus, when a {@code"
+      ],
+      [
+       "d",
+       "   * storage_root} is supplied, {@code OWNER}/{@code CREATE_MANAGED_STORAGE} on the covering"
+      ],
+      [
+       "d",
+       "   * (non-overlapping) external location. Mirrors the createCatalog storage-root gate."
+      ],
+      [
+       "a",
+       "   * Create-schema policy of UC REST {@code createSchema} and Iceberg REST {@code createNamespace}"
+      ],
+      [
+       "a",
+       "   * (whose {@code location} property is the storage root): the {@link #CREATE_SCHEMA} catalog tier"
+      ],
+      [
+       "a",
+       "   * plus, when a {@code storage_root} is supplied, {@code OWNER}/{@code CREATE_MANAGED_STORAGE} on"
+      ],
+      [
+       "a",
+       "   * the covering (non-overlapping) external location. Mirrors the createCatalog storage-root gate."
+      ],
+      [
+       "c",
+       "   */"
+      ],
+      [
+       "c",
+       "  public static final String CREATE_SCHEMA_WITH_STORAGE_ROOT ="
+      ],
+      [
+       "c",
+       "      \"(\""
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 5
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/SchemaRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -30,6 +30,7 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.utils.ValidationUtils;"
+      ],
+      [
+       "c",
+       "import java.sql.Connection;"
+      ],
+      [
+       "c",
+       "import java.util.ArrayList;"
+      ],
+      [
+       "a",
+       "import java.util.Collection;"
+      ],
+      [
+       "c",
+       "import java.util.Date;"
+      ],
+      [
+       "c",
+       "import java.util.HashMap;"
+      ],
+      [
+       "c",
+       "import java.util.LinkedHashSet;"
+      ],
+      [
+       "h",
+       "@@ -282,39 +283,77 @@"
+      ],
+      [
+       "c",
+       "   * <p>The read and the write happen in one transaction, so two callers patching different keys"
+      ],
+      [
+       "c",
+       "   * cannot lose each other's change."
+      ],
+      [
+       "c",
+       "   *"
+      ],
+      [
+       "a",
+       "   * <p>{@code commentKey} names the key that stands for the schema's comment: setting it sets the"
+      ],
+      [
+       "a",
+       "   * comment, and removing it clears the comment. A plain property of that name, which a schema can"
+      ],
+      [
+       "a",
+       "   * hold from before, is dropped either way, so it cannot shadow the comment."
+      ],
+      [
+       "a",
+       "   *"
+      ],
+      [
+       "a",
+       "   * <p>{@code locationKey} names the key that stands for the schema's storage root, which managed"
+      ],
+      [
+       "a",
+       "   * tables are stored under and which cannot be moved: setting it, or removing it from a schema"
+      ],
+      [
+       "a",
+       "   * that has a storage root, fails with {@link ErrorCode#UNIMPLEMENTED}. A schema without a storage"
+      ],
+      [
+       "a",
+       "   * root may still hold a plain property of that name from before, which can be removed like any"
+      ],
+      [
+       "a",
+       "   * other. The check runs on the schema read in this transaction, so a missing schema is reported"
+      ],
+      [
+       "a",
+       "   * first."
+      ],
+      [
+       "a",
+       "   *"
+      ],
+      [
+       "a",
+       "   * <p>The property rows are deleted before the schema row is written, whether or not the comment"
+      ],
+      [
+       "a",
+       "   * changes, so two patches of one schema take their row locks in the same order."
+      ],
+      [
+       "a",
+       "   *"
+      ],
+      [
+       "a",
+       "   * @param commentKey the key that is the schema's comment rather than a property"
+      ],
+      [
+       "a",
+       "   * @param locationKey the key that is the schema's storage root rather than a property"
+      ],
+      [
+       "c",
+       "   * @return the keys that were set, the keys that were removed, and the keys asked to be removed"
+      ],
+      [
+       "c",
+       "   *     that the schema did not have"
+      ]
+     ],
+     "truncated": true,
+     "additions": 49,
+     "deletions": 10
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
+     "lines": [
+      [
+       "h",
+       "@@ -63,6 +63,7 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.iceberg.IcebergCommitLocationExtractor;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.iceberg.IcebergCommitTableTypeExtractor;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.iceberg.IcebergCreateTableTypeExtractor;"
+      ],
+      [
+       "a",
+       "import io.unitycatalog.server.service.iceberg.IcebergNamespaceLocationExtractor;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.iceberg.IcebergRenameSourceSchemaExtractor;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 52,
+     "deletions": 9
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-22T20:07:54Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#pullrequestreview-6467633091",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] The merge of main looks right: the property validation from #2637 runs before any stored row is removed, the property rows are still locked before the schema row, and the folded staged-create tests sit next to this PR's update test. The Iceberg suites and the schema property tests pass at this head. As a…",
+      "answered": true
+     },
+     {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-22T00:22:52Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#pullrequestreview-6450895981",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] The namespace update path reads cleanly now, the property rows are locked before the schema row in every patch, and the focused suites pass at this head. Approving. As a follow-up, could a Spark case be added through Iceberg's REST SparkCatalog for `CREATE SCHEMA ... COMMENT ... LOCATION ...`? The Java-c…",
+      "answered": true
+     },
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-18T08:34:13Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#pullrequestreview-6407274721",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for the work on this; the comment handling and the 501 status now read clearly. Before approval, the lock order in `applyPropertyChanges` and the five new server tests in `IcebergRestCatalogTest` would need a change, and three small nits are inline.",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-18T08:34:13Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#discussion_r4974957481",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/SchemaRepository.java",
+      "text": "[AI Assisted] Two concurrent updates of one namespace can take the row locks in opposite orders: a patch that changes the `comment` dirties the schema row before the property rows are deleted, while a property-only patch deletes them first. This is read from the code, not reproduced. One way to use the same order in b…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-18T08:34:13Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#discussion_r4974957497",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/service/IcebergRestCatalogTest.java",
+      "text": "[AI Assisted] The five new methods each start a server and check one area: `testUpdateNamespaceComment`, `testUpdateNamespaceLegacyCommentProperty`, `testUpdateNamespaceLocationIsUnsupported`, `testUpdateNamespaceRejectsNulls` and `testManagedTableIsStoredUnderTheNamespaceLocation`. Could they be folded into one scena…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-18T08:34:13Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#discussion_r4974957504",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
+      "text": "[AI Assisted] nit: a `location` update on a namespace that does not exist returns 501 here, because no lookup runs before the throw, while a `location` removal reads the schema first and returns 404. Could the schema be read once after the null checks, and the `location` checks applied to it?",
+      "answered": true
+     }
+    ],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
+    "last_push": "2026-12-22T01:11:14Z",
+    "updated_at": "2026-12-23T00:05:13Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -52120,225 +54712,6 @@
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
    "status": "merged",
-   "title": "Send the columns of a set-columns update in the Delta wire form",
-   "date": "2026-12-16",
-   "created_at": "2026-12-16T23:12:53Z",
-   "merged_at": "2026-12-18",
-   "reported": true,
-   "pr": {
-    "number": 2615,
-    "url": "https://github.com/unitycatalog/unitycatalog/pull/2615"
-   },
-   "issue": null,
-   "proof": null,
-   "impact": {
-    "level": "medium",
-    "auto": true
-   },
-   "release": null,
-   "files": [
-    {
-     "path": "clients/python/src/unitycatalog/client/delta/internal/serde/delta_data_type_module.py",
-     "lines": [
-      [
-       "h",
-       "@@ -3,6 +3,8 @@"
-      ],
-      [
-       "c",
-       "``DeltaDataType``, its subtypes, and ``DeltaStructField`` to handle Delta's"
-      ],
-      [
-       "c",
-       "string-or-object wire form (e.g. ``\"long\"`` / ``\"decimal(10,2)\"`` as bare JSON"
-      ],
-      [
-       "c",
-       "strings for primitives, vs. JSON objects for ``array`` / ``map`` / ``struct``)."
-      ],
-      [
-       "a",
-       "It also patches the ``DeltaTableUpdate`` and ``DeltaTableRequirement`` subtypes"
-      ],
-      [
-       "a",
-       "so they serialize and parse all of their fields."
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "This module lives under ``internal/serde/`` because it is implementation"
-      ],
-      [
-       "c",
-       "detail -- it is auto-imported by the generated ``models/__init__.py`` via"
-      ],
-      [
-       "h",
-       "@@ -11,6 +13,9 @@"
-      ],
-      [
-       "c",
-       "\"\"\""
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "import re"
-      ],
-      [
-       "a",
-       "from typing import Union, get_args, get_origin"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "a",
-       "from pydantic import BaseModel"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "from unitycatalog.client.delta.models.delta_array_type import DeltaArrayType"
-      ],
-      [
-       "c",
-       "from unitycatalog.client.delta.models.delta_data_type import DeltaDataType"
-      ],
-      [
-       "h",
-       "@@ -20,6 +25,8 @@"
-      ],
-      [
-       "c",
-       "from unitycatalog.client.delta.models.delta_struct_field import DeltaStructField"
-      ],
-      [
-       "c",
-       "from unitycatalog.client.delta.models.delta_struct_field_metadata import DeltaStructFieldMetadata"
-      ],
-      [
-       "c",
-       "from unitycatalog.client.delta.models.delta_struct_type import DeltaStructType"
-      ],
-      [
-       "a",
-       "from unitycatalog.client.delta.models.delta_table_requirement import DeltaTableRequirement"
-      ],
-      [
-       "a",
-       "from unitycatalog.client.delta.models.delta_table_update import DeltaTableUpdate"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "_DECIMAL_PATTERN = re.compile(r\"decimal\\((\\d+),\\s*(\\d+)\\)\")"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "h",
-       "@@ -98,7 +105,53 @@"
-      ],
-      [
-       "c",
-       "    }"
-      ]
-     ],
-     "truncated": true,
-     "additions": 59,
-     "deletions": 0
-    }
-   ],
-   "track": {
-    "feedback": [
-     {
-      "kind": "review commented",
-      "who": "timothyw553",
-      "at": "2026-12-17T22:33:54Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2615#pullrequestreview-6401499859",
-      "maintainer": true,
-      "path": null,
-      "text": "overall LGTM, no production code issues. i just left one comment on test edge cases.",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-17T22:33:54Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2615#discussion_r4970179461",
-      "maintainer": true,
-      "path": "clients/python/tests/test_api_client.py",
-      "text": "could we also cover falsy values (`\"\"`, `[]`, `0`), `add-commit` without `uniform`, and a malformed `set-columns` case? right now if `to_dict` dropped falsy fields or skipped `Optional` handling, these tests would still pass. [code]",
-      "answered": true
-     },
-     {
-      "kind": "review approved",
-      "who": "yili-db",
-      "at": "2026-12-17T01:56:20Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2615#pullrequestreview-6383731464",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] Reviewed at 7879a48d. The root cause and the fix check out: the generated subtypes really do drop their own fields on parse and serialize nested Delta types in pydantic form, and the patched methods round-trip every update and requirement to the exact Delta wire form. Patching in the serde module is the…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T01:56:20Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2615#discussion_r4956114682",
-      "maintainer": true,
-      "path": "clients/python/src/unitycatalog/client/delta/internal/serde/README.md",
-      "text": "[AI Assisted] nit: the `to_dict` half of this is not what the generator does. The generated `to_dict` does include the own fields; what it gets wrong is the shape of nested Delta types, which come out in pydantic form (`\"type\": {\"type\": \"long\"}`, metadata under `additional_properties`) instead of the Delta wire form.…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-17T01:56:19Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2615#discussion_r4956114664",
-      "maintainer": true,
-      "path": "clients/python/src/unitycatalog/client/delta/internal/serde/delta_data_type_module.py",
-      "text": "[AI Assisted] `_model_class` also returns the inner model for a `List[Model]` annotation, so a future update or requirement field that is a list of models would be passed whole to `Model.from_dict` and fail with a confusing validation error, while `to_dict` would serialize it fine. No field has that shape today, so th…",
-      "answered": true
-     }
-    ],
-    "stage": 5,
-    "checks": "passing",
-    "review": "approved",
-    "approved_by": [
-     "yili-db"
-    ],
-    "last_push": "2026-12-17T23:49:45Z",
-    "updated_at": "2026-12-18T07:22:42Z",
-    "conflicts": false,
-    "last_comment": null,
-    "state": "done",
-    "waiting_on": "nobody",
-    "next": "Merged. It ships in the project's next release"
-   },
-   "id": 283
-  },
-  {
-   "kind": "fix",
-   "repo": "unitycatalog/unitycatalog",
-   "status": "merged",
    "title": "Keep the type of local execution results in the Databricks client",
    "date": "2026-12-16",
    "created_at": "2026-12-16T23:12:49Z",
@@ -52658,7 +55031,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 282
+   "id": 283
   },
   {
    "kind": "fix",
@@ -52857,7 +55230,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 281
+   "id": 282
   },
   {
    "kind": "fix",
@@ -53204,7 +55577,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 280
+   "id": 281
   },
   {
    "kind": "fix",
@@ -53561,7 +55934,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 279
+   "id": 280
   },
   {
    "kind": "fix",
@@ -53712,7 +56085,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 278
+   "id": 279
   },
   {
    "kind": "fix",
@@ -54095,7 +56468,7 @@
     "waiting_on": "maintainers",
     "next": "Approved by shba24, timothyw553, yili-db. Waiting to be merged"
    },
-   "id": 277
+   "id": 278
   },
   {
    "kind": "fix",
@@ -54145,7 +56518,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 276
+   "id": 277
   },
   {
    "kind": "fix",
@@ -54205,7 +56578,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 275
+   "id": 276
   },
   {
    "kind": "fix",
@@ -54255,7 +56628,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 274
+   "id": 275
   },
   {
    "kind": "fix",
@@ -54355,7 +56728,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 273
+   "id": 274
   },
   {
    "kind": "fix",
@@ -54550,7 +56923,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 272
+   "id": 273
   },
   {
    "kind": "fix",
@@ -54718,7 +57091,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 271
+   "id": 272
   },
   {
    "kind": "fix",
@@ -54886,7 +57259,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 270
+   "id": 271
   },
   {
    "kind": "fix",
@@ -55251,7 +57624,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 269
+   "id": 270
   },
   {
    "kind": "fix",
@@ -55564,7 +57937,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 268
+   "id": 269
   },
   {
    "kind": "fix",
@@ -55849,7 +58222,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 267
+   "id": 268
   },
   {
    "kind": "fix",
@@ -56078,7 +58451,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 266
+   "id": 267
   },
   {
    "kind": "fix",
@@ -56433,7 +58806,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 265
+   "id": 266
   },
   {
    "kind": "fix",
@@ -56572,7 +58945,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 264
+   "id": 265
   },
   {
    "kind": "fix",
@@ -56751,7 +59124,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 263
+   "id": 264
   },
   {
    "kind": "fix",
@@ -57058,7 +59431,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 262
+   "id": 263
   },
   {
    "kind": "fix",
@@ -57226,7 +59599,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 261
+   "id": 262
   },
   {
    "kind": "fix",
@@ -57405,7 +59778,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 260
+   "id": 261
   },
   {
    "kind": "fix",
@@ -57545,7 +59918,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 259
+   "id": 260
   },
   {
    "kind": "fix",
@@ -57911,7 +60284,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 258
+   "id": 259
   },
   {
    "kind": "fix",
@@ -58276,7 +60649,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 257
+   "id": 258
   },
   {
    "kind": "fix",
@@ -58388,7 +60761,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 256
+   "id": 257
   },
   {
    "kind": "fix",
@@ -58524,7 +60897,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 255
+   "id": 256
   },
   {
    "kind": "fix",
@@ -58692,7 +61065,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 254
+   "id": 255
   },
   {
    "kind": "fix",
@@ -58852,7 +61225,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 253
+   "id": 254
   },
   {
    "kind": "fix",
@@ -58952,7 +61325,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 252
+   "id": 253
   },
   {
    "kind": "fix",
@@ -59068,7 +61441,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 251
+   "id": 252
   },
   {
    "kind": "fix",
@@ -59267,7 +61640,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 250
+   "id": 251
   },
   {
    "kind": "fix",
@@ -59435,7 +61808,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 249
+   "id": 250
   },
   {
    "kind": "fix",
@@ -59614,7 +61987,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 248
+   "id": 249
   },
   {
    "kind": "fix",
@@ -59789,7 +62162,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 247
+   "id": 248
   },
   {
    "kind": "fix",
@@ -59946,7 +62319,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 246
+   "id": 247
   },
   {
    "kind": "fix",
@@ -59996,7 +62369,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 245
+   "id": 246
   },
   {
    "kind": "fix",
@@ -60311,7 +62684,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 244
+   "id": 245
   },
   {
    "kind": "fix",
@@ -60634,7 +63007,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 243
+   "id": 244
   },
   {
    "kind": "fix",
@@ -60746,7 +63119,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 242
+   "id": 243
   },
   {
    "kind": "fix",
@@ -60935,7 +63308,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 241
+   "id": 242
   },
   {
    "kind": "fix",
@@ -61207,7 +63580,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 240
+   "id": 241
   },
   {
    "kind": "fix",
@@ -61375,7 +63748,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 239
+   "id": 240
   },
   {
    "kind": "fix",
@@ -61543,7 +63916,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 238
+   "id": 239
   },
   {
    "kind": "fix",
@@ -61711,7 +64084,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 237
+   "id": 238
   },
   {
    "kind": "fix",
@@ -61892,7 +64265,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 236
+   "id": 237
   },
   {
    "kind": "fix",
@@ -62020,7 +64393,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 235
+   "id": 236
   },
   {
    "kind": "fix",
@@ -62236,7 +64609,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 234
+   "id": 235
   },
   {
    "kind": "fix",
@@ -62392,7 +64765,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 233
+   "id": 234
   },
   {
    "kind": "fix",
@@ -62560,7 +64933,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 232
+   "id": 233
   },
   {
    "kind": "fix",
@@ -62779,7 +65152,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 231
+   "id": 232
   },
   {
    "kind": "fix",
@@ -62907,7 +65280,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 230
+   "id": 231
   },
   {
    "kind": "fix",
@@ -63075,7 +65448,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 229
+   "id": 230
   },
   {
    "kind": "fix",
@@ -63243,7 +65616,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 228
+   "id": 229
   },
   {
    "kind": "fix",
@@ -63539,7 +65912,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 227
+   "id": 228
   },
   {
    "kind": "fix",
@@ -63707,7 +66080,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 226
+   "id": 227
   },
   {
    "kind": "fix",
@@ -64011,7 +66384,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 225
+   "id": 226
   },
   {
    "kind": "fix",
@@ -64318,7 +66691,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 224
+   "id": 225
   },
   {
    "kind": "fix",
@@ -64486,7 +66859,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 223
+   "id": 224
   },
   {
    "kind": "fix",
@@ -64654,7 +67027,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 222
+   "id": 223
   },
   {
    "kind": "fix",
@@ -64822,7 +67195,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 221
+   "id": 222
   },
   {
    "kind": "fix",
@@ -64914,7 +67287,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 220
+   "id": 221
   },
   {
    "kind": "fix",
@@ -65082,7 +67455,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 219
+   "id": 220
   },
   {
    "kind": "fix",
@@ -65314,7 +67687,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 218
+   "id": 219
   },
   {
    "kind": "fix",
@@ -65482,7 +67855,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 217
+   "id": 218
   },
   {
    "kind": "fix",
@@ -65789,7 +68162,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 216
+   "id": 217
   },
   {
    "kind": "fix",
@@ -65957,7 +68330,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 215
+   "id": 216
   },
   {
    "kind": "fix",
@@ -66061,7 +68434,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 214
+   "id": 215
   },
   {
    "kind": "fix",
@@ -66221,7 +68594,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 213
+   "id": 214
   },
   {
    "kind": "fix",
@@ -66389,7 +68762,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 212
+   "id": 213
   },
   {
    "kind": "fix",
@@ -66473,7 +68846,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 211
+   "id": 212
   },
   {
    "kind": "fix",
@@ -66601,7 +68974,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 210
+   "id": 211
   },
   {
    "kind": "fix",
@@ -66830,7 +69203,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 209
+   "id": 210
   },
   {
    "kind": "fix",
@@ -66987,7 +69360,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 208
+   "id": 209
   },
   {
    "kind": "fix",
@@ -67364,7 +69737,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 207
+   "id": 208
   },
   {
    "kind": "fix",
@@ -67593,7 +69966,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 206
+   "id": 207
   },
   {
    "kind": "fix",
@@ -67958,7 +70331,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 205
+   "id": 206
   },
   {
    "kind": "fix",
@@ -68187,7 +70560,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 204
+   "id": 205
   },
   {
    "kind": "fix",
@@ -68404,7 +70777,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 203
+   "id": 204
   },
   {
    "kind": "fix",
@@ -68695,7 +71068,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 202
+   "id": 203
   },
   {
    "kind": "fix",
@@ -69060,7 +71433,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 201
+   "id": 202
   },
   {
    "kind": "fix",
@@ -69415,7 +71788,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 200
+   "id": 201
   },
   {
    "kind": "fix",
@@ -69662,7 +72035,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 199
+   "id": 200
   },
   {
    "kind": "report",
@@ -69694,7 +72067,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 198
+   "id": 199
   },
   {
    "kind": "fix",
@@ -69924,7 +72297,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 197
+   "id": 198
   },
   {
    "kind": "fix",
@@ -70284,7 +72657,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 196
+   "id": 197
   },
   {
    "kind": "fix",
@@ -70649,7 +73022,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 195
+   "id": 196
   },
   {
    "kind": "fix",
@@ -71011,7 +73384,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 194
+   "id": 195
   },
   {
    "kind": "fix",
@@ -71368,7 +73741,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 193
+   "id": 194
   },
   {
    "kind": "fix",
@@ -71737,7 +74110,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 192
+   "id": 193
   },
   {
    "kind": "fix",
@@ -71838,7 +74211,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 191
+   "id": 192
   },
   {
    "kind": "fix",
@@ -72218,7 +74591,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 190
+   "id": 191
   },
   {
    "kind": "fix",
@@ -72437,7 +74810,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 189
+   "id": 190
   },
   {
    "kind": "report",
@@ -72480,7 +74853,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 188
+   "id": 189
   },
   {
    "kind": "report",
@@ -72526,7 +74899,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 187
+   "id": 188
   },
   {
    "kind": "fix",
@@ -72630,7 +75003,7 @@
     "waiting_on": "maintainers",
     "next": "A bot closed the PR until maintainers label the issue `ready`. It gets reopened once they do"
    },
-   "id": 186
+   "id": 187
   },
   {
    "kind": "fix",
@@ -72829,7 +75202,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 185
+   "id": 186
   },
   {
    "kind": "fix",
@@ -73203,7 +75576,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 184
+   "id": 185
   },
   {
    "kind": "fix",
@@ -73568,7 +75941,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 183
+   "id": 184
   },
   {
    "kind": "fix",
@@ -73797,7 +76170,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 182
+   "id": 183
   },
   {
    "kind": "fix",
@@ -74066,7 +76439,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 181
+   "id": 182
   },
   {
    "kind": "fix",
@@ -74432,7 +76805,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 180
+   "id": 181
   },
   {
    "kind": "fix",
@@ -74482,7 +76855,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 179
+   "id": 180
   },
   {
    "kind": "fix",
@@ -74851,7 +77224,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 178
+   "id": 179
   },
   {
    "kind": "report",
@@ -74883,7 +77256,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 177
+   "id": 178
   },
   {
    "kind": "report",
@@ -74918,7 +77291,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 176
+   "id": 177
   },
   {
    "kind": "report",
@@ -74950,7 +77323,7 @@
     "waiting_on": "nobody",
     "next": "Closed"
    },
-   "id": 175
+   "id": 176
   },
   {
    "kind": "report",
@@ -75006,7 +77379,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 174
+   "id": 175
   },
   {
    "kind": "report",
@@ -75041,7 +77414,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 173
+   "id": 174
   },
   {
    "kind": "report",
@@ -75076,7 +77449,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 172
+   "id": 173
   },
   {
    "kind": "fix",
@@ -75435,7 +77808,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 171
+   "id": 172
   },
   {
    "kind": "fix",
@@ -75748,7 +78121,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 170
+   "id": 171
   },
   {
    "kind": "fix",
@@ -75977,7 +78350,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 169
+   "id": 170
   },
   {
    "kind": "fix",
@@ -76196,7 +78569,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 168
+   "id": 169
   },
   {
    "kind": "fix",
@@ -76427,7 +78800,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 167
+   "id": 168
   },
   {
    "kind": "fix",
@@ -76649,7 +79022,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 166
+   "id": 167
   },
   {
    "kind": "fix",
@@ -76820,7 +79193,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 165
+   "id": 166
   },
   {
    "kind": "fix",
@@ -77185,7 +79558,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 164
+   "id": 165
   },
   {
    "kind": "fix",
@@ -77414,7 +79787,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 163
+   "id": 164
   },
   {
    "kind": "fix",
@@ -77584,7 +79957,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 162
+   "id": 163
   },
   {
    "kind": "fix",
@@ -77851,7 +80224,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 161
+   "id": 162
   },
   {
    "kind": "fix",
@@ -78074,7 +80447,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 160
+   "id": 161
   },
   {
    "kind": "fix",
@@ -78429,7 +80802,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 159
+   "id": 160
   },
   {
    "kind": "fix",
@@ -78703,7 +81076,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 158
+   "id": 159
   },
   {
    "kind": "fix",
@@ -78838,7 +81211,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 157
+   "id": 158
   },
   {
    "kind": "fix",
@@ -79057,7 +81430,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 156
+   "id": 157
   },
   {
    "kind": "report",
@@ -79092,7 +81465,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 155
+   "id": 156
   },
   {
    "kind": "fix",
@@ -79174,7 +81547,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 154
+   "id": 155
   },
   {
    "kind": "fix",
@@ -79355,7 +81728,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 153
+   "id": 154
   },
   {
    "kind": "fix",
@@ -79680,7 +82053,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 152
+   "id": 153
   },
   {
    "kind": "fix",
@@ -80039,7 +82412,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 151
+   "id": 152
   },
   {
    "kind": "fix",
@@ -80354,7 +82727,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 150
+   "id": 151
   },
   {
    "kind": "fix",
@@ -80658,7 +83031,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 149
+   "id": 150
   },
   {
    "kind": "fix",
@@ -80965,7 +83338,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 148
+   "id": 149
   },
   {
    "kind": "fix",
@@ -81272,7 +83645,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 147
+   "id": 148
   },
   {
    "kind": "fix",
@@ -81322,7 +83695,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 146
+   "id": 147
   },
   {
    "kind": "fix",
@@ -81628,7 +84001,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 145
+   "id": 146
   },
   {
    "kind": "fix",
@@ -82001,7 +84374,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 144
+   "id": 145
   },
   {
    "kind": "fix",
@@ -82230,7 +84603,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 143
+   "id": 144
   },
   {
    "kind": "fix",
@@ -82440,7 +84813,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 142
+   "id": 143
   },
   {
    "kind": "fix",
@@ -82639,7 +85012,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 141
+   "id": 142
   },
   {
    "kind": "fix",
@@ -82798,7 +85171,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 140
+   "id": 141
   },
   {
    "kind": "fix",
@@ -82997,7 +85370,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 139
+   "id": 140
   },
   {
    "kind": "fix",
@@ -83226,7 +85599,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 138
+   "id": 139
   },
   {
    "kind": "fix",
@@ -83563,7 +85936,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 137
+   "id": 138
   },
   {
    "kind": "report",
@@ -83598,7 +85971,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 136
+   "id": 137
   },
   {
    "kind": "fix",
@@ -83963,7 +86336,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 135
+   "id": 136
   },
   {
    "kind": "fix",
@@ -84284,7 +86657,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 134
+   "id": 135
   },
   {
    "kind": "fix",
@@ -84521,7 +86894,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 133
+   "id": 134
   },
   {
    "kind": "fix",
@@ -84740,7 +87113,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 132
+   "id": 133
   },
   {
    "kind": "fix",
@@ -85055,7 +87428,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 131
+   "id": 132
   },
   {
    "kind": "fix",
@@ -85234,7 +87607,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 130
+   "id": 131
   },
   {
    "kind": "fix",
@@ -85530,7 +87903,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 129
+   "id": 130
   },
   {
    "kind": "fix",
@@ -85834,7 +88207,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 128
+   "id": 129
   },
   {
    "kind": "fix",
@@ -86002,7 +88375,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 127
+   "id": 128
   },
   {
    "kind": "fix",
@@ -86306,7 +88679,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 126
+   "id": 127
   },
   {
    "kind": "fix",
@@ -86602,7 +88975,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 125
+   "id": 126
   },
   {
    "kind": "fix",
@@ -86770,7 +89143,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 124
+   "id": 125
   },
   {
    "kind": "report",
@@ -86805,7 +89178,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 123
+   "id": 124
   },
   {
    "kind": "fix",
@@ -86855,7 +89228,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 122
+   "id": 123
   },
   {
    "kind": "fix",
@@ -87018,7 +89391,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 121
+   "id": 122
   },
   {
    "kind": "fix",
@@ -87237,7 +89610,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 120
+   "id": 121
   },
   {
    "kind": "fix",
@@ -87500,7 +89873,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 119
+   "id": 120
   },
   {
    "kind": "fix",
@@ -87550,7 +89923,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 118
+   "id": 119
   },
   {
    "kind": "fix",
@@ -87858,7 +90231,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 117
+   "id": 118
   },
   {
    "kind": "fix",
@@ -88223,7 +90596,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 116
+   "id": 117
   },
   {
    "kind": "fix",
@@ -88442,7 +90815,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 115
+   "id": 116
   },
   {
    "kind": "fix",
@@ -88670,7 +91043,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 114
+   "id": 115
   },
   {
    "kind": "fix",
@@ -88828,7 +91201,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 113
+   "id": 114
   },
   {
    "kind": "fix",
@@ -89192,7 +91565,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 112
+   "id": 113
   },
   {
    "kind": "fix",
@@ -89565,7 +91938,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 111
+   "id": 112
   },
   {
    "kind": "fix",
@@ -89793,7 +92166,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 110
+   "id": 111
   },
   {
    "kind": "fix",
@@ -90041,7 +92414,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 109
+   "id": 110
   },
   {
    "kind": "fix",
@@ -90406,7 +92779,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 108
+   "id": 109
   },
   {
    "kind": "fix",
@@ -90580,7 +92953,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 107
+   "id": 108
   },
   {
    "kind": "fix",
@@ -90629,7 +93002,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 106
+   "id": 107
   },
   {
    "kind": "fix",
@@ -90865,7 +93238,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 105
+   "id": 106
   },
   {
    "kind": "fix",
@@ -91032,7 +93405,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 104
+   "id": 105
   },
   {
    "kind": "fix",
@@ -91303,7 +93676,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 103
+   "id": 104
   },
   {
    "kind": "fix",
@@ -91470,7 +93843,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 102
+   "id": 103
   },
   {
    "kind": "fix",
@@ -91637,7 +94010,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 101
+   "id": 102
   },
   {
    "kind": "fix",
@@ -91932,7 +94305,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 100
+   "id": 101
   },
   {
    "kind": "fix",
@@ -92249,7 +94622,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 99
+   "id": 100
   },
   {
    "kind": "fix",
@@ -92436,7 +94809,7 @@
     "waiting_on": "you",
     "next": "The branch conflicts with main. Rebase it"
    },
-   "id": 98
+   "id": 99
   },
   {
    "kind": "fix",
@@ -92518,7 +94891,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 97
+   "id": 98
   },
   {
    "kind": "fix",
@@ -92895,7 +95268,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 96
+   "id": 97
   },
   {
    "kind": "fix",
@@ -93260,7 +95633,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 95
+   "id": 96
   },
   {
    "kind": "fix",
@@ -93487,7 +95860,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 94
+   "id": 95
   },
   {
    "kind": "fix",
@@ -93844,7 +96217,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 93
+   "id": 94
   },
   {
    "kind": "fix",
@@ -94201,7 +96574,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 92
+   "id": 93
   },
   {
    "kind": "fix",
@@ -94558,7 +96931,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 91
+   "id": 92
   },
   {
    "kind": "fix",
@@ -94899,7 +97272,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 90
+   "id": 91
   },
   {
    "kind": "fix",
@@ -95252,7 +97625,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 89
+   "id": 90
   },
   {
    "kind": "fix",
@@ -95611,6 +97984,360 @@
     "updated_at": "2026-11-13T09:08:31Z",
     "conflicts": false,
     "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 89
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "merged",
+   "title": "Sandbox executor loses function results when the parent process uses more memory than EXECUTOR_MAX_MEMORY_LIMIT",
+   "date": "2026-11-12",
+   "created_at": "2026-11-12T14:43:20Z",
+   "merged_at": "2026-11-12",
+   "reported": true,
+   "pr": {
+    "number": 2218,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2218"
+   },
+   "issue": {
+    "number": 2217,
+    "url": "https://github.com/unitycatalog/unitycatalog/issues/2217"
+   },
+   "proof": null,
+   "impact": {
+    "level": "high",
+    "why": "The sandbox executor lost function results when the parent process used a lot of memory"
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/envs/executor_env_vars.py",
+     "lines": [
+      [
+       "h",
+       "@@ -12,7 +12,9 @@"
+      ],
+      [
+       "c",
+       "    \"EXECUTOR_MAX_MEMORY_LIMIT\","
+      ],
+      [
+       "c",
+       "    int,"
+      ],
+      [
+       "c",
+       "    100,"
+      ],
+      [
+       "d",
+       "    \"Maximum memory limit for the executor measured in MB.\","
+      ],
+      [
+       "a",
+       "    \"Maximum memory limit for the executor measured in MB. In sandbox mode, this is the virtual memory \""
+      ],
+      [
+       "a",
+       "    \"the function can allocate on top of the address space the forked process inherits. In the \""
+      ],
+      [
+       "a",
+       "    \"Databricks client's local mode, it caps the whole subprocess.\","
+      ],
+      [
+       "c",
+       ")"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "EXECUTOR_TIMEOUT = _EnvironmentVariable("
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 1
+    },
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/executor/common.py",
+     "lines": [
+      [
+       "h",
+       "@@ -52,6 +52,14 @@"
+      ],
+      [
+       "c",
+       "    \"and has no functional use in Mac OSX or Windows.\\n\""
+      ],
+      [
+       "c",
+       ")"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "EXITED_WITHOUT_RESULT_MESSAGE_TEMPLATE = ("
+      ],
+      [
+       "a",
+       "    \"The function execution process exited with code {exit_code} before it could report a result. \""
+      ],
+      [
+       "a",
+       "    \"This can happen when the function exits the process itself, or when the process runs out of \""
+      ],
+      [
+       "a",
+       "    \"memory while reporting its result or error. If the function needs more memory, increase the \""
+      ],
+      [
+       "a",
+       "    \"EXECUTOR_MAX_MEMORY_LIMIT environment variable. Any error raised in the process was written to \""
+      ],
+      [
+       "a",
+       "    \"its standard error output.\\n\""
+      ],
+      [
+       "a",
+       ")"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "IMPORT_DISALLOWED_MESSAGE_TEMPLATE = ("
+      ],
+      [
+       "c",
+       "    \"The import of module '{module_name}' is restricted. {import_disallowed_message}\""
+      ],
+      [
+       "c",
+       ")"
+      ]
+     ],
+     "truncated": false,
+     "additions": 8,
+     "deletions": 0
+    },
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/executor/local.py",
+     "lines": [
+      [
+       "h",
+       "@@ -2,8 +2,9 @@"
+      ],
+      [
+       "c",
+       "import builtins"
+      ],
+      [
+       "c",
+       "import logging"
+      ],
+      [
+       "c",
+       "import multiprocessing"
+      ],
+      [
+       "a",
+       "import multiprocessing.connection"
+      ],
+      [
+       "c",
+       "import traceback"
+      ],
+      [
+       "d",
+       "from typing import Any, Callable"
+      ],
+      [
+       "a",
+       "from typing import Any, Callable, Optional"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "try:"
+      ],
+      [
+       "c",
+       "    import resource"
+      ],
+      [
+       "h",
+       "@@ -17,6 +18,7 @@"
+      ],
+      [
+       "c",
+       "    EXECUTOR_TIMEOUT,"
+      ],
+      [
+       "c",
+       ")"
+      ],
+      [
+       "c",
+       "from unitycatalog.ai.core.executor.common import ("
+      ],
+      [
+       "a",
+       "    EXITED_WITHOUT_RESULT_MESSAGE_TEMPLATE,"
+      ],
+      [
+       "c",
+       "    IMPORT_DISALLOWED_MESSAGE,"
+      ],
+      [
+       "c",
+       "    IMPORT_DISALLOWED_MESSAGE_TEMPLATE,"
+      ],
+      [
+       "c",
+       "    MB_CONVERSION,"
+      ],
+      [
+       "h",
+       "@@ -29,6 +31,8 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "_logger = logging.getLogger(__name__)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "_STATM_PATH = \"/proc/self/statm\""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "def _limit_resources(cpu_time_limit: int, memory_limit: int):"
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "h",
+       "@@ -38,7 +42,12 @@"
+      ],
+      [
+       "c",
+       "        This CPU restriction will only work on Unix-based systems. When"
+      ]
+     ],
+     "truncated": true,
+     "additions": 80,
+     "deletions": 20
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "comment",
+      "who": "yili-db",
+      "at": "2026-11-12T21:01:24Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2218#issuecomment-6835830586",
+      "maintainer": true,
+      "path": null,
+      "text": "Hi @maharanay22. Thanks for fixing it. I am going to merge this as-is to fix main branch. Please address the issues in follow up PR.",
+      "answered": true
+     },
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-11-12T20:58:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2218#pullrequestreview-5881907037",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Inline versions of the follow-ups listed in the approval above. Not anchorable in the diff: the `TERMINATED_MESSAGE_TEMPLATE` wording in `ai/core/src/unitycatalog/ai/core/executor/common.py` (around line 50, outside the changed hunk) still describes `EXECUTOR_MAX_MEMORY_LIMIT` as the memory limit for the…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-11-12T20:58:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2218#discussion_r4556253459",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/executor/local.py",
+      "text": "[AI Assisted] `receiver.recv()` can raise more than `EOFError`. If the child dies partway through a frame, `Connection._recv` raises `OSError(\"got end of file during message\")`, and a result that fails to unpickle in the parent raises as well. Both escape `run_in_sandbox`, and `process.join()` is skipped, so the child…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-11-12T20:58:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2218#discussion_r4556253469",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/executor/local.py",
+      "text": "[AI Assisted] Followup, known limitation: after `wait_for` times out, `_receive_result` keeps running until the sentinel fires. Two joins on the same pid are safe, because the second `waitpid` gets ECHILD and `Popen.poll` returns None. The thread only stays blocked when the child died mid-frame and another forked chil…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-11-12T20:58:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2218#discussion_r4556253478",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/executor/common.py",
+      "text": "[AI Assisted] Followup: errors raised by the function are returned as a failure result, not written to standard error. Only a process that could not send its result can leave a traceback on standard error. Could we say that instead, for example: \"If the process could not send a result, its traceback may appear in its…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-11-12T20:58:10Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2218#discussion_r4556253484",
+      "maintainer": true,
+      "path": "ai/core/tests/core/test_local_executor.py",
+      "text": "[AI Assisted] Followup: removing the `None` check in `_limit_resources` would still pass this test, because the TypeError is caught below and no limit is set. Could we assert the info log with `caplog`, like the test around line 252, so the early return is covered?",
+      "answered": true
+     }
+    ],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [],
+    "last_push": "2026-11-12T14:09:12Z",
+    "updated_at": "2026-11-12T21:01:31Z",
+    "conflicts": false,
+    "last_comment": {
+     "who": "yili-db",
+     "at": "2026-11-12T21:01:24Z",
+     "maintainer": true
+    },
     "state": "done",
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
