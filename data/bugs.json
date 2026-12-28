@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-28T18:24:28Z",
+ "generated_at": "2026-12-28T19:30:05Z",
  "stages": [
   "reported",
   "fix sent",
@@ -21,7 +21,7 @@
     "Tool Calling",
     "Windows"
    ],
-   "stars": 4478,
+   "stars": 4479,
    "forks": 819,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
@@ -50,7 +50,7 @@
     "AI data"
    ],
    "stars": 7492,
-   "forks": 1054,
+   "forks": 1055,
    "package": "pylance",
    "impact": null,
    "downloads_month": 3074551,
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 30731,
+   "stars": 30736,
    "forks": 6874,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -133,8 +133,8 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 50995,
-   "forks": 20921,
+   "stars": 50996,
+   "forks": 20922,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 749621644,
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 66298,
-   "forks": 14494,
+   "stars": 66300,
+   "forks": 14496,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 129464745,
@@ -329,6 +329,3914 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Plan the update condition again when a commit is retried",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T18:57:06Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14355,
+    "url": "https://github.com/lance-format/lance/pull/14355"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/dataset/staged/update.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -61,8 +61,8 @@"
+      ],
+      [
+       "c",
+       "        let target = Arc::clone(self.builder.dataset());"
+      ],
+      [
+       "c",
+       "        let predicate_pins_base = self"
+      ],
+      [
+       "c",
+       "            .builder"
+      ],
+      [
+       "d",
+       "            .condition()"
+      ],
+      [
+       "d",
+       "            .is_some_and(|expr| super::predicate_fence_fields(target.schema(), expr).1);"
+      ],
+      [
+       "a",
+       "            .planned_condition()?"
+      ],
+      [
+       "a",
+       "            .is_some_and(|expr| super::predicate_fence_fields(target.schema(), &expr).1);"
+      ],
+      [
+       "c",
+       "        let read_field_ids: Vec<i32> = target"
+      ],
+      [
+       "c",
+       "            .schema()"
+      ],
+      [
+       "c",
+       "            .fields"
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 2
+    },
+    {
+     "path": "rust/lance/src/dataset/write/update.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -97,7 +97,7 @@"
+      ],
+      [
+       "c",
+       "    /// The dataset snapshot to update."
+      ],
+      [
+       "c",
+       "    dataset: Arc<Dataset>,"
+      ],
+      [
+       "c",
+       "    /// The condition to apply to find matching rows to update. If None, all rows are updated."
+      ],
+      [
+       "d",
+       "    condition: Option<Expr>,"
+      ],
+      [
+       "a",
+       "    condition: Option<UpdateCondition>,"
+      ],
+      [
+       "c",
+       "    /// Original SQL assignments by the resolved names of the assigned field's"
+      ],
+      [
+       "c",
+       "    /// path, replanned against each attempt's schema. No path is a prefix of"
+      ],
+      [
+       "c",
+       "    /// another."
+      ],
+      [
+       "h",
+       "@@ -110,6 +110,33 @@"
+      ],
+      [
+       "c",
+       "    transaction_properties: Option<Arc<HashMap<String, String>>>,"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// The row filter of an update as the caller gave it, planned again against each"
+      ],
+      [
+       "a",
+       "/// attempt's schema. Planning bakes in the column types of one schema: on an"
+      ],
+      [
+       "a",
+       "/// `Int32` column, `x < 3000000000` becomes a check that accepts every value,"
+      ],
+      [
+       "a",
+       "/// which would match the wrong rows once a concurrent change makes `x` an `Int64`."
+      ],
+      [
+       "a",
+       "#[derive(Debug, Clone)]"
+      ],
+      [
+       "a",
+       "enum UpdateCondition {"
+      ],
+      [
+       "a",
+       "    Sql(String),"
+      ],
+      [
+       "a",
+       "    Expr(Expr),"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "impl UpdateCondition {"
+      ],
+      [
+       "a",
+       "    fn plan(&self, schema: &LanceSchema) -> Result<Expr> {"
+      ],
+      [
+       "a",
+       "        let planner = Planner::new(Arc::new(UpdateBuilder::filterable_schema(schema)));"
+      ],
+      [
+       "a",
+       "        let expr = match self {"
+      ],
+      [
+       "a",
+       "            Self::Sql(filter) => planner"
+      ],
+      [
+       "a",
+       "                .parse_filter(filter)"
+      ],
+      [
+       "a",
+       "                .map_err(box_error)"
+      ]
+     ],
+     "truncated": true,
+     "additions": 107,
+     "deletions": 22
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T03:09:01Z",
+    "updated_at": "2026-12-28T18:57:10Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 584
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Recompute checkpointed add_columns fragments whose files were removed",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T18:55:13Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14354,
+    "url": "https://github.com/lance-format/lance/pull/14354"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/udf.py",
+     "lines": [
+      [
+       "h",
+       "@@ -293,6 +293,8 @@"
+      ],
+      [
+       "c",
+       "    def insert_fragment(self, fragment_id: int, fragment: str):"
+      ],
+      [
+       "c",
+       "        \"\"\"Save a JSON string of a fragment to the cache.\"\"\""
+      ],
+      [
+       "c",
+       "        with closing(self._connect()) as conn:"
+      ],
+      [
+       "a",
+       "            # Replace a saved fragment whose data files were removed."
+      ],
+      [
+       "a",
+       "            conn.execute(\"DELETE FROM fragments WHERE fragment_id = ?\", (fragment_id,))"
+      ],
+      [
+       "c",
+       "            conn.execute("
+      ],
+      [
+       "c",
+       "                \"INSERT INTO fragments (fragment_id, data) VALUES (?, ?)\","
+      ],
+      [
+       "c",
+       "                (fragment_id, fragment),"
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance/src/dataset/schema_evolution.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1034,6 +1034,27 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// Whether the data files a checkpointed fragment adds to `fragment` still exist."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// No version references them until add_columns commits, so"
+      ],
+      [
+       "a",
+       "/// [`Dataset::cleanup_old_versions`] can remove them before the call is resumed."
+      ],
+      [
+       "a",
+       "async fn checkpointed_files_exist(fragment: &FileFragment, cached: &Fragment) -> Result<bool> {"
+      ],
+      [
+       "a",
+       "    let existing = &fragment.metadata().files;"
+      ],
+      [
+       "a",
+       "    for file in &cached.files {"
+      ],
+      [
+       "a",
+       "        if existing"
+      ],
+      [
+       "a",
+       "            .iter()"
+      ],
+      [
+       "a",
+       "            .any(|other| other.base_id == file.base_id && other.path == file.path)"
+      ],
+      [
+       "a",
+       "        {"
+      ],
+      [
+       "a",
+       "            continue;"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "a",
+       "        let (store, path) = fragment.dataset().resolve_data_file_location(file).await?;"
+      ],
+      [
+       "a",
+       "        if !store.exists(&path).await? {"
+      ],
+      [
+       "a",
+       "            return Ok(false);"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       "    Ok(true)"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "async fn add_columns_parallelism("
+      ],
+      [
+       "c",
+       "    fragments: &[FileFragment],"
+      ],
+      [
+       "c",
+       "    read_columns: Option<&[String]>,"
+      ],
+      [
+       "h",
+       "@@ -1414,8 +1435,13 @@"
+      ],
+      [
+       "c",
+       "                    })"
+      ]
+     ],
+     "truncated": true,
+     "additions": 28,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "failing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T02:40:05Z",
+    "updated_at": "2026-12-28T18:55:16Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
+   },
+   "id": 583
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Read only the struct fields that a query uses",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T18:53:06Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14353,
+    "url": "https://github.com/lance-format/lance/pull/14353"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/dataset/sql.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1214,7 +1214,8 @@"
+      ],
+      [
+       "c",
+       "    use arrow_array::types::{Int32Type, Int64Type, UInt64Type};"
+      ],
+      [
+       "c",
+       "    use arrow_array::{Int32Array, RecordBatch, RecordBatchIterator, StringArray, UInt64Array};"
+      ],
+      [
+       "c",
+       "    use arrow_schema::Schema as ArrowSchema;"
+      ],
+      [
+       "d",
+       "    use arrow_schema::{DataType, Field};"
+      ],
+      [
+       "a",
+       "    use arrow_schema::{DataType, Field, Fields};"
+      ],
+      [
+       "a",
+       "    use arrow_select::concat::concat_batches;"
+      ],
+      [
+       "c",
+       "    use datafusion::common::{DataFusionError, ParamValues, ScalarValue};"
+      ],
+      [
+       "c",
+       "    use datafusion::datasource::{MemTable, TableProvider};"
+      ],
+      [
+       "c",
+       "    use lance_arrow::json::ARROW_JSON_EXT_NAME;"
+      ],
+      [
+       "h",
+       "@@ -2885,6 +2886,89 @@"
+      ],
+      [
+       "c",
+       "        pretty_assertions::assert_eq!(results[0].column(0).as_primitive::<Int64Type>().value(0), 3);"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// A query on one field of a struct reads that field, not the whole struct."
+      ],
+      [
+       "a",
+       "    #[rstest]"
+      ],
+      [
+       "a",
+       "    #[case::field(\"image['path']\", \"\", &[\"path\"])]"
+      ],
+      [
+       "a",
+       "    #[case::nested_field(\"image['meta']['tag']\", \"\", &[\"meta\", \"tag\"])]"
+      ],
+      [
+       "a",
+       "    // Without an index the filter runs first, and `image` is read for its matches."
+      ],
+      [
+       "a",
+       "    #[case::filtered(\"image['path']\", \"WHERE id >= 0\", &[\"path\"])]"
+      ],
+      [
+       "a",
+       "    #[case::read_with_filter(\"image['width']\", \"WHERE id >= 0\", &[\"width\"])]"
+      ],
+      [
+       "a",
+       "    #[case::filter_on_sibling(\"image['path']\", \"WHERE image['width'] IS NOT NULL\", &[\"path\"])]"
+      ],
+      [
+       "a",
+       "    #[tokio::test]"
+      ],
+      [
+       "a",
+       "    async fn test_sql_struct_field_reads_only_that_field("
+      ],
+      [
+       "a",
+       "        #[case] field: &str,"
+      ],
+      [
+       "a",
+       "        #[case] filter: &str,"
+      ],
+      [
+       "a",
+       "        #[case] path: &[&str],"
+      ],
+      [
+       "a",
+       "    ) {"
+      ],
+      [
+       "a",
+       "        let ds = image_dataset().await;"
+      ],
+      [
+       "a",
+       "        // The full read also caches the file metadata."
+      ]
+     ],
+     "truncated": true,
+     "additions": 85,
+     "deletions": 1
+    },
+    {
+     "path": "rust/lance/src/io/exec/filtered_read.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -10,6 +10,7 @@"
+      ],
+      [
+       "c",
+       "mod read_schemas;"
+      ],
+      [
+       "c",
+       "mod row_stream;"
+      ],
+      [
+       "c",
+       "mod stream;"
+      ],
+      [
+       "a",
+       "mod struct_projection;"
+      ],
+      [
+       "c",
+       "#[cfg(test)]"
+      ],
+      [
+       "c",
+       "mod tests;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -64,6 +65,7 @@"
+      ],
+      [
+       "c",
+       "use datafusion_physical_plan::Statistics;"
+      ],
+      [
+       "c",
+       "use datafusion_physical_plan::filter::FilterExec;"
+      ],
+      [
+       "c",
+       "use datafusion_physical_plan::metrics::{BaselineMetrics, Count, MetricsSet, Time};"
+      ],
+      [
+       "a",
+       "use datafusion_physical_plan::projection::ProjectionExec;"
+      ],
+      [
+       "c",
+       "use futures::stream::BoxStream;"
+      ],
+      [
+       "c",
+       "use futures::{FutureExt, Stream, StreamExt, TryFutureExt, TryStreamExt, future};"
+      ],
+      [
+       "c",
+       "use lance_arrow::{DataTypeExt, RecordBatchExt};"
+      ],
+      [
+       "h",
+       "@@ -2388,6 +2390,13 @@"
+      ],
+      [
+       "c",
+       "        )))"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    fn try_swapping_with_projection("
+      ],
+      [
+       "a",
+       "        &self,"
+      ],
+      [
+       "a",
+       "        projection: &ProjectionExec,"
+      ],
+      [
+       "a",
+       "    ) -> DataFusionResult<Option<Arc<dyn ExecutionPlan>>> {"
+      ],
+      [
+       "a",
+       "        self.try_narrow_structs(projection)"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "    fn fetch(&self) -> Option<usize> {"
+      ],
+      [
+       "c",
+       "        if self.row_stream_input().is_some() {"
+      ],
+      [
+       "c",
+       "            return None;"
+      ]
+     ],
+     "truncated": false,
+     "additions": 9,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "failing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-27T22:22:48Z",
+    "updated_at": "2026-12-28T19:21:50Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
+   },
+   "id": 582
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Sort and join fragments with different dictionaries",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T18:51:05Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14352,
+    "url": "https://github.com/lance-format/lance/pull/14352"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-datafusion/src/dictionary_keys.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -0,0 +1,586 @@"
+      ],
+      [
+       "a",
+       "// SPDX-License-Identifier: Apache-2.0"
+      ],
+      [
+       "a",
+       "// SPDX-FileCopyrightText: Copyright The Lance Authors"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "//! Wider dictionary keys for operators that gather rows of many batches."
+      ],
+      [
+       "a",
+       "//!"
+      ],
+      [
+       "a",
+       "//! Batches of one column can carry different dictionaries. An operator such as a"
+      ],
+      [
+       "a",
+       "//! sort puts rows of several of them into one batch, and that batch needs a"
+      ],
+      [
+       "a",
+       "//! dictionary with the values of all its rows. The values may not fit the key type"
+      ],
+      [
+       "a",
+       "//! of the column: an `Int8` key addresses 128. Arrow also reports an overflow for"
+      ],
+      [
+       "a",
+       "//! values that do fit, because it merges dictionaries without removing every"
+      ],
+      [
+       "a",
+       "//! duplicate."
+      ],
+      [
+       "a",
+       "//!"
+      ],
+      [
+       "a",
+       "//! [`widen_dictionary_keys`] gives the operator's input 32-bit keys, and"
+      ],
+      [
+       "a",
+       "//! [`narrow_dictionary_keys`] restores the column types of its output, in smaller"
+      ],
+      [
+       "a",
+       "//! batches where one batch has too many distinct values."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "use std::fmt::Formatter;"
+      ],
+      [
+       "a",
+       "use std::sync::Arc;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "use arrow_array::cast::AsArray;"
+      ],
+      [
+       "a",
+       "use arrow_array::{"
+      ],
+      [
+       "a",
+       "    Array, ArrayRef, FixedSizeListArray, GenericListArray, MapArray, OffsetSizeTrait, RecordBatch,"
+      ],
+      [
+       "a",
+       "    RecordBatchOptions, StructArray,"
+      ],
+      [
+       "a",
+       "};"
+      ],
+      [
+       "a",
+       "use arrow_buffer::OffsetBuffer;"
+      ],
+      [
+       "a",
+       "use arrow_schema::{ArrowError, DataType, Field, FieldRef, Schema, SchemaRef};"
+      ],
+      [
+       "a",
+       "use datafusion::common::tree_node::TreeNodeRecursion;"
+      ],
+      [
+       "a",
+       "use datafusion::error::Result;"
+      ],
+      [
+       "a",
+       "use datafusion::execution::{SendableRecordBatchStream, TaskContext};"
+      ]
+     ],
+     "truncated": true,
+     "additions": 586,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance-datafusion/src/lib.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -8,6 +8,8 @@"
+      ],
+      [
+       "c",
+       "pub mod dataframe;"
+      ],
+      [
+       "c",
+       "#[cfg(feature = \"datagen\")]"
+      ],
+      [
+       "c",
+       "pub use lance_datafusion_exec::datagen;"
+      ],
+      [
+       "a",
+       "#[doc(hidden)]"
+      ],
+      [
+       "a",
+       "pub mod dictionary_keys;"
+      ],
+      [
+       "c",
+       "pub mod exec;"
+      ],
+      [
+       "c",
+       "pub use lance_datafusion_exec::expr;"
+      ],
+      [
+       "c",
+       "pub mod logical_expr;"
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance/src/dataset/sql.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -6,6 +6,7 @@"
+      ],
+      [
+       "c",
+       "use crate::dataset::scanner::validate_batch_size;"
+      ],
+      [
+       "c",
+       "use crate::dataset::udtf::{HybridQueryUDTF, VectorQueryUDTF, search::SearchTableProvider};"
+      ],
+      [
+       "c",
+       "use crate::dataset::utils::to_logical_stream;"
+      ],
+      [
+       "a",
+       "use crate::io::exec::WidenDictionaryKeys;"
+      ],
+      [
+       "c",
+       "use arrow_array::RecordBatch;"
+      ],
+      [
+       "c",
+       "use datafusion::common::{"
+      ],
+      [
+       "c",
+       "    DataFusionError, ParamValues, TableReference,"
+      ],
+      [
+       "h",
+       "@@ -293,6 +294,7 @@"
+      ],
+      [
+       "c",
+       "            .with_runtime_env(Arc::new(RuntimeEnv::default()))"
+      ],
+      [
+       "c",
+       "            .with_default_features()"
+      ],
+      [
+       "c",
+       "            .with_optimizer_rules(replace_simplify_expressions_rule(Optimizer::new().rules))"
+      ],
+      [
+       "a",
+       "            .with_physical_optimizer_rule(Arc::new(WidenDictionaryKeys))"
+      ],
+      [
+       "c",
+       "            .build();"
+      ],
+      [
+       "c",
+       "        let ctx = SessionContext::new_with_state(state);"
+      ],
+      [
+       "c",
+       "        let columns = [(self.with_row_id, ROW_ID), (self.with_row_addr, ROW_ADDR)];"
+      ],
+      [
+       "h",
+       "@@ -1211,8 +1213,11 @@"
+      ],
+      [
+       "c",
+       "    use crate::{Dataset, Error};"
+      ],
+      [
+       "c",
+       "    use all_asserts::assert_true;"
+      ],
+      [
+       "c",
+       "    use arrow_array::cast::AsArray;"
+      ],
+      [
+       "d",
+       "    use arrow_array::types::{Int32Type, Int64Type, UInt64Type};"
+      ]
+     ],
+     "truncated": true,
+     "additions": 103,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T11:35:17Z",
+    "updated_at": "2026-12-28T18:51:09Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 581
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Filter time64[us] columns with PyArrow expressions",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T18:48:59Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14351,
+    "url": "https://github.com/lance-format/lance/pull/14351"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/_dataset/scanner.py",
+     "lines": [
+      [
+       "h",
+       "@@ -443,8 +443,6 @@"
+      ],
+      [
+       "c",
+       "    * A struct whose fields carry non-``None`` metadata — substrait rejects"
+      ],
+      [
+       "c",
+       "      such structs.  Extension types leave ``metadata={}`` on struct fields"
+      ],
+      [
+       "c",
+       "      after a lance round-trip; ``{}`` is non-``None``."
+      ],
+      [
+       "d",
+       "    * ``time64(\"us\")`` — PyArrow writes it as substrait ``time``, which Lance"
+      ],
+      [
+       "d",
+       "      cannot decode."
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    PyArrow 16 and later write unsigned integers, ``large_string``,"
+      ],
+      [
+       "c",
+       "    ``large_binary``, ``date64``, ``time32`` and ``time64(\"ns\")`` as Arrow's"
+      ],
+      [
+       "h",
+       "@@ -457,7 +455,6 @@"
+      ],
+      [
+       "c",
+       "        or pa.types.is_large_list(t)"
+      ],
+      [
+       "c",
+       "        or pa.types.is_duration(t)"
+      ],
+      [
+       "c",
+       "        or pa.types.is_decimal256(t)"
+      ],
+      [
+       "d",
+       "        or (pa.types.is_time64(t) and t.unit == \"us\")"
+      ],
+      [
+       "c",
+       "    ):"
+      ],
+      [
+       "c",
+       "        return True"
+      ],
+      [
+       "c",
+       "    if isinstance(t, pa.lib.BaseExtensionType):"
+      ]
+     ],
+     "truncated": false,
+     "additions": 0,
+     "deletions": 3
+    },
+    {
+     "path": "rust/lance-datafusion/src/substrait.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -539,6 +539,22 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// The precision of Substrait's deprecated `time` literals and types, which are always"
+      ],
+      [
+       "a",
+       "/// microseconds. PyArrow writes `time64(\"us\")` as this type, and DataFusion only decodes"
+      ],
+      [
+       "a",
+       "/// `precision_time`."
+      ],
+      [
+       "a",
+       "const DEPRECATED_TIME_PRECISION: i32 = 6;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "#[allow(deprecated)]"
+      ],
+      [
+       "a",
+       "fn normalize_deprecated_time_literal(lit: &mut Literal) {"
+      ],
+      [
+       "a",
+       "    if let Some(LiteralType::Time(value)) = lit.literal_type {"
+      ],
+      [
+       "a",
+       "        lit.literal_type = Some(LiteralType::PrecisionTime(PrecisionTime {"
+      ],
+      [
+       "a",
+       "            precision: DEPRECATED_TIME_PRECISION,"
+      ],
+      [
+       "a",
+       "            value,"
+      ],
+      [
+       "a",
+       "        }));"
+      ],
+      [
+       "a",
+       "        lit.type_variation_reference = TIME_64_TYPE_VARIATION_REF;"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "#[allow(deprecated)]"
+      ],
+      [
+       "c",
+       "fn normalize_deprecated_timestamp_literal(lit: &mut Literal) {"
+      ],
+      [
+       "c",
+       "    let Some(precision) = deprecated_timestamp_precision(lit.type_variation_reference) else {"
+      ],
+      [
+       "h",
+       "@@ -580,6 +596,13 @@"
+      ],
+      [
+       "c",
+       "                }));"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "a",
+       "        Some(Kind::Time(time)) => {"
+      ],
+      [
+       "a",
+       "            ty.kind = Some(Kind::PrecisionTime(r#type::PrecisionTime {"
+      ],
+      [
+       "a",
+       "                precision: DEPRECATED_TIME_PRECISION,"
+      ]
+     ],
+     "truncated": true,
+     "additions": 54,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T06:46:38Z",
+    "updated_at": "2026-12-28T18:49:03Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 580
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Store columns added from prepared Blob v2 values under the logical blob type",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T18:46:58Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14350,
+    "url": "https://github.com/lance-format/lance/pull/14350"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-table-runtime/src/blob.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -65,8 +65,8 @@"
+      ],
+      [
+       "c",
+       "pub use types::{"
+      ],
+      [
+       "c",
+       "    blob_v2_layout, blob_v2_shape_error, logical_to_prepared_blob_field,"
+      ],
+      [
+       "c",
+       "    logical_to_prepared_blob_schema, prepared_blob_field_with_metadata,"
+      ],
+      [
+       "d",
+       "    prepared_to_descriptor_blob_schema, prepared_to_logical_blob_schema,"
+      ],
+      [
+       "d",
+       "    sidecar_path_for_data_file, validate_prepared_blob_array,"
+      ],
+      [
+       "a",
+       "    prepared_to_descriptor_blob_schema, prepared_to_logical_blob_arrow_schema,"
+      ],
+      [
+       "a",
+       "    prepared_to_logical_blob_schema, sidecar_path_for_data_file, validate_prepared_blob_array,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "c",
+       "pub use write::{BlobPayloadInventory, BlobPreprocessor};"
+      ],
+      [
+       "c",
+       "pub use write_sources::BlobWriteSources;"
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 2
+    },
+    {
+     "path": "rust/lance-table-runtime/src/blob/types.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -254,6 +254,54 @@"
+      ],
+      [
+       "c",
+       "    ))"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "fn prepared_to_logical_blob_arrow_field(field: &Field) -> Field {"
+      ],
+      [
+       "a",
+       "    if field.is_blob_v2() {"
+      ],
+      [
+       "a",
+       "        if !matches!(blob_v2_layout(field), Some(BlobV2Layout::Prepared)) {"
+      ],
+      [
+       "a",
+       "            // Other layouts are left for the writer to accept or reject."
+      ],
+      [
+       "a",
+       "            return field.clone();"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "a",
+       "        let mut metadata = field.metadata().clone();"
+      ],
+      [
+       "a",
+       "        metadata.remove(super::managed::ADOPTED_PRIMARY_BASE_META_KEY);"
+      ],
+      [
+       "a",
+       "        return field"
+      ],
+      [
+       "a",
+       "            .clone()"
+      ],
+      [
+       "a",
+       "            .with_data_type(DataType::Struct(BLOB_V2_LOGICAL_MINIMAL_FIELDS.clone()))"
+      ],
+      [
+       "a",
+       "            .with_metadata(metadata);"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    let data_type = match field.data_type() {"
+      ],
+      [
+       "a",
+       "        DataType::Struct(children) => DataType::Struct("
+      ],
+      [
+       "a",
+       "            children"
+      ],
+      [
+       "a",
+       "                .iter()"
+      ],
+      [
+       "a",
+       "                .map(|child| Arc::new(prepared_to_logical_blob_arrow_field(child)))"
+      ],
+      [
+       "a",
+       "                .collect::<Vec<_>>()"
+      ],
+      [
+       "a",
+       "                .into(),"
+      ],
+      [
+       "a",
+       "        ),"
+      ],
+      [
+       "a",
+       "        DataType::List(child) => {"
+      ],
+      [
+       "a",
+       "            DataType::List(Arc::new(prepared_to_logical_blob_arrow_field(child)))"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "a",
+       "        DataType::LargeList(child) => {"
+      ]
+     ],
+     "truncated": true,
+     "additions": 48,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance-table-runtime/src/fragment/updater.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -22,6 +22,7 @@"
+      ],
+      [
+       "c",
+       "use lance_table::format::{DataFile, Fragment};"
+      ],
+      [
+       "c",
+       "use lance_table::utils::stream::ReadBatchTaskStream;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "use crate::blob::prepared_to_logical_blob_arrow_schema;"
+      ],
+      [
+       "c",
+       "use crate::write::{"
+      ],
+      [
+       "c",
+       "    GenericWriter, SchemaAdapter, SeedCollector, TargetBaseInfo, WriteSeedHook,"
+      ],
+      [
+       "c",
+       "    cleanup_data_fragments, open_update_writer_in_base_with_options, writes_blob_v2,"
+      ],
+      [
+       "h",
+       "@@ -603,6 +604,8 @@"
+      ],
+      [
+       "c",
+       "            validate_output_layout(output_schema, write_schema, self.write_version)?;"
+      ],
+      [
+       "c",
+       "        } else {"
+      ],
+      [
+       "c",
+       "            // A leading deleted run may not produce any writable rows until a later batch."
+      ],
+      [
+       "a",
+       "            // Prepared Blob v2 columns are stored under their logical type."
+      ],
+      [
+       "a",
+       "            let output_schema = &prepared_to_logical_blob_arrow_schema(output_schema);"
+      ],
+      [
+       "c",
+       "            let mut final_schema = self.fragment.schema().merge(output_schema)?;"
+      ],
+      [
+       "c",
+       "            final_schema.try_set_field_id(Some(self.fragment.table().manifest.max_field_id()))?;"
+      ],
+      [
+       "c",
+       "            final_schema.validate()?;"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance/src/dataset/merge_join/mod.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -61,6 +61,7 @@"
+      ],
+      [
+       "c",
+       "use lance_datafusion::spill::{materialize_stream, reserved_batch_stream};"
+      ]
+     ],
+     "truncated": true,
+     "additions": 3,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "failing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T02:40:05Z",
+    "updated_at": "2026-12-28T18:47:02Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
+   },
+   "id": 579
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Limit multivector candidates per query vector without a full sort",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T18:44:36Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14349,
+    "url": "https://github.com/lance-format/lance/pull/14349"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/dataset/scanner/vector.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -62,9 +62,9 @@"
+      ],
+      [
+       "c",
+       "use crate::index::visibility::IndexVisibility;"
+      ],
+      [
+       "c",
+       "use crate::io::exec::knn::warp::{WarpExec, WarpParams, warp_supports_segments};"
+      ],
+      [
+       "c",
+       "use crate::io::exec::knn::{"
+      ],
+      [
+       "d",
+       "    ANNIvfBatchExec, BatchRefineExec, KnnBatchParams, MultivectorScoringExec, QUERY_INDEX_COL,"
+      ],
+      [
+       "d",
+       "    QuantizedBatchOptions, knn_empty_result_schema, new_knn_batch_exec, new_knn_exec,"
+      ],
+      [
+       "d",
+       "    scale_distance,"
+      ],
+      [
+       "a",
+       "    ANNIvfBatchExec, BatchRefineExec, DistinctRowCandidatesExec, KnnBatchParams,"
+      ],
+      [
+       "a",
+       "    MultivectorScoringExec, QUERY_INDEX_COL, QuantizedBatchOptions, knn_empty_result_schema,"
+      ],
+      [
+       "a",
+       "    new_knn_batch_exec, new_knn_exec, scale_distance,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "c",
+       "use crate::io::exec::scalar_index::ScalarIndexExec;"
+      ],
+      [
+       "c",
+       "use crate::io::exec::utils::{PreFilterMasks, ScopedFilteredRowsExec, shared_prefilter_source};"
+      ],
+      [
+       "h",
+       "@@ -2082,6 +2082,7 @@"
+      ],
+      [
+       "c",
+       "        // 2. scoring the candidates"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        let over_fetch_factor = *DEFAULT_XTR_OVERFETCH;"
+      ],
+      [
+       "a",
+       "        let rows_per_input = q.k * over_fetch_factor as usize;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        let (_, ann_score_scale) = self.indexed_distance_scales(q, index).await?;"
+      ],
+      [
+       "c",
+       "        let prefilter_source = self.ann_prefilter_source(filter_plan, index).await?;"
+      ],
+      [
+       "h",
+       "@@ -2122,32 +2123,19 @@"
+      ],
+      [
+       "c",
+       "            // The scoring reads its inputs closest first. Rescale below the sort: a"
+      ],
+      [
+       "c",
+       "            // projection above it may run in parallel and lose that order."
+      ],
+      [
+       "c",
+       "            let ann_node = scale_distance(ann_node, ann_score_scale)?;"
+      ],
+      [
+       "d",
+       "            let sort_expr = PhysicalSortExpr {"
+      ],
+      [
+       "d",
+       "                expr: expressions::col(DIST_COL, ann_node.schema().as_ref())?,"
+      ],
+      [
+       "d",
+       "                options: SortOptions {"
+      ],
+      [
+       "d",
+       "                    descending: false,"
+      ],
+      [
+       "d",
+       "                    nulls_first: false,"
+      ]
+     ],
+     "truncated": true,
+     "additions": 11,
+     "deletions": 23
+    },
+    {
+     "path": "rust/lance/src/io/exec/knn.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -114,11 +114,13 @@"
+      ],
+      [
+       "c",
+       "mod direct_take;"
+      ],
+      [
+       "c",
+       "#[cfg(test)]"
+      ],
+      [
+       "c",
+       "mod direct_take_tests;"
+      ],
+      [
+       "a",
+       "mod distinct_rows;"
+      ],
+      [
+       "c",
+       "#[cfg(test)]"
+      ],
+      [
+       "c",
+       "mod empty_prefilter_tests;"
+      ],
+      [
+       "c",
+       "mod flat;"
+      ],
+      [
+       "c",
+       "mod refine;"
+      ],
+      [
+       "c",
+       "mod topk;"
+      ],
+      [
+       "a",
+       "pub use distinct_rows::DistinctRowCandidatesExec;"
+      ],
+      [
+       "c",
+       "pub use topk::AnnTopK;"
+      ],
+      [
+       "c",
+       "pub mod warp;"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance/src/io/exec/knn/distinct_rows.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -0,0 +1,336 @@"
+      ],
+      [
+       "a",
+       "// SPDX-License-Identifier: Apache-2.0"
+      ],
+      [
+       "a",
+       "// SPDX-FileCopyrightText: Copyright The Lance Authors"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "use std::cmp::Ordering;"
+      ],
+      [
+       "a",
+       "use std::collections::hash_map::Entry;"
+      ],
+      [
+       "a",
+       "use std::collections::{BTreeSet, HashMap};"
+      ],
+      [
+       "a",
+       "use std::sync::Arc;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "use arrow_array::cast::AsArray;"
+      ],
+      [
+       "a",
+       "use arrow_array::types::{Float32Type, UInt64Type};"
+      ],
+      [
+       "a",
+       "use arrow_array::{Float32Array, RecordBatch, UInt64Array};"
+      ],
+      [
+       "a",
+       "use arrow_schema::SortOptions;"
+      ],
+      [
+       "a",
+       "use datafusion::common::tree_node::TreeNodeRecursion;"
+      ],
+      [
+       "a",
+       "use datafusion::error::{DataFusionError, Result};"
+      ],
+      [
+       "a",
+       "use datafusion::execution::TaskContext;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 336,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T06:36:29Z",
+    "updated_at": "2026-12-28T18:44:40Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 578
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Apply FirstSeen before the update condition on indexed joins",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T18:42:24Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14348,
+    "url": "https://github.com/lance-format/lance/pull/14348"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/dataset/write/merge_insert/merger.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -154,6 +154,9 @@"
+      ],
+      [
+       "c",
+       "    enable_stable_row_ids: bool,"
+      ],
+      [
+       "c",
+       "    /// Set to track processed row IDs to detect duplicates"
+      ],
+      [
+       "c",
+       "    processed_row_ids: Arc<Mutex<RoaringTreemap>>,"
+      ],
+      [
+       "a",
+       "    /// Target rows whose first source row was already seen, before the update"
+      ],
+      [
+       "a",
+       "    /// condition is applied. Only used by FirstSeen mode with a condition."
+      ],
+      [
+       "a",
+       "    seen_row_ids: Arc<Mutex<RoaringTreemap>>,"
+      ],
+      [
+       "c",
+       "    /// Set to track non-null keys of rows inserted by FirstSeen mode"
+      ],
+      [
+       "c",
+       "    processed_insert_keys: Arc<Mutex<InsertedKeyTracker>>,"
+      ],
+      [
+       "c",
+       "    /// Inserted keys for declared primary-key conflict detection; absent otherwise."
+      ],
+      [
+       "h",
+       "@@ -291,6 +294,7 @@"
+      ],
+      [
+       "c",
+       "            output_schema,"
+      ],
+      [
+       "c",
+       "            enable_stable_row_ids,"
+      ],
+      [
+       "c",
+       "            processed_row_ids: Arc::new(Mutex::new(RoaringTreemap::new())),"
+      ],
+      [
+       "a",
+       "            seen_row_ids: Arc::new(Mutex::new(RoaringTreemap::new())),"
+      ],
+      [
+       "c",
+       "            processed_insert_keys: Arc::new(Mutex::new(InsertedKeyTracker::default())),"
+      ],
+      [
+       "c",
+       "            inserted_rows_filter: Arc::new(Mutex::new(inserted_rows_filter)),"
+      ],
+      [
+       "c",
+       "            target_struct_checks: target_struct_checks.into(),"
+      ],
+      [
+       "h",
+       "@@ -452,6 +456,26 @@"
+      ],
+      [
+       "c",
+       "            WhenMatched::UpdateAll | WhenMatched::UpdateIf(_) | WhenMatched::UpdateIfExpr(_) => {"
+      ],
+      [
+       "c",
+       "                let mut matched = arrow::compute::filter_record_batch(&batch, &in_both)?;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "                // `FirstSeen` keeps the first source row of each key whether or"
+      ],
+      [
+       "a",
+       "                // not it passes the condition, so drop the later ones before the"
+      ],
+      [
+       "a",
+       "                // condition could let one of them through. `Fail` only rejects"
+      ],
+      [
+       "a",
+       "                // duplicates that would both update the row, so it checks after."
+      ],
+      [
+       "a",
+       "                if match_filter.is_some()"
+      ],
+      [
+       "a",
+       "                    && self.params.source_dedupe_behavior == SourceDedupeBehavior::FirstSeen"
+      ],
+      [
+       "a",
+       "                {"
+      ],
+      [
+       "a",
+       "                    let row_ids = matched.column(row_id_col).as_primitive::<UInt64Type>();"
+      ]
+     ],
+     "truncated": true,
+     "additions": 24,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T06:27:51Z",
+    "updated_at": "2026-12-28T18:42:28Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 577
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Plan the delete condition again when a commit is retried",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T18:40:36Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14347,
+    "url": "https://github.com/lance-format/lance/pull/14347"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "java/lance-jni/src/merge_insert.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -185,6 +185,12 @@"
+      ],
+      [
+       "c",
+       "    let source_dedupe_behavior = extract_source_dedupe_behavior(env, jparam)?;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    let dataset = unsafe { env.get_rust_field::<_, _, BlockingDataset>(jdataset, NATIVE_DATASET) }?;"
+      ],
+      [
+       "a",
+       "    let delete_if_sql = match &when_not_matched_by_source_delete_expr {"
+      ],
+      [
+       "a",
+       "        Some(ExprFilter::Sql(sql)) if when_not_matched_by_source_str == \"DeleteIf\" => {"
+      ],
+      [
+       "a",
+       "            Some(sql.clone())"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "a",
+       "        _ => None,"
+      ],
+      [
+       "a",
+       "    };"
+      ],
+      [
+       "c",
+       "    let when_not_matched_by_source = extract_when_not_matched_by_source("
+      ],
+      [
+       "c",
+       "        dataset.inner.schema(),"
+      ],
+      [
+       "c",
+       "        when_not_matched_by_source_str.as_str(),"
+      ],
+      [
+       "h",
+       "@@ -207,6 +213,10 @@"
+      ],
+      [
+       "c",
+       "        .use_index(use_index)"
+      ],
+      [
+       "c",
+       "        .write_mode(write_mode)"
+      ],
+      [
+       "c",
+       "        .source_dedupe_behavior(source_dedupe_behavior);"
+      ],
+      [
+       "a",
+       "    if let Some(sql) = &delete_if_sql {"
+      ],
+      [
+       "a",
+       "        // Kept as SQL so that a commit retry plans it against the new version."
+      ],
+      [
+       "a",
+       "        builder.when_not_matched_by_source_delete_if(sql)?;"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "c",
+       "    if let Some(dir_id) = mem_wal_dir_id {"
+      ],
+      [
+       "c",
+       "        builder.mark_sstables_as_compacted(dir_id, compacted_sstables);"
+      ],
+      [
+       "c",
+       "    }"
+      ]
+     ],
+     "truncated": false,
+     "additions": 10,
+     "deletions": 0
+    },
+    {
+     "path": "python/src/dataset/merge_insert.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -116,14 +116,14 @@"
+      ],
+      [
+       "c",
+       "        mut slf: PyRefMut<'a, Self>,"
+      ],
+      [
+       "c",
+       "        expr: Option<&str>,"
+      ],
+      [
+       "c",
+       "    ) -> PyResult<PyRefMut<'a, Self>> {"
+      ],
+      [
+       "d",
+       "        let new_val = if let Some(expr) = expr {"
+      ],
+      [
+       "d",
+       "            let dataset = slf.dataset.borrow(slf.py());"
+      ],
+      [
+       "d",
+       "            WhenNotMatchedBySource::delete_if(&dataset.ds, expr)"
+      ],
+      [
+       "d",
+       "                .map_err(|err| PyValueError::new_err(err.to_string()))?"
+      ],
+      [
+       "a",
+       "        if let Some(expr) = expr {"
+      ],
+      [
+       "a",
+       "            slf.builder"
+      ],
+      [
+       "a",
+       "                .when_not_matched_by_source_delete_if(expr)"
+      ],
+      [
+       "a",
+       "                .map_err(|err| PyValueError::new_err(err.to_string()))?;"
+      ],
+      [
+       "c",
+       "        } else {"
+      ],
+      [
+       "d",
+       "            WhenNotMatchedBySource::Delete"
+      ],
+      [
+       "d",
+       "        };"
+      ],
+      [
+       "d",
+       "        slf.builder.when_not_matched_by_source(new_val);"
+      ],
+      [
+       "a",
+       "            slf.builder"
+      ],
+      [
+       "a",
+       "                .when_not_matched_by_source(WhenNotMatchedBySource::Delete);"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "c",
+       "        Ok(slf)"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 7,
+     "deletions": 7
+    },
+    {
+     "path": "rust/lance-namespace-impls/src/dir/namespace.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -2188,15 +2188,14 @@"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        if let Some(filter) = request.when_not_matched_by_source_delete_filt.as_deref() {"
+      ],
+      [
+       "d",
+       "            let behavior = WhenNotMatchedBySource::delete_if(dataset.as_ref(), filter).map_err(|e| {"
+      ],
+      [
+       "a",
+       "            merge_builder.when_not_matched_by_source_delete_if(filter).map_err(|e| {"
+      ],
+      [
+       "c",
+       "                lance_core::Error::from(NamespaceError::InvalidInput {"
+      ],
+      [
+       "c",
+       "                    message: format!("
+      ],
+      [
+       "c",
+       "                        \"Invalid when_not_matched_by_source_delete_filt for merge_insert_into_table: {}\","
+      ],
+      [
+       "c",
+       "                        e"
+      ],
+      [
+       "c",
+       "                    ),"
+      ],
+      [
+       "c",
+       "                })"
+      ],
+      [
+       "c",
+       "            })?;"
+      ],
+      [
+       "d",
+       "            merge_builder.when_not_matched_by_source(behavior);"
+      ]
+     ],
+     "truncated": true,
+     "additions": 1,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "failing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T03:16:43Z",
+    "updated_at": "2026-12-28T18:40:43Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
+   },
+   "id": 576
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Update struct fields stored beside a Blob v2 field",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T18:38:09Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14346,
+    "url": "https://github.com/lance-format/lance/pull/14346"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/dataset/write/merge_insert/update_fragments.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -41,7 +41,9 @@"
+      ],
+      [
+       "c",
+       "use lance_core::utils::address::RowAddress;"
+      ],
+      [
+       "c",
+       "use lance_core::{"
+      ],
+      [
+       "c",
+       "    Error, ROW_ADDR, ROW_ID, Result,"
+      ],
+      [
+       "d",
+       "    datatypes::{Field as LanceField, OnMissing, OnTypeMismatch, format_field_path_minimal},"
+      ],
+      [
+       "a",
+       "    datatypes::{"
+      ],
+      [
+       "a",
+       "        BlobHandling, Field as LanceField, OnMissing, OnTypeMismatch, format_field_path_minimal,"
+      ],
+      [
+       "a",
+       "    },"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "c",
+       "use lance_datafusion::{"
+      ],
+      [
+       "c",
+       "    chunker::chunk_stream,"
+      ],
+      [
+       "h",
+       "@@ -653,13 +655,21 @@"
+      ],
+      [
+       "c",
+       "                        .into_iter()"
+      ],
+      [
+       "c",
+       "                        .map(|name| format_field_path_minimal(&[name]))"
+      ],
+      [
+       "c",
+       "                        .collect::<Vec<_>>();"
+      ],
+      [
+       "a",
+       "                    // The updater reads whole top-level columns, so a struct that is"
+      ],
+      [
+       "a",
+       "                    // only partly supplied brings its other children along. They"
+      ],
+      [
+       "a",
+       "                    // are dropped again below, so read blobs among them as"
+      ],
+      [
+       "a",
+       "                    // descriptors: a Blob v2 field cannot be read as the value a"
+      ],
+      [
+       "a",
+       "                    // writer takes, and no payload is needed."
+      ],
+      [
+       "a",
+       "                    let blob_handling ="
+      ],
+      [
+       "a",
+       "                        (!write_schema.fields_pre_order().any(|field| field.is_blob()))"
+      ],
+      [
+       "a",
+       "                            .then_some(BlobHandling::BlobsDescriptions);"
+      ],
+      [
+       "c",
+       "                    let existing_files_len = metadata.files.len();"
+      ],
+      [
+       "c",
+       "                    let mut updater = fragment"
+      ],
+      [
+       "c",
+       "                        .updater_with_version("
+      ],
+      [
+       "c",
+       "                            Some(&read_columns),"
+      ],
+      [
+       "c",
+       "                            Some((write_schema, dataset.schema().clone())),"
+      ],
+      [
+       "c",
+       "                            None,"
+      ],
+      [
+       "d",
+       "                            None,"
+      ]
+     ],
+     "truncated": true,
+     "additions": 12,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T09:44:35Z",
+    "updated_at": "2026-12-28T18:38:14Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 575
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Do not reserve memory for the requested k in graph, multivector and FTS search",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T18:35:57Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14345,
+    "url": "https://github.com/lance-format/lance/pull/14345"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-index/src/scalar/inverted/compound/folded_match.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -777,7 +777,8 @@"
+      ],
+      [
+       "c",
+       "        stream::iter(searches).buffer_unordered(get_num_compute_intensive_cpus().clamp(1, 32));"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    if let Some(limit) = bounded_limit {"
+      ],
+      [
+       "d",
+       "        let mut heap = BinaryHeap::with_capacity(limit);"
+      ],
+      [
+       "a",
+       "        // Grows on demand: the limit can be far larger than the matches."
+      ],
+      [
+       "a",
+       "        let mut heap = BinaryHeap::new();"
+      ],
+      [
+       "c",
+       "        let mut all_exhaustive = true;"
+      ],
+      [
+       "c",
+       "        while let Some(raw_rows) = searches.try_next().await? {"
+      ],
+      [
+       "c",
+       "            if raw_rows.len() >= limit {"
+      ],
+      [
+       "h",
+       "@@ -867,7 +868,8 @@"
+      ],
+      [
+       "c",
+       "    });"
+      ],
+      [
+       "c",
+       "    let mut searches ="
+      ],
+      [
+       "c",
+       "        stream::iter(searches).buffer_unordered(get_num_compute_intensive_cpus().clamp(1, 32));"
+      ],
+      [
+       "d",
+       "    let mut heap = BinaryHeap::with_capacity(limit);"
+      ],
+      [
+       "a",
+       "    // Grows on demand: the limit can be far larger than the matches."
+      ],
+      [
+       "a",
+       "    let mut heap = BinaryHeap::new();"
+      ],
+      [
+       "c",
+       "    while let Some(segment_rows) = searches.try_next().await? {"
+      ],
+      [
+       "c",
+       "        for (row_id, score) in segment_rows {"
+      ],
+      [
+       "c",
+       "            let score = normalize_fts_score(checked_score(score, \"MatchQuery boost\")?);"
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 2
+    },
+    {
+     "path": "rust/lance-index/src/vector/graph.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -447,11 +447,13 @@"
+      ],
+      [
+       "c",
+       "    visited: &mut Visited,"
+      ],
+      [
+       "c",
+       ") -> (Vec<OrderedNode>, usize) {"
+      ],
+      [
+       "c",
+       "    let k = params.ef;"
+      ],
+      [
+       "d",
+       "    let mut candidates = BinaryHeap::with_capacity(k);"
+      ],
+      [
+       "a",
+       "    // `ef` follows the requested k, which can be far larger than the graph."
+      ],
+      [
+       "a",
+       "    let capacity = k.min(graph.len());"
+      ],
+      [
+       "a",
+       "    let mut candidates = BinaryHeap::with_capacity(capacity);"
+      ],
+      [
+       "c",
+       "    visited.insert(ep.id);"
+      ],
+      [
+       "c",
+       "    candidates.push(Reverse(ep.clone()));"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    let mut results = BinaryHeap::with_capacity(k);"
+      ],
+      [
+       "a",
+       "    let mut results = BinaryHeap::with_capacity(capacity);"
+      ],
+      [
+       "c",
+       "    let mut comparisons = 0;"
+      ],
+      [
+       "c",
+       "    let no_filter ="
+      ],
+      [
+       "c",
+       "        bitset.is_none() && params.lower_bound.is_none() && params.upper_bound.is_none();"
+      ],
+      [
+       "h",
+       "@@ -548,11 +550,13 @@"
+      ],
+      [
+       "c",
+       "    visited: &mut Visited,"
+      ],
+      [
+       "c",
+       ") -> (Vec<OrderedNode>, usize) {"
+      ],
+      [
+       "c",
+       "    let k = params.ef;"
+      ],
+      [
+       "d",
+       "    let mut candidates = BinaryHeap::with_capacity(k);"
+      ],
+      [
+       "a",
+       "    // `ef` follows the requested k, which can be far larger than the graph."
+      ],
+      [
+       "a",
+       "    let capacity = k.min(graph.len());"
+      ],
+      [
+       "a",
+       "    let mut candidates = BinaryHeap::with_capacity(capacity);"
+      ],
+      [
+       "c",
+       "    visited.insert(ep.id);"
+      ],
+      [
+       "c",
+       "    candidates.push(Reverse(ep.clone()));"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    let mut results = BinaryHeap::with_capacity(k);"
+      ],
+      [
+       "a",
+       "    let mut results = BinaryHeap::with_capacity(capacity);"
+      ],
+      [
+       "c",
+       "    let mut comparisons = 0;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 94,
+     "deletions": 6
+    },
+    {
+     "path": "rust/lance-index/src/vector/warp.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -443,8 +443,9 @@"
+      ],
+      [
+       "c",
+       "        .filter(|(_, range)| !range.is_empty())"
+      ],
+      [
+       "c",
+       "        .map(|(token, range)| Reverse((token_scores[token].row_ids[range.start], token)))"
+      ],
+      [
+       "c",
+       "        .collect::<BinaryHeap<_>>();"
+      ],
+      [
+       "d",
+       "    // Min-heap holding the best k candidates seen so far."
+      ],
+      [
+       "d",
+       "    let mut top = BinaryHeap::with_capacity(k + 1);"
+      ],
+      [
+       "a",
+       "    // Min-heap holding the best k candidates seen so far. It grows on demand:"
+      ],
+      [
+       "a",
+       "    // k can be far larger than the number of rows."
+      ],
+      [
+       "a",
+       "    let mut top = BinaryHeap::new();"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 10,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T02:38:52Z",
+    "updated_at": "2026-12-28T19:17:51Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 574
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Merge by index with different dictionaries",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T18:34:03Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14344,
+    "url": "https://github.com/lance-format/lance/pull/14344"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-arrow/src/lib.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1875,14 +1875,42 @@"
+      ],
+      [
+       "c",
+       "        for batch in batches {"
+      ],
+      [
+       "c",
+       "            chunks.push(batch.column(i).as_ref());"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "d",
+       "        let new_column = interleave(&chunks, indices)?;"
+      ],
+      [
+       "a",
+       "        let new_column = match interleave(&chunks, indices) {"
+      ],
+      [
+       "a",
+       "            Err(ArrowError::DictionaryKeyOverflowError) => {"
+      ],
+      [
+       "a",
+       "                interleave_dictionaries(&chunks, indices)?"
+      ],
+      [
+       "a",
+       "            }"
+      ],
+      [
+       "a",
+       "            result => result?,"
+      ],
+      [
+       "a",
+       "        };"
+      ],
+      [
+       "c",
+       "        columns.push(new_column);"
+      ],
+      [
+       "c",
+       "        chunks.clear();"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    RecordBatch::try_new(schema, columns)"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// Interleaves dictionary arrays with a merged dictionary that has no duplicates."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// Arrow does not find every duplicate, so it can report more distinct values than"
+      ],
+      [
+       "a",
+       "/// the key type addresses when the values do fit."
+      ],
+      [
+       "a",
+       "fn interleave_dictionaries(chunks: &[&dyn Array], indices: &[(usize, usize)]) -> Result<ArrayRef> {"
+      ],
+      [
+       "a",
+       "    let data_type = chunks[0].data_type();"
+      ],
+      [
+       "a",
+       "    let DataType::Dictionary(_, value_type) = data_type else {"
+      ],
+      [
+       "a",
+       "        return Err(ArrowError::DictionaryKeyOverflowError);"
+      ],
+      [
+       "a",
+       "    };"
+      ],
+      [
+       "a",
+       "    let wide_type = DataType::Dictionary(Box::new(DataType::Int32), value_type.clone());"
+      ],
+      [
+       "a",
+       "    let wide = chunks"
+      ],
+      [
+       "a",
+       "        .iter()"
+      ]
+     ],
+     "truncated": true,
+     "additions": 67,
+     "deletions": 5
+    },
+    {
+     "path": "rust/lance-datafusion/src/dictionary_keys.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -0,0 +1,586 @@"
+      ],
+      [
+       "a",
+       "// SPDX-License-Identifier: Apache-2.0"
+      ],
+      [
+       "a",
+       "// SPDX-FileCopyrightText: Copyright The Lance Authors"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "//! Wider dictionary keys for operators that gather rows of many batches."
+      ],
+      [
+       "a",
+       "//!"
+      ],
+      [
+       "a",
+       "//! Batches of one column can carry different dictionaries. An operator such as a"
+      ],
+      [
+       "a",
+       "//! sort puts rows of several of them into one batch, and that batch needs a"
+      ],
+      [
+       "a",
+       "//! dictionary with the values of all its rows. The values may not fit the key type"
+      ],
+      [
+       "a",
+       "//! of the column: an `Int8` key addresses 128. Arrow also reports an overflow for"
+      ],
+      [
+       "a",
+       "//! values that do fit, because it merges dictionaries without removing every"
+      ],
+      [
+       "a",
+       "//! duplicate."
+      ],
+      [
+       "a",
+       "//!"
+      ],
+      [
+       "a",
+       "//! [`widen_dictionary_keys`] gives the operator's input 32-bit keys, and"
+      ],
+      [
+       "a",
+       "//! [`narrow_dictionary_keys`] restores the column types of its output, in smaller"
+      ],
+      [
+       "a",
+       "//! batches where one batch has too many distinct values."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "use std::fmt::Formatter;"
+      ],
+      [
+       "a",
+       "use std::sync::Arc;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "use arrow_array::cast::AsArray;"
+      ],
+      [
+       "a",
+       "use arrow_array::{"
+      ],
+      [
+       "a",
+       "    Array, ArrayRef, FixedSizeListArray, GenericListArray, MapArray, OffsetSizeTrait, RecordBatch,"
+      ],
+      [
+       "a",
+       "    RecordBatchOptions, StructArray,"
+      ],
+      [
+       "a",
+       "};"
+      ],
+      [
+       "a",
+       "use arrow_buffer::OffsetBuffer;"
+      ],
+      [
+       "a",
+       "use arrow_schema::{ArrowError, DataType, Field, FieldRef, Schema, SchemaRef};"
+      ],
+      [
+       "a",
+       "use datafusion::common::tree_node::TreeNodeRecursion;"
+      ],
+      [
+       "a",
+       "use datafusion::error::Result;"
+      ],
+      [
+       "a",
+       "use datafusion::execution::{SendableRecordBatchStream, TaskContext};"
+      ]
+     ],
+     "truncated": true,
+     "additions": 586,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "failing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T14:33:06Z",
+    "updated_at": "2026-12-28T19:03:22Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
+   },
+   "id": 573
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Return flat-scored full-text results in score order",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T18:32:12Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14343,
+    "url": "https://github.com/lance-format/lance/pull/14343"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/dataset/scanner/fts.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -2666,7 +2666,8 @@"
+      ],
+      [
+       "c",
+       "                UnionExec::try_new(vec![indexed_plan, flat_plan])?"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "c",
+       "            (Some(indexed_plan), None) => return Ok(indexed_plan),"
+      ],
+      [
+       "d",
+       "            (None, Some(flat_plan)) if params.limit.is_none() => return Ok(flat_plan),"
+      ],
+      [
+       "a",
+       "            // The flat scorer emits rows in the order it reads them, so its rows"
+      ],
+      [
+       "a",
+       "            // are ranked here even when there is no limit to apply."
+      ],
+      [
+       "c",
+       "            (None, Some(flat_plan)) => flat_plan,"
+      ],
+      [
+       "c",
+       "            (None, None) => {"
+      ],
+      [
+       "c",
+       "                return Err(Error::internal("
+      ],
+      [
+       "h",
+       "@@ -3450,7 +3451,8 @@"
+      ],
+      [
+       "c",
+       "                if let Some(index_name) = self.fts_index_name() {"
+      ],
+      [
+       "c",
+       "                    exec = exec.with_index_name(index_name)?;"
+      ],
+      [
+       "c",
+       "                }"
+      ],
+      [
+       "d",
+       "                Ok(Arc::new(exec))"
+      ],
+      [
+       "a",
+       "                // The scan's limit slices this plan, so it has to be ranked first."
+      ],
+      [
+       "a",
+       "                Self::combine_fts_leaf_plans(None, Some(Arc::new(exec)), &q.params())"
+      ],
+      [
+       "c",
+       "            }"
+      ],
+      [
+       "c",
+       "            _ => {"
+      ],
+      [
+       "c",
+       "                let default_filter = ExprFilterPlan::default();"
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 2
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T02:38:11Z",
+    "updated_at": "2026-12-28T18:54:50Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 572
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Keep element granularity when optimizing an index without documents",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T18:30:31Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14342,
+    "url": "https://github.com/lance-format/lance/pull/14342"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-index/src/scalar/inverted/builder.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -3684,6 +3684,7 @@"
+      ],
+      [
+       "c",
+       "    let mut written_ids = Vec::new();"
+      ],
+      [
+       "c",
+       "    let mut files = Vec::new();"
+      ],
+      [
+       "c",
+       "    let mut accumulated: Option<InnerBuilder> = None;"
+      ],
+      [
+       "a",
+       "    let mut empty_coordinate_builder: Option<InnerBuilder> = None;"
+      ],
+      [
+       "c",
+       "    let mut observed_decoded_per_stored_num = DECODED_PER_STORED_NUM;"
+      ],
+      [
+       "c",
+       "    let max_observed_decoded_per_stored_num = 64 * DECODED_PER_STORED_DEN;"
+      ],
+      [
+       "c",
+       "    for member in &group.members {"
+      ],
+      [
+       "h",
+       "@@ -3752,6 +3753,11 @@"
+      ],
+      [
+       "c",
+       "            .advance(PARTITION_FILE_SUFFIXES.len() as u64)"
+      ],
+      [
+       "c",
+       "            .await?;"
+      ],
+      [
+       "c",
+       "        if builder.is_empty() {"
+      ],
+      [
+       "a",
+       "            // Only a partition's document schema records list-element"
+      ],
+      [
+       "a",
+       "            // granularity, so a group without documents must still write one."
+      ],
+      [
+       "a",
+       "            if builder.docs.coordinate_rank() > 0 && empty_coordinate_builder.is_none() {"
+      ],
+      [
+       "a",
+       "                empty_coordinate_builder = Some(builder);"
+      ],
+      [
+       "a",
+       "            }"
+      ],
+      [
+       "c",
+       "            continue;"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "        let held = accumulated"
+      ],
+      [
+       "h",
+       "@@ -3806,6 +3812,9 @@"
+      ],
+      [
+       "c",
+       "            written_ids.push(id);"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "a",
+       "    if accumulated.is_none() && written_ids.is_empty() {"
+      ],
+      [
+       "a",
+       "        accumulated = empty_coordinate_builder;"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "c",
+       "    if let Some(mut builder) = accumulated {"
+      ],
+      [
+       "c",
+       "        let id = reserved_ids.next().ok_or_else(|| {"
+      ],
+      [
+       "c",
+       "            Error::internal(\"consolidation group ran out of reserved ids\".to_owned())"
+      ]
+     ],
+     "truncated": true,
+     "additions": 63,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T10:12:57Z",
+    "updated_at": "2026-12-28T18:51:56Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 571
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Compare date columns with timestamps outside the nanosecond range",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T18:28:43Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14341,
+    "url": "https://github.com/lance-format/lance/pull/14341"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/_dataset/scanner.py",
+     "lines": [
+      [
+       "h",
+       "@@ -778,8 +778,7 @@"
+      ],
+      [
+       "c",
+       "                    )"
+      ],
+      [
+       "c",
+       "                except pa.ArrowException:"
+      ],
+      [
+       "c",
+       "                    # PyArrow casts a date column to compare it with a datetime. Try"
+      ],
+      [
+       "d",
+       "                    # this last: Lance cannot compare a date with a timestamp outside"
+      ],
+      [
+       "d",
+       "                    # the years 1678 to 2261."
+      ],
+      [
+       "a",
+       "                    # this last, so that filters which already work do not change."
+      ],
+      [
+       "c",
+       "                    dates_schema = _decoded_schema("
+      ],
+      [
+       "c",
+       "                        field.with_type(_bind_dates_as_microseconds(field.type))"
+      ],
+      [
+       "c",
+       "                        for field in schema"
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 2
+    },
+    {
+     "path": "rust/lance-datafusion/src/timestamp_coercion.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1,7 +1,8 @@"
+      ],
+      [
+       "c",
+       "// SPDX-License-Identifier: Apache-2.0"
+      ],
+      [
+       "c",
+       "// SPDX-FileCopyrightText: Copyright The Lance Authors"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "//! Exact comparisons of timestamp columns with operands in a finer unit."
+      ],
+      [
+       "a",
+       "//! Exact comparisons of timestamp and date columns with operands in a finer"
+      ],
+      [
+       "a",
+       "//! unit."
+      ],
+      [
+       "c",
+       "//!"
+      ],
+      [
+       "c",
+       "//! Comparing a `timestamp(s)` column with a `timestamp(us)` operand, as in"
+      ],
+      [
+       "c",
+       "//! `ts >= TIMESTAMP '2024-01-01 00:00:00.5'`, coerces the column to"
+      ],
+      [
+       "h",
+       "@@ -12,6 +13,11 @@"
+      ],
+      [
+       "c",
+       "//! before the simplifier and compares such a column in its own unit instead,"
+      ],
+      [
+       "c",
+       "//! rounding the operand down and adjusting the operator where it falls between"
+      ],
+      [
+       "c",
+       "//! two of the column's values."
+      ],
+      [
+       "a",
+       "//!"
+      ],
+      [
+       "a",
+       "//! A date column compared with a timestamp, as in `day > now()`, is coerced to"
+      ],
+      [
+       "a",
+       "//! nanoseconds, which only hold the years 1677 to 2262. One date outside them,"
+      ],
+      [
+       "a",
+       "//! such as the common \"no end date\" of 9999-12-31, failed the whole filter."
+      ],
+      [
+       "a",
+       "//! Comparing the column in days avoids the cast."
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use arrow_schema::{DataType, TimeUnit};"
+      ],
+      [
+       "c",
+       "use datafusion::common::DFSchema;"
+      ],
+      [
+       "h",
+       "@@ -38,8 +44,8 @@"
+      ],
+      [
+       "c",
+       "    Operator::IsNotDistinctFrom,"
+      ],
+      [
+       "c",
+       "];"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "/// A timestamp expression, usually a column, read through a cast to a finer"
+      ],
+      [
+       "d",
+       "/// unit."
+      ],
+      [
+       "a",
+       "/// A timestamp or date expression, usually a column, read through a cast to a"
+      ],
+      [
+       "a",
+       "/// timestamp in a finer unit."
+      ]
+     ],
+     "truncated": true,
+     "additions": 199,
+     "deletions": 50
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "failing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T06:12:33Z",
+    "updated_at": "2026-12-28T19:07:59Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
+   },
+   "id": 570
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Accept a retried create-only data file PUT that finds its own object",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T18:27:57Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14340,
+    "url": "https://github.com/lance-format/lance/pull/14340"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-io/src/object_writer.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -11,7 +11,9 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use crate::storage::Storage;"
+      ],
+      [
+       "c",
+       "use crate::storage::copy_diagnostics::{CopyDiagnostics, CopyOperation, Operation};"
+      ],
+      [
+       "d",
+       "use crate::storage::{Error as StorageError, MultipartUpload, Path, PutMode, StorageBackend};"
+      ],
+      [
+       "a",
+       "use crate::storage::{"
+      ],
+      [
+       "a",
+       "    Error as StorageError, MultipartUpload, Path, PutMode, PutResult, StorageBackend,"
+      ],
+      [
+       "a",
+       "};"
+      ],
+      [
+       "c",
+       "use bytes::Bytes;"
+      ],
+      [
+       "c",
+       "use futures::FutureExt;"
+      ],
+      [
+       "c",
+       "use futures::future::BoxFuture;"
+      ],
+      [
+       "h",
+       "@@ -380,6 +382,50 @@"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// A single PUT of `data` to `path` with `mode`."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// A create-only PUT is not idempotent. When its first attempt lands but the"
+      ],
+      [
+       "a",
+       "/// response is lost (a timeout, a dropped connection or a 5xx after the store"
+      ],
+      [
+       "a",
+       "/// accepted the body), the client's retry finds our own object and is refused."
+      ],
+      [
+       "a",
+       "/// So a refused create is confirmed against the object at the path: if it holds"
+      ],
+      [
+       "a",
+       "/// exactly the bytes we sent, the write is ours and succeeded. Anything else"
+      ],
+      [
+       "a",
+       "/// keeps the original error."
+      ],
+      [
+       "a",
+       "async fn put_single("
+      ],
+      [
+       "a",
+       "    store: &dyn StorageBackend,"
+      ],
+      [
+       "a",
+       "    path: &Path,"
+      ],
+      [
+       "a",
+       "    data: Bytes,"
+      ],
+      [
+       "a",
+       "    mode: PutMode,"
+      ],
+      [
+       "a",
+       ") -> crate::storage::Result<PutResult> {"
+      ],
+      [
+       "a",
+       "    let is_create = matches!(mode, PutMode::Create);"
+      ]
+     ],
+     "truncated": true,
+     "additions": 49,
+     "deletions": 3
+    },
+    {
+     "path": "rust/lance/src/dataset/write.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -536,6 +536,15 @@"
+      ],
+      [
+       "c",
+       "            .expect(1)"
+      ],
+      [
+       "c",
+       "            .mount(&server)"
+      ],
+      [
+       "c",
+       "            .await;"
+      ],
+      [
+       "a",
+       "        let (storage, base_dir) = s3_store_at(&server, disable_conditional_put).await;"
+      ],
+      [
+       "a",
+       "        (server, storage, base_dir)"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    #[cfg(feature = \"aws\")]"
+      ],
+      [
+       "a",
+       "    async fn s3_store_at("
+      ],
+      [
+       "a",
+       "        server: &MockServer,"
+      ],
+      [
+       "a",
+       "        disable_conditional_put: bool,"
+      ],
+      [
+       "a",
+       "    ) -> (Arc<Storage>, Path) {"
+      ],
+      [
+       "c",
+       "        let mut storage_options = HashMap::from(["
+      ],
+      [
+       "c",
+       "            (\"endpoint\".into(), server.uri()),"
+      ],
+      [
+       "c",
+       "            (\"region\".into(), \"us-east-1\".into()),"
+      ],
+      [
+       "h",
+       "@@ -553,14 +562,13 @@"
+      ],
+      [
+       "c",
+       "            ))),"
+      ],
+      [
+       "c",
+       "            ..Default::default()"
+      ],
+      [
+       "c",
+       "        };"
+      ],
+      [
+       "d",
+       "        let (storage, base_dir) = Storage::from_uri_and_params("
+      ],
+      [
+       "a",
+       "        Storage::from_uri_and_params("
+      ],
+      [
+       "c",
+       "            Arc::new(StorageRegistry::default()),"
+      ],
+      [
+       "c",
+       "            \"s3://bucket/table\","
+      ],
+      [
+       "c",
+       "            &store_params,"
+      ],
+      [
+       "c",
+       "        )"
+      ],
+      [
+       "c",
+       "        .await"
+      ],
+      [
+       "d",
+       "        .unwrap();"
+      ],
+      [
+       "d",
+       "        (server, storage, base_dir)"
+      ],
+      [
+       "a",
+       "        .unwrap()"
+      ]
+     ],
+     "truncated": true,
+     "additions": 120,
+     "deletions": 5
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 4,
+    "checks": "passing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T02:38:12Z",
+    "updated_at": "2026-12-28T18:42:31Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
+   },
+   "id": 569
+  },
   {
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
@@ -486,7 +4394,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-28T09:01:45Z",
-    "updated_at": "2026-12-28T14:45:06Z",
+    "updated_at": "2026-12-28T19:04:15Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -6363,11 +10271,111 @@
    "release": null,
    "files": [
     {
+     "path": "java/src/main/java/org/lance/Dataset.java",
+     "lines": [
+      [
+       "h",
+       "@@ -3896,6 +3896,10 @@"
+      ],
+      [
+       "c",
+       "   * {@code _rowaddr}, and {@code _rowoffset}, allowing rows to be targeted by stable row id (e.g."
+      ],
+      [
+       "c",
+       "   * {@code \"_rowid IN (1, 2, 3)\"})."
+      ],
+      [
+       "c",
+       "   *"
+      ],
+      [
+       "a",
+       "   * <p>In a dataset with legacy (0.1) files, a dictionary column takes only values that its"
+      ],
+      [
+       "a",
+       "   * dictionary already holds, and the update fails on any other. To store others, write the data to"
+      ],
+      [
+       "a",
+       "   * a new dataset with data storage version 2.0 or later."
+      ],
+      [
+       "a",
+       "   *"
+      ],
+      [
+       "c",
+       "   * <p>This call does not mutate the current {@code Dataset} instance: it still references the"
+      ],
+      [
+       "c",
+       "   * pre-update version. Callers should close this {@code Dataset} and switch to {@link"
+      ],
+      [
+       "c",
+       "   * UpdateResult#getDataset()}, which holds the newly committed version."
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 0
+    },
+    {
+     "path": "python/python/lance/dataset.py",
+     "lines": [
+      [
+       "h",
+       "@@ -4167,6 +4167,9 @@"
+      ],
+      [
+       "c",
+       "            struct with ``x`` set and its other fields null. A JSON column takes"
+      ],
+      [
+       "c",
+       "            null, JSON text, or bytes that hold JSONB or JSON text. The update"
+      ],
+      [
+       "c",
+       "            fails on any other value. Cast a number to a string to store it."
+      ],
+      [
+       "a",
+       "            In a dataset with legacy (0.1) files, a dictionary column takes only"
+      ],
+      [
+       "a",
+       "            values that its dictionary already holds. To store others, write the"
+      ],
+      [
+       "a",
+       "            data to a new dataset with ``data_storage_version`` \"2.0\" or later."
+      ],
+      [
+       "c",
+       "        where : str or pa.compute.Expression, optional"
+      ],
+      [
+       "c",
+       "            A SQL predicate or pyarrow Expression indicating which rows should"
+      ],
+      [
+       "c",
+       "            be updated."
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 0
+    },
+    {
      "path": "rust/lance-file/src/versions/v1/encoding/dictionary.rs",
      "lines": [
       [
        "h",
-       "@@ -4,17 +4,20 @@"
+       "@@ -4,6 +4,7 @@"
       ],
       [
        "c",
@@ -6398,20 +10406,8 @@
        ""
       ],
       [
-       "d",
-       "use arrow_array::cast::{as_dictionary_array, as_primitive_array};"
-      ],
-      [
-       "a",
-       "use arrow_array::cast::{AsArray, as_dictionary_array, as_primitive_array};"
-      ],
-      [
-       "c",
-       "use arrow_array::types::{"
-      ],
-      [
-       "c",
-       "    ArrowDictionaryKeyType, Int8Type, Int16Type, Int32Type, Int64Type, UInt8Type, UInt16Type,"
+       "h",
+       "@@ -13,8 +14,10 @@"
       ],
       [
        "c",
@@ -6455,7 +10451,7 @@
       ],
       [
        "h",
-       "@@ -27,11 +30,28 @@"
+       "@@ -27,11 +30,29 @@"
       ],
       [
        "c",
@@ -6484,11 +10480,23 @@
       [
        "c",
        ""
+      ],
+      [
+       "c",
+       "impl<'a> DictionaryEncoder<'a> {"
+      ],
+      [
+       "c",
+       "    pub fn new(writer: &'a mut dyn Writer, key_type: &'a DataType) -> Self {"
+      ],
+      [
+       "d",
+       "        Self { writer, key_type }"
       ]
      ],
      "truncated": true,
-     "additions": 96,
-     "deletions": 6
+     "additions": 116,
+     "deletions": 5
     },
     {
      "path": "rust/lance-file/src/versions/v1/writer/mod.rs",
@@ -6528,94 +10536,10 @@
       [
        "c",
        "            let schema = Schema::try_from(batch.schema().as_ref())?;"
-      ],
-      [
-       "c",
-       "            schema.check_compatible("
-      ],
-      [
-       "c",
-       "                &self.schema,"
-      ],
-      [
-       "h",
-       "@@ -463,6 +463,9 @@"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "        // Write the dictionary keys."
-      ],
-      [
-       "c",
-       "        let mut encoder = DictionaryEncoder::new(object_writer, key_type);"
-      ],
-      [
-       "a",
-       "        if let Some(values) = field.dictionary.as_ref().and_then(|d| d.values.as_ref()) {"
-      ],
-      [
-       "a",
-       "            encoder = encoder.with_dictionary(values);"
-      ],
-      [
-       "a",
-       "        }"
-      ],
-      [
-       "c",
-       "        let pos = encoder.encode(arrs).await?;"
-      ],
-      [
-       "c",
-       "        let arrs_length: i32 = arrs.iter().map(|a| a.len() as i32).sum();"
-      ],
-      [
-       "c",
-       "        let page_info = PageInfo::new(pos, arrs_length as usize);"
-      ],
-      [
-       "h",
-       "@@ -713,7 +716,7 @@"
-      ],
-      [
-       "c",
-       "        DurationMillisecondArray, DurationNanosecondArray, DurationSecondArray,"
-      ],
-      [
-       "c",
-       "        FixedSizeBinaryArray, FixedSizeListArray, Float32Array, Int32Array, Int64Array,"
-      ],
-      [
-       "c",
-       "        LargeBinaryArray, ListArray, NullArray, StringArray, TimestampMicrosecondArray,"
-      ],
-      [
-       "d",
-       "        TimestampSecondArray, UInt8Array, types::UInt32Type,"
-      ],
-      [
-       "a",
-       "        TimestampSecondArray, UInt8Array, UInt32Array, cast::AsArray, types::UInt32Type,"
-      ],
-      [
-       "c",
-       "    };"
-      ],
-      [
-       "c",
-       "    use arrow_buffer::i256;"
-      ],
-      [
-       "c",
-       "    use arrow_schema::{"
       ]
      ],
      "truncated": true,
-     "additions": 80,
+     "additions": 151,
      "deletions": 3
     }
    ],
@@ -6625,8 +10549,8 @@
     "checks": "passing",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-26T02:39:24Z",
-    "updated_at": "2026-12-28T06:58:54Z",
+    "last_push": "2026-12-28T07:42:29Z",
+    "updated_at": "2026-12-28T18:45:36Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -7086,7 +11010,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T02:38:51Z",
-    "updated_at": "2026-12-28T07:01:45Z",
+    "updated_at": "2026-12-28T18:25:00Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -9980,7 +13904,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T10:23:04Z",
-    "updated_at": "2026-12-28T05:36:50Z",
+    "updated_at": "2026-12-28T19:04:08Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -10146,7 +14070,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T10:22:58Z",
-    "updated_at": "2026-12-28T05:36:44Z",
+    "updated_at": "2026-12-28T19:04:05Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -10296,7 +14220,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T07:22:45Z",
-    "updated_at": "2026-12-28T05:36:39Z",
+    "updated_at": "2026-12-28T19:04:03Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -10462,7 +14386,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T07:23:21Z",
-    "updated_at": "2026-12-28T05:36:33Z",
+    "updated_at": "2026-12-28T19:04:00Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -10628,7 +14552,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T07:23:01Z",
-    "updated_at": "2026-12-28T05:36:27Z",
+    "updated_at": "2026-12-28T19:03:58Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -10714,7 +14638,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T08:24:10Z",
-    "updated_at": "2026-12-28T05:36:21Z",
+    "updated_at": "2026-12-28T19:03:55Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -10808,7 +14732,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T07:21:49Z",
-    "updated_at": "2026-12-28T05:36:15Z",
+    "updated_at": "2026-12-28T19:03:53Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -11102,7 +15026,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T05:57:30Z",
-    "updated_at": "2026-12-28T05:36:09Z",
+    "updated_at": "2026-12-28T19:03:50Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -11268,7 +15192,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T13:46:03Z",
-    "updated_at": "2026-12-28T05:36:03Z",
+    "updated_at": "2026-12-28T19:03:48Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -11434,7 +15358,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T14:14:10Z",
-    "updated_at": "2026-12-28T05:35:57Z",
+    "updated_at": "2026-12-28T19:03:45Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -11600,7 +15524,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T08:54:10Z",
-    "updated_at": "2026-12-28T05:35:50Z",
+    "updated_at": "2026-12-28T19:03:43Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -11766,7 +15690,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T10:16:08Z",
-    "updated_at": "2026-12-28T05:35:44Z",
+    "updated_at": "2026-12-28T19:03:41Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -11932,7 +15856,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T09:38:07Z",
-    "updated_at": "2026-12-28T05:35:39Z",
+    "updated_at": "2026-12-28T19:03:38Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -12098,7 +16022,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T12:32:26Z",
-    "updated_at": "2026-12-28T05:35:32Z",
+    "updated_at": "2026-12-28T19:03:35Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -12392,7 +16316,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T07:41:50Z",
-    "updated_at": "2026-12-28T05:35:27Z",
+    "updated_at": "2026-12-28T19:03:33Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -12558,7 +16482,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T11:56:15Z",
-    "updated_at": "2026-12-28T05:35:21Z",
+    "updated_at": "2026-12-28T19:03:30Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -12724,7 +16648,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T14:13:50Z",
-    "updated_at": "2026-12-28T05:35:15Z",
+    "updated_at": "2026-12-28T19:03:27Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -13018,7 +16942,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T05:06:36Z",
-    "updated_at": "2026-12-28T05:35:11Z",
+    "updated_at": "2026-12-28T19:03:25Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -13224,7 +17148,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-25T05:43:31Z",
-    "updated_at": "2026-12-28T05:35:04Z",
+    "updated_at": "2026-12-28T19:03:22Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -13513,17 +17437,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-28T06:58:00Z",
-    "updated_at": "2026-12-28T18:18:16Z",
+    "updated_at": "2026-12-28T18:35:38Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 506
   },
@@ -15695,7 +19619,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T03:48:12Z",
-    "updated_at": "2026-12-28T05:17:32Z",
+    "updated_at": "2026-12-28T19:07:55Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -16404,7 +20328,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T03:50:45Z",
-    "updated_at": "2026-12-28T05:17:27Z",
+    "updated_at": "2026-12-28T19:07:58Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -16872,7 +20796,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T05:52:02Z",
-    "updated_at": "2026-12-28T05:17:21Z",
+    "updated_at": "2026-12-28T19:08:00Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -17188,7 +21112,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T03:38:34Z",
-    "updated_at": "2026-12-28T05:17:15Z",
+    "updated_at": "2026-12-28T19:08:03Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -17614,7 +21538,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T03:38:31Z",
-    "updated_at": "2026-12-28T05:17:09Z",
+    "updated_at": "2026-12-28T19:08:05Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -18221,24 +22145,24 @@
       "maintainer": false,
       "path": null,
       "text": "Thanks for this, draining the backlog in one poll makes sense. One case with several servers: claim() also returns empty when another server wins the race for the oldest task (updated == 0), not only when nothing is ready. pollQuietly reads that as NONE and ends the poll, so the losing server sits idle until the next…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-26T03:38:27Z",
-    "updated_at": "2026-12-28T15:15:43Z",
+    "last_push": "2026-12-28T15:23:18Z",
+    "updated_at": "2026-12-28T19:08:08Z",
     "conflicts": false,
     "last_comment": {
      "who": "vanalex",
      "at": "2026-12-28T15:15:43Z",
      "maintainer": false
     },
-    "state": "action",
-    "waiting_on": "you",
-    "next": "vanalex commented. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 482
   },
@@ -18399,7 +22323,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T03:41:22Z",
-    "updated_at": "2026-12-28T05:16:57Z",
+    "updated_at": "2026-12-28T19:08:10Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -18565,7 +22489,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T03:37:11Z",
-    "updated_at": "2026-12-28T05:10:11Z",
+    "updated_at": "2026-12-28T19:08:13Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -18731,7 +22655,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T03:45:38Z",
-    "updated_at": "2026-12-28T05:16:51Z",
+    "updated_at": "2026-12-28T19:08:15Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -19063,7 +22987,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T03:45:34Z",
-    "updated_at": "2026-12-28T05:16:45Z",
+    "updated_at": "2026-12-28T19:08:18Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -19229,7 +23153,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T03:40:11Z",
-    "updated_at": "2026-12-28T05:16:39Z",
+    "updated_at": "2026-12-28T19:08:20Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -19471,7 +23395,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T03:36:00Z",
-    "updated_at": "2026-12-28T05:10:05Z",
+    "updated_at": "2026-12-28T19:08:22Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -19637,7 +23561,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T03:40:06Z",
-    "updated_at": "2026-12-28T05:16:33Z",
+    "updated_at": "2026-12-28T19:08:25Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -19939,7 +23863,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T04:58:46Z",
-    "updated_at": "2026-12-28T05:16:28Z",
+    "updated_at": "2026-12-28T19:08:27Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -20173,7 +24097,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-24T12:43:20Z",
-    "updated_at": "2026-12-25T00:21:05Z",
+    "updated_at": "2026-12-28T19:06:06Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -20339,7 +24263,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T04:46:09Z",
-    "updated_at": "2026-12-28T05:16:23Z",
+    "updated_at": "2026-12-28T19:08:30Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -20843,7 +24767,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T03:50:42Z",
-    "updated_at": "2026-12-28T05:16:16Z",
+    "updated_at": "2026-12-28T19:08:32Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -22239,7 +26163,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-28T08:31:44Z",
-    "updated_at": "2026-12-28T14:46:11Z",
+    "updated_at": "2026-12-28T19:08:35Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -22714,7 +26638,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-27T06:32:08Z",
-    "updated_at": "2026-12-28T03:40:13Z",
+    "updated_at": "2026-12-28T19:08:37Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -23191,7 +27115,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-27T07:06:09Z",
-    "updated_at": "2026-12-28T05:16:10Z",
+    "updated_at": "2026-12-28T19:08:40Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -24046,7 +27970,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-26T22:28:30Z",
-    "updated_at": "2026-12-28T03:25:15Z",
+    "updated_at": "2026-12-28T19:08:44Z",
     "conflicts": false,
     "last_comment": {
      "who": "vanalex",
@@ -24265,7 +28189,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-27T07:53:02Z",
-    "updated_at": "2026-12-28T05:15:56Z",
+    "updated_at": "2026-12-28T19:08:46Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -24491,7 +28415,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-28T02:14:59Z",
-    "updated_at": "2026-12-28T05:15:48Z",
+    "updated_at": "2026-12-28T19:04:42Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -24752,7 +28676,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-28T05:44:01Z",
-    "updated_at": "2026-12-28T14:46:05Z",
+    "updated_at": "2026-12-28T19:08:49Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -24949,7 +28873,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-28T02:07:50Z",
-    "updated_at": "2026-12-28T05:15:39Z",
+    "updated_at": "2026-12-28T19:04:40Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -25246,7 +29170,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-28T08:31:45Z",
-    "updated_at": "2026-12-28T14:45:33Z",
+    "updated_at": "2026-12-28T19:04:45Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -28286,7 +32210,7 @@
       "maintainer": true,
       "path": null,
       "text": "good progress on the credential and alias checks, i left a few comments on new allocations that can still lock out existing volumes, the `uc_tables` scan cost, and the managed-storage exemption. holding approval until the lockouts and scan are addressed.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -28296,7 +32220,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/service/credential/StorageCredentialVendorImpl.java",
       "text": "if an external volume is created first and then a registered model or staging table allocates managed storage under an equivalent spelling of its default root, `getClientCredentialForPath` starts returning `PERMISSION_DENIED` for the existing volume, right? should we also check the concrete managed location against ex…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -28306,7 +32230,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
       "text": "to my understanding `includeSubdir = false` here still misses a root with a query or fragment when an existing volume sits under it, so creating the catalog or schema succeeds and then `getClientCredentialForPath` locks out that volume. should we pass `true` here while keeping the as-written check unchanged? [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -28316,7 +32240,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
       "text": "thanks for moving the check into the same transaction and narrowing the bucket prefix. looking at this query, `hasAliasSpelling` still forces a full scan of `uc_tables` on the server side — with 100k managed tables a plain request went from ~4 ms to 83–104 ms (2 to 7 SQL statements) and an escaped request took 2.2–2.8…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -28326,7 +32250,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
       "text": "this is pre-existing, but `hasManagedStorageAlias` exempts any request whose string contains `__unitystorage`, even when the resolved `owner` here is an external table or volume. could that let an external owner's path reach managed storage in some layouts? in the owner branch, should we base the exemption on the reso…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -28336,26 +32260,26 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
       "text": "nit: `ALIAS_SPELLING_PATTERNS` includes `%/`, `%/.%`, and `%://%//%`, but the early return in `hasStorageAlias` at line 1444 compares `NormalizedURL`s and can drop those rows before the alias check runs. should we skip that shortcut when `NormalizedURL.from(stored)` changed the string (with a test for those legacy spe…",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "approved",
     "approved_by": [
      "shba24"
     ],
-    "last_push": "2026-12-28T11:32:10Z",
-    "updated_at": "2026-12-28T16:41:29Z",
+    "last_push": "2026-12-28T17:08:11Z",
+    "updated_at": "2026-12-28T18:20:27Z",
     "conflicts": false,
     "last_comment": {
      "who": "shba24",
      "at": "2026-12-23T17:58:34Z",
      "maintainer": true
     },
-    "state": "action",
-    "waiting_on": "you",
-    "next": "timothyw553 left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by shba24. Waiting to be merged"
    },
    "id": 429
   },
@@ -34547,7 +38471,7 @@
      "Xuanwo"
     ],
     "last_push": "2026-12-23T00:10:08Z",
-    "updated_at": "2026-12-23T02:54:05Z",
+    "updated_at": "2026-12-28T18:44:39Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -42742,7 +46666,7 @@
      "Sergey-Bar"
     ],
     "last_push": "2026-12-27T09:14:04Z",
-    "updated_at": "2026-12-28T05:15:15Z",
+    "updated_at": "2026-12-28T19:08:51Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -44129,7 +48053,7 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-26T11:46:10Z",
-    "updated_at": "2026-12-28T03:20:06Z",
+    "updated_at": "2026-12-28T19:08:54Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -44722,7 +48646,7 @@
      "Sergey-Bar"
     ],
     "last_push": "2026-12-26T10:52:14Z",
-    "updated_at": "2026-12-28T03:05:07Z",
+    "updated_at": "2026-12-28T19:06:04Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -48510,7 +52434,7 @@
       "maintainer": true,
       "path": null,
       "text": "left two comments on the docs, one on documenting the worker-pool queueing effect and a nit on keeping auth.md and values.yaml in sync.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -48520,7 +52444,7 @@
       "maintainer": true,
       "path": "docs/server/helm.md",
       "text": "these waits hold onto request worker threads, so if enough requests hit this at once, unrelated requests that already have permission can queue behind them (we saw ~950ms median on h2 with 20 workers). should we note that queueing effect here so operators know what to look out for? [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -48530,7 +52454,7 @@
       "maintainer": true,
       "path": "docs/server/helm.md",
       "text": "nit: the linked `docs/server/auth.md#multiple-server-instances` section still says refresh is off by default and tells everyone to set it by hand, and `helm/values.yaml` / the chart readme don't mention this default yet. could we note the helm exception in `auth.md` and mention the default in `values.yaml`?",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review approved",
@@ -48569,13 +52493,13 @@
     "approved_by": [
      "shba24"
     ],
-    "last_push": "2026-12-26T08:42:32Z",
-    "updated_at": "2026-12-28T16:28:19Z",
+    "last_push": "2026-12-28T16:32:48Z",
+    "updated_at": "2026-12-28T19:08:56Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "timothyw553 left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by shba24. Waiting to be merged"
    },
    "id": 342
   },
@@ -48935,7 +52859,7 @@
      "shba24"
     ],
     "last_push": "2026-12-26T08:51:53Z",
-    "updated_at": "2026-12-28T03:00:05Z",
+    "updated_at": "2026-12-28T19:08:59Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
