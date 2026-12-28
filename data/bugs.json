@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-28T17:55:15Z",
+ "generated_at": "2026-12-28T18:24:28Z",
  "stages": [
   "reported",
   "fix sent",
@@ -134,7 +134,7 @@
     "String regex"
    ],
    "stars": 50995,
-   "forks": 20920,
+   "forks": 20921,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 749621644,
@@ -284,7 +284,7 @@
     "Tool Calls"
    ],
    "stars": 66298,
-   "forks": 14492,
+   "forks": 14494,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 129464745,
@@ -13259,7 +13259,47 @@
      "lines": [
       [
        "h",
-       "@@ -2569,23 +2569,33 @@"
+       "@@ -20,9 +20,7 @@"
+      ],
+      [
+       "c",
+       "    utils::PartitionLoadLock,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "c",
+       "use crate::dataset::index::dataset_format_version;"
+      ],
+      [
+       "d",
+       "use crate::index::DatasetIndexExt;"
+      ],
+      [
+       "c",
+       "use crate::index::loading::DatasetIndexInternalExt;"
+      ],
+      [
+       "d",
+       "use crate::index::vector::open_index_file;"
+      ],
+      [
+       "c",
+       "use crate::index::vector::utils::{get_vector_dim, get_vector_type};"
+      ],
+      [
+       "c",
+       "use crate::{"
+      ],
+      [
+       "c",
+       "    dataset::Dataset,"
+      ],
+      [
+       "h",
+       "@@ -2569,23 +2567,12 @@"
       ],
       [
        "c",
@@ -13322,80 +13362,168 @@
        "        .await?"
       ],
       [
-       "a",
-       "    // A branch or shallow clone inherits the old index from another base, so"
-      ],
-      [
-       "a",
-       "    // read it from there; the remapped file belongs to this dataset."
-      ],
-      [
-       "a",
-       "    let old_metadata = dataset.load_index(old_uuid).await?;"
-      ],
-      [
-       "a",
-       "    let (old_storage, old_dir) = match &old_metadata {"
-      ],
-      [
-       "a",
-       "        Some(index) => ("
-      ],
-      [
-       "a",
-       "            dataset.storage_for_index(index).await?,"
-      ],
-      [
-       "a",
-       "            dataset.indice_files_dir(index)?,"
-      ],
-      [
-       "a",
-       "        ),"
-      ],
-      [
-       "a",
-       "        None => (dataset.table_state.storage.clone(), dataset.indices_dir()),"
-      ],
-      [
-       "a",
-       "    };"
-      ],
-      [
-       "a",
-       "    let old_path = old_dir.join(old_uuid.to_string()).join(INDEX_FILE_NAME);"
-      ],
-      [
-       "a",
-       "    let file_sizes = old_metadata"
-      ],
-      [
-       "c",
+       "d",
        "        .map(|index| index.file_size_map())"
       ],
       [
-       "c",
+       "d",
        "        .unwrap_or_default();"
+      ],
+      [
+       "d",
+       "    let reader: Arc<dyn Reader> = open_index_file(storage, &old_path, INDEX_FILE_NAME, &file_sizes)"
+      ],
+      [
+       "d",
+       "        .await?"
       ]
      ],
      "truncated": true,
-     "additions": 20,
-     "deletions": 10
+     "additions": 1,
+     "deletions": 14
+    },
+    {
+     "path": "rust/lance/src/index/vector/ivf/io.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -7,8 +7,9 @@"
+      ],
+      [
+       "c",
+       "use std::{cmp::Reverse, pin::Pin};"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use super::IVFIndex;"
+      ],
+      [
+       "d",
+       "use crate::dataset::ROW_ID;"
+      ],
+      [
+       "d",
+       "use crate::index::vector::pq::PQIndex;"
+      ],
+      [
+       "a",
+       "use crate::dataset::{Dataset, ROW_ID};"
+      ],
+      [
+       "a",
+       "use crate::index::DatasetIndexExt;"
+      ],
+      [
+       "a",
+       "use crate::index::vector::{open_index_file, pq::PQIndex};"
+      ],
+      [
+       "c",
+       "use arrow_array::{"
+      ],
+      [
+       "c",
+       "    Array, FixedSizeListArray, PrimitiveArray, RecordBatch, UInt32Array,"
+      ],
+      [
+       "c",
+       "    cast::AsArray,"
+      ],
+      [
+       "h",
+       "@@ -18,15 +19,41 @@"
+      ],
+      [
+       "c",
+       "use futures::{Stream, StreamExt};"
+      ],
+      [
+       "c",
+       "use lance_arrow::*;"
+      ],
+      [
+       "c",
+       "use lance_core::Error;"
+      ],
+      [
+       "a",
+       "use lance_index::INDEX_FILE_NAME;"
+      ],
+      [
+       "c",
+       "use lance_index::metrics::NoOpMetricsCollector;"
+      ],
+      [
+       "c",
+       "use lance_index::vector::ivf::storage::IvfModel;"
+      ],
+      [
+       "c",
+       "use lance_index::vector::pq::storage::transpose;"
+      ],
+      [
+       "c",
+       "use lance_index::vector::{PART_ID_COLUMN, PQ_CODE_COLUMN};"
+      ],
+      [
+       "d",
+       "use lance_io::traits::Writer;"
+      ],
+      [
+       "a",
+       "use lance_io::traits::{Reader, Writer};"
+      ],
+      [
+       "c",
+       "use tokio::io::AsyncWriteExt;"
+      ],
+      [
+       "a",
+       "use uuid::Uuid;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use crate::Result;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// Open the legacy index file that a remap reads from."
+      ],
+      [
+       "a",
+       "///"
+      ]
+     ],
+     "truncated": true,
+     "additions": 30,
+     "deletions": 3
     }
    ],
    "track": {
     "feedback": [],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-26T02:38:12Z",
-    "updated_at": "2026-12-28T05:47:21Z",
+    "last_push": "2026-12-28T06:58:00Z",
+    "updated_at": "2026-12-28T18:18:16Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Some tests failed. Check the logs"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 506
   },
@@ -17944,6 +18072,142 @@
      ],
      "truncated": true,
      "additions": 41,
+     "deletions": 10
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/CleanupTaskRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -42,8 +42,8 @@"
+      ],
+      [
+       "c",
+       "      String storageLocation);"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  /**"
+      ],
+      [
+       "d",
+       "   * Claims one retention-eligible task with no live lease. An empty result means no task was ready"
+      ],
+      [
+       "d",
+       "   * or another worker won the conditional claim."
+      ],
+      [
+       "a",
+       "   * Claims one retention-eligible task with no live lease. An empty result means no task was ready:"
+      ],
+      [
+       "a",
+       "   * when another worker wins the race for a task, this tries the next one."
+      ],
+      [
+       "c",
+       "   */"
+      ],
+      [
+       "c",
+       "  Optional<Claim> claim(Duration leaseDuration, Duration initialDelay);"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 2
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/StorageCleanupTaskRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -47,6 +47,20 @@"
+      ],
+      [
+       "c",
+       "        \"Lease duration must be at least one millisecond\");"
+      ],
+      [
+       "c",
+       "    ValidationUtils.checkArgument("
+      ],
+      [
+       "c",
+       "        !initialDelay.isNegative(), \"Initial cleanup delay cannot be negative\");"
+      ],
+      [
+       "a",
+       "    // A lost race means another worker leased that task, so each retry has one ready task fewer to"
+      ],
+      [
+       "a",
+       "    // find. It needs a new transaction: under MySQL's REPEATABLE READ, a second select in the same"
+      ],
+      [
+       "a",
+       "    // one would return the lost task again."
+      ],
+      [
+       "a",
+       "    ClaimAttempt attempt;"
+      ],
+      [
+       "a",
+       "    do {"
+      ],
+      [
+       "a",
+       "      attempt = tryClaim(leaseDuration, initialDelay);"
+      ],
+      [
+       "a",
+       "    } while (attempt.lostRace());"
+      ],
+      [
+       "a",
+       "    return attempt.claim();"
+      ],
+      [
+       "a",
+       "  }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "  /** One try at the oldest ready task; {@code claim} is empty if none was ready or it was lost. */"
+      ],
+      [
+       "a",
+       "  private record ClaimAttempt(Optional<Claim> claim, boolean lostRace) {}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "  private ClaimAttempt tryClaim(Duration leaseDuration, Duration initialDelay) {"
+      ],
+      [
+       "c",
+       "    UUID leaseToken = UUID.randomUUID();"
+      ]
+     ],
+     "truncated": true,
+     "additions": 26,
      "deletions": 10
     }
    ],
@@ -27804,6 +28068,178 @@
      "deletions": 3
     },
     {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/ModelRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -250,6 +250,8 @@"
+      ],
+      [
+       "c",
+       "          NormalizedURL storageLocation ="
+      ],
+      [
+       "c",
+       "              ExternalLocationUtils.getManagedLocationForModel(parentStorageLocation, modelId);"
+      ],
+      [
+       "c",
+       "          ExternalLocationUtils.validateNotOverlapWithRegisteredTables(session, storageLocation);"
+      ],
+      [
+       "a",
+       "          ExternalLocationUtils.validateDefaultLocationNotInDataSecurable("
+      ],
+      [
+       "a",
+       "              session, catalogAndSchemaDao, storageLocation);"
+      ],
+      [
+       "c",
+       "          repositories"
+      ],
+      [
+       "c",
+       "              .getStorageLocationValidator()"
+      ],
+      [
+       "c",
+       "              .validateModelLocation(session, storageLocation);"
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 0
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/Repositories.java",
+     "lines": [
+      [
+       "h",
+       "@@ -14,10 +14,12 @@"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.credential.StorageCredentialVendorImpl;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.credential.StorageLimits;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.service.credential.aws.S3BucketRegions;"
+      ],
+      [
+       "a",
+       "import io.unitycatalog.server.utils.NormalizedURL;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.utils.ServerProperties;"
+      ],
+      [
+       "c",
+       "import java.util.Objects;"
+      ],
+      [
+       "c",
+       "import java.util.Optional;"
+      ],
+      [
+       "c",
+       "import java.util.function.UnaryOperator;"
+      ],
+      [
+       "a",
+       "import java.util.stream.Stream;"
+      ],
+      [
+       "c",
+       "import lombok.Getter;"
+      ],
+      [
+       "c",
+       "import org.hibernate.SessionFactory;"
+      ],
+      [
+       "c",
+       "import org.hibernate.dialect.H2Dialect;"
+      ],
+      [
+       "h",
+       "@@ -120,7 +122,16 @@"
+      ],
+      [
+       "c",
+       "    UnityCatalogMetrics resolvedMetrics ="
+      ],
+      [
+       "c",
+       "        Objects.requireNonNullElseGet(metrics, UnityCatalogMetrics::noop);"
+      ],
+      [
+       "c",
+       "    this.sessionFactory = sessionFactory;"
+      ],
+      [
+       "d",
+       "    this.externalLocationUtils = new ExternalLocationUtils(sessionFactory);"
+      ],
+      [
+       "a",
+       "    this.externalLocationUtils ="
+      ],
+      [
+       "a",
+       "        new ExternalLocationUtils("
+      ],
+      [
+       "a",
+       "            sessionFactory,"
+      ],
+      [
+       "a",
+       "            Stream.of("
+      ],
+      [
+       "a",
+       "                    ServerProperties.Property.TABLE_STORAGE_ROOT,"
+      ],
+      [
+       "a",
+       "                    ServerProperties.Property.MODEL_STORAGE_ROOT)"
+      ],
+      [
+       "a",
+       "                .map(serverProperties::get)"
+      ],
+      [
+       "a",
+       "                .filter(Objects::nonNull)"
+      ],
+      [
+       "a",
+       "                .map(NormalizedURL::from)"
+      ],
+      [
+       "a",
+       "                .toList());"
+      ],
+      [
+       "c",
+       "    this.ownedCloudCredentialVendor ="
+      ],
+      [
+       "c",
+       "        cloudCredentialVendor != null"
+      ]
+     ],
+     "truncated": true,
+     "additions": 12,
+     "deletions": 1
+    },
+    {
      "path": "server/src/main/java/io/unitycatalog/server/persist/SchemaRepository.java",
      "lines": [
       [
@@ -27833,183 +28269,11 @@
       [
        "a",
        "                session, storageRoot, storageLocation);"
-      ],
-      [
-       "c",
-       "            ExternalLocationUtils.validateNotOverlapWithRegisteredTables(session, storageLocation);"
-      ],
-      [
-       "c",
-       "            schemaInfo.setStorageRoot(storageRoot.toString());"
-      ],
-      [
-       "c",
-       "            schemaInfo.setStorageLocation(storageLocation.toString());"
       ]
      ],
-     "truncated": false,
+     "truncated": true,
      "additions": 2,
      "deletions": 1
-    },
-    {
-     "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
-     "lines": [
-      [
-       "h",
-       "@@ -4,6 +4,7 @@"
-      ],
-      [
-       "c",
-       "import static io.unitycatalog.server.utils.Constants.MANAGED_STORAGE_SCHEMA_PREFIX;"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "import com.google.common.annotations.VisibleForTesting;"
-      ],
-      [
-       "a",
-       "import com.google.common.base.CharMatcher;"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.exception.BaseException;"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.exception.ErrorCode;"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.model.SecurableType;"
-      ],
-      [
-       "h",
-       "@@ -28,8 +29,10 @@"
-      ],
-      [
-       "c",
-       "import java.nio.file.Paths;"
-      ],
-      [
-       "c",
-       "import java.util.ArrayList;"
-      ],
-      [
-       "c",
-       "import java.util.Comparator;"
-      ],
-      [
-       "a",
-       "import java.util.HashMap;"
-      ],
-      [
-       "c",
-       "import java.util.List;"
-      ],
-      [
-       "c",
-       "import java.util.Map;"
-      ],
-      [
-       "a",
-       "import java.util.Objects;"
-      ],
-      [
-       "c",
-       "import java.util.Optional;"
-      ],
-      [
-       "c",
-       "import java.util.UUID;"
-      ],
-      [
-       "c",
-       "import java.util.function.Supplier;"
-      ],
-      [
-       "h",
-       "@@ -184,6 +187,18 @@"
-      ],
-      [
-       "c",
-       "          SECURABLE_TYPE_TO_DAO_MAP.get(SecurableType.REGISTERED_MODEL),"
-      ],
-      [
-       "c",
-       "          UNCOMMITTED_STAGING_TABLE_DAO_INFO);"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "a",
-       "  /** {@link #MANAGED_STORAGE_DAO_INFOS} and managed tables, some of which are stored outside it. */"
-      ],
-      [
-       "a",
-       "  private static final List<DaoClassInfo> MANAGED_STORAGE_AND_TABLE_DAO_INFOS ="
-      ],
-      [
-       "a",
-       "      Stream.concat(MANAGED_STORAGE_DAO_INFOS.stream(), Stream.of(MANAGED_TABLE_DAO_INFO)).toList();"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "a",
-       "  /**"
-      ],
-      [
-       "a",
-       "   * LIKE patterns, with {@code !} as the escape character, of stored cloud locations that can name"
-      ],
-      [
-       "a",
-       "   * the same storage as a differently written one: with an escape, a query or a fragment, or not in"
-      ]
-     ],
-     "truncated": true,
-     "additions": 216,
-     "deletions": 38
-    },
-    {
-     "path": "server/src/main/java/io/unitycatalog/server/service/TemporaryPathCredentialsService.java",
-     "lines": [
-      [
-       "h",
-       "@@ -13,12 +13,14 @@"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.model.GenerateTemporaryPathCredential;"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.model.PathOperation;"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.persist.utils.ExternalLocationUtils;"
-      ],
-      [
-       "a",
-       "import io.unitycatalog.server.persist.utils.ExternalLocationUtils.LocationCredential;"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.service.credential.CredentialContext;"
-      ]
-     ],
-     "truncated": true,
-     "additions": 7,
-     "deletions": 2
     }
    ],
    "track": {
@@ -48177,6 +48441,62 @@
      ],
      "truncated": false,
      "additions": 4,
+     "deletions": 0
+    },
+    {
+     "path": "helm/values.yaml",
+     "lines": [
+      [
+       "h",
+       "@@ -418,6 +418,11 @@"
+      ],
+      [
+       "c",
+       "    #"
+      ],
+      [
+       "c",
+       "    # Do not put secrets here: a secret in `server.properties` is deprecated."
+      ],
+      [
+       "c",
+       "    #"
+      ],
+      [
+       "a",
+       "    # With `auth.enabled` and `server.db.type: postgresql` or `mysql`, the chart sets"
+      ],
+      [
+       "a",
+       "    # `server.authorization.policy-refresh=true`, unless `server.config.override` is set. A value set"
+      ],
+      [
+       "a",
+       "    # here wins, so `server.authorization.policy-refresh: \"false\"` turns the refresh off. See"
+      ],
+      [
+       "a",
+       "    # [the Helm guide](https://github.com/unitycatalog/unitycatalog/blob/main/docs/server/helm.md)."
+      ],
+      [
+       "a",
+       "    #"
+      ],
+      [
+       "c",
+       "    extraProperties:"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  # -- (string) Server hibernate configuration template override"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
      "deletions": 0
     }
    ],
