@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-28T11:15:53Z",
+ "generated_at": "2026-12-28T11:29:11Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 30693,
+   "stars": 30697,
    "forks": 6873,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -27798,6 +27798,56 @@
    "track": {
     "feedback": [
      {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-28T11:13:26Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2740#discussion_r5073236724",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
+      "text": "to my understanding `validatePathAccess` checks azure (`abfs`/`abfss`) aliases, while `hasManagedObjectKeyAlias` only checks `S3` and `GS` so azure external tables/volumes can still claim or vend credentials for an overlapping managed location. is leaving azure out intentional for a follow-up, or should we cover it he…",
+      "answered": false
+     },
+     {
+      "kind": "review commented",
+      "who": "timothyw553",
+      "at": "2026-12-28T11:13:25Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2740#pullrequestreview-6529561705",
+      "maintainer": true,
+      "path": null,
+      "text": "overall looks like a good step forward on storage isolation, i left a few comments on catalog/schema creation locking out existing tables, bounding the alias scan in the same transaction, and azure coverage. holding approval until those are addressed.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-28T11:13:25Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2740#discussion_r5073236707",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
+      "text": "this catches external storage created after managed storage, what about the reverse order when creating a catalog or schema? to my understanding `validateStorageRootNotInDataSecurable` only calls `validateNoDataSecurableOverlap(..., false)`, so a new catalog/schema whose raw root or `<root>/__unitystorage` aliases an…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-28T11:13:25Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2740#discussion_r5073236711",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
+      "text": "this runs up to four queries using `LIKE 's3://bucket%'` without a trailing slash and filters out plain stored URLs in java, which fetches rows from same-prefix buckets (like `bucket2`) and scans all plain rows even when the credential is cached. could we match the exact bucket (`= :bucket` or `LIKE :bucketSlash%`) an…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "timothyw553",
+      "at": "2026-12-28T11:13:25Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2740#discussion_r5073236718",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/service/credential/StorageCredentialVendorImpl.java",
+      "text": "running `validateNoManagedStorageAlias` here opens a second read transaction on every client credential request (even for azure where it runs no query, and unowned path requests that already scanned managed storage) outside `getExternalLocationCredentialForPath`'s snapshot. could we fold the alias check into the crede…",
+      "answered": false
+     },
+     {
       "kind": "review approved",
       "who": "shba24",
       "at": "2026-12-27T21:32:34Z",
@@ -27805,56 +27855,6 @@
       "maintainer": true,
       "path": null,
       "text": "Reviewed at d3d5bf11: no issues found.",
-      "answered": true
-     },
-     {
-      "kind": "review commented",
-      "who": "timothyw553",
-      "at": "2026-12-27T06:09:27Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2740#pullrequestreview-6519607235",
-      "maintainer": true,
-      "path": null,
-      "text": "good fix for direct path requests. i left three comments on the external-volume managed-storage gap, registration test coverage, and the bare s3 listing prefix.",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-27T06:09:27Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2740#discussion_r5064821150",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
-      "text": "to my understanding `literalKeysOverlap` catches this on direct path requests, but `validateNotOverlapWithManagedStorage` still doesn't check aliases when an external volume or table claims storage. if an external volume uses a dot-segment or escaped path, `TemporaryVolumeCredentialsService` could vend a credential co…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-27T06:09:27Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2740#discussion_r5064821153",
-      "maintainer": true,
-      "path": "server/src/test/java/io/unitycatalog/server/persist/utils/ExternalLocationUtilsTest.java",
-      "text": "this only calls `validateNotOverlapWithRegisteredTables`, not `resolveRegistrationStorage`, so it wouldn't catch registration dropping the overlap check. also the incoming path uses percent escapes, which the Iceberg API rejects anyway. could we add a case through `resolveRegistrationStorage` using a stored alias and…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-27T06:09:27Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2740#discussion_r5064821155",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
-      "text": "while looking at `AwsPolicyGenerator`, it also adds the bare `sanitizedPath` (without `/`) to `s3:prefix`, so a credential for `a` can list object names in sibling prefixes like `ab` too. do supported clients actually list with the bare key, or could we drop `conditionalPrefixes.add(sanitizedPath)` (separately from th…",
-      "answered": true
-     },
-     {
-      "kind": "review commented",
-      "who": "timothyw553",
-      "at": "2026-12-26T07:33:50Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2740#pullrequestreview-6513149556",
-      "maintainer": true,
-      "path": null,
-      "text": "left one comment on the s3 trailing-slash listing check. approval remains upon addressing.",
       "answered": true
      }
     ],
@@ -27865,16 +27865,16 @@
      "shba24"
     ],
     "last_push": "2026-12-27T06:23:28Z",
-    "updated_at": "2026-12-28T05:15:30Z",
+    "updated_at": "2026-12-28T11:13:26Z",
     "conflicts": false,
     "last_comment": {
      "who": "shba24",
      "at": "2026-12-23T17:58:34Z",
      "maintainer": true
     },
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Approved by shba24. Waiting to be merged"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "timothyw553 left review comments. Reply or update the PR"
    },
    "id": 429
   },
@@ -101421,11 +101421,11 @@
     "approved_by": [],
     "last_push": "2026-12-03T04:08:13Z",
     "updated_at": "2026-12-03T04:45:55Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "The branch conflicts with main. Rebase it"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. A maintainer's approval is required before it can merge"
    },
    "id": 98
   },
