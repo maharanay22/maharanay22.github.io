@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-28T05:54:17Z",
+ "generated_at": "2026-12-28T06:04:10Z",
  "stages": [
   "reported",
   "fix sent",
@@ -106,7 +106,7 @@
     "GenAI Eval"
    ],
    "stars": 30661,
-   "forks": 6870,
+   "forks": 6871,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 21133418,
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 66261,
+   "stars": 66262,
    "forks": 14474,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -329,6 +329,2842 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Read the latest base table in a writer's LSM scanner",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:58:37Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14237,
+    "url": "https://github.com/lance-format/lance/pull/14237"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "java/lance-jni/src/mem_wal.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -368,6 +368,28 @@"
+      ],
+      [
+       "c",
+       "    )"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// The latest version of the table a writer opened on, for its scanner to read."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// `opened` stays at the version the writer was opened on, which lacks the rows"
+      ],
+      [
+       "a",
+       "/// compacted since. It is kept only when the table's MemWAL is no longer the"
+      ],
+      [
+       "a",
+       "/// writer's `dir_id`, so the writer's rows are never laid over another table's."
+      ],
+      [
+       "a",
+       "async fn latest_writer_base("
+      ],
+      [
+       "a",
+       "    opened: &Arc<LanceDataset>,"
+      ],
+      [
+       "a",
+       "    dir_id: &str,"
+      ],
+      [
+       "a",
+       ") -> lance::Result<Arc<LanceDataset>> {"
+      ],
+      [
+       "a",
+       "    let mut latest = opened.as_ref().clone();"
+      ],
+      [
+       "a",
+       "    latest.checkout_latest().await?;"
+      ],
+      [
+       "a",
+       "    let is_same_mem_wal = latest"
+      ],
+      [
+       "a",
+       "        .mem_wal_index_details()"
+      ],
+      [
+       "a",
+       "        .await?"
+      ],
+      [
+       "a",
+       "        .is_some_and(|details| details.dir_id == dir_id);"
+      ],
+      [
+       "a",
+       "    Ok(if is_same_mem_wal {"
+      ],
+      [
+       "a",
+       "        Arc::new(latest)"
+      ],
+      [
+       "a",
+       "    } else {"
+      ],
+      [
+       "a",
+       "        opened.clone()"
+      ],
+      [
+       "a",
+       "    })"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "/// Build an LSM scanner over `shard_snapshots` plus this writer's own snapshot"
+      ],
+      [
+       "c",
+       "/// and in-memory memtables."
+      ],
+      [
+       "c",
+       "fn inner_writer_lsm_scanner<'local>("
+      ],
+      [
+       "h",
+       "@@ -401,6 +423,10 @@"
+      ]
+     ],
+     "truncated": true,
+     "additions": 26,
+     "deletions": 0
+    },
+    {
+     "path": "java/src/main/java/org/lance/memwal/ShardWriter.java",
+     "lines": [
+      [
+       "h",
+       "@@ -213,8 +213,9 @@"
+      ],
+      [
+       "c",
+       "  /**"
+      ],
+      [
+       "c",
+       "   * Create an LSM scanner that includes this writer's active MemTable."
+      ],
+      [
+       "c",
+       "   *"
+      ],
+      [
+       "d",
+       "   * <p>The scanner covers the base table, the given SSTables, and the current active MemTable,"
+      ],
+      [
+       "d",
+       "   * providing read-your-writes consistency. This writer's own shard is included automatically."
+      ],
+      [
+       "a",
+       "   * <p>The scanner covers the latest version of the base table, the given SSTables, and the current"
+      ],
+      [
+       "a",
+       "   * active MemTable, providing read-your-writes consistency. This writer's own shard is included"
+      ],
+      [
+       "a",
+       "   * automatically."
+      ],
+      [
+       "c",
+       "   *"
+      ],
+      [
+       "c",
+       "   * @param shardSnapshots snapshots of other shards to include"
+      ],
+      [
+       "c",
+       "   * @return an LSM scanner"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 2
+    },
+    {
+     "path": "python/python/lance/mem_wal.py",
+     "lines": [
+      [
+       "h",
+       "@@ -408,9 +408,9 @@"
+      ],
+      [
+       "c",
+       "    ) -> \"LsmScanner\":"
+      ],
+      [
+       "c",
+       "        \"\"\"Create an LSM scanner that includes this writer's in-memory MemTables."
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "        This scanner covers the base table, the given SSTables, the current"
+      ],
+      [
+       "d",
+       "        active MemTable, and every frozen MemTable still awaiting flush —"
+      ],
+      [
+       "d",
+       "        providing strong read-your-writes consistency."
+      ],
+      [
+       "a",
+       "        This scanner covers the latest version of the base table, the given"
+      ],
+      [
+       "a",
+       "        SSTables, the current active MemTable, and every frozen MemTable still"
+      ],
+      [
+       "a",
+       "        awaiting flush — providing strong read-your-writes consistency."
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        Parameters"
+      ],
+      [
+       "c",
+       "        ----------"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 3
+    },
+    {
+     "path": "python/src/mem_wal.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -562,7 +562,6 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        let pk_columns = get_pk_columns(&self.dataset)?;"
+      ],
+      [
+       "c",
+       "        let inner = self.inner.clone();"
+      ],
+      [
+       "d",
+       "        let dataset = self.dataset.clone();"
+      ]
+     ],
+     "truncated": true,
+     "additions": 28,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T11:45:48Z",
+    "updated_at": "2026-12-28T05:58:40Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 550
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Reset MemWAL plan state before each execution",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:57:56Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14236,
+    "url": "https://github.com/lance-format/lance/pull/14236"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/src/mem_wal.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -13,6 +13,7 @@"
+      ],
+      [
+       "c",
+       "use arrow_data::ArrayData;"
+      ],
+      [
+       "c",
+       "use arrow_schema::{DataType, Field, Schema as ArrowSchema};"
+      ],
+      [
+       "c",
+       "use datafusion::common::ScalarValue;"
+      ],
+      [
+       "a",
+       "use datafusion::physical_plan::execution_plan::reset_plan_states;"
+      ],
+      [
+       "c",
+       "use datafusion::physical_plan::{ExecutionPlan, collect, displayable};"
+      ],
+      [
+       "c",
+       "use datafusion::prelude::SessionContext;"
+      ],
+      [
+       "c",
+       "use futures::TryStreamExt;"
+      ],
+      [
+       "h",
+       "@@ -674,6 +675,15 @@"
+      ],
+      [
+       "c",
+       "            dataset_schema,"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    /// A copy of the plan with fresh execution state, so the plan can run"
+      ],
+      [
+       "a",
+       "    /// more than once. Operators keep state from a run: a top-k sort keeps"
+      ],
+      [
+       "a",
+       "    /// the threshold of its dynamic filter (a rerun drops the k-th row) and a"
+      ],
+      [
+       "a",
+       "    /// repartition hands out its output channels once (a rerun panics)."
+      ],
+      [
+       "a",
+       "    fn plan_for_execution(&self) -> PyResult<Arc<dyn ExecutionPlan>> {"
+      ],
+      [
+       "a",
+       "        reset_plan_states(self.plan.clone())"
+      ],
+      [
+       "a",
+       "            .map_err(|e| PyIOError::new_err(format!(\"Plan execution failed: {}\", e)))"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "#[pymethods]"
+      ],
+      [
+       "h",
+       "@@ -721,7 +731,7 @@"
+      ],
+      [
+       "c",
+       "    /// Run the plan and return its batches with Lance JSON columns as Arrow"
+      ],
+      [
+       "c",
+       "    /// JSON, as dataset scans and `LsmScanner` return them."
+      ],
+      [
+       "c",
+       "    fn collect_logical(&self, py: Python<'_>) -> PyResult<Vec<RecordBatch>> {"
+      ],
+      [
+       "d",
+       "        let plan = self.plan.clone();"
+      ],
+      [
+       "a",
+       "        let plan = self.plan_for_execution()?;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 11,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T23:49:53Z",
+    "updated_at": "2026-12-28T05:57:59Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 549
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Refuse merging new columns into a table with a MemWAL",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:57:18Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14235,
+    "url": "https://github.com/lance-format/lance/pull/14235"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/dataset/merge_join/mod.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -65,7 +65,9 @@"
+      ],
+      [
+       "c",
+       "use super::Dataset;"
+      ],
+      [
+       "c",
+       "use super::fragment::FileFragment;"
+      ],
+      [
+       "c",
+       "use super::hash_joiner::HashJoiner;"
+      ],
+      [
+       "d",
+       "use super::schema_evolution::{cleanup_new_column_data_files, merge_introduces_required_field};"
+      ],
+      [
+       "a",
+       "use super::schema_evolution::{"
+      ],
+      [
+       "a",
+       "    cleanup_new_column_data_files, merge_introduces_required_field, reject_partial_add_on_mem_wal,"
+      ],
+      [
+       "a",
+       "};"
+      ],
+      [
+       "c",
+       "use super::transaction::{Operation, TransactionBuilder};"
+      ],
+      [
+       "c",
+       "use super::update_join::late_materialize::{"
+      ],
+      [
+       "c",
+       "    materialize_payloads_allowing_oversized_row, unique_column_name,"
+      ],
+      [
+       "h",
+       "@@ -472,6 +474,8 @@"
+      ],
+      [
+       "c",
+       "            \"The right side has no columns besides the join key '{right_on}', so there is nothing to merge\""
+      ],
+      [
+       "c",
+       "        )));"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "a",
+       "    // Only committed rows are joined, so rows still in the WAL would miss the values."
+      ],
+      [
+       "a",
+       "    reject_partial_add_on_mem_wal(target.dataset(), false).await?;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    let out_schema = Arc::new(right_schema.project(&keep_indices)?);"
+      ],
+      [
+       "c",
+       "    let mut new_schema: Schema = left_schema.merge(out_schema.as_ref())?;"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 1
+    },
+    {
+     "path": "rust/lance/src/dataset/schema_evolution.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -874,8 +874,8 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "/// Refuse an `add_columns` that would leave the MemWAL's rows behind, whether it"
+      ],
+      [
+       "d",
+       "/// names the dataset or one fragment."
+      ],
+      [
+       "a",
+       "/// Refuse an `add_columns` or a keyed merge that would leave the MemWAL's rows"
+      ],
+      [
+       "a",
+       "/// behind, whether it names the dataset or one fragment."
+      ],
+      [
+       "c",
+       "///"
+      ],
+      [
+       "c",
+       "/// A table without a MemWAL is unaffected: its presence is the only thing this"
+      ],
+      [
+       "c",
+       "/// looks at. Having drained the WAL first is not an exemption, because nothing"
+      ],
+      [
+       "h",
+       "@@ -884,7 +884,10 @@"
+      ],
+      [
+       "c",
+       "///"
+      ],
+      [
+       "c",
+       "/// Takes the decision already made rather than the transform: a reference to it"
+      ],
+      [
+       "c",
+       "/// held across the await would have to be `Sync`, which its boxed reader is not."
+      ],
+      [
+       "d",
+       "async fn reject_partial_add_on_mem_wal(dataset: &Dataset, only_nulls: bool) -> Result<()> {"
+      ],
+      [
+       "a",
+       "pub(super) async fn reject_partial_add_on_mem_wal("
+      ],
+      [
+       "a",
+       "    dataset: &Dataset,"
+      ],
+      [
+       "a",
+       "    only_nulls: bool,"
+      ],
+      [
+       "a",
+       ") -> Result<()> {"
+      ],
+      [
+       "c",
+       "    if only_nulls {"
+      ],
+      [
+       "c",
+       "        return Ok(());"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "h",
+       "@@ -2320,6 +2323,70 @@"
+      ],
+      [
+       "c",
+       "            .expect(\"an always-null value must be allowed on a fragment too\");"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// A keyed merge joins its new columns onto the committed rows only, so it is"
+      ],
+      [
+       "a",
+       "    /// refused like a computed column, on the dataset and on one fragment."
+      ],
+      [
+       "a",
+       "    #[tokio::test]"
+      ]
+     ],
+     "truncated": true,
+     "additions": 70,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "failing",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T05:48:06Z",
+    "updated_at": "2026-12-28T05:57:22Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "Some tests failed. Check the logs"
+   },
+   "id": 548
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Search float64 vector columns in memtables",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:56:40Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14234,
+    "url": "https://github.com/lance-format/lance/pull/14234"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/dataset/mem_wal/index/hnsw.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -45,7 +45,7 @@"
+      ],
+      [
+       "c",
+       "    count_fsl_eligible_rows, is_f32_slice_eligible, validate_fsl_batch,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "c",
+       "use super::super::memtable::batch_store::StoredBatch;"
+      ],
+      [
+       "d",
+       "use super::super::scanner::coerce_f16_query;"
+      ],
+      [
+       "a",
+       "use super::super::scanner::coerce_float_query;"
+      ],
+      [
+       "c",
+       "use super::plugin::{"
+      ],
+      [
+       "c",
+       "    FlushContext, FlushOutcome, GenerationWrite, MemIndex, MemIndexBuildContext, MemIndexPlugin,"
+      ],
+      [
+       "c",
+       "    MemIndexSpec, ResolveContext, ResolvedIndex,"
+      ],
+      [
+       "h",
+       "@@ -492,7 +492,7 @@"
+      ],
+      [
+       "c",
+       "        let params = SearchParams::new(ef_actual, ef_actual);"
+      ],
+      [
+       "c",
+       "        let results = match &state.storage {"
+      ],
+      [
+       "c",
+       "            HnswStorage::Float16(store) => {"
+      ],
+      [
+       "d",
+       "                let query = coerce_f16_query(query_values)?;"
+      ],
+      [
+       "a",
+       "                let query = coerce_float_query(query_values, &DataType::Float16)?;"
+      ],
+      [
+       "c",
+       "                let values = query.as_primitive::<Float16Type>().values();"
+      ],
+      [
+       "c",
+       "                if !Float16Type::row_eligible(values, self.distance_type) {"
+      ],
+      [
+       "c",
+       "                    return Ok(Vec::new());"
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 2
+    },
+    {
+     "path": "rust/lance/src/dataset/mem_wal/memtable/scanner/builder.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -750,20 +750,20 @@"
+      ],
+      [
+       "c",
+       "        let mut query_vector = query.slice(0, query.len());"
+      ],
+      [
+       "c",
+       "        if let Ok(field) = self.schema.field_with_name(column)"
+      ],
+      [
+       "c",
+       "            && let DataType::FixedSizeList(item, dim) = field.data_type()"
+      ],
+      [
+       "d",
+       "            && item.data_type() == &DataType::Float16"
+      ],
+      [
+       "a",
+       "            && matches!(item.data_type(), DataType::Float16 | DataType::Float64)"
+      ],
+      [
+       "c",
+       "        {"
+      ],
+      [
+       "d",
+       "            use crate::dataset::mem_wal::scanner::{coerce_f16_fsl_query, coerce_f16_query};"
+      ],
+      [
+       "a",
+       "            use crate::dataset::mem_wal::scanner::{coerce_float_fsl_query, coerce_float_query};"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "            query_vector = if let Some(fsl) = query.as_fixed_size_list_opt() {"
+      ],
+      [
+       "d",
+       "                Arc::new(coerce_f16_fsl_query(fsl, *dim)?)"
+      ],
+      [
+       "a",
+       "                Arc::new(coerce_float_fsl_query(fsl, *dim, item.data_type())?)"
+      ],
+      [
+       "c",
+       "            } else {"
+      ],
+      [
+       "c",
+       "                if query.len() != *dim as usize {"
+      ],
+      [
+       "c",
+       "                    return Err(Error::invalid_input(format!("
+      ],
+      [
+       "c",
+       "                        \"query vector dimension {} does not match column dimension {dim}\","
+      ],
+      [
+       "c",
+       "                        query.len()"
+      ],
+      [
+       "c",
+       "                    )));"
+      ],
+      [
+       "c",
+       "                }"
+      ],
+      [
+       "d",
+       "                coerce_f16_query(query_vector)?"
+      ],
+      [
+       "a",
+       "                coerce_float_query(query_vector, item.data_type())?"
+      ],
+      [
+       "c",
+       "            };"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "        self.search.set_vector(VectorQuery {"
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 4
+    },
+    {
+     "path": "rust/lance/src/dataset/mem_wal/scanner.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -377,40 +377,45 @@"
+      ],
+      [
+       "c",
+       "    validate_query_non_null(query)"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "/// Coerce a non-null query for a Float16 column as the dataset scanner does."
+      ],
+      [
+       "d",
+       "pub(super) fn coerce_f16_query(query: ArrayRef) -> Result<ArrayRef> {"
+      ],
+      [
+       "a",
+       "/// Coerce a non-null query for a Float16 or Float64 column, whose element type"
+      ],
+      [
+       "a",
+       "/// is `element`, as the dataset scanner does."
+      ],
+      [
+       "a",
+       "pub(super) fn coerce_float_query(query: ArrayRef, element: &DataType) -> Result<ArrayRef> {"
+      ],
+      [
+       "a",
+       "    if query.data_type() == element {"
+      ],
+      [
+       "a",
+       "        return Ok(query);"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "c",
+       "    match query.data_type() {"
+      ],
+      [
+       "d",
+       "        DataType::Float16 => Ok(query),"
+      ],
+      [
+       "c",
+       "        DataType::Float32 => Ok(coerce_float_vector("
+      ],
+      [
+       "c",
+       "            query.as_primitive::<Float32Type>(),"
+      ],
+      [
+       "d",
+       "            FloatType::Float16,"
+      ]
+     ],
+     "truncated": true,
+     "additions": 16,
+     "deletions": 11
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T12:24:16Z",
+    "updated_at": "2026-12-28T05:56:44Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 547
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Compare LSM scanner filter literals in the column type",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:56:01Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14233,
+    "url": "https://github.com/lance-format/lance/pull/14233"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-datafusion/src/logical_expr.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -576,6 +576,16 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// Narrows the literals compared with a column in `expr` to the column's type,"
+      ],
+      [
+       "a",
+       "/// as [`resolve_expr`] does, so `float32_col = 0.1` compares as `Float32`."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// Unlike [`resolve_expr`], a comparison whose literal does not convert to the"
+      ],
+      [
+       "a",
+       "/// column type, such as `int32_col = '3'`, is kept for DataFusion to coerce. Use"
+      ],
+      [
+       "a",
+       "/// it for expressions that DataFusion's own SQL planner built."
+      ],
+      [
+       "a",
+       "pub fn resolve_comparisons(expr: &Expr, schema: &dyn ColumnTypes) -> Result<Expr> {"
+      ],
+      [
+       "a",
+       "    resolve_operand(expr, schema)"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "/// Whether `op` is arithmetic on its operands. A literal operand of"
+      ],
+      [
+       "c",
+       "/// arithmetic on a column is narrowed to the column's type when it converts,"
+      ],
+      [
+       "c",
+       "/// so `int32_col * 2` stays `Int32`. One that does not, such as the `1.5` in"
+      ],
+      [
+       "h",
+       "@@ -767,6 +777,31 @@"
+      ],
+      [
+       "c",
+       "    use arrow_schema::{Field, Schema as ArrowSchema};"
+      ],
+      [
+       "c",
+       "    use datafusion::common::Column;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    #[test]"
+      ],
+      [
+       "a",
+       "    fn test_resolve_comparisons_keeps_unconvertible_literals() {"
+      ],
+      [
+       "a",
+       "        let schema = ArrowSchema::new(vec!["
+      ],
+      [
+       "a",
+       "            Field::new(\"f\", DataType::Float32, true),"
+      ],
+      [
+       "a",
+       "            Field::new(\"i\", DataType::Int32, true),"
+      ],
+      [
+       "a",
+       "        ]);"
+      ],
+      [
+       "a",
+       "        let column = |name: &str| Expr::Column(Column::from_name(name));"
+      ],
+      [
+       "a",
+       "        let kept = column(\"i\").eq(lit(\"3\"));"
+      ],
+      [
+       "a",
+       "        assert!(resolve_expr(&kept, &schema).is_err());"
+      ]
+     ],
+     "truncated": true,
+     "additions": 35,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance/src/dataset/mem_wal/scanner.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -47,7 +47,9 @@"
+      ],
+      [
+       "c",
+       "use lance_arrow::floats::{FloatType, coerce_float_vector};"
+      ],
+      [
+       "c",
+       "use lance_core::datatypes::{BLOB_V2_DESC_FIELD, BLOB_V2_DESC_TYPE, LANCE_FIELD_ID_KEY};"
+      ],
+      [
+       "c",
+       "use lance_core::{Error, Result};"
+      ],
+      [
+       "a",
+       "use lance_datafusion::logical_expr::resolve_comparisons;"
+      ],
+      [
+       "c",
+       "use lance_datafusion::planner::resolve_column;"
+      ],
+      [
+       "a",
+       "use lance_datafusion::udf::register_functions;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "mod block_list;"
+      ],
+      [
+       "c",
+       "mod builder;"
+      ],
+      [
+       "h",
+       "@@ -219,19 +221,25 @@"
+      ],
+      [
+       "c",
+       "/// scan does the same, except that it only matches SQL keywords such as `USER`"
+      ],
+      [
+       "c",
+       "/// exactly. Here, a name in double quotes or backticks matches exactly."
+      ],
+      [
+       "c",
+       "/// Unquoted struct children are lowercased: `info.Score` reads `score`."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// As in a filter on [`crate::Dataset::scan`], Lance's SQL functions are"
+      ],
+      [
+       "a",
+       "/// available, and a literal compared with a column takes the column's type."
+      ],
+      [
+       "c",
+       "pub fn parse_filter_expr(schema: &ArrowSchema, filter_expr: &str) -> Result<Expr> {"
+      ],
+      [
+       "c",
+       "    let df_schema = unload_blob_v2_schema(schema)"
+      ],
+      [
+       "c",
+       "        .to_dfschema()"
+      ],
+      [
+       "c",
+       "        .map_err(|e| Error::invalid_input(format!(\"Failed to create DFSchema: {}\", e)))?;"
+      ],
+      [
+       "d",
+       "    let state = SessionContext::new().state();"
+      ],
+      [
+       "a",
+       "    let ctx = SessionContext::new();"
+      ],
+      [
+       "a",
+       "    register_functions(&ctx);"
+      ],
+      [
+       "a",
+       "    let state = ctx.state();"
+      ],
+      [
+       "c",
+       "    let dialect = state.config_options().sql_parser.dialect;"
+      ],
+      [
+       "d",
+       "    state"
+      ],
+      [
+       "a",
+       "    let expr = state"
+      ],
+      [
+       "c",
+       "        .sql_to_expr_with_alias(filter_expr, &dialect)"
+      ],
+      [
+       "c",
+       "        .and_then(|mut sql_expr| {"
+      ]
+     ],
+     "truncated": true,
+     "additions": 159,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T02:48:58Z",
+    "updated_at": "2026-12-28T05:56:04Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 546
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Look up map keys of every integer and string type",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:55:22Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14232,
+    "url": "https://github.com/lance-format/lance/pull/14232"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-datafusion/src/planner.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1594,6 +1594,71 @@"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// Convert the literal keys that a `get_field` call looks up in maps to the"
+      ],
+      [
+       "a",
+       "    /// key types of those maps. DataFusion compares a key with the stored keys as"
+      ],
+      [
+       "a",
+       "    /// it is, so the `Int64` key of `m[1]` fails on a map with `Int32` keys. No"
+      ],
+      [
+       "a",
+       "    /// map holds an integer that its key type cannot, so such a lookup is null."
+      ],
+      [
+       "a",
+       "    fn coerce_map_keys("
+      ],
+      [
+       "a",
+       "        mut lookup: ScalarFunction,"
+      ],
+      [
+       "a",
+       "        schema: &DFSchema,"
+      ],
+      [
+       "a",
+       "    ) -> DFResult<Transformed<Expr>> {"
+      ],
+      [
+       "a",
+       "        let mut is_changed = false;"
+      ],
+      [
+       "a",
+       "        let mut is_missing = false;"
+      ],
+      [
+       "a",
+       "        if let Some((source, names)) = lookup.args.split_first_mut()"
+      ],
+      [
+       "a",
+       "            && let Ok(mut data_type) = source.get_type(schema)"
+      ],
+      [
+       "a",
+       "        {"
+      ],
+      [
+       "a",
+       "            for name in names {"
+      ],
+      [
+       "a",
+       "                let next = match &data_type {"
+      ],
+      [
+       "a",
+       "                    ArrowDataType::Struct(fields) => get_as_string_scalar_opt(name)"
+      ],
+      [
+       "a",
+       "                        .and_then(|name| fields.find(name))"
+      ],
+      [
+       "a",
+       "                        .map(|(_, field)| field.data_type().clone()),"
+      ],
+      [
+       "a",
+       "                    ArrowDataType::Map(entries, _) => {"
+      ],
+      [
+       "a",
+       "                        let ArrowDataType::Struct(entry) = entries.data_type() else {"
+      ],
+      [
+       "a",
+       "                            break;"
+      ],
+      [
+       "a",
+       "                        };"
+      ],
+      [
+       "a",
+       "                        let [key, value] = &entry[..] else {"
+      ],
+      [
+       "a",
+       "                            break;"
+      ],
+      [
+       "a",
+       "                        };"
+      ],
+      [
+       "a",
+       "                        if let Expr::Literal(literal, _) = name"
+      ]
+     ],
+     "truncated": true,
+     "additions": 134,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T04:37:59Z",
+    "updated_at": "2026-12-28T05:55:26Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 545
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Keep NaN rows when filtering legacy files with page statistics",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:54:36Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14230,
+    "url": "https://github.com/lance-format/lance/pull/14230"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/io/exec/pushdown_scan.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -670,12 +670,18 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "                    let batch_size = batch_sizes[batch_id];"
+      ],
+      [
+       "c",
+       "                    let has_some_nulls = null_count > 0 && null_count < batch_size as i64;"
+      ],
+      [
+       "d",
+       "                    if has_some_nulls && min_value == max_value {"
+      ],
+      [
+       "a",
+       "                    let values = if field.data_type().is_floating() {"
+      ],
+      [
+       "a",
+       "                        // The writer leaves NaN out of the bounds and does not record that"
+      ],
+      [
+       "a",
+       "                        // it did, so a page can hold NaN outside of them. Only the null"
+      ],
+      [
+       "a",
+       "                        // count can be relied on."
+      ],
+      [
+       "a",
+       "                        Interval::make_unbounded(&field.data_type()).unwrap()"
+      ],
+      [
+       "a",
+       "                    } else if has_some_nulls && min_value == max_value {"
+      ],
+      [
+       "c",
+       "                        // DataFusion replaces a column whose bounds are equal with that"
+      ],
+      [
+       "c",
+       "                        // value, although the interval says that some rows are null."
+      ],
+      [
+       "c",
+       "                        continue;"
+      ],
+      [
+       "d",
+       "                    }"
+      ],
+      [
+       "d",
+       "                    let values = Interval::try_new(min_value, max_value).unwrap();"
+      ],
+      [
+       "a",
+       "                    } else {"
+      ],
+      [
+       "a",
+       "                        Interval::try_new(min_value, max_value).unwrap()"
+      ],
+      [
+       "a",
+       "                    };"
+      ],
+      [
+       "c",
+       "                    let interval = match (null_count, batch_size) {"
+      ],
+      [
+       "c",
+       "                        (0, _) => NullableInterval::NotNull { values },"
+      ],
+      [
+       "c",
+       "                        (null_count, batch_size) if null_count == batch_size as i64 => NullableInterval::Null { datatype: field.data_type() },"
+      ],
+      [
+       "h",
+       "@@ -1193,6 +1199,52 @@"
+      ],
+      [
+       "c",
+       "        assert_eq!(kept[\"id\"].as_primitive::<Int32Type>().values(), &[1, 4]);"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    #[tokio::test]"
+      ],
+      [
+       "a",
+       "    async fn test_filter_page_with_nan() {"
+      ],
+      [
+       "a",
+       "        // NaN is not part of the page statistics. In the first page every other value"
+      ],
+      [
+       "a",
+       "        // is the same."
+      ]
+     ],
+     "truncated": true,
+     "additions": 55,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T08:47:30Z",
+    "updated_at": "2026-12-28T05:54:40Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 544
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Read legacy full-text token files that are not sorted",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:53:47Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14229,
+    "url": "https://github.com/lance-format/lance/pull/14229"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-index/src/scalar/inverted/index/token_set.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -307,11 +307,20 @@"
+      ],
+      [
+       "c",
+       "            let token_col = batch[TOKEN_COL].as_string::<i32>();"
+      ],
+      [
+       "c",
+       "            let token_id_col = batch[TOKEN_ID_COL].as_primitive::<datatypes::UInt32Type>();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "            let mut entries = Vec::with_capacity(batch.num_rows());"
+      ],
+      [
+       "c",
+       "            for (token, &token_id) in token_col.iter().zip(token_id_col.values().iter()) {"
+      ],
+      [
+       "c",
+       "                let token ="
+      ],
+      [
+       "c",
+       "                    token.ok_or(Error::index(\"found null token in token set\".to_owned()))?;"
+      ],
+      [
+       "c",
+       "                next_id = next_id.max(token_id + 1);"
+      ],
+      [
+       "c",
+       "                total_length += token.len();"
+      ],
+      [
+       "a",
+       "                entries.push((token, token_id));"
+      ],
+      [
+       "a",
+       "            }"
+      ],
+      [
+       "a",
+       "            // The FST needs its keys in order. Lance 0.15 and 0.16 wrote the"
+      ],
+      [
+       "a",
+       "            // legacy token file in hash map order, so sort what is not sorted."
+      ],
+      [
+       "a",
+       "            if !entries.is_sorted_by(|(lhs, _), (rhs, _)| lhs <= rhs) {"
+      ],
+      [
+       "a",
+       "                entries.sort_unstable_by_key(|&(token, _)| token);"
+      ],
+      [
+       "a",
+       "            }"
+      ],
+      [
+       "a",
+       "            for (token, token_id) in entries {"
+      ],
+      [
+       "c",
+       "                tokens.insert(token, token_id as u64).map_err(|e| {"
+      ],
+      [
+       "c",
+       "                    Error::index(format!(\"failed to insert token {}: {}\", token, e))"
+      ],
+      [
+       "c",
+       "                })?;"
+      ]
+     ],
+     "truncated": false,
+     "additions": 9,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T02:39:23Z",
+    "updated_at": "2026-12-28T05:53:51Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 543
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Write legacy dictionary keys against the column's dictionary",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:52:33Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14228,
+    "url": "https://github.com/lance-format/lance/pull/14228"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance-file/src/versions/v1/encoding/dictionary.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -4,17 +4,20 @@"
+      ],
+      [
+       "c",
+       "//! Dictionary encoding."
+      ],
+      [
+       "c",
+       "//!"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "use std::collections::HashMap;"
+      ],
+      [
+       "c",
+       "use std::fmt;"
+      ],
+      [
+       "c",
+       "use std::sync::Arc;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "use arrow_array::cast::{as_dictionary_array, as_primitive_array};"
+      ],
+      [
+       "a",
+       "use arrow_array::cast::{AsArray, as_dictionary_array, as_primitive_array};"
+      ],
+      [
+       "c",
+       "use arrow_array::types::{"
+      ],
+      [
+       "c",
+       "    ArrowDictionaryKeyType, Int8Type, Int16Type, Int32Type, Int64Type, UInt8Type, UInt16Type,"
+      ],
+      [
+       "c",
+       "    UInt32Type, UInt64Type,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "c",
+       "use arrow_array::{Array, ArrayRef, DictionaryArray, PrimitiveArray, UInt32Array};"
+      ],
+      [
+       "a",
+       "use arrow_buffer::ArrowNativeType;"
+      ],
+      [
+       "c",
+       "use arrow_schema::DataType;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "use lance_arrow::scalar::ArrowScalar;"
+      ],
+      [
+       "c",
+       "use lance_core::{Error, Result};"
+      ],
+      [
+       "c",
+       "use lance_io::{"
+      ],
+      [
+       "c",
+       "    ReadBatchParams,"
+      ],
+      [
+       "h",
+       "@@ -27,11 +30,28 @@"
+      ],
+      [
+       "c",
+       "pub struct DictionaryEncoder<'a> {"
+      ],
+      [
+       "c",
+       "    writer: &'a mut dyn Writer,"
+      ],
+      [
+       "c",
+       "    key_type: &'a DataType,"
+      ],
+      [
+       "a",
+       "    /// The field's dictionary, which readers pair with every key of the field."
+      ],
+      [
+       "a",
+       "    dictionary: Option<&'a ArrayRef>,"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 96,
+     "deletions": 6
+    },
+    {
+     "path": "rust/lance-file/src/versions/v1/writer/mod.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -184,8 +184,8 @@"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        for batch in batches {"
+      ],
+      [
+       "d",
+       "            // Compare, ignore metadata and dictionary"
+      ],
+      [
+       "d",
+       "            //   dictionary should have been checked earlier and could be an expensive check"
+      ],
+      [
+       "a",
+       "            // Compare, ignore metadata and dictionary. Dictionary keys are"
+      ],
+      [
+       "a",
+       "            // written against the field's dictionary in `write_dictionary_arr`."
+      ],
+      [
+       "c",
+       "            let schema = Schema::try_from(batch.schema().as_ref())?;"
+      ],
+      [
+       "c",
+       "            schema.check_compatible("
+      ],
+      [
+       "c",
+       "                &self.schema,"
+      ],
+      [
+       "h",
+       "@@ -463,6 +463,9 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "        // Write the dictionary keys."
+      ],
+      [
+       "c",
+       "        let mut encoder = DictionaryEncoder::new(object_writer, key_type);"
+      ],
+      [
+       "a",
+       "        if let Some(values) = field.dictionary.as_ref().and_then(|d| d.values.as_ref()) {"
+      ],
+      [
+       "a",
+       "            encoder = encoder.with_dictionary(values);"
+      ],
+      [
+       "a",
+       "        }"
+      ],
+      [
+       "c",
+       "        let pos = encoder.encode(arrs).await?;"
+      ],
+      [
+       "c",
+       "        let arrs_length: i32 = arrs.iter().map(|a| a.len() as i32).sum();"
+      ],
+      [
+       "c",
+       "        let page_info = PageInfo::new(pos, arrs_length as usize);"
+      ],
+      [
+       "h",
+       "@@ -713,7 +716,7 @@"
+      ],
+      [
+       "c",
+       "        DurationMillisecondArray, DurationNanosecondArray, DurationSecondArray,"
+      ],
+      [
+       "c",
+       "        FixedSizeBinaryArray, FixedSizeListArray, Float32Array, Int32Array, Int64Array,"
+      ],
+      [
+       "c",
+       "        LargeBinaryArray, ListArray, NullArray, StringArray, TimestampMicrosecondArray,"
+      ],
+      [
+       "d",
+       "        TimestampSecondArray, UInt8Array, types::UInt32Type,"
+      ],
+      [
+       "a",
+       "        TimestampSecondArray, UInt8Array, UInt32Array, cast::AsArray, types::UInt32Type,"
+      ],
+      [
+       "c",
+       "    };"
+      ],
+      [
+       "c",
+       "    use arrow_buffer::i256;"
+      ],
+      [
+       "c",
+       "    use arrow_schema::{"
+      ]
+     ],
+     "truncated": true,
+     "additions": 80,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T02:39:24Z",
+    "updated_at": "2026-12-28T05:52:37Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 542
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Drop stale nulls when optimizing a JSON zone map index",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:50:50Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14227,
+    "url": "https://github.com/lance-format/lance/pull/14227"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "high",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "rust/lance/src/index/append.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1150,6 +1150,12 @@"
+      ],
+      [
+       "c",
+       "        false"
+      ],
+      [
+       "c",
+       "    };"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    let json_zonemap_requires_rebuild = super::scalar::json::zone_map_keeps_refreshed_rows("
+      ],
+      [
+       "a",
+       "        reference_index.as_ref(),"
+      ],
+      [
+       "a",
+       "        frag_reuse_index.as_deref(),"
+      ],
+      [
+       "a",
+       "        &base_unindexed_bitmap,"
+      ],
+      [
+       "a",
+       "    )?;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "    let bloomfilter_requires_rebuild = index_type == IndexType::BloomFilter"
+      ],
+      [
+       "c",
+       "        && (zone_has_stale_claim"
+      ],
+      [
+       "c",
+       "            || selected_old_indices"
+      ],
+      [
+       "h",
+       "@@ -1230,6 +1236,7 @@"
+      ],
+      [
+       "c",
+       "        && !legacy_domain_mismatch"
+      ],
+      [
+       "c",
+       "        && !needs_remap_rebuild"
+      ],
+      [
+       "c",
+       "        && !zonemap_requires_rebuild"
+      ],
+      [
+       "a",
+       "        && !json_zonemap_requires_rebuild"
+      ],
+      [
+       "c",
+       "        && !bloomfilter_requires_rebuild"
+      ],
+      [
+       "c",
+       "        && !label_list_requires_rebuild"
+      ],
+      [
+       "c",
+       "        && (overlay.is_empty()"
+      ],
+      [
+       "h",
+       "@@ -8284,6 +8291,155 @@"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// An in-place rewrite takes fragment 1 out of a JSON segment whose zone"
+      ],
+      [
+       "a",
+       "    /// map file keeps the fragment's zones and null positions. Indexing the"
+      ],
+      [
+       "a",
+       "    /// fragment into the same segment again must not bring them back, also"
+      ],
+      [
+       "a",
+       "    /// when a deferred compaction moved the rewritten row in between."
+      ],
+      [
+       "a",
+       "    #[rstest]"
+      ]
+     ],
+     "truncated": true,
+     "additions": 156,
+     "deletions": 0
+    },
+    {
+     "path": "rust/lance/src/index/scalar/json.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -5,10 +5,12 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use lance_core::error::LanceOptionExt;"
+      ],
+      [
+       "c",
+       "use lance_index::IndexType;"
+      ],
+      [
+       "a",
+       "use lance_index::frag_reuse::CompactFragReuseIndex;"
+      ],
+      [
+       "c",
+       "use lance_index::metrics::NoOpMetricsCollector;"
+      ],
+      [
+       "c",
+       "use lance_index::pb::{JsonIndexDetails, JsonTargetDataType};"
+      ],
+      [
+       "c",
+       "use lance_index::scalar::json::JsonIndex;"
+      ],
+      [
+       "c",
+       "use lance_index::scalar::lance_format::LanceIndexStore;"
+      ],
+      [
+       "a",
+       "use lance_index::scalar::zonemap::ZoneMapIndex;"
+      ],
+      [
+       "c",
+       "use lance_index::scalar::{CreatedIndex, ScalarIndex};"
+      ],
+      [
+       "c",
+       "use lance_table::format::{Fragment, IndexDetailsType, IndexMetadata};"
+      ],
+      [
+       "c",
+       "use prost::Message;"
+      ],
+      [
+       "h",
+       "@@ -61,6 +63,33 @@"
+      ],
+      [
+       "c",
+       "    json.needs_type_rebuild(data).await"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// Whether updating a JSON segment over a zone map would keep entries of rows"
+      ],
+      [
+       "a",
+       "/// that are scanned again."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// The update adds to the target's stored zones and null positions without"
+      ],
+      [
+       "a",
+       "/// removing any. A rewritten fragment leaves the segment's coverage while its"
+      ],
+      [
+       "a",
+       "/// entries stay in the file, so covering it again would bring them back."
+      ],
+      [
+       "a",
+       "pub(in crate::index) fn zone_map_keeps_refreshed_rows("
+      ],
+      [
+       "a",
+       "    index: &dyn ScalarIndex,"
+      ],
+      [
+       "a",
+       "    reuse: Option<&CompactFragReuseIndex>,"
+      ],
+      [
+       "a",
+       "    refreshed: &RoaringBitmap,"
+      ],
+      [
+       "a",
+       ") -> Result<bool> {"
+      ],
+      [
+       "a",
+       "    let Some(json) = index.as_any().downcast_ref::<JsonIndex>() else {"
+      ],
+      [
+       "a",
+       "        return Ok(false);"
+      ]
+     ],
+     "truncated": true,
+     "additions": 29,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T11:12:59Z",
+    "updated_at": "2026-12-28T05:50:53Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 541
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Match staged columns by name in Dataset.commitOverwrite",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:50:04Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14226,
+    "url": "https://github.com/lance-format/lance/pull/14226"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "java/lance-jni/src/blocking_dataset/mutation.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -13,6 +13,8 @@"
+      ],
+      [
+       "c",
+       "use jni::JNIEnv;"
+      ],
+      [
+       "c",
+       "use jni::objects::{JMap, JObject, JString};"
+      ],
+      [
+       "c",
+       "use jni::sys::jlong;"
+      ],
+      [
+       "a",
+       "use lance::Error as LanceError;"
+      ],
+      [
+       "a",
+       "use lance::dataset::builder::DatasetBuilder;"
+      ],
+      [
+       "c",
+       "use lance::dataset::transaction::{Operation, Transaction};"
+      ],
+      [
+       "c",
+       "use lance::dataset::{CommitBuilder, ReadSnapshot};"
+      ],
+      [
+       "c",
+       "use lance::io::StorageParams;"
+      ],
+      [
+       "h",
+       "@@ -21,6 +23,7 @@"
+      ],
+      [
+       "c",
+       "use lance_core::datatypes::Schema as LanceSchema;"
+      ],
+      [
+       "c",
+       "use lance_file::version::LanceFileVersion;"
+      ],
+      [
+       "c",
+       "use lance_table::io::commit::CommitHandler;"
+      ],
+      [
+       "a",
+       "use lance_table::transaction::resolve_arrow_field_ids;"
+      ],
+      [
+       "c",
+       "use std::sync::Arc;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "impl BlockingDataset {"
+      ],
+      [
+       "h",
+       "@@ -164,7 +167,7 @@"
+      ],
+      [
+       "c",
+       "    let arrow_schema = Schema::try_from(&c_schema)?;"
+      ],
+      [
+       "c",
+       "    let schema = LanceSchema::try_from(&arrow_schema)?;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    let op = Operation::Overwrite {"
+      ],
+      [
+       "a",
+       "    let mut op = Operation::Overwrite {"
+      ],
+      [
+       "c",
+       "        fragments,"
+      ],
+      [
+       "c",
+       "        schema,"
+      ],
+      [
+       "c",
+       "        config_upsert_values: None,"
+      ],
+      [
+       "h",
+       "@@ -174,6 +177,23 @@"
+      ],
+      [
+       "c",
+       "    let read_version = env.get_u64_bits_opt(&read_version_obj)?;"
+      ],
+      [
+       "c",
+       "    let jmap = JMap::from_env(env, &storage_options_obj)?;"
+      ],
+      [
+       "c",
+       "    let storage_options = to_rust_map(env, &jmap)?;"
+      ]
+     ],
+     "truncated": true,
+     "additions": 21,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T02:38:51Z",
+    "updated_at": "2026-12-28T05:50:08Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 540
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Keep namespace error codes from Java namespaces",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T05:49:29Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14225,
+    "url": "https://github.com/lance-format/lance/pull/14225"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "java/lance-jni/src/index_progress.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -4,7 +4,7 @@"
+      ],
+      [
+       "c",
+       "use std::sync::Arc;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use async_trait::async_trait;"
+      ],
+      [
+       "d",
+       "use jni::objects::{GlobalRef, JObject, JString, JValue};"
+      ],
+      [
+       "a",
+       "use jni::objects::{GlobalRef, JObject, JString, JThrowable, JValue};"
+      ],
+      [
+       "c",
+       "use jni::{JNIEnv, JavaVM};"
+      ],
+      [
+       "c",
+       "use lance_index::progress::IndexBuildProgress;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -164,21 +164,23 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    let throwable = env.exception_occurred().ok();"
+      ],
+      [
+       "c",
+       "    let _ = env.exception_clear();"
+      ],
+      [
+       "a",
+       "    throwable.and_then(|throwable| describe_java_exception(env, &throwable))"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "    let description = throwable.and_then(|throwable| {"
+      ],
+      [
+       "d",
+       "        if throwable.is_null() {"
+      ],
+      [
+       "d",
+       "            return None;"
+      ],
+      [
+       "d",
+       "        }"
+      ],
+      [
+       "d",
+       "        let description = env"
+      ],
+      [
+       "d",
+       "            .call_method(&throwable, \"toString\", \"()Ljava/lang/String;\", &[])"
+      ],
+      [
+       "d",
+       "            .and_then(|value| value.l())"
+      ],
+      [
+       "d",
+       "            .ok()?;"
+      ],
+      [
+       "d",
+       "        if description.is_null() {"
+      ],
+      [
+       "d",
+       "            return None;"
+      ],
+      [
+       "d",
+       "        }"
+      ],
+      [
+       "d",
+       "        let description = JString::from(description);"
+      ],
+      [
+       "d",
+       "        env.get_string(&description).ok().map(|value| value.into())"
+      ],
+      [
+       "d",
+       "    });"
+      ]
+     ],
+     "truncated": true,
+     "additions": 17,
+     "deletions": 15
+    },
+    {
+     "path": "java/lance-jni/src/namespace.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -7,10 +7,11 @@"
+      ],
+      [
+       "c",
+       "use async_trait::async_trait;"
+      ],
+      [
+       "c",
+       "use bytes::Bytes;"
+      ],
+      [
+       "c",
+       "use jni::JNIEnv;"
+      ],
+      [
+       "d",
+       "use jni::objects::{GlobalRef, JByteArray, JClass, JMap, JObject, JString, JValue};"
+      ],
+      [
+       "a",
+       "use jni::objects::{GlobalRef, JByteArray, JClass, JMap, JObject, JString, JThrowable, JValue};"
+      ],
+      [
+       "c",
+       "use jni::sys::{jbyteArray, jlong, jobject, jstring};"
+      ],
+      [
+       "c",
+       "use lance_namespace::LanceNamespace as LanceNamespaceTrait;"
+      ],
+      [
+       "c",
+       "use lance_namespace::compat::merge_insert_request_from_json;"
+      ],
+      [
+       "a",
+       "use lance_namespace::error::NamespaceError;"
+      ],
+      [
+       "c",
+       "use lance_namespace::models::*;"
+      ],
+      [
+       "c",
+       "use lance_namespace_impls::{"
+      ],
+      [
+       "c",
+       "    ConnectBuilder, DirectoryNamespace, DirectoryNamespaceBuilder, DynamicContextProvider,"
+      ],
+      [
+       "h",
+       "@@ -23,6 +24,7 @@"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "c",
+       "use crate::block_on;"
+      ],
+      [
+       "c",
+       "use crate::error::{Error, Result};"
+      ],
+      [
+       "a",
+       "use crate::index_progress::describe_java_exception;"
+      ],
+      [
+       "c",
+       "use crate::utils::to_rust_map;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "/// Java-implemented dynamic context provider."
+      ],
+      [
+       "h",
+       "@@ -269,6 +271,69 @@"
+      ],
+      [
+       "c",
+       "        Ok(JClass::from(class))"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    /// Convert a failed call on the Java namespace into a lance error."
+      ],
+      [
+       "a",
+       "    ///"
+      ],
+      [
+       "a",
+       "    /// A `LanceNamespaceException` keeps its error code, so callers can react to"
+      ],
+      [
+       "a",
+       "    /// e.g. TableNotFound the same way they do for native clients. Any other"
+      ],
+      [
+       "a",
+       "    /// exception becomes an IO error that carries its description."
+      ]
+     ],
+     "truncated": true,
+     "additions": 73,
+     "deletions": 43
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T02:38:51Z",
+    "updated_at": "2026-12-28T05:49:32Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 539
+  },
   {
    "kind": "fix",
    "repo": "lance-format/lance",
@@ -22480,7 +25316,7 @@
      "Xuanwo"
     ],
     "last_push": "2026-12-22T09:50:01Z",
-    "updated_at": "2026-12-22T16:59:59Z",
+    "updated_at": "2026-12-28T05:50:06Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -51783,374 +54619,6 @@
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
    "status": "merged",
-   "title": "Use an Iceberg namespace's location and comment as the schema's storage root and comment",
-   "date": "2026-12-17",
-   "created_at": "2026-12-17T03:37:02Z",
-   "merged_at": "2026-12-22",
-   "reported": true,
-   "pr": {
-    "number": 2632,
-    "url": "https://github.com/unitycatalog/unitycatalog/pull/2632"
-   },
-   "issue": {
-    "number": 2665,
-    "url": "https://github.com/unitycatalog/unitycatalog/issues/2665"
-   },
-   "proof": null,
-   "impact": {
-    "level": "medium",
-    "auto": true
-   },
-   "release": null,
-   "files": [
-    {
-     "path": "server/src/main/java/io/unitycatalog/server/auth/AuthorizeExpressions.java",
-     "lines": [
-      [
-       "h",
-       "@@ -96,8 +96,7 @@"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "  /**"
-      ],
-      [
-       "c",
-       "   * Catalog tier for creating a schema: catalog {@code OWNER}, or {@code USE_CATALOG} + {@code"
-      ],
-      [
-       "d",
-       "   * CREATE_SCHEMA}. Used directly by Iceberg {@code createNamespace} (no storage root); {@link"
-      ],
-      [
-       "d",
-       "   * #CREATE_SCHEMA_WITH_STORAGE_ROOT} wraps it for the UC REST endpoint."
-      ],
-      [
-       "a",
-       "   * CREATE_SCHEMA}. {@link #CREATE_SCHEMA_WITH_STORAGE_ROOT} wraps it for the create endpoints."
-      ],
-      [
-       "c",
-       "   */"
-      ],
-      [
-       "c",
-       "  public static final String CREATE_SCHEMA ="
-      ],
-      [
-       "c",
-       "      \"\"\""
-      ],
-      [
-       "h",
-       "@@ -106,9 +105,10 @@"
-      ],
-      [
-       "c",
-       "      \"\"\";"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "  /**"
-      ],
-      [
-       "d",
-       "   * UC REST create-schema policy: the {@link #CREATE_SCHEMA} catalog tier plus, when a {@code"
-      ],
-      [
-       "d",
-       "   * storage_root} is supplied, {@code OWNER}/{@code CREATE_MANAGED_STORAGE} on the covering"
-      ],
-      [
-       "d",
-       "   * (non-overlapping) external location. Mirrors the createCatalog storage-root gate."
-      ],
-      [
-       "a",
-       "   * Create-schema policy of UC REST {@code createSchema} and Iceberg REST {@code createNamespace}"
-      ],
-      [
-       "a",
-       "   * (whose {@code location} property is the storage root): the {@link #CREATE_SCHEMA} catalog tier"
-      ],
-      [
-       "a",
-       "   * plus, when a {@code storage_root} is supplied, {@code OWNER}/{@code CREATE_MANAGED_STORAGE} on"
-      ],
-      [
-       "a",
-       "   * the covering (non-overlapping) external location. Mirrors the createCatalog storage-root gate."
-      ],
-      [
-       "c",
-       "   */"
-      ],
-      [
-       "c",
-       "  public static final String CREATE_SCHEMA_WITH_STORAGE_ROOT ="
-      ],
-      [
-       "c",
-       "      \"(\""
-      ]
-     ],
-     "truncated": false,
-     "additions": 5,
-     "deletions": 5
-    },
-    {
-     "path": "server/src/main/java/io/unitycatalog/server/persist/SchemaRepository.java",
-     "lines": [
-      [
-       "h",
-       "@@ -30,6 +30,7 @@"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.utils.ValidationUtils;"
-      ],
-      [
-       "c",
-       "import java.sql.Connection;"
-      ],
-      [
-       "c",
-       "import java.util.ArrayList;"
-      ],
-      [
-       "a",
-       "import java.util.Collection;"
-      ],
-      [
-       "c",
-       "import java.util.Date;"
-      ],
-      [
-       "c",
-       "import java.util.HashMap;"
-      ],
-      [
-       "c",
-       "import java.util.LinkedHashSet;"
-      ],
-      [
-       "h",
-       "@@ -282,39 +283,77 @@"
-      ],
-      [
-       "c",
-       "   * <p>The read and the write happen in one transaction, so two callers patching different keys"
-      ],
-      [
-       "c",
-       "   * cannot lose each other's change."
-      ],
-      [
-       "c",
-       "   *"
-      ],
-      [
-       "a",
-       "   * <p>{@code commentKey} names the key that stands for the schema's comment: setting it sets the"
-      ],
-      [
-       "a",
-       "   * comment, and removing it clears the comment. A plain property of that name, which a schema can"
-      ],
-      [
-       "a",
-       "   * hold from before, is dropped either way, so it cannot shadow the comment."
-      ],
-      [
-       "a",
-       "   *"
-      ],
-      [
-       "a",
-       "   * <p>{@code locationKey} names the key that stands for the schema's storage root, which managed"
-      ],
-      [
-       "a",
-       "   * tables are stored under and which cannot be moved: setting it, or removing it from a schema"
-      ],
-      [
-       "a",
-       "   * that has a storage root, fails with {@link ErrorCode#UNIMPLEMENTED}. A schema without a storage"
-      ],
-      [
-       "a",
-       "   * root may still hold a plain property of that name from before, which can be removed like any"
-      ],
-      [
-       "a",
-       "   * other. The check runs on the schema read in this transaction, so a missing schema is reported"
-      ],
-      [
-       "a",
-       "   * first."
-      ],
-      [
-       "a",
-       "   *"
-      ],
-      [
-       "a",
-       "   * <p>The property rows are deleted before the schema row is written, whether or not the comment"
-      ],
-      [
-       "a",
-       "   * changes, so two patches of one schema take their row locks in the same order."
-      ],
-      [
-       "a",
-       "   *"
-      ],
-      [
-       "a",
-       "   * @param commentKey the key that is the schema's comment rather than a property"
-      ],
-      [
-       "a",
-       "   * @param locationKey the key that is the schema's storage root rather than a property"
-      ],
-      [
-       "c",
-       "   * @return the keys that were set, the keys that were removed, and the keys asked to be removed"
-      ],
-      [
-       "c",
-       "   *     that the schema did not have"
-      ]
-     ],
-     "truncated": true,
-     "additions": 49,
-     "deletions": 10
-    },
-    {
-     "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
-     "lines": [
-      [
-       "h",
-       "@@ -63,6 +63,7 @@"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.service.iceberg.IcebergCommitLocationExtractor;"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.service.iceberg.IcebergCommitTableTypeExtractor;"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.service.iceberg.IcebergCreateTableTypeExtractor;"
-      ],
-      [
-       "a",
-       "import io.unitycatalog.server.service.iceberg.IcebergNamespaceLocationExtractor;"
-      ],
-      [
-       "c",
-       "import io.unitycatalog.server.service.iceberg.IcebergRenameSourceSchemaExtractor;"
-      ]
-     ],
-     "truncated": true,
-     "additions": 52,
-     "deletions": 9
-    }
-   ],
-   "track": {
-    "feedback": [
-     {
-      "kind": "review approved",
-      "who": "yili-db",
-      "at": "2026-12-22T20:07:54Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#pullrequestreview-6467633091",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] The merge of main looks right: the property validation from #2637 runs before any stored row is removed, the property rows are still locked before the schema row, and the folded staged-create tests sit next to this PR's update test. The Iceberg suites and the schema property tests pass at this head. As a…",
-      "answered": true
-     },
-     {
-      "kind": "review approved",
-      "who": "yili-db",
-      "at": "2026-12-22T00:22:52Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#pullrequestreview-6450895981",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] The namespace update path reads cleanly now, the property rows are locked before the schema row in every patch, and the focused suites pass at this head. Approving. As a follow-up, could a Spark case be added through Iceberg's REST SparkCatalog for `CREATE SCHEMA ... COMMENT ... LOCATION ...`? The Java-c…",
-      "answered": true
-     },
-     {
-      "kind": "review commented",
-      "who": "yili-db",
-      "at": "2026-12-18T08:34:13Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#pullrequestreview-6407274721",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] Thanks for the work on this; the comment handling and the 501 status now read clearly. Before approval, the lock order in `applyPropertyChanges` and the five new server tests in `IcebergRestCatalogTest` would need a change, and three small nits are inline.",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-18T08:34:13Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#discussion_r4974957481",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/persist/SchemaRepository.java",
-      "text": "[AI Assisted] Two concurrent updates of one namespace can take the row locks in opposite orders: a patch that changes the `comment` dirties the schema row before the property rows are deleted, while a property-only patch deletes them first. This is read from the code, not reproduced. One way to use the same order in b…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-18T08:34:13Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#discussion_r4974957497",
-      "maintainer": true,
-      "path": "server/src/test/java/io/unitycatalog/server/service/IcebergRestCatalogTest.java",
-      "text": "[AI Assisted] The five new methods each start a server and check one area: `testUpdateNamespaceComment`, `testUpdateNamespaceLegacyCommentProperty`, `testUpdateNamespaceLocationIsUnsupported`, `testUpdateNamespaceRejectsNulls` and `testManagedTableIsStoredUnderTheNamespaceLocation`. Could they be folded into one scena…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-12-18T08:34:13Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2632#discussion_r4974957504",
-      "maintainer": true,
-      "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
-      "text": "[AI Assisted] nit: a `location` update on a namespace that does not exist returns 501 here, because no lookup runs before the throw, while a `location` removal reads the schema first and returns 404. Could the schema be read once after the null checks, and the `location` checks applied to it?",
-      "answered": true
-     }
-    ],
-    "stage": 5,
-    "checks": "passing",
-    "review": "approved",
-    "approved_by": [
-     "yili-db"
-    ],
-    "last_push": "2026-12-22T01:11:14Z",
-    "updated_at": "2026-12-23T00:05:13Z",
-    "conflicts": false,
-    "last_comment": null,
-    "state": "done",
-    "waiting_on": "nobody",
-    "next": "Merged. It ships in the project's next release"
-   },
-   "id": 295
-  },
-  {
-   "kind": "fix",
-   "repo": "unitycatalog/unitycatalog",
-   "status": "merged",
    "title": "Open the login page without /usr/bin/open, and stop `uc auth login` from hanging",
    "date": "2026-12-17",
    "created_at": "2026-12-17T03:36:59Z",
@@ -52374,7 +54842,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 294
+   "id": 295
   },
   {
    "kind": "fix",
@@ -52577,6 +55045,215 @@
     ],
     "last_push": "2026-12-17T02:24:56Z",
     "updated_at": "2026-12-17T18:56:59Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 294
+  },
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "merged",
+   "title": "Stop vending credentials for a dropped managed table through its committed staging row",
+   "date": "2026-12-17",
+   "created_at": "2026-12-17T03:36:53Z",
+   "merged_at": "2026-12-17",
+   "reported": true,
+   "pr": {
+    "number": 2629,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2629"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "high",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/TableRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -136,11 +136,11 @@"
+      ],
+      [
+       "c",
+       "          }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "          LOGGER.debug(\"Getting storage location of staging table by id: {}\", tableId);"
+      ],
+      [
+       "d",
+       "          StagingTableDAO stagingTableDAO = session.get(StagingTableDAO.class, tableId);"
+      ],
+      [
+       "d",
+       "          if (stagingTableDAO != null) {"
+      ],
+      [
+       "a",
+       "          Optional<StagingTableDAO> stagingTableDAO = findLiveStagingTable(session, tableId);"
+      ],
+      [
+       "a",
+       "          if (stagingTableDAO.isPresent()) {"
+      ],
+      [
+       "c",
+       "            // Staging rows always become MANAGED Delta on finalize, so project them as MANAGED."
+      ],
+      [
+       "c",
+       "            return new TableStorageLocationInfo("
+      ],
+      [
+       "d",
+       "                NormalizedURL.from(stagingTableDAO.getStagingLocation()), TableType.MANAGED);"
+      ],
+      [
+       "a",
+       "                NormalizedURL.from(stagingTableDAO.get().getStagingLocation()), TableType.MANAGED);"
+      ],
+      [
+       "c",
+       "          }"
+      ],
+      [
+       "c",
+       "          throw new BaseException("
+      ],
+      [
+       "c",
+       "              ErrorCode.TABLE_NOT_FOUND,"
+      ],
+      [
+       "h",
+       "@@ -226,12 +226,13 @@"
+      ],
+      [
+       "c",
+       "        sessionFactory,"
+      ],
+      [
+       "c",
+       "        session -> {"
+      ],
+      [
+       "c",
+       "          LOGGER.debug(\"Getting storage location of staging table by id: {}\", stagingTableId);"
+      ],
+      [
+       "d",
+       "          StagingTableDAO stagingTableDAO = session.get(StagingTableDAO.class, stagingTableId);"
+      ],
+      [
+       "d",
+       "          if (stagingTableDAO == null) {"
+      ],
+      [
+       "d",
+       "            throw new BaseException("
+      ],
+      [
+       "d",
+       "                ErrorCode.TABLE_NOT_FOUND, \"Staging table not found with id: \" + stagingTableId);"
+      ],
+      [
+       "d",
+       "          }"
+      ],
+      [
+       "d",
+       "          return NormalizedURL.from(stagingTableDAO.getStagingLocation());"
+      ],
+      [
+       "a",
+       "          return findLiveStagingTable(session, stagingTableId)"
+      ],
+      [
+       "a",
+       "              .map(stagingTableDAO -> NormalizedURL.from(stagingTableDAO.getStagingLocation()))"
+      ],
+      [
+       "a",
+       "              .orElseThrow("
+      ],
+      [
+       "a",
+       "                  () ->"
+      ],
+      [
+       "a",
+       "                      new BaseException("
+      ]
+     ],
+     "truncated": true,
+     "additions": 30,
+     "deletions": 16
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "review approved",
+      "who": "yili-db",
+      "at": "2026-12-17T04:50:22Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2629#pullrequestreview-6385311528",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] The fix is right: a committed staging row whose table was dropped no longer resolves through any by-id staging lookup, including the route #2611 adds, while uncommitted staging tables and live tables behave as before, and the errors are right in each dialect. The inline notes are non-blocking. One descri…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T04:50:22Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2629#discussion_r4957416006",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/sdk/tempcredential/SdkTemporaryTableCredentialTest.java",
+      "text": "[AI Assisted] The fixture runs with authorization off, so this test never exercises the `KeyMapper` call site (`getCatalogSchemaIdsByTableOrStagingTableId`); reverting only that lookup to a plain staging read would keep the test green. Could we pin it with a repository-level case (the id resolves to the catalog and sc…",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T04:50:22Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2629#discussion_r4957416011",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/TableRepository.java",
+      "text": "[AI Assisted] nit: the `TableInfoDAO` re-read in this filter looks redundant next to the callers' own misses, but it is what keeps a create that commits in between from answering not-found; a one-line comment saying so would keep a future reader from removing it.",
+      "answered": true
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-17T04:50:22Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2629#discussion_r4957416015",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/persist/TableRepository.java",
+      "text": "[AI Assisted] The same liveness rule is not applied in `OpaInputBuilder`'s `TABLE` case (around `OpaInputBuilder.java:100`), which still resolves a committed staging row without it. The endpoints here cannot reach that fallback, because the `KeyMapper` lookup fails first, but applying the same rule there (or a trackin…",
+      "answered": true
+     }
+    ],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "yili-db"
+    ],
+    "last_push": "2026-12-17T02:21:28Z",
+    "updated_at": "2026-12-17T18:55:58Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
@@ -98348,360 +101025,6 @@
    "kind": "fix",
    "repo": "unitycatalog/unitycatalog",
    "status": "merged",
-   "title": "Sandbox executor loses function results when the parent process uses more memory than EXECUTOR_MAX_MEMORY_LIMIT",
-   "date": "2026-11-12",
-   "created_at": "2026-11-12T14:43:20Z",
-   "merged_at": "2026-11-12",
-   "reported": true,
-   "pr": {
-    "number": 2218,
-    "url": "https://github.com/unitycatalog/unitycatalog/pull/2218"
-   },
-   "issue": {
-    "number": 2217,
-    "url": "https://github.com/unitycatalog/unitycatalog/issues/2217"
-   },
-   "proof": null,
-   "impact": {
-    "level": "high",
-    "why": "The sandbox executor lost function results when the parent process used a lot of memory"
-   },
-   "release": null,
-   "files": [
-    {
-     "path": "ai/core/src/unitycatalog/ai/core/envs/executor_env_vars.py",
-     "lines": [
-      [
-       "h",
-       "@@ -12,7 +12,9 @@"
-      ],
-      [
-       "c",
-       "    \"EXECUTOR_MAX_MEMORY_LIMIT\","
-      ],
-      [
-       "c",
-       "    int,"
-      ],
-      [
-       "c",
-       "    100,"
-      ],
-      [
-       "d",
-       "    \"Maximum memory limit for the executor measured in MB.\","
-      ],
-      [
-       "a",
-       "    \"Maximum memory limit for the executor measured in MB. In sandbox mode, this is the virtual memory \""
-      ],
-      [
-       "a",
-       "    \"the function can allocate on top of the address space the forked process inherits. In the \""
-      ],
-      [
-       "a",
-       "    \"Databricks client's local mode, it caps the whole subprocess.\","
-      ],
-      [
-       "c",
-       ")"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "EXECUTOR_TIMEOUT = _EnvironmentVariable("
-      ]
-     ],
-     "truncated": false,
-     "additions": 3,
-     "deletions": 1
-    },
-    {
-     "path": "ai/core/src/unitycatalog/ai/core/executor/common.py",
-     "lines": [
-      [
-       "h",
-       "@@ -52,6 +52,14 @@"
-      ],
-      [
-       "c",
-       "    \"and has no functional use in Mac OSX or Windows.\\n\""
-      ],
-      [
-       "c",
-       ")"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "a",
-       "EXITED_WITHOUT_RESULT_MESSAGE_TEMPLATE = ("
-      ],
-      [
-       "a",
-       "    \"The function execution process exited with code {exit_code} before it could report a result. \""
-      ],
-      [
-       "a",
-       "    \"This can happen when the function exits the process itself, or when the process runs out of \""
-      ],
-      [
-       "a",
-       "    \"memory while reporting its result or error. If the function needs more memory, increase the \""
-      ],
-      [
-       "a",
-       "    \"EXECUTOR_MAX_MEMORY_LIMIT environment variable. Any error raised in the process was written to \""
-      ],
-      [
-       "a",
-       "    \"its standard error output.\\n\""
-      ],
-      [
-       "a",
-       ")"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "c",
-       "IMPORT_DISALLOWED_MESSAGE_TEMPLATE = ("
-      ],
-      [
-       "c",
-       "    \"The import of module '{module_name}' is restricted. {import_disallowed_message}\""
-      ],
-      [
-       "c",
-       ")"
-      ]
-     ],
-     "truncated": false,
-     "additions": 8,
-     "deletions": 0
-    },
-    {
-     "path": "ai/core/src/unitycatalog/ai/core/executor/local.py",
-     "lines": [
-      [
-       "h",
-       "@@ -2,8 +2,9 @@"
-      ],
-      [
-       "c",
-       "import builtins"
-      ],
-      [
-       "c",
-       "import logging"
-      ],
-      [
-       "c",
-       "import multiprocessing"
-      ],
-      [
-       "a",
-       "import multiprocessing.connection"
-      ],
-      [
-       "c",
-       "import traceback"
-      ],
-      [
-       "d",
-       "from typing import Any, Callable"
-      ],
-      [
-       "a",
-       "from typing import Any, Callable, Optional"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "try:"
-      ],
-      [
-       "c",
-       "    import resource"
-      ],
-      [
-       "h",
-       "@@ -17,6 +18,7 @@"
-      ],
-      [
-       "c",
-       "    EXECUTOR_TIMEOUT,"
-      ],
-      [
-       "c",
-       ")"
-      ],
-      [
-       "c",
-       "from unitycatalog.ai.core.executor.common import ("
-      ],
-      [
-       "a",
-       "    EXITED_WITHOUT_RESULT_MESSAGE_TEMPLATE,"
-      ],
-      [
-       "c",
-       "    IMPORT_DISALLOWED_MESSAGE,"
-      ],
-      [
-       "c",
-       "    IMPORT_DISALLOWED_MESSAGE_TEMPLATE,"
-      ],
-      [
-       "c",
-       "    MB_CONVERSION,"
-      ],
-      [
-       "h",
-       "@@ -29,6 +31,8 @@"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "_logger = logging.getLogger(__name__)"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "a",
-       "_STATM_PATH = \"/proc/self/statm\""
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "def _limit_resources(cpu_time_limit: int, memory_limit: int):"
-      ],
-      [
-       "c",
-       "    \"\"\""
-      ],
-      [
-       "h",
-       "@@ -38,7 +42,12 @@"
-      ],
-      [
-       "c",
-       "        This CPU restriction will only work on Unix-based systems. When"
-      ]
-     ],
-     "truncated": true,
-     "additions": 80,
-     "deletions": 20
-    }
-   ],
-   "track": {
-    "feedback": [
-     {
-      "kind": "comment",
-      "who": "yili-db",
-      "at": "2026-11-12T21:01:24Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2218#issuecomment-6835830586",
-      "maintainer": true,
-      "path": null,
-      "text": "Hi @maharanay22. Thanks for fixing it. I am going to merge this as-is to fix main branch. Please address the issues in follow up PR.",
-      "answered": true
-     },
-     {
-      "kind": "review commented",
-      "who": "yili-db",
-      "at": "2026-11-12T20:58:10Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2218#pullrequestreview-5881907037",
-      "maintainer": true,
-      "path": null,
-      "text": "[AI Assisted] Inline versions of the follow-ups listed in the approval above. Not anchorable in the diff: the `TERMINATED_MESSAGE_TEMPLATE` wording in `ai/core/src/unitycatalog/ai/core/executor/common.py` (around line 50, outside the changed hunk) still describes `EXECUTOR_MAX_MEMORY_LIMIT` as the memory limit for the…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-11-12T20:58:10Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2218#discussion_r4556253459",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/executor/local.py",
-      "text": "[AI Assisted] `receiver.recv()` can raise more than `EOFError`. If the child dies partway through a frame, `Connection._recv` raises `OSError(\"got end of file during message\")`, and a result that fails to unpickle in the parent raises as well. Both escape `run_in_sandbox`, and `process.join()` is skipped, so the child…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-11-12T20:58:10Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2218#discussion_r4556253469",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/executor/local.py",
-      "text": "[AI Assisted] Followup, known limitation: after `wait_for` times out, `_receive_result` keeps running until the sentinel fires. Two joins on the same pid are safe, because the second `waitpid` gets ECHILD and `Popen.poll` returns None. The thread only stays blocked when the child died mid-frame and another forked chil…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-11-12T20:58:10Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2218#discussion_r4556253478",
-      "maintainer": true,
-      "path": "ai/core/src/unitycatalog/ai/core/executor/common.py",
-      "text": "[AI Assisted] Followup: errors raised by the function are returned as a failure result, not written to standard error. Only a process that could not send its result can leave a traceback on standard error. Could we say that instead, for example: \"If the process could not send a result, its traceback may appear in its…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "yili-db",
-      "at": "2026-11-12T20:58:10Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2218#discussion_r4556253484",
-      "maintainer": true,
-      "path": "ai/core/tests/core/test_local_executor.py",
-      "text": "[AI Assisted] Followup: removing the `None` check in `_limit_resources` would still pass this test, because the TypeError is caught below and no limit is set. Could we assert the info log with `caplog`, like the test around line 252, so the early return is covered?",
-      "answered": true
-     }
-    ],
-    "stage": 5,
-    "checks": "passing",
-    "review": "approved",
-    "approved_by": [],
-    "last_push": "2026-11-12T14:09:12Z",
-    "updated_at": "2026-11-12T21:01:31Z",
-    "conflicts": false,
-    "last_comment": {
-     "who": "yili-db",
-     "at": "2026-11-12T21:01:24Z",
-     "maintainer": true
-    },
-    "state": "done",
-    "waiting_on": "nobody",
-    "next": "Merged. It ships in the project's next release"
-   },
-   "id": 87
-  },
-  {
-   "kind": "fix",
-   "repo": "unitycatalog/unitycatalog",
-   "status": "merged",
    "title": "create_python_function silently stores an empty body for async def functions",
    "date": "2026-11-12",
    "created_at": "2026-11-12T05:36:42Z",
@@ -99064,7 +101387,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 86
+   "id": 87
   },
   {
    "kind": "fix",
@@ -99429,7 +101752,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 85
+   "id": 86
   },
   {
    "kind": "report",
@@ -99464,7 +101787,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 84
+   "id": 85
   },
   {
    "kind": "fix",
@@ -99693,7 +102016,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 83
+   "id": 84
   },
   {
    "kind": "fix",
@@ -99992,7 +102315,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 82
+   "id": 83
   },
   {
    "kind": "report",
@@ -100024,7 +102347,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 81
+   "id": 82
   },
   {
    "kind": "report",
@@ -100056,7 +102379,7 @@
     "waiting_on": "maintainers",
     "next": "Reported with a reproduction. Waiting for maintainers"
    },
-   "id": 80
+   "id": 81
   },
   {
    "kind": "fix",
@@ -100482,7 +102805,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 79
+   "id": 80
   },
   {
    "kind": "fix",
@@ -100711,7 +103034,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 78
+   "id": 79
   },
   {
    "kind": "fix",
@@ -101069,7 +103392,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 77
+   "id": 78
   },
   {
    "kind": "fix",
@@ -101248,7 +103571,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 76
+   "id": 77
   },
   {
    "kind": "fix",
@@ -101338,7 +103661,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 75
+   "id": 76
   },
   {
    "kind": "fix",
@@ -101431,7 +103754,7 @@
     "waiting_on": "nobody",
     "next": "Closed without merging"
    },
-   "id": 74
+   "id": 75
   },
   {
    "kind": "report",
@@ -101466,7 +103789,7 @@
     "waiting_on": "nobody",
     "next": "Another contributor's fix was merged"
    },
-   "id": 73
+   "id": 74
   },
   {
    "kind": "fix",
@@ -101770,7 +104093,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 72
+   "id": 73
   },
   {
    "kind": "fix",
@@ -102143,7 +104466,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 71
+   "id": 72
   },
   {
    "kind": "fix",
@@ -102307,7 +104630,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 70
+   "id": 71
   },
   {
    "kind": "fix",
@@ -102596,7 +104919,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 69
+   "id": 70
   },
   {
    "kind": "fix",
@@ -102956,7 +105279,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 68
+   "id": 69
   },
   {
    "kind": "fix",
@@ -103142,7 +105465,7 @@
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
    },
-   "id": 67
+   "id": 68
   },
   {
    "kind": "fix",
@@ -103309,6 +105632,192 @@
     "updated_at": "2026-11-08T16:28:08Z",
     "conflicts": false,
     "last_comment": null,
+    "state": "done",
+    "waiting_on": "nobody",
+    "next": "Merged. It ships in the project's next release"
+   },
+   "id": 67
+  },
+  {
+   "kind": "fix",
+   "repo": "delta-io/delta-rs",
+   "status": "merged",
+   "title": "Merge with only not-matched-by-source clauses duplicates target rows when source keys repeat",
+   "date": "2026-11-04",
+   "created_at": "2026-11-04T23:49:10Z",
+   "merged_at": "2026-11-09",
+   "reported": true,
+   "pr": {
+    "number": 5025,
+    "url": "https://github.com/delta-io/delta-rs/pull/5025"
+   },
+   "issue": {
+    "number": 5024,
+    "url": "https://github.com/delta-io/delta-rs/issues/5024"
+   },
+   "proof": "A MERGE with only NOT MATCHED BY SOURCE clauses wrote a target row once per matching source row, so duplicate source keys duplicated target rows; it now keeps one copy",
+   "impact": {
+    "level": "high",
+    "why": "Merge duplicated target rows when source keys repeated"
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "crates/core/src/operations/merge/mod.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -1089,7 +1089,10 @@"
+      ],
+      [
+       "c",
+       "    // Apply the early filter only to file skipping."
+      ],
+      [
+       "c",
+       "    let file_skipping_predicates ="
+      ],
+      [
+       "c",
+       "        build_file_skipping_predicates(target_subset_filter, target_alias.as_deref());"
+      ],
+      [
+       "d",
+       "    let needs_duplicate_match_validation = !match_operations.is_empty();"
+      ],
+      [
+       "a",
+       "    // NOT MATCHED BY SOURCE clauses rewrite files that also hold matched rows, so every"
+      ],
+      [
+       "a",
+       "    // duplicate match of a target row would otherwise be copied out again"
+      ],
+      [
+       "a",
+       "    let needs_duplicate_match_validation ="
+      ],
+      [
+       "a",
+       "        !match_operations.is_empty() || !not_match_source_operations.is_empty();"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    let target_provider = {"
+      ],
+      [
+       "c",
+       "        let mut builder = DeltaScanNext::builder()"
+      ],
+      [
+       "h",
+       "@@ -5344,6 +5347,55 @@"
+      ],
+      [
+       "c",
+       "        assert_batches_sorted_eq!(&expected, &actual);"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "    #[tokio::test]"
+      ],
+      [
+       "a",
+       "    async fn test_merge_not_matched_by_source_keeps_one_copy_of_multiply_matched_row() {"
+      ],
+      [
+       "a",
+       "        let schema = get_arrow_schema(&None);"
+      ],
+      [
+       "a",
+       "        let table = setup_table(None).await;"
+      ],
+      [
+       "a",
+       "        let table = write_data(table, &schema).await;"
+      ],
+      [
+       "a",
+       "        let ctx = SessionContext::new();"
+      ],
+      [
+       "a",
+       "        let batch = RecordBatch::try_new("
+      ],
+      [
+       "a",
+       "            Arc::clone(&schema),"
+      ],
+      [
+       "a",
+       "            vec!["
+      ],
+      [
+       "a",
+       "                Arc::new(arrow::array::StringArray::from(vec![\"B\", \"B\", \"E\"])),"
+      ],
+      [
+       "a",
+       "                Arc::new(arrow::array::Int32Array::from(vec![11, 12, 50])),"
+      ],
+      [
+       "a",
+       "                Arc::new(arrow::array::StringArray::from(vec!["
+      ],
+      [
+       "a",
+       "                    \"2023-07-04\","
+      ],
+      [
+       "a",
+       "                    \"2023-07-05\","
+      ]
+     ],
+     "truncated": true,
+     "additions": 53,
+     "deletions": 1
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "comment",
+      "who": "adamreeve",
+      "at": "2026-11-09T09:23:32Z",
+      "url": "https://github.com/delta-io/delta-rs/pull/5025#issuecomment-6736569054",
+      "maintainer": true,
+      "path": null,
+      "text": "Thanks for the fix @maharanay22, can you please address the merge conflict?",
+      "answered": true
+     }
+    ],
+    "stage": 5,
+    "checks": "passing",
+    "review": "approved",
+    "approved_by": [
+     "adamreeve"
+    ],
+    "last_push": "2026-11-09T22:08:29Z",
+    "updated_at": "2026-11-09T23:01:39Z",
+    "conflicts": false,
+    "last_comment": {
+     "who": "adamreeve",
+     "at": "2026-11-09T09:23:32Z",
+     "maintainer": true
+    },
     "state": "done",
     "waiting_on": "nobody",
     "next": "Merged. It ships in the project's next release"
