@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-28T21:59:27Z",
+ "generated_at": "2026-12-28T22:10:03Z",
  "stages": [
   "reported",
   "fix sent",
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 66306,
-   "forks": 14500,
+   "stars": 66307,
+   "forks": 14499,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 129464745,
@@ -917,143 +917,235 @@
      "lines": [
       [
        "h",
-       "@@ -1034,6 +1034,27 @@"
-      ],
-      [
-       "c",
-       "    }"
-      ],
-      [
-       "c",
-       "}"
+       "@@ -67,9 +67,11 @@"
       ],
       [
        "c",
        ""
       ],
       [
-       "a",
-       "/// Whether the data files a checkpointed fragment adds to `fragment` still exist."
+       "c",
+       "mod blob_copy;"
+      ],
+      [
+       "c",
+       "mod cast;"
       ],
       [
        "a",
-       "///"
+       "mod checkpoint;"
       ],
       [
-       "a",
-       "/// No version references them until add_columns commits, so"
+       "c",
+       "pub mod optimize;"
       ],
       [
-       "a",
-       "/// [`Dataset::cleanup_old_versions`] can remove them before the call is resumed."
-      ],
-      [
-       "a",
-       "async fn checkpointed_files_exist(fragment: &FileFragment, cached: &Fragment) -> Result<bool> {"
-      ],
-      [
-       "a",
-       "    let existing = &fragment.metadata().files;"
-      ],
-      [
-       "a",
-       "    for file in &cached.files {"
-      ],
-      [
-       "a",
-       "        if existing"
-      ],
-      [
-       "a",
-       "            .iter()"
-      ],
-      [
-       "a",
-       "            .any(|other| other.base_id == file.base_id && other.path == file.path)"
-      ],
-      [
-       "a",
-       "        {"
-      ],
-      [
-       "a",
-       "            continue;"
-      ],
-      [
-       "a",
-       "        }"
-      ],
-      [
-       "a",
-       "        let (store, path) = fragment.dataset().resolve_data_file_location(file).await?;"
-      ],
-      [
-       "a",
-       "        if !store.exists(&path).await? {"
-      ],
-      [
-       "a",
-       "            return Ok(false);"
-      ],
-      [
-       "a",
-       "        }"
-      ],
-      [
-       "a",
-       "    }"
-      ],
-      [
-       "a",
-       "    Ok(true)"
-      ],
-      [
-       "a",
-       "}"
-      ],
-      [
-       "a",
+       "c",
        ""
       ],
       [
        "c",
-       "async fn add_columns_parallelism("
+       "use blob_copy::{plain_descriptor_batch, plain_descriptor_schema};"
+      ],
+      [
+       "a",
+       "use checkpoint::{checkpointed_files_exist, validate_checkpoint_context};"
       ],
       [
        "c",
-       "    fragments: &[FileFragment],"
+       "use optimize::{ChainedNewColumnTransformOptimizer, NewColumnTransformOptimizer};"
       ],
       [
        "c",
-       "    read_columns: Option<&[String]>,"
+       ""
+      ],
+      [
+       "c",
+       "/// Field metadata that declares the unenforced primary and clustering keys."
       ],
       [
        "h",
-       "@@ -1414,8 +1435,13 @@"
+       "@@ -1017,23 +1019,6 @@"
       ],
       [
        "c",
-       "                    })"
+       "        .to_string())"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "d",
+       "fn validate_checkpoint_context("
+      ],
+      [
+       "d",
+       "    value: Option<&String>,"
+      ],
+      [
+       "d",
+       "    expected: &str,"
+      ],
+      [
+       "d",
+       "    fragment_id: u64,"
+      ],
+      [
+       "d",
+       ") -> Result<Option<String>> {"
+      ],
+      [
+       "d",
+       "    let marker ="
+      ],
+      [
+       "d",
+       "        value.and_then(|value| serde_json::from_str::<(String, Option<String>)>(value).ok());"
+      ],
+      [
+       "d",
+       "    match marker {"
+      ],
+      [
+       "d",
+       "        Some((context, previous)) if context == expected => Ok(previous),"
+      ],
+      [
+       "d",
+       "        _ => Err(Error::invalid_input(format!("
+      ],
+      [
+       "d",
+       "            \"UDF checkpoint for fragment {fragment_id} is incompatible with this add_columns \\"
+      ],
+      [
+       "d",
+       "             invocation. Resume with the original dataset snapshot, read_columns, output schema \\"
+      ],
+      [
+       "d",
+       "             and batch_size, or use a new checkpoint store.\""
+      ],
+      [
+       "d",
+       "        ))),"
       ]
      ],
      "truncated": true,
-     "additions": 28,
-     "deletions": 2
+     "additions": 9,
+     "deletions": 19
+    },
+    {
+     "path": "rust/lance/src/dataset/schema_evolution/checkpoint.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -0,0 +1,51 @@"
+      ],
+      [
+       "a",
+       "// SPDX-License-Identifier: Apache-2.0"
+      ],
+      [
+       "a",
+       "// SPDX-FileCopyrightText: Copyright The Lance Authors"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "//! Checks of the fragments that an interrupted UDF run of `add_columns` saved."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "use lance_table::format::Fragment;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "use crate::dataset::fragment::FileFragment;"
+      ],
+      [
+       "a",
+       "use crate::{Error, Result};"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "pub(super) fn validate_checkpoint_context("
+      ],
+      [
+       "a",
+       "    value: Option<&String>,"
+      ],
+      [
+       "a",
+       "    expected: &str,"
+      ],
+      [
+       "a",
+       "    fragment_id: u64,"
+      ],
+      [
+       "a",
+       ") -> Result<Option<String>> {"
+      ],
+      [
+       "a",
+       "    let marker ="
+      ],
+      [
+       "a",
+       "        value.and_then(|value| serde_json::from_str::<(String, Option<String>)>(value).ok());"
+      ],
+      [
+       "a",
+       "    match marker {"
+      ],
+      [
+       "a",
+       "        Some((context, previous)) if context == expected => Ok(previous),"
+      ],
+      [
+       "a",
+       "        _ => Err(Error::invalid_input(format!("
+      ]
+     ],
+     "truncated": true,
+     "additions": 51,
+     "deletions": 0
     }
    ],
    "track": {
     "feedback": [],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-26T02:40:05Z",
-    "updated_at": "2026-12-28T20:03:40Z",
+    "last_push": "2026-12-28T19:36:11Z",
+    "updated_at": "2026-12-28T22:03:43Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Some tests failed. Check the logs"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 583
   },
@@ -2185,23 +2277,23 @@
       ]
      ],
      "truncated": true,
-     "additions": 3,
-     "deletions": 0
+     "additions": 7,
+     "deletions": 6
     }
    ],
    "track": {
     "feedback": [],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-26T02:40:05Z",
-    "updated_at": "2026-12-28T19:29:36Z",
+    "last_push": "2026-12-28T19:37:44Z",
+    "updated_at": "2026-12-28T22:03:37Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Some tests failed. Check the logs"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 579
   },
@@ -3724,16 +3816,16 @@
    "track": {
     "feedback": [],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-26T14:33:06Z",
-    "updated_at": "2026-12-28T19:03:22Z",
+    "last_push": "2026-12-28T20:42:14Z",
+    "updated_at": "2026-12-28T22:00:18Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Some tests failed. Check the logs"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 573
   },
@@ -24531,7 +24623,7 @@
      "lines": [
       [
        "h",
-       "@@ -344,6 +344,29 @@"
+       "@@ -344,6 +344,60 @@"
       ],
       [
        "c",
@@ -24551,7 +24643,7 @@
       ],
       [
        "a",
-       "          # authorization on: the server reads the last line that sets it, and without one it runs with it off."
+       "          # authorization on: the last line that sets it counts."
       ],
       [
        "a",
@@ -24571,59 +24663,35 @@
       ],
       [
        "a",
-       "          for args in \"\" \"-f $authz_dir/on.yaml\" \"--set-string server.config.override=server.authorization:enable\" \\"
+       "          # The second line counts: indented, with a space or a tab as the separator, with trailing spaces, or the bare"
       ],
       [
        "a",
-       "            \"--set-string server.config.override=server.env=prod --set-string server.config.extraProperties.server\\.authorization=enable\"; do"
+       "          # key, which sets an empty value."
       ],
       [
        "a",
-       "            helm template uc helm \"${auth[@]}\" $args >/dev/null"
+       "          i=0"
       ],
       [
        "a",
-       "          done"
+       "          for line in '  server.authorization=enable' 'server.authorization enable' $'server.authorization\\tenable' \\"
       ],
       [
        "a",
-       "          for args in \"--set-string server.config.override=server.env=prod\" \\"
+       "            'server.authorization=enable  '; do"
       ],
       [
        "a",
-       "            \"--set-string server.config.override=#server.authorization=enable\" \\"
+       "            i=$((i + 1))"
       ],
       [
        "a",
-       "            \"--set-string server.config.override=server.authorization-url=https://idp.example.com\" \\"
+       "            override=\"server.authorization=disable\"$'\\n'\"$line\" yq -n '.server.config.override = strenv(override)' \\"
       ],
       [
        "a",
-       "            \"--set-string server.config.extraProperties.server\\.authorization=disable\" \\"
-      ],
-      [
-       "a",
-       "            \"-f $authz_dir/on.yaml --set-string server.config.extraProperties.server\\.authorization=disable\"; do"
-      ],
-      [
-       "a",
-       "            if err=\"$(helm template uc helm \"${auth[@]}\" $args 2>&1)\"; then"
-      ],
-      [
-       "a",
-       "              echo \"expected the render to fail for $args\""
-      ],
-      [
-       "a",
-       "              exit 1"
-      ],
-      [
-       "a",
-       "            fi"
-      ],
-      [
-       "a",
-       "            grep -qF 'server.properties does not end up with server.authorization=enable' <<<\"$err\""
+       "              >\"$authz_dir/last-on-$i.yaml\""
       ],
       [
        "a",
@@ -24631,27 +24699,51 @@
       ],
       [
        "a",
-       "          # Without auth.enabled, an override needs no authorization line."
+       "          for line in '  server.authorization=disable' 'server.authorization disable' $'server.authorization\\tdisable' \\"
       ],
       [
        "a",
-       "          helm template uc helm --set-string server.config.override=server.env=prod >/dev/null"
+       "            'server.authorization'; do"
       ],
       [
-       "c",
-       "          # Storage secrets reach the server as UC_ variables, not through server.properties."
+       "a",
+       "            i=$((i + 1))"
       ],
       [
-       "c",
-       "          secrets=(-f helm/ci/secrets-values.yaml --set auth.enabled=true --set auth.clientSecretName=ci-oauth)"
+       "a",
+       "            override=\"server.authorization=enable\"$'\\n'\"$line\" yq -n '.server.config.override = strenv(override)' \\"
       ],
       [
-       "c",
-       "          out=\"$(helm template uc helm \"${secrets[@]}\" --set server.config.extraProperties=null)\""
+       "a",
+       "              >\"$authz_dir/last-off-$i.yaml\""
+      ],
+      [
+       "a",
+       "          done"
+      ],
+      [
+       "a",
+       "          last_off=()"
+      ],
+      [
+       "a",
+       "          for values in \"$authz_dir\"/last-off-*.yaml; do last_off+=(\"-f $values\"); done"
+      ],
+      [
+       "a",
+       "          for values in \"$authz_dir\"/last-on-*.yaml; do"
+      ],
+      [
+       "a",
+       "            helm template uc helm \"${auth[@]}\" -f \"$values\" >/dev/null"
+      ],
+      [
+       "a",
+       "          done"
       ]
      ],
-     "truncated": false,
-     "additions": 23,
+     "truncated": true,
+     "additions": 54,
      "deletions": 0
     },
     {
@@ -24659,7 +24751,7 @@
      "lines": [
       [
        "h",
-       "@@ -1,4 +1,14 @@"
+       "@@ -1,4 +1,15 @@"
       ],
       [
        "c",
@@ -24675,7 +24767,11 @@
       ],
       [
        "a",
-       "key again. The server reads the last line that sets it, and without one it runs with authorization off. */}}"
+       "key again. The server container's UC_SERVER_AUTHORIZATION keeps authorization on whatever the file says; this check"
+      ],
+      [
+       "a",
+       "reports the usual mistakes at render time. It does not read every spelling that Properties.load accepts. */}}"
       ],
       [
        "a",
@@ -24683,7 +24779,7 @@
       ],
       [
        "a",
-       "{{- $line := \"(?m)^[ \\\\t\\\\f]*server\\\\.authorization(?:[ \\\\t\\\\f]*[=:]|[ \\\\t\\\\f]+)[ \\\\t\\\\f]*(.*)$\" }}"
+       "{{- $line := \"(?m)^[ \\\\t\\\\f]*server\\\\.authorization(?:[ \\\\t\\\\f]*[=:]|[ \\\\t\\\\f]+|$)[ \\\\t\\\\f]*(.*)$\" }}"
       ],
       [
        "a",
@@ -24695,7 +24791,7 @@
       ],
       [
        "a",
-       "{{- fail \"auth.enabled is true, but with server.config.override and server.config.extraProperties, server.properties does not end up with server.authorization=enable, so the server would accept every request without authentication. Add server.authorization=enable and the other server.* auth settings to the override, or set auth.enabled=false.\" }}"
+       "{{- fail \"auth.enabled is true, but with server.config.override and server.config.extraProperties, server.properties does not end up with server.authorization=enable, so the file does not have the auth settings that auth.enabled asks for. Add server.authorization=enable and the other server.* auth settings to the override, or set auth.enabled=false.\" }}"
       ],
       [
        "a",
@@ -24719,8 +24815,72 @@
       ]
      ],
      "truncated": false,
-     "additions": 10,
+     "additions": 11,
      "deletions": 0
+    },
+    {
+     "path": "helm/templates/server/deployment.yaml",
+     "lines": [
+      [
+       "h",
+       "@@ -211,8 +211,13 @@"
+      ],
+      [
+       "c",
+       "          {{- $secretEnv := include \"unitycatalog.server.secretEnv\" . | trim }}"
+      ],
+      [
+       "c",
+       "          {{- $driverEnv := include \"unitycatalog.server.mysqlDriverEnv\" . | trim }}"
+      ],
+      [
+       "c",
+       "          {{- /* One env list: a second env key would replace this one, and the secrets with it. */}}"
+      ],
+      [
+       "d",
+       "          {{- if or $secretEnv $driverEnv }}"
+      ],
+      [
+       "a",
+       "          {{- if or .Values.auth.enabled $secretEnv $driverEnv }}"
+      ],
+      [
+       "c",
+       "          env:"
+      ],
+      [
+       "a",
+       "            {{- if .Values.auth.enabled }}"
+      ],
+      [
+       "a",
+       "            # The server reads this before server.properties, so no line there can turn authorization off."
+      ],
+      [
+       "a",
+       "            - name: UC_SERVER_AUTHORIZATION"
+      ],
+      [
+       "a",
+       "              value: enable"
+      ],
+      [
+       "a",
+       "            {{- end }}"
+      ],
+      [
+       "c",
+       "            {{- with $secretEnv }}"
+      ],
+      [
+       "c",
+       "            # Secrets reach the server as environment variables, not through the properties files."
+      ]
+     ],
+     "truncated": true,
+     "additions": 6,
+     "deletions": 1
     }
    ],
    "track": {
