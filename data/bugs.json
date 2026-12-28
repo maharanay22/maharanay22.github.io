@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-28T05:08:40Z",
+ "generated_at": "2026-12-28T05:18:49Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 30659,
+   "stars": 30660,
    "forks": 6870,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -284,7 +284,7 @@
     "Tool Calls"
    ],
    "stars": 66260,
-   "forks": 14472,
+   "forks": 14473,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 129464745,
@@ -4507,7 +4507,7 @@
      "lines": [
       [
        "h",
-       "@@ -5,6 +5,7 @@"
+       "@@ -5,8 +5,10 @@"
       ],
       [
        "c",
@@ -4534,12 +4534,24 @@
        "import sys"
       ],
       [
+       "a",
+       "import time"
+      ],
+      [
        "c",
        "import traceback"
       ],
       [
+       "c",
+       "from typing import Any, Callable, Optional"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
        "h",
-       "@@ -189,6 +190,11 @@"
+       "@@ -189,6 +191,11 @@"
       ],
       [
        "c",
@@ -4587,7 +4599,7 @@
       ],
       [
        "h",
-       "@@ -201,6 +207,17 @@"
+       "@@ -201,6 +208,43 @@"
       ],
       [
        "c",
@@ -4612,38 +4624,26 @@
       [
        "a",
        ""
-      ],
-      [
-       "a",
-       "def _exit_after_result():"
-      ],
-      [
-       "a",
-       "    \"\"\"Flushes the standard streams and exits without waiting for other threads.\"\"\""
-      ],
-      [
-       "a",
-       "    for stream in (sys.stdout, sys.stderr):"
       ]
      ],
      "truncated": true,
-     "additions": 17,
+     "additions": 44,
      "deletions": 0
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-24T19:49:10Z",
-    "updated_at": "2026-12-25T06:37:12Z",
+    "last_push": "2026-12-26T03:37:11Z",
+    "updated_at": "2026-12-28T05:10:11Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 480
   },
@@ -5401,7 +5401,7 @@
       ],
       [
        "h",
-       "@@ -1869,6 +1871,29 @@"
+       "@@ -1869,6 +1871,31 @@"
       ],
       [
        "c",
@@ -5457,7 +5457,11 @@
       ],
       [
        "a",
-       "    or `lambda`, and `def` would not compile with it."
+       "    or `lambda`, and `def` would not compile with it. Nor would it with `__debug__`, an identifier"
+      ],
+      [
+       "a",
+       "    that Python does not let any code define."
       ],
       [
        "a",
@@ -5466,30 +5470,26 @@
       [
        "a",
        "    if ("
-      ],
-      [
-       "a",
-       "        name.isidentifier()"
       ]
      ],
      "truncated": true,
-     "additions": 26,
+     "additions": 28,
      "deletions": 1
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-24T08:11:34Z",
-    "updated_at": "2026-12-25T06:36:59Z",
+    "last_push": "2026-12-26T03:36:00Z",
+    "updated_at": "2026-12-28T05:10:05Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 475
   },
@@ -10078,11 +10078,67 @@
    "release": null,
    "files": [
     {
+     "path": "build.sbt",
+     "lines": [
+      [
+       "h",
+       "@@ -345,8 +345,9 @@"
+      ],
+      [
+       "c",
+       "              inputSpec = (baseDirectory.value.getParentFile.getParentFile / \"api\" / \"all.yaml\").getAbsolutePath,"
+      ],
+      [
+       "c",
+       "              packageName = s\"$artifactNamePrefix.client\","
+      ],
+      [
+       "c",
+       "              additionalProperties = commonProps,"
+      ],
+      [
+       "d",
+       "              // Overrides python/asyncio/rest.mustache with the v7.11.0 version (see its header for when to"
+      ],
+      [
+       "d",
+       "              // remove it) and python/api_client.mustache so the shared ApiClient also resolves Delta models."
+      ],
+      [
+       "a",
+       "              // Overrides python/asyncio/rest.mustache with the v7.11.0 version plus GET request bodies (see its"
+      ],
+      [
+       "a",
+       "              // header for when to remove it) and python/api_client.mustache so the shared ApiClient also"
+      ],
+      [
+       "a",
+       "              // resolves Delta models."
+      ],
+      [
+       "c",
+       "              templateDir = (baseDirectory.value / \"build\" / \"templates\").getAbsolutePath"
+      ],
+      [
+       "c",
+       "            )"
+      ],
+      [
+       "c",
+       "          )"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 2
+    },
+    {
      "path": "clients/python/build/templates/asyncio/rest.mustache",
      "lines": [
       [
        "h",
-       "@@ -1,5 +1,6 @@"
+       "@@ -1,6 +1,9 @@"
       ],
       [
        "c",
@@ -10093,12 +10149,24 @@
        "    ClientSession lazily on the first request so ApiClient can be constructed outside a running event loop."
       ],
       [
+       "d",
+       "    Delete this override when sbt-openapi-generator in project/plugins.sbt is upgraded, see"
+      ],
+      [
        "a",
        "    Unlike v7.11.0, it also sends the JSON body of a GET request, which getCommits has."
       ],
       [
-       "c",
-       "    Delete this override when sbt-openapi-generator in project/plugins.sbt is upgraded, see"
+       "a",
+       "    When upgrading sbt-openapi-generator in project/plugins.sbt, keep the GET-body change until the"
+      ],
+      [
+       "a",
+       "    upstream template sends it too: run test_get_commits_sends_its_request_body in"
+      ],
+      [
+       "a",
+       "    clients/python/tests/test_api_client.py before removing this override. See"
       ],
       [
        "c",
@@ -10109,8 +10177,12 @@
        "# coding: utf-8"
       ],
       [
+       "c",
+       ""
+      ],
+      [
        "h",
-       "@@ -135,8 +136,9 @@"
+       "@@ -135,8 +138,9 @@"
       ],
       [
        "c",
@@ -10158,8 +10230,8 @@
       ]
      ],
      "truncated": false,
-     "additions": 4,
-     "deletions": 2
+     "additions": 7,
+     "deletions": 3
     }
    ],
    "track": {
@@ -10712,7 +10784,55 @@
      "lines": [
       [
        "h",
-       "@@ -444,11 +444,15 @@"
+       "@@ -141,6 +141,11 @@"
+      ],
+      [
+       "c",
+       "_MAX_ERROR_CHARS = 80_000"
+      ],
+      [
+       "c",
+       "_MAX_ERROR_RECORD_BYTES = 1024 * 1024"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "# The most characters of an exception group's own line that are added to the end of a shortened"
+      ],
+      [
+       "a",
+       "# error. The rest is left for the last sub-exception, so a long group message can't push out its"
+      ],
+      [
+       "a",
+       "# type."
+      ],
+      [
+       "a",
+       "_MAX_GROUP_LINE_CHARS = 1_000"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "# The longest module or class name an error message repeats from the result."
+      ],
+      [
+       "c",
+       "_MAX_NAME_CHARS_IN_MESSAGE = 100"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -444,12 +449,15 @@"
       ],
       [
        "c",
@@ -10755,24 +10875,24 @@
        "        if len(error) > {_MAX_ERROR_CHARS} and getattr(handled, \"__notes__\", None):"
       ],
       [
-       "a",
-       "        if len(error) > {_MAX_ERROR_CHARS} and ("
-      ],
-      [
-       "a",
-       "            getattr(handled, \"__notes__\", None)"
-      ],
-      [
-       "a",
-       "            or (sys.version_info >= (3, 11) and isinstance(handled, BaseExceptionGroup))"
-      ],
-      [
-       "a",
-       "        ):"
-      ],
-      [
-       "c",
+       "d",
        "            line = exception_line(handled)[:{_MAX_ERROR_CHARS // 2}]"
+      ],
+      [
+       "a",
+       "        is_group = sys.version_info >= (3, 11) and isinstance(handled, BaseExceptionGroup)"
+      ],
+      [
+       "a",
+       "        if len(error) > {_MAX_ERROR_CHARS} and (is_group or getattr(handled, \"__notes__\", None)):"
+      ],
+      [
+       "a",
+       "            max_line_chars = {_MAX_GROUP_LINE_CHARS} if is_group else {_MAX_ERROR_CHARS // 2}"
+      ],
+      [
+       "a",
+       "            line = exception_line(handled)[:max_line_chars]"
       ],
       [
        "c",
@@ -10783,9 +10903,9 @@
        "            error = \"...\" + tail + \"\\\\n\" + line"
       ]
      ],
-     "truncated": false,
-     "additions": 6,
-     "deletions": 2
+     "truncated": true,
+     "additions": 11,
+     "deletions": 3
     }
    ],
    "track": {
@@ -11116,8 +11236,8 @@
       "answered": true
      }
     ],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-27T03:06:20Z",
@@ -11125,8 +11245,8 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 442
   },
@@ -13947,43 +14067,155 @@
       ],
       [
        "h",
-       "@@ -1307,11 +1309,44 @@"
+       "@@ -893,13 +895,15 @@"
       ],
       [
        "c",
-       "      NormalizedURL identity = storageIdentity(path);"
+       "  /**"
       ],
       [
        "c",
-       "      NormalizedURL storedIdentity = storageIdentity(storedUrl);"
+       "   * Validates that a URL does not overlap with any managed storage locations."
       ],
       [
        "c",
-       "      return stillCovers(storedIdentity, identity)"
+       "   *"
       ],
       [
        "d",
-       "          || (includeSubdir && stillCovers(identity, storedIdentity));"
+       "   * <p>This performs two checks:"
       ],
       [
        "a",
-       "          || (includeSubdir && stillCovers(identity, storedIdentity))"
-      ],
-      [
-       "a",
-       "          || ((scheme == UriScheme.S3 || scheme == UriScheme.GS)"
-      ],
-      [
-       "a",
-       "              && literalKeysOverlap(path, storedUrl, includeSubdir));"
+       "   * <p>This performs three checks:"
       ],
       [
        "c",
-       "    }"
+       "   *"
       ],
       [
        "c",
-       "    return false;"
+       "   * <ol>"
+      ],
+      [
+       "c",
+       "   *   <li>The URL does not contain the {@code __unitystorage} prefix (same or under managed"
+      ],
+      [
+       "c",
+       "   *       storage)"
+      ],
+      [
+       "c",
+       "   *   <li>The URL is not a parent directory that would contain managed storage locations (above"
+      ],
+      [
+       "c",
+       "   *       managed storage)"
+      ],
+      [
+       "a",
+       "   *   <li>On S3 and GCS, the URL is not a different spelling of a path that overlaps managed"
+      ],
+      [
+       "a",
+       "   *       storage"
+      ]
+     ],
+     "truncated": true,
+     "additions": 92,
+     "deletions": 3
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/service/credential/StorageCredentialVendorImpl.java",
+     "lines": [
+      [
+       "h",
+       "@@ -64,8 +64,8 @@"
+      ],
+      [
+       "c",
+       "  /**"
+      ],
+      [
+       "c",
+       "   * {@inheritDoc}"
+      ],
+      [
+       "c",
+       "   *"
+      ],
+      [
+       "d",
+       "   * @throws BaseException if the path is null or a cloud storage root, or credentials cannot be"
+      ],
+      [
+       "d",
+       "   *     generated"
+      ],
+      [
+       "a",
+       "   * @throws BaseException if the path is null or a cloud storage root, a client's path reaches"
+      ],
+      [
+       "a",
+       "   *     managed storage through a different spelling, or credentials cannot be generated"
+      ],
+      [
+       "c",
+       "   */"
+      ],
+      [
+       "c",
+       "  @Override"
+      ],
+      [
+       "c",
+       "  public TemporaryCredentials vendCredential("
+      ],
+      [
+       "h",
+       "@@ -74,7 +74,12 @@"
+      ],
+      [
+       "c",
+       "        path,"
+      ],
+      [
+       "c",
+       "        privileges,"
+      ],
+      [
+       "c",
+       "        use,"
+      ],
+      [
+       "d",
+       "        () -> externalLocationUtils.getExternalLocationCredentialForPath(path));"
+      ],
+      [
+       "a",
+       "        () -> {"
+      ],
+      [
+       "a",
+       "          if (CredentialUse.CLIENT.equals(use)) {"
+      ],
+      [
+       "a",
+       "            externalLocationUtils.validateNoManagedStorageAlias(path);"
+      ],
+      [
+       "a",
+       "          }"
+      ],
+      [
+       "a",
+       "          return externalLocationUtils.getExternalLocationCredentialForPath(path);"
+      ],
+      [
+       "a",
+       "        });"
       ],
       [
        "c",
@@ -13994,17 +14226,13 @@
        ""
       ],
       [
-       "a",
-       "  /**"
-      ],
-      [
-       "a",
-       "   * S3 and GCS object keys are plain strings with no {@code ..} semantics, and their credential"
+       "c",
+       "  @Override"
       ]
      ],
-     "truncated": true,
-     "additions": 36,
-     "deletions": 1
+     "truncated": false,
+     "additions": 8,
+     "deletions": 3
     }
    ],
    "track": {
@@ -28151,18 +28379,26 @@
      "lines": [
       [
        "h",
-       "@@ -181,11 +181,14 @@"
+       "@@ -179,13 +179,21 @@"
+      ],
+      [
+       "c",
+       "    // (Spark 4.2) or the stored ones (Spark 4.3). Leave the stored definition and dependencies"
+      ],
+      [
+       "c",
+       "    // alone then, since the server re-checks the dependencies it is sent: a metric view's YAML has"
       ],
       [
        "c",
        "    // none to derive, and a plain view's may name a dropped source table."
       ],
       [
-       "c",
+       "d",
        "    // The same query text under another schema names other tables, so compare the lineage sent"
       ],
       [
-       "c",
+       "d",
        "    // (Spark's, or derived from the query text) with the stored one. Null means it could not be"
       ],
       [
@@ -28175,19 +28411,35 @@
       ],
       [
        "a",
-       "    // derived, and then the stored lineage stays. So does none while the view's catalog and"
+       "    // So with the same query text, the dependencies are sent in two cases only:"
       ],
       [
        "a",
-       "    // schema stay the same: a view created without lineage has nothing to compare with. Under"
+       "    //  - Spark passes others than the stored ones (a metric view was replaced). Its list is compared"
       ],
       [
        "a",
-       "    // another catalog or schema, though, the same text can read UC tables where it read none (for"
+       "    //    before the tables of other catalogs are left out, so the stored list passed back always"
       ],
       [
        "a",
-       "    // example tables of Spark's session catalog before), so the derived lineage is sent then."
+       "    //    counts as unchanged, whatever this session's catalogs are."
+      ],
+      [
+       "a",
+       "    //  - Spark passes none and the view's catalog or schema changed, so the text names other tables."
+      ],
+      [
+       "a",
+       "    //    Otherwise the derived list is not used: this session's catalogs can differ from the ones"
+      ],
+      [
+       "a",
+       "    //    the view was created with, for example when `spark_catalog` was a UC catalog then."
+      ],
+      [
+       "a",
+       "    // Null means the lineage could not be derived, and then the stored lineage stays too."
       ],
       [
        "c",
@@ -28203,11 +28455,23 @@
       ],
       [
        "a",
-       "    val dependenciesChanged = ct.getViewDependencies != null &&"
+       "    val lineageMayChange = Option(view.viewDependencies()) match {"
       ],
       [
        "a",
-       "      (storedDependencies.nonEmpty || creationContextChanged(existing, ct)) &&"
+       "      case Some(deps) => dependencyNames(toUcDependencyList(tableNames(deps))) != storedDependencies"
+      ],
+      [
+       "a",
+       "      case None => creationContextChanged(existing, ct)"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       "    val dependenciesChanged = lineageMayChange && ct.getViewDependencies != null &&"
       ],
       [
        "c",
@@ -28223,56 +28487,20 @@
       ],
       [
        "h",
-       "@@ -247,7 +250,11 @@"
+       "@@ -237,18 +245,26 @@"
       ],
       [
        "c",
-       "      case Some(deps) => Some(toUcDependencyList(deps))"
+       "      .viewDefinition(view.queryText())"
       ],
       [
        "c",
-       "      case None =>"
-      ],
-      [
-       "c",
-       "        UCViewDependencies"
-      ],
-      [
-       "d",
-       "          .derive(view.queryText(), view.currentCatalog(), view.currentNamespace().toSeq)"
-      ],
-      [
-       "a",
-       "          .derive("
-      ],
-      [
-       "a",
-       "            view.queryText(),"
-      ],
-      [
-       "a",
-       "            view.currentCatalog(),"
-      ],
-      [
-       "a",
-       "            view.currentNamespace().toSeq,"
-      ],
-      [
-       "a",
-       "            self.serverUri)"
-      ],
-      [
-       "c",
-       "          .map(ucDependencyListFromNames)"
-      ],
-      [
-       "c",
-       "    }"
+       ""
       ]
      ],
      "truncated": true,
-     "additions": 26,
-     "deletions": 4
+     "additions": 54,
+     "deletions": 31
     },
     {
      "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCViewDependencies.scala",
@@ -28323,7 +28551,7 @@
       ],
       [
        "a",
-       "import org.apache.spark.sql.connector.catalog.{CatalogPlugin, Identifier}"
+       "import org.apache.spark.sql.connector.catalog.{CatalogNotFoundException, CatalogPlugin, Identifier}"
       ],
       [
        "c",
@@ -28399,8 +28627,8 @@
       ]
      ],
      "truncated": true,
-     "additions": 94,
-     "deletions": 7
+     "additions": 134,
+     "deletions": 14
     }
    ],
    "track": {
@@ -87623,11 +87851,11 @@
     "approved_by": [],
     "last_push": "2026-12-03T04:08:13Z",
     "updated_at": "2026-12-03T04:45:55Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. A maintainer's approval is required before it can merge"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 98
   },
