@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-28T19:30:05Z",
+ "generated_at": "2026-12-28T19:49:22Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 30736,
+   "stars": 30737,
    "forks": 6874,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -284,7 +284,7 @@
     "Tool Calls"
    ],
    "stars": 66300,
-   "forks": 14496,
+   "forks": 14498,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 129464745,
@@ -329,6 +329,306 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Refuse fractional Python values for integer columns of a schema",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T19:28:17Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14359,
+    "url": "https://github.com/lance-format/lance/pull/14359"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/types.py",
+     "lines": [
+      [
+       "h",
+       "@@ -7,6 +7,7 @@"
+      ],
+      [
+       "c",
+       "import decimal"
+      ],
+      [
+       "c",
+       "import itertools"
+      ],
+      [
+       "c",
+       "import math"
+      ],
+      [
+       "a",
+       "import numbers"
+      ],
+      [
+       "c",
+       "from dataclasses import dataclass"
+      ],
+      [
+       "c",
+       "from functools import singledispatch"
+      ],
+      [
+       "c",
+       "from typing import ("
+      ],
+      [
+       "h",
+       "@@ -347,13 +348,100 @@"
+      ],
+      [
+       "c",
+       "    return _cast_source(_WriteSource.from_reader(data_obj.to_reader()), schema)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "def _check_row_fractions(rows: list[dict[str, Any]], schema: pa.Schema) -> None:"
+      ],
+      [
+       "a",
+       "    _check_fractions(lambda name: [row.get(name) for row in rows], schema)"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "def _check_fractions("
+      ],
+      [
+       "a",
+       "    get_column: Callable[[str], Optional[Iterable[Any]]], schema: pa.Schema"
+      ],
+      [
+       "a",
+       ") -> None:"
+      ],
+      [
+       "a",
+       "    \"\"\"Refuse Python numbers with a fraction in the integer columns of ``schema``."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "    Arrow refuses to cast 1.5 to an integer, but stores 1 when it builds an"
+      ],
+      [
+       "a",
+       "    integer array from Python objects. Call this after that conversion succeeded,"
+      ],
+      [
+       "a",
+       "    so that Arrow reports every other mismatch."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    for field in schema:"
+      ],
+      [
+       "a",
+       "        if _holds_integers(field.type):"
+      ],
+      [
+       "a",
+       "            column = get_column(field.name)"
+      ],
+      [
+       "a",
+       "            if column is not None:"
+      ],
+      [
+       "a",
+       "                _check_whole_numbers(column, field.type, field.name)"
+      ]
+     ],
+     "truncated": true,
+     "additions": 105,
+     "deletions": 3
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-26T09:00:48Z",
+    "updated_at": "2026-12-28T19:28:21Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 586
+  },
+  {
+   "kind": "fix",
+   "repo": "lance-format/lance",
+   "status": "review",
+   "title": "Keep truncating double queries on UInt8 columns",
+   "date": "2026-12-28",
+   "created_at": "2026-12-28T19:27:38Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 14358,
+    "url": "https://github.com/lance-format/lance/pull/14358"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "python/python/lance/_dataset/scanner.py",
+     "lines": [
+      [
+       "h",
+       "@@ -1159,10 +1159,13 @@"
+      ],
+      [
+       "c",
+       "    elif ("
+      ],
+      [
+       "c",
+       "        target_element_type is not None"
+      ],
+      [
+       "c",
+       "        and not is_int8_target"
+      ],
+      [
+       "a",
+       "        and not pa.types.is_uint8(target_element_type)"
+      ],
+      [
+       "c",
+       "        and query.type != target_element_type"
+      ],
+      [
+       "c",
+       "    ):"
+      ],
+      [
+       "c",
+       "        # Arrow arrays and Series keep their own precision up to here, and the"
+      ],
+      [
+       "c",
+       "        # scanner only converts Float32 queries to the column's element type."
+      ],
+      [
+       "a",
+       "        # Queries on UInt8 columns drop their fraction later. Rounding them to"
+      ],
+      [
+       "a",
+       "        # Float32 first could move a coordinate up to the next integer."
+      ],
+      [
+       "c",
+       "        query = _cast_query_array(query, query_float_type)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "    if is_int8_target:"
+      ],
+      [
+       "h",
+       "@@ -1229,6 +1232,7 @@"
+      ],
+      [
+       "c",
+       "        matching element type. Mismatched types are cast to Int8 for Int8 columns"
+      ],
+      [
+       "c",
+       "        and normally to Float32 for other columns. On Float64 columns, integers"
+      ],
+      [
+       "c",
+       "        outside Float32's exact range use a checked Float64 cast."
+      ],
+      [
+       "a",
+       "        A single Arrow or pandas query on a UInt8 column drops its fraction directly."
+      ],
+      [
+       "c",
+       "        Python lists and NumPy arrays retain double precision on Float64 columns."
+      ],
+      [
+       "c",
+       "        Batch queries return up to ``k`` rows per query vector and include a"
+      ],
+      [
+       "c",
+       "        non-null Int32 ``query_index`` as the first output column."
+      ]
+     ],
+     "truncated": false,
+     "additions": 4,
+     "deletions": 0
+    }
+   ],
+   "track": {
+    "feedback": [],
+    "stage": 3,
+    "checks": "running",
+    "review": "waiting",
+    "approved_by": [],
+    "last_push": "2026-12-28T07:56:09Z",
+    "updated_at": "2026-12-28T19:27:42Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
+   },
+   "id": 585
+  },
   {
    "kind": "fix",
    "repo": "lance-format/lance",
@@ -1042,7 +1342,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-27T22:22:48Z",
-    "updated_at": "2026-12-28T19:21:50Z",
+    "updated_at": "2026-12-28T19:37:51Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
@@ -1344,7 +1644,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T11:35:17Z",
-    "updated_at": "2026-12-28T18:51:09Z",
+    "updated_at": "2026-12-28T19:43:35Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
@@ -1896,7 +2196,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T02:40:05Z",
-    "updated_at": "2026-12-28T18:47:02Z",
+    "updated_at": "2026-12-28T19:29:36Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
@@ -2193,17 +2493,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T06:36:29Z",
-    "updated_at": "2026-12-28T18:44:40Z",
+    "updated_at": "2026-12-28T19:27:30Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 578
   },
@@ -2827,17 +3127,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T09:44:35Z",
-    "updated_at": "2026-12-28T18:38:14Z",
+    "updated_at": "2026-12-28T19:28:47Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 575
   },
@@ -3129,17 +3429,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T02:38:52Z",
-    "updated_at": "2026-12-28T19:17:51Z",
+    "updated_at": "2026-12-28T19:42:07Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 574
   },
@@ -4958,12 +5258,12 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T02:40:05Z",
-    "updated_at": "2026-12-28T09:03:45Z",
+    "updated_at": "2026-12-28T19:34:49Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Some tests failed. Check the logs"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "A test job failed for a reason outside this change. Waiting for a maintainer to re-run it"
    },
    "id": 566
   },
@@ -4993,7 +5293,103 @@
      "lines": [
       [
        "h",
-       "@@ -1558,6 +1558,57 @@"
+       "@@ -80,6 +80,23 @@"
+      ],
+      [
+       "c",
+       "    Ok(Expr::Literal(ScalarValue::LargeBinary(Some(bytes)), None))"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// The decimal that a SQL number spells, with or without signs and parentheses."
+      ],
+      [
+       "a",
+       "/// `None` for any other expression, and where [`parse_decimal`] has none."
+      ],
+      [
+       "a",
+       "fn decimal_literal(expr: &SQLExpr, negative: bool) -> Option<ScalarValue> {"
+      ],
+      [
+       "a",
+       "    match expr {"
+      ],
+      [
+       "a",
+       "        SQLExpr::Value(ValueWithSpan {"
+      ],
+      [
+       "a",
+       "            value: Value::Number(number, _),"
+      ],
+      [
+       "a",
+       "            .."
+      ],
+      [
+       "a",
+       "        }) => parse_decimal(number, negative),"
+      ],
+      [
+       "a",
+       "        SQLExpr::UnaryOp {"
+      ],
+      [
+       "a",
+       "            op: UnaryOperator::Minus,"
+      ],
+      [
+       "a",
+       "            expr,"
+      ],
+      [
+       "a",
+       "        } => decimal_literal(expr, !negative),"
+      ],
+      [
+       "a",
+       "        SQLExpr::Nested(expr) => decimal_literal(expr, negative),"
+      ],
+      [
+       "a",
+       "        _ => None,"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       "}"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "/// Parses the text of a SQL number, such as `0.05`, `.5` or `1.5e-3`, as a"
+      ],
+      [
+       "c",
+       "/// decimal holding exactly its digits. `None` when its digits, counting the"
+      ],
+      [
+       "c",
+       "/// zeros after the decimal point, are more than a 256-bit decimal holds, or"
+      ],
+      [
+       "h",
+       "@@ -1558,6 +1575,41 @@"
       ],
       [
        "c",
@@ -5014,106 +5410,10 @@
       [
        "a",
        "    ///"
-      ],
-      [
-       "a",
-       "    /// The same as [`Self::parse_expr`], except that a number such as `19.99`"
-      ],
-      [
-       "a",
-       "    /// assigned to a decimal column keeps the digits as written. Parsed as a"
-      ],
-      [
-       "a",
-       "    /// float, it would keep only about 16 significant digits, and the cast to the"
-      ],
-      [
-       "a",
-       "    /// column type would store a different value."
-      ],
-      [
-       "a",
-       "    ///"
-      ],
-      [
-       "a",
-       "    /// ```"
-      ],
-      [
-       "a",
-       "    /// use std::sync::Arc;"
-      ],
-      [
-       "a",
-       "    ///"
-      ],
-      [
-       "a",
-       "    /// use arrow_schema::{DataType, Field, Schema};"
-      ],
-      [
-       "a",
-       "    /// use datafusion::prelude::Expr;"
-      ],
-      [
-       "a",
-       "    /// use datafusion::scalar::ScalarValue;"
-      ],
-      [
-       "a",
-       "    /// use lance_datafusion::planner::Planner;"
-      ],
-      [
-       "a",
-       "    ///"
-      ],
-      [
-       "a",
-       "    /// let target = DataType::Decimal128(38, 18);"
-      ],
-      [
-       "a",
-       "    /// let schema = Schema::new(vec![Field::new(\"amount\", target.clone(), true)]);"
-      ],
-      [
-       "a",
-       "    /// let planner = Planner::new(Arc::new(schema));"
-      ],
-      [
-       "a",
-       "    /// let expr = planner"
-      ],
-      [
-       "a",
-       "    ///     .parse_assignment_expr(\"1.234567890123456789\", &target)"
-      ],
-      [
-       "a",
-       "    ///     .unwrap();"
-      ],
-      [
-       "a",
-       "    /// assert_eq!("
-      ],
-      [
-       "a",
-       "    ///     expr,"
-      ],
-      [
-       "a",
-       "    ///     Expr::Literal(ScalarValue::Decimal128(Some(1234567890123456789), 19, 18), None)"
-      ],
-      [
-       "a",
-       "    /// );"
-      ],
-      [
-       "a",
-       "    /// ```"
       ]
      ],
      "truncated": true,
-     "additions": 51,
+     "additions": 67,
      "deletions": 0
     },
     {
@@ -5247,17 +5547,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-26T02:40:05Z",
-    "updated_at": "2026-12-28T09:01:09Z",
+    "last_push": "2026-12-28T11:09:40Z",
+    "updated_at": "2026-12-28T19:34:47Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 565
   },
@@ -5453,7 +5753,7 @@
      "lines": [
       [
        "h",
-       "@@ -412,15 +412,17 @@"
+       "@@ -412,6 +412,12 @@"
       ],
       [
        "c",
@@ -5469,15 +5769,27 @@
       ],
       [
        "a",
-       "        # Batches reach a transform without the table's schema metadata. Pandas"
+       "        # Batches reach a transform without the table's schema metadata, except on"
       ],
       [
        "a",
-       "        # metadata would turn a stored index column into the index of the sample."
+       "        # a legacy table. Pandas metadata turns a stored index column into the"
       ],
       [
        "a",
-       "        batch = batch.replace_schema_metadata(None)"
+       "        # index of the frame, so the sample must have it exactly when they do."
+      ],
+      [
+       "a",
+       "        dataset = data_source if hasattr(data_source, \"read_blobs\") else data_source._ds"
+      ],
+      [
+       "a",
+       "        if dataset.data_storage_version != \"0.1\":"
+      ],
+      [
+       "a",
+       "            batch = batch.replace_schema_metadata(None)"
       ],
       [
        "c",
@@ -5490,66 +5802,26 @@
       [
        "c",
        "        columns = ["
-      ],
-      [
-       "c",
-       "            _select_paths(column, field, paths.get(field.name, [[]]))"
-      ],
-      [
-       "c",
-       "            for field, column in zip(batch.schema, batch.columns)"
-      ],
-      [
-       "c",
-       "        ]"
-      ],
-      [
-       "c",
-       "        fields = [f.with_type(c.type) for f, c in zip(batch.schema, columns)]"
-      ],
-      [
-       "d",
-       "        schema = pa.schema(fields, metadata=batch.schema.metadata)"
-      ],
-      [
-       "d",
-       "        return pa.RecordBatch.from_arrays(columns, schema=schema)"
-      ],
-      [
-       "a",
-       "        return pa.RecordBatch.from_arrays(columns, schema=pa.schema(fields))"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "    def sample_columns(read_columns, **row_ids) -> pa.RecordBatch:"
-      ],
-      [
-       "c",
-       "        def sample(columns, **options):"
       ]
      ],
      "truncated": false,
-     "additions": 4,
-     "deletions": 2
+     "additions": 6,
+     "deletions": 0
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-26T09:59:06Z",
-    "updated_at": "2026-12-28T09:08:40Z",
+    "last_push": "2026-12-28T10:03:05Z",
+    "updated_at": "2026-12-28T19:34:13Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 563
   },
@@ -5710,7 +5982,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T02:40:05Z",
-    "updated_at": "2026-12-28T08:49:04Z",
+    "updated_at": "2026-12-28T19:33:36Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
@@ -6241,7 +6513,7 @@
       ],
       [
        "h",
-       "@@ -50,6 +52,25 @@"
+       "@@ -50,6 +52,26 @@"
       ],
       [
        "c",
@@ -6301,7 +6573,11 @@
       ],
       [
        "a",
-       "    except (OSError, ValueError) as error:"
+       "    except (OSError, RuntimeError, ValueError) as error:"
+      ],
+      [
+       "a",
+       "        # The error type depends on `missing_row_policy`."
       ],
       [
        "a",
@@ -6318,30 +6594,26 @@
       [
        "a",
        "    middle = len(rows) // 2"
-      ],
-      [
-       "a",
-       "    return _take_batches(take, rows[:middle]) + _take_batches(take, rows[middle:])"
       ]
      ],
      "truncated": true,
-     "additions": 21,
+     "additions": 22,
      "deletions": 0
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-26T11:32:12Z",
-    "updated_at": "2026-12-28T08:51:15Z",
+    "last_push": "2026-12-28T10:03:00Z",
+    "updated_at": "2026-12-28T19:33:34Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 559
   },
@@ -7753,7 +8025,7 @@
       ],
       [
        "h",
-       "@@ -1323,6 +1324,7 @@"
+       "@@ -1323,6 +1324,13 @@"
       ],
       [
        "c",
@@ -7769,7 +8041,31 @@
       ],
       [
        "a",
-       "        let plan = widen_join_dictionaries(plan)?;"
+       "        // A V1 file stores keys into the one dictionary of its column, so the keys"
+      ],
+      [
+       "a",
+       "        // of the rows that the merge carries over must stay as they are."
+      ],
+      [
+       "a",
+       "        let plan = if self.params.write_version(&self.dataset) == ConcreteFileVersion::V1 {"
+      ],
+      [
+       "a",
+       "            plan"
+      ],
+      [
+       "a",
+       "        } else {"
+      ],
+      [
+       "a",
+       "            widen_join_dictionaries(plan)?"
+      ],
+      [
+       "a",
+       "        };"
       ],
       [
        "c",
@@ -7785,23 +8081,23 @@
       ]
      ],
      "truncated": false,
-     "additions": 2,
+     "additions": 8,
      "deletions": 0
     }
    ],
    "track": {
     "feedback": [],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-26T12:43:44Z",
-    "updated_at": "2026-12-28T08:29:15Z",
+    "last_push": "2026-12-28T11:09:27Z",
+    "updated_at": "2026-12-28T19:32:51Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Some tests failed. Check the logs"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 553
   },
@@ -7899,7 +8195,7 @@
       ],
       [
        "a",
-       "    expressions::{BinaryExpr, Column, Literal},"
+       "    expressions::{BinaryExpr, CaseExpr, Column, Literal},"
       ],
       [
        "c",
@@ -7951,23 +8247,23 @@
       ]
      ],
      "truncated": true,
-     "additions": 28,
+     "additions": 33,
      "deletions": 7
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-26T06:22:00Z",
-    "updated_at": "2026-12-28T08:03:00Z",
+    "last_push": "2026-12-28T11:09:16Z",
+    "updated_at": "2026-12-28T19:32:13Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 552
   },
@@ -8151,11 +8447,139 @@
    "release": null,
    "files": [
     {
+     "path": "rust/lance-index/src/vector/distributed/index_merger.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -20,6 +20,7 @@"
+      ],
+      [
+       "c",
+       "use futures::StreamExt as _;"
+      ],
+      [
+       "c",
+       "use lance_arrow::DataTypeExt;"
+      ],
+      [
+       "c",
+       "use lance_core::{Error, ROW_ADDR, ROW_ADDR_FIELD, ROW_ID, ROW_ID_FIELD, Result};"
+      ],
+      [
+       "a",
+       "use lance_select::RowAddrTreeMap;"
+      ],
+      [
+       "c",
+       "use std::collections::VecDeque;"
+      ],
+      [
+       "c",
+       "use std::ops::Range;"
+      ],
+      [
+       "c",
+       "use std::sync::Arc;"
+      ],
+      [
+       "h",
+       "@@ -1109,6 +1110,62 @@"
+      ],
+      [
+       "c",
+       "    Ok(digest)"
+      ],
+      [
+       "c",
+       "}"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "/// The stored row identities of a segment that `is_selected` accepts."
+      ],
+      [
+       "a",
+       "///"
+      ],
+      [
+       "a",
+       "/// This reads only the identity column, and passes every stored value to"
+      ],
+      [
+       "a",
+       "/// `is_selected` as it is."
+      ],
+      [
+       "a",
+       "pub async fn select_segment_row_ids("
+      ],
+      [
+       "a",
+       "    storage: &lance_io::storage::Storage,"
+      ],
+      [
+       "a",
+       "    segment_dir: &lance_io::storage::Path,"
+      ],
+      [
+       "a",
+       "    mut is_selected: impl FnMut(u64) -> bool,"
+      ],
+      [
+       "a",
+       ") -> Result<RowAddrTreeMap> {"
+      ],
+      [
+       "a",
+       "    let reader = open_aux_reader(storage, segment_dir).await?;"
+      ],
+      [
+       "a",
+       "    let file_schema = reader.schema();"
+      ],
+      [
+       "a",
+       "    let identity_column = crate::vector::storage::file_identity_column(file_schema);"
+      ],
+      [
+       "a",
+       "    let column_index = file_schema"
+      ],
+      [
+       "a",
+       "        .fields"
+      ],
+      [
+       "a",
+       "        .iter()"
+      ],
+      [
+       "a",
+       "        .position(|field| field.name == identity_column)"
+      ],
+      [
+       "a",
+       "        .ok_or_else(|| {"
+      ],
+      [
+       "a",
+       "            Error::index(format!("
+      ]
+     ],
+     "truncated": true,
+     "additions": 57,
+     "deletions": 0
+    },
+    {
      "path": "rust/lance/src/index/merge.rs",
      "lines": [
       [
        "h",
-       "@@ -20,9 +20,12 @@"
+       "@@ -20,13 +20,16 @@"
       ],
       [
        "c",
@@ -8206,8 +8630,16 @@
        "    read_segment_content_digest, read_segment_content_digest_with_filter,"
       ],
       [
-       "h",
-       "@@ -31,15 +34,17 @@"
+       "d",
+       "    read_segment_ivf_centroids,"
+      ],
+      [
+       "a",
+       "    read_segment_ivf_centroids, select_segment_row_ids,"
+      ],
+      [
+       "c",
+       "};"
       ],
       [
        "c",
@@ -8218,40 +8650,8 @@
        "use lance_io::storage::Storage;"
       ],
       [
-       "c",
-       "use lance_io::utils::CachedFileSize;"
-      ],
-      [
-       "a",
-       "use lance_select::RowAddrTreeMap;"
-      ],
-      [
-       "c",
-       "use lance_table::format::overlay::staleness::overlay_affects_index;"
-      ],
-      [
-       "c",
-       "use lance_table::format::{IndexFile, IndexMetadata, list_index_files_with_sizes};"
-      ],
-      [
-       "d",
-       "use roaring::RoaringBitmap;"
-      ],
-      [
-       "a",
-       "use roaring::{RoaringBitmap, RoaringTreemap};"
-      ],
-      [
-       "c",
-       "use uuid::Uuid;"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "use crate::Dataset;"
+       "h",
+       "@@ -40,6 +43,7 @@"
       ],
       [
        "c",
@@ -8272,26 +8672,50 @@
       [
        "c",
        "use crate::index::segment::{"
+      ],
+      [
+       "c",
+       "    segment_has_vector_details, validate_segment_index_details, validate_segment_metadata,"
+      ],
+      [
+       "c",
+       "};"
+      ],
+      [
+       "h",
+       "@@ -265,7 +269,7 @@"
+      ],
+      [
+       "c",
+       "pub(super) async fn vector_merge_row_filters("
+      ],
+      [
+       "c",
+       "    dataset: &Dataset,"
+      ],
+      [
+       "c",
+       "    segments: &[IndexMetadata],"
       ]
      ],
      "truncated": true,
-     "additions": 76,
+     "additions": 69,
      "deletions": 16
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-27T12:34:59Z",
-    "updated_at": "2026-12-28T07:59:11Z",
+    "last_push": "2026-12-28T11:09:05Z",
+    "updated_at": "2026-12-28T19:31:47Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 550
   },
@@ -8762,7 +9186,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T11:45:48Z",
-    "updated_at": "2026-12-28T08:12:03Z",
+    "updated_at": "2026-12-28T19:31:22Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
@@ -8923,17 +9347,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T23:49:53Z",
-    "updated_at": "2026-12-28T11:03:48Z",
+    "updated_at": "2026-12-28T19:31:20Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 547
   },
@@ -8958,6 +9382,198 @@
    },
    "release": null,
    "files": [
+    {
+     "path": "java/src/main/java/org/lance/Fragment.java",
+     "lines": [
+      [
+       "h",
+       "@@ -150,6 +150,13 @@"
+      ],
+      [
+       "c",
+       "   * rows receive nulls and require nullable source value fields. Commit the returned fragment"
+      ],
+      [
+       "c",
+       "   * metadata and schema to publish the new columns."
+      ],
+      [
+       "c",
+       "   *"
+      ],
+      [
+       "a",
+       "   * <p>A table with a MemWAL refuses this method with an {@link IllegalArgumentException}, because"
+      ],
+      [
+       "a",
+       "   * rows still in the WAL would read null for the new columns. Either add the columns as all nulls"
+      ],
+      [
+       "a",
+       "   * with {@link Dataset#addColumns(Schema)} and write the full rows with their values through"
+      ],
+      [
+       "a",
+       "   * {@link Dataset#memWalWriter}, or stop all writers, compact their SSTables into the table, drop"
+      ],
+      [
+       "a",
+       "   * the MemWAL with {@code dropIndex(\"__lance_mem_wal\")}, merge, and call {@link"
+      ],
+      [
+       "a",
+       "   * Dataset#initializeMemWal} again. Dropping the MemWAL discards rows that were not compacted."
+      ],
+      [
+       "a",
+       "   *"
+      ],
+      [
+       "c",
+       "   * @param stream the input data stream"
+      ],
+      [
+       "c",
+       "   * @param leftOn column name of current fragment to be joined on."
+      ],
+      [
+       "c",
+       "   * @param rightOn column name of new data to be joined on."
+      ]
+     ],
+     "truncated": false,
+     "additions": 7,
+     "deletions": 0
+    },
+    {
+     "path": "python/python/lance/dataset.py",
+     "lines": [
+      [
+       "h",
+       "@@ -3626,6 +3626,17 @@"
+      ],
+      [
+       "c",
+       "        key, so at most one null value is allowed. Duplicate right-side keys"
+      ],
+      [
+       "c",
+       "        raise an error."
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "        A table with a MemWAL refuses this method and raises ``OSError``, because"
+      ],
+      [
+       "a",
+       "        rows still in the WAL would read null for the new columns. Use one of"
+      ],
+      [
+       "a",
+       "        these ways instead:"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "        - Add the columns as all nulls with :meth:`add_columns`, then write the"
+      ],
+      [
+       "a",
+       "          full rows with their values through :meth:`mem_wal_writer`."
+      ],
+      [
+       "a",
+       "        - Stop all writers and compact their SSTables into the table. Then drop"
+      ],
+      [
+       "a",
+       "          the MemWAL with ``drop_index(\"__lance_mem_wal\")``, merge, and call"
+      ],
+      [
+       "a",
+       "          :meth:`initialize_mem_wal` again. Dropping the MemWAL discards rows"
+      ],
+      [
+       "a",
+       "          that were not compacted."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "        Parameters"
+      ],
+      [
+       "c",
+       "        ----------"
+      ],
+      [
+       "c",
+       "        data_obj: Reader-like"
+      ]
+     ],
+     "truncated": false,
+     "additions": 11,
+     "deletions": 0
+    },
+    {
+     "path": "python/python/lance/fragment.py",
+     "lines": [
+      [
+       "h",
+       "@@ -951,6 +951,9 @@"
+      ],
+      [
+       "c",
+       "        key, so at most one null value is allowed. Duplicate right-side keys"
+      ],
+      [
+       "c",
+       "        raise an error."
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "        A table with a MemWAL refuses this method and raises ``ValueError``. See"
+      ],
+      [
+       "a",
+       "        :meth:`lance.LanceDataset.merge` for the ways to add the columns there."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "        Parameters"
+      ],
+      [
+       "c",
+       "        ----------"
+      ],
+      [
+       "c",
+       "        data_obj: Reader-like"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 0
+    },
     {
      "path": "rust/lance/src/dataset/merge_join/mod.rs",
      "lines": [
@@ -9032,162 +9648,26 @@
       [
        "c",
        ""
-      ],
-      [
-       "c",
-       "    let out_schema = Arc::new(right_schema.project(&keep_indices)?);"
-      ],
-      [
-       "c",
-       "    let mut new_schema: Schema = left_schema.merge(out_schema.as_ref())?;"
-      ]
-     ],
-     "truncated": false,
-     "additions": 5,
-     "deletions": 1
-    },
-    {
-     "path": "rust/lance/src/dataset/schema_evolution.rs",
-     "lines": [
-      [
-       "h",
-       "@@ -874,8 +874,8 @@"
-      ],
-      [
-       "c",
-       "    }"
-      ],
-      [
-       "c",
-       "}"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "d",
-       "/// Refuse an `add_columns` that would leave the MemWAL's rows behind, whether it"
-      ],
-      [
-       "d",
-       "/// names the dataset or one fragment."
-      ],
-      [
-       "a",
-       "/// Refuse an `add_columns` or a keyed merge that would leave the MemWAL's rows"
-      ],
-      [
-       "a",
-       "/// behind, whether it names the dataset or one fragment."
-      ],
-      [
-       "c",
-       "///"
-      ],
-      [
-       "c",
-       "/// A table without a MemWAL is unaffected: its presence is the only thing this"
-      ],
-      [
-       "c",
-       "/// looks at. Having drained the WAL first is not an exemption, because nothing"
-      ],
-      [
-       "h",
-       "@@ -884,7 +884,10 @@"
-      ],
-      [
-       "c",
-       "///"
-      ],
-      [
-       "c",
-       "/// Takes the decision already made rather than the transform: a reference to it"
-      ],
-      [
-       "c",
-       "/// held across the await would have to be `Sync`, which its boxed reader is not."
-      ],
-      [
-       "d",
-       "async fn reject_partial_add_on_mem_wal(dataset: &Dataset, only_nulls: bool) -> Result<()> {"
-      ],
-      [
-       "a",
-       "pub(super) async fn reject_partial_add_on_mem_wal("
-      ],
-      [
-       "a",
-       "    dataset: &Dataset,"
-      ],
-      [
-       "a",
-       "    only_nulls: bool,"
-      ],
-      [
-       "a",
-       ") -> Result<()> {"
-      ],
-      [
-       "c",
-       "    if only_nulls {"
-      ],
-      [
-       "c",
-       "        return Ok(());"
-      ],
-      [
-       "c",
-       "    }"
-      ],
-      [
-       "h",
-       "@@ -2320,6 +2323,70 @@"
-      ],
-      [
-       "c",
-       "            .expect(\"an always-null value must be allowed on a fragment too\");"
-      ],
-      [
-       "c",
-       "    }"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "a",
-       "    /// A keyed merge joins its new columns onto the committed rows only, so it is"
-      ],
-      [
-       "a",
-       "    /// refused like a computed column, on the dataset and on one fragment."
-      ],
-      [
-       "a",
-       "    #[tokio::test]"
       ]
      ],
      "truncated": true,
-     "additions": 70,
-     "deletions": 3
+     "additions": 5,
+     "deletions": 1
     }
    ],
    "track": {
     "feedback": [],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-26T05:48:06Z",
-    "updated_at": "2026-12-28T07:59:18Z",
+    "last_push": "2026-12-28T12:31:41Z",
+    "updated_at": "2026-12-28T19:31:18Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Some tests failed. Check the logs"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 546
   },
@@ -9519,15 +9999,15 @@
      "lines": [
       [
        "h",
-       "@@ -576,6 +576,16 @@"
+       "@@ -3,14 +3,16 @@"
       ],
       [
        "c",
-       "    }"
+       ""
       ],
       [
        "c",
-       "}"
+       "//! Extends logical expression."
       ],
       [
        "c",
@@ -9535,143 +10015,151 @@
       ],
       [
        "a",
-       "/// Narrows the literals compared with a column in `expr` to the column's type,"
+       "use std::collections::VecDeque;"
       ],
       [
-       "a",
-       "/// as [`resolve_expr`] does, so `float32_col = 0.1` compares as `Float32`."
+       "c",
+       "use std::sync::Arc;"
       ],
       [
-       "a",
-       "///"
-      ],
-      [
-       "a",
-       "/// Unlike [`resolve_expr`], a comparison whose literal does not convert to the"
-      ],
-      [
-       "a",
-       "/// column type, such as `int32_col = '3'`, is kept for DataFusion to coerce. Use"
-      ],
-      [
-       "a",
-       "/// it for expressions that DataFusion's own SQL planner built."
-      ],
-      [
-       "a",
-       "pub fn resolve_comparisons(expr: &Expr, schema: &dyn ColumnTypes) -> Result<Expr> {"
-      ],
-      [
-       "a",
-       "    resolve_operand(expr, schema)"
-      ],
-      [
-       "a",
-       "}"
-      ],
-      [
-       "a",
+       "c",
        ""
       ],
       [
        "c",
-       "/// Whether `op` is arithmetic on its operands. A literal operand of"
+       "use arrow_schema::DataType;"
       ],
       [
        "c",
-       "/// arithmetic on a column is narrowed to the column's type when it converts,"
+       ""
       ],
       [
        "c",
-       "/// so `int32_col * 2` stays `Int32`. One that does not, such as the `1.5` in"
+       "use crate::expr::safe_coerce_scalar;"
+      ],
+      [
+       "c",
+       "use crate::numeric_coercion::{extract_literal, fold_decimal_casts, rewrite as rewrite_numeric};"
+      ],
+      [
+       "a",
+       "use crate::planner::Planner;"
+      ],
+      [
+       "c",
+       "use datafusion::common::DFSchema;"
+      ],
+      [
+       "d",
+       "use datafusion::common::tree_node::{Transformed, TreeNode};"
+      ],
+      [
+       "a",
+       "use datafusion::common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};"
+      ],
+      [
+       "c",
+       "use datafusion::logical_expr::expr::Case;"
+      ],
+      [
+       "c",
+       "use datafusion::logical_expr::{Between, ScalarUDFImpl};"
+      ],
+      [
+       "c",
+       "use datafusion::logical_expr::{BinaryExpr, Operator};"
       ],
       [
        "h",
-       "@@ -767,6 +777,31 @@"
+       "@@ -569,13 +571,84 @@"
       ],
       [
        "c",
-       "    use arrow_schema::{Field, Schema as ArrowSchema};"
+       "fn resolve_operand(expr: &Expr, schema: &dyn ColumnTypes) -> Result<Expr> {"
       ],
       [
        "c",
-       "    use datafusion::common::Column;"
+       "    match expr {"
       ],
       [
        "c",
-       ""
+       "        Expr::Case(Case { expr: Some(_), .. }) => resolve_expr(expr, schema),"
       ],
       [
        "a",
-       "    #[test]"
+       "        // A generated filter can chain hundreds of operands, one level each."
       ],
       [
        "a",
-       "    fn test_resolve_comparisons_keeps_unconvertible_literals() {"
+       "        Expr::BinaryExpr(BinaryExpr { op, .. }) if is_logical(op) => {"
       ],
       [
        "a",
-       "        let schema = ArrowSchema::new(vec!["
+       "            let operands = logical_operands(expr, op)"
       ],
       [
        "a",
-       "            Field::new(\"f\", DataType::Float32, true),"
+       "                .into_iter()"
       ],
       [
        "a",
-       "            Field::new(\"i\", DataType::Int32, true),"
+       "                .map(|operand| resolve_operand(operand, schema))"
       ],
       [
        "a",
-       "        ]);"
+       "                .collect::<Result<VecDeque<_>>>()?;"
       ],
       [
        "a",
-       "        let column = |name: &str| Expr::Column(Column::from_name(name));"
+       "            Planner::balanced_binary_expr(operands, *op)"
       ],
       [
        "a",
-       "        let kept = column(\"i\").eq(lit(\"3\"));"
-      ],
-      [
-       "a",
-       "        assert!(resolve_expr(&kept, &schema).is_err());"
+       "        }"
       ]
      ],
      "truncated": true,
-     "additions": 35,
-     "deletions": 0
+     "additions": 158,
+     "deletions": 1
     },
     {
-     "path": "rust/lance/src/dataset/mem_wal/scanner.rs",
+     "path": "rust/lance-datafusion/src/udf.rs",
      "lines": [
       [
        "h",
-       "@@ -47,7 +47,9 @@"
+       "@@ -30,7 +30,9 @@"
       ],
       [
        "c",
-       "use lance_arrow::floats::{FloatType, coerce_float_vector};"
+       "mod geo;"
       ],
       [
        "c",
-       "use lance_core::datatypes::{BLOB_V2_DESC_FIELD, BLOB_V2_DESC_TYPE, LANCE_FIELD_ID_KEY};"
+       "mod nvl;"
       ],
       [
        "c",
-       "use lance_core::{Error, Result};"
+       ""
+      ],
+      [
+       "d",
+       "pub use element::{ANY_ELEMENT, any_element_predicate, plan_element_predicate};"
       ],
       [
        "a",
-       "use lance_datafusion::logical_expr::resolve_comparisons;"
-      ],
-      [
-       "c",
-       "use lance_datafusion::planner::resolve_column;"
+       "pub use element::{"
       ],
       [
        "a",
-       "use lance_datafusion::udf::register_functions;"
+       "    ANY_ELEMENT, any_element_predicate, balance_filter_chains, plan_element_predicate,"
+      ],
+      [
+       "a",
+       "};"
+      ],
+      [
+       "c",
+       "pub(crate) use element::{read_columns_in_expr, rewrite_element_lambdas};"
       ],
       [
        "c",
@@ -9679,111 +10167,119 @@
       ],
       [
        "c",
-       "mod block_list;"
-      ],
-      [
-       "c",
-       "mod builder;"
-      ],
+       "#[derive(Default)]"
+      ]
+     ],
+     "truncated": false,
+     "additions": 3,
+     "deletions": 1
+    },
+    {
+     "path": "rust/lance-datafusion/src/udf/element.rs",
+     "lines": [
       [
        "h",
-       "@@ -219,19 +221,25 @@"
+       "@@ -93,7 +93,7 @@"
       ],
       [
        "c",
-       "/// scan does the same, except that it only matches SQL keywords such as `USER`"
+       ""
       ],
       [
        "c",
-       "/// exactly. Here, a name in double quotes or backticks matches exactly."
+       "pub use projection::read_columns_in_expr;"
       ],
       [
        "c",
-       "/// Unquoted struct children are lowercased: `info.Score` reads `score`."
-      ],
-      [
-       "a",
-       "///"
-      ],
-      [
-       "a",
-       "/// As in a filter on [`crate::Dataset::scan`], Lance's SQL functions are"
-      ],
-      [
-       "a",
-       "/// available, and a literal compared with a column takes the column's type."
-      ],
-      [
-       "c",
-       "pub fn parse_filter_expr(schema: &ArrowSchema, filter_expr: &str) -> Result<Expr> {"
-      ],
-      [
-       "c",
-       "    let df_schema = unload_blob_v2_schema(schema)"
-      ],
-      [
-       "c",
-       "        .to_dfschema()"
-      ],
-      [
-       "c",
-       "        .map_err(|e| Error::invalid_input(format!(\"Failed to create DFSchema: {}\", e)))?;"
+       ""
       ],
       [
        "d",
-       "    let state = SessionContext::new().state();"
+       "pub use lambda::rewrite_element_lambdas;"
       ],
       [
        "a",
-       "    let ctx = SessionContext::new();"
-      ],
-      [
-       "a",
-       "    register_functions(&ctx);"
-      ],
-      [
-       "a",
-       "    let state = ctx.state();"
+       "pub use lambda::{balance_filter_chains, rewrite_element_lambdas};"
       ],
       [
        "c",
-       "    let dialect = state.config_options().sql_parser.dialect;"
+       "pub(super) use transform::transform_elements_udf;"
       ],
       [
-       "d",
-       "    state"
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "/// The name `any_element` is registered under."
+      ]
+     ],
+     "truncated": false,
+     "additions": 1,
+     "deletions": 1
+    },
+    {
+     "path": "rust/lance-datafusion/src/udf/element/lambda.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -49,19 +49,25 @@"
+      ],
+      [
+       "c",
+       "     or array_all_match(<list<struct> column>, x -> <predicate on the fields of x>) \\"
+      ],
+      [
+       "c",
+       "     or array_filter(<list<struct> column>, x -> <predicate on the fields of x>)\";"
+      ],
+      [
+       "c",
+       ""
       ],
       [
        "a",
-       "    let expr = state"
+       "/// Balance logical operator chains and Boolean `>=` chains in a filter, so that"
       ],
       [
-       "c",
-       "        .sql_to_expr_with_alias(filter_expr, &dialect)"
+       "a",
+       "/// visitors and planners can recurse over its AST. A generated filter can chain"
       ],
       [
-       "c",
-       "        .and_then(|mut sql_expr| {"
+       "a",
+       "/// hundreds of operands, which the SQL parser nests one level each."
+      ],
+      [
+       "a",
+       "pub fn balance_filter_chains(filter: &mut SQLExpr) {"
+      ],
+      [
+       "a",
+       "    let _ = VisitMut::visit(filter, &mut BalanceFilterChains::default());"
+      ],
+      [
+       "a",
+       "}"
       ]
      ],
      "truncated": true,
-     "additions": 159,
+     "additions": 9,
      "deletions": 3
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-26T02:48:58Z",
-    "updated_at": "2026-12-28T07:33:41Z",
+    "last_push": "2026-12-28T08:59:05Z",
+    "updated_at": "2026-12-28T19:30:55Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 544
   },
@@ -9933,23 +10429,23 @@
       ]
      ],
      "truncated": true,
-     "additions": 134,
+     "additions": 194,
      "deletions": 0
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-26T04:37:59Z",
-    "updated_at": "2026-12-28T07:34:21Z",
+    "last_push": "2026-12-28T07:40:48Z",
+    "updated_at": "2026-12-28T19:30:32Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 543
   },
@@ -10545,17 +11041,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-28T07:42:29Z",
-    "updated_at": "2026-12-28T18:45:36Z",
+    "updated_at": "2026-12-28T19:42:05Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 540
   },
@@ -11375,7 +11871,39 @@
       ],
       [
        "h",
-       "@@ -471,6 +471,19 @@"
+       "@@ -27,6 +27,7 @@"
+      ],
+      [
+       "c",
+       "use lance_index::vector::flat::storage::FLAT_COLUMN;"
+      ],
+      [
+       "c",
+       "use lance_index::vector::ivf::storage::IvfModel;"
+      ],
+      [
+       "c",
+       "use lance_index::vector::storage::VectorStore;"
+      ],
+      [
+       "a",
+       "use lance_index::vector::utils::is_finite;"
+      ],
+      [
+       "c",
+       "use lance_linalg::distance::{"
+      ],
+      [
+       "c",
+       "    BinaryHashValues, ClusteringResult, cluster_pairwise_result,"
+      ],
+      [
+       "c",
+       "    extract_binary_hashes_from_fixed_list, pairwise_hamming_distance_binary_parallel,"
+      ],
+      [
+       "h",
+       "@@ -471,6 +472,22 @@"
       ],
       [
        "c",
@@ -11391,15 +11919,15 @@
       ],
       [
        "a",
-       "/// Drops rows whose hash is null, as an IVF_FLAT index does. Such a row has"
+       "/// Drops rows whose hash is null or has a null byte, as an IVF_FLAT index does."
       ],
       [
        "a",
-       "/// no hash to compare, but the bytes left in its slot (usually zeros) would"
+       "/// Such a row has no complete hash to compare, but the bytes left in its null"
       ],
       [
        "a",
-       "/// match every other null hash and be reported as a duplicate."
+       "/// slots (usually zeros) could match other rows and be reported as a duplicate."
       ],
       [
        "a",
@@ -11407,75 +11935,43 @@
       ],
       [
        "a",
-       "    match batch.column_by_name(column) {"
+       "    let hashes = batch"
       ],
       [
        "a",
-       "        Some(hashes) if hashes.null_count() > 0 => {"
+       "        .column_by_name(column)"
       ],
       [
        "a",
-       "            let keep = arrow::compute::is_not_null(hashes)?;"
+       "        .and_then(|hashes| hashes.as_fixed_size_list_opt());"
       ],
       [
        "a",
-       "            Ok(arrow::compute::filter_record_batch(&batch, &keep)?)"
+       "    match hashes {"
       ],
       [
        "a",
-       "        }"
-      ],
-      [
-       "a",
-       "        _ => Ok(batch),"
-      ],
-      [
-       "a",
-       "    }"
-      ],
-      [
-       "a",
-       "}"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "c",
-       "/// Information about an IVF partition."
-      ],
-      [
-       "c",
-       "#[derive(Debug, Clone)]"
-      ],
-      [
-       "c",
-       "pub struct PartitionInfo {"
-      ],
-      [
-       "h",
-       "@@ -538,6 +551,7 @@"
+       "        Some(hashes) if hashes.null_count() > 0 || hashes.values().null_count() > 0 => {"
       ]
      ],
      "truncated": true,
-     "additions": 105,
+     "additions": 116,
      "deletions": 1
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-26T02:38:51Z",
-    "updated_at": "2026-12-28T07:10:04Z",
+    "last_push": "2026-12-28T07:36:04Z",
+    "updated_at": "2026-12-28T19:30:08Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 536
   },
@@ -11631,17 +12127,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T02:38:51Z",
-    "updated_at": "2026-12-28T07:14:04Z",
+    "updated_at": "2026-12-28T19:29:42Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 535
   },
@@ -11797,17 +12293,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T07:00:42Z",
-    "updated_at": "2026-12-28T07:27:25Z",
+    "updated_at": "2026-12-28T19:29:39Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 534
   },
@@ -12262,7 +12758,7 @@
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T02:38:12Z",
-    "updated_at": "2026-12-28T10:50:31Z",
+    "updated_at": "2026-12-28T19:29:36Z",
     "conflicts": false,
     "last_comment": null,
     "state": "action",
@@ -12548,16 +13044,16 @@
    "track": {
     "feedback": [],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-26T02:41:29Z",
-    "updated_at": "2026-12-28T10:41:52Z",
+    "last_push": "2026-12-28T11:36:03Z",
+    "updated_at": "2026-12-28T19:29:35Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Some tests failed. Check the logs"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 531
   },
@@ -13309,7 +13805,35 @@
      "lines": [
       [
        "h",
-       "@@ -16,7 +16,8 @@"
+       "@@ -10,16 +10,23 @@"
+      ],
+      [
+       "c",
+       "//! to a float first, and keeps the rounding of that cast."
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use std::collections::VecDeque;"
+      ],
+      [
+       "a",
+       "use std::ops::ControlFlow;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use arrow_buffer::i256;"
+      ],
+      [
+       "c",
+       "use arrow_schema::{DECIMAL128_MAX_PRECISION, DataType};"
       ],
       [
        "c",
@@ -13326,6 +13850,10 @@
       [
        "d",
        "use datafusion::logical_expr::expr::InList;"
+      ],
+      [
+       "a",
+       "use datafusion::functions_nested::array_has::array_has_udf;"
       ],
       [
        "a",
@@ -13348,8 +13876,36 @@
        "use datafusion::scalar::ScalarValue;"
       ],
       [
+       "a",
+       "use datafusion::sql::sqlparser::ast::{"
+      ],
+      [
+       "a",
+       "    DataType as SQLDataType, ExactNumberInfo, Expr as SQLExpr, FunctionArg, FunctionArgExpr,"
+      ],
+      [
+       "a",
+       "    FunctionArguments, ObjectNamePart, TypedString, UnaryOperator, Value, visit_expressions_mut,"
+      ],
+      [
+       "a",
+       "};"
+      ],
+      [
+       "c",
+       "use lance_core::Result;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "use crate::expr::safe_coerce_scalar;"
+      ],
+      [
        "h",
-       "@@ -175,8 +176,17 @@"
+       "@@ -175,8 +182,17 @@"
       ],
       [
        "c",
@@ -13366,71 +13922,11 @@
       [
        "a",
        "    lower_to_type(column, op, operand, resolve_column_type(column, schema)?)"
-      ],
-      [
-       "a",
-       "}"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "a",
-       "/// Lowers a comparison of `column`, whose values are of type `data_type`."
-      ],
-      [
-       "a",
-       "fn lower_to_type("
-      ],
-      [
-       "a",
-       "    column: &Expr,"
-      ],
-      [
-       "a",
-       "    op: Operator,"
-      ],
-      [
-       "a",
-       "    operand: &Expr,"
-      ],
-      [
-       "a",
-       "    data_type: DataType,"
-      ],
-      [
-       "a",
-       ") -> Option<Lowered> {"
-      ],
-      [
-       "c",
-       "    use Operator::*;"
-      ],
-      [
-       "d",
-       "    let data_type = resolve_column_type(column, schema)?;"
-      ],
-      [
-       "c",
-       "    if is_decimal(&data_type) {"
-      ],
-      [
-       "c",
-       "        return lower_decimal(column, op, operand, data_type);"
-      ],
-      [
-       "c",
-       "    }"
-      ],
-      [
-       "h",
-       "@@ -521,6 +531,71 @@"
       ]
      ],
      "truncated": true,
-     "additions": 145,
-     "deletions": 3
+     "additions": 295,
+     "deletions": 4
     },
     {
      "path": "rust/lance-datafusion/src/planner.rs",
@@ -13461,7 +13957,7 @@
       ],
       [
        "a",
-       "    coerce_array_has_numbers, fold_decimal_casts, unwrap_widening_casts,"
+       "    coerce_array_has_numbers, fold_decimal_casts, mark_array_has_numbers, unwrap_widening_casts,"
       ],
       [
        "a",
@@ -13481,7 +13977,39 @@
       ],
       [
        "h",
-       "@@ -964,6 +966,8 @@"
+       "@@ -956,6 +958,7 @@"
+      ],
+      [
+       "c",
+       "        };"
+      ],
+      [
+       "c",
+       "        let mut function = function;"
+      ],
+      [
+       "c",
+       "        let marked = mark_typed_strings(&mut function);"
+      ],
+      [
+       "a",
+       "        mark_array_has_numbers(&mut function);"
+      ],
+      [
+       "c",
+       "        let expr = sql_to_rel"
+      ],
+      [
+       "c",
+       "            .sql_to_expr(function, &schema, &mut planner_context)"
+      ],
+      [
+       "c",
+       "            .map_err(|e| Error::invalid_input(format!(\"Error parsing function: {e}\")))?;"
+      ],
+      [
+       "h",
+       "@@ -964,6 +967,8 @@"
       ],
       [
        "c",
@@ -13517,23 +14045,23 @@
       ]
      ],
      "truncated": false,
-     "additions": 5,
+     "additions": 6,
      "deletions": 1
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-26T14:31:39Z",
-    "updated_at": "2026-12-28T10:32:02Z",
+    "last_push": "2026-12-28T11:36:00Z",
+    "updated_at": "2026-12-28T19:29:10Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 527
   },
@@ -13599,7 +14127,7 @@
       ],
       [
        "h",
-       "@@ -33,13 +33,13 @@"
+       "@@ -33,13 +33,12 @@"
       ],
       [
        "c",
@@ -13646,10 +14174,6 @@
        "    format_field_path_minimal,"
       ],
       [
-       "a",
-       "    format_field_path_minimal, parse_field_path,"
-      ],
-      [
        "c",
        "};"
       ],
@@ -13663,28 +14187,32 @@
       ],
       [
        "h",
-       "@@ -460,14 +460,32 @@"
+       "@@ -68,6 +67,7 @@"
       ],
       [
        "c",
-       "// All SQL planning passes must see the same descriptor fields as the mapper."
+       "mod blob_copy;"
       ],
       [
        "c",
-       "// Unloading also replaces the logical Blob v2 extension metadata, so copying"
+       "mod cast;"
       ],
       [
        "c",
-       "// a descriptor with SQL produces an ordinary struct."
+       "pub mod optimize;"
       ],
       [
-       "d",
-       "fn add_columns_input_schema(dataset: &Dataset) -> Arc<ArrowSchema> {"
+       "a",
+       "mod sql_columns;"
+      ],
+      [
+       "c",
+       ""
       ]
      ],
      "truncated": true,
-     "additions": 100,
-     "deletions": 33
+     "additions": 17,
+     "deletions": 32
     },
     {
      "path": "rust/lance/src/dataset/schema_evolution/optimize.rs",
@@ -13729,21 +14257,113 @@
      "truncated": false,
      "additions": 1,
      "deletions": 1
+    },
+    {
+     "path": "rust/lance/src/dataset/schema_evolution/sql_columns.rs",
+     "lines": [
+      [
+       "h",
+       "@@ -0,0 +1,102 @@"
+      ],
+      [
+       "a",
+       "// SPDX-License-Identifier: Apache-2.0"
+      ],
+      [
+       "a",
+       "// SPDX-FileCopyrightText: Copyright The Lance Authors"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "//! The stored fields that SQL expressions in `add_columns` read."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "use lance_core::{"
+      ],
+      [
+       "a",
+       "    Result,"
+      ],
+      [
+       "a",
+       "    datatypes::{Schema, format_field_path_minimal, parse_field_path},"
+      ],
+      [
+       "a",
+       "};"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "/// End a path into a Blob v2 field at the blob. A descriptor child such as"
+      ],
+      [
+       "a",
+       "/// `blob.kind` has no stored field ID, so the updater can't read it alone."
+      ],
+      [
+       "a",
+       "pub(super) fn stored_field_path(schema: &Schema, path: String) -> Result<String> {"
+      ],
+      [
+       "a",
+       "    let names = parse_field_path(&path)?;"
+      ],
+      [
+       "a",
+       "    let names = names.iter().map(String::as_str).collect::<Vec<_>>();"
+      ],
+      [
+       "a",
+       "    let mut fields = &schema.fields;"
+      ],
+      [
+       "a",
+       "    for (depth, name) in names.iter().enumerate() {"
+      ],
+      [
+       "a",
+       "        let Some(field) = fields.iter().find(|field| field.name == *name) else {"
+      ],
+      [
+       "a",
+       "            break;"
+      ],
+      [
+       "a",
+       "        };"
+      ]
+     ],
+     "truncated": true,
+     "additions": 102,
+     "deletions": 0
     }
    ],
    "track": {
     "feedback": [],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-26T07:51:04Z",
-    "updated_at": "2026-12-28T10:30:13Z",
+    "last_push": "2026-12-28T06:59:08Z",
+    "updated_at": "2026-12-28T19:28:43Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "Some tests failed. Check the logs"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 526
   },
@@ -17731,17 +18351,17 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T17:16:45Z",
-    "updated_at": "2026-12-28T05:45:11Z",
+    "updated_at": "2026-12-28T19:28:26Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 505
   },
@@ -18215,7 +18835,7 @@
      "Xuanwo"
     ],
     "last_push": "2026-12-25T09:46:18Z",
-    "updated_at": "2026-12-26T03:19:48Z",
+    "updated_at": "2026-12-28T19:27:40Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
