@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-28T18:28:04Z",
+ "generated_at": "2026-12-28T19:37:21Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -27,7 +27,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "create_wrapped_function copies all helpers into one function body. When two helpers from different modules have the same name, the last one replaces the first without an error.",
     "impact": "The stored function silently returns wrong results: in the test example 'ABAB' instead of 'abAB', because the helpers of the first module call the second module's _clean. Agents and users act on that result.",
@@ -43,7 +43,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "create_wrapped_function copies the helper functions into the body of the main function. There they share its local names, which they do not do in the original code. A parameter called format then replaces Python's own format() inside the helpers, and a helper replaces a parameter that has the same name.",
     "impact": "A function that works in the user's own code fails with \"'str' object is not callable\" once stored, or returns wrong text such as '<function title_case at 0x...> Ann Lee' instead of 'Dr Ann Lee' with no error, which an agent then uses as the answer. Nothing warns the user when the function is created.",
@@ -139,7 +139,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "Importing the Unity Catalog AI client quietly replaces Python's asyncio.run for the whole program (it applies the nest_asyncio library at import). The replacement doesn't accept the loop_factory argument that newer Python and tools such as uvicorn and uvloop use, doesn't close its event loop, and the client's sync methods only work on event loops that library can patch, which excludes uvloop.",
     "impact": "Any web app or agent service that imports the client can fail: uvicorn.run(app) and uvloop.run(main()) crash at startup with a TypeError on Python 3.12 and later, and on Linux servers that use uvloop (the default when uvicorn[standard] or fastapi[standard] is installed) every async endpoint or async agent step that calls a sync client method, such as execute_function, fails with 'this event loop is already running'. The import also changes asyncio.run for unrelated code in the same program.",
@@ -203,7 +203,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "Registering an existing Iceberg table reads the manifest files of every snapshot it still keeps, one after another. The web server cancels any request after 10 seconds unless told otherwise, and nobody told it otherwise for this call.",
     "impact": "Tables with a long history cannot be brought into Unity Catalog through the Iceberg register call: it returns HTTP 500 after 10 seconds, no table is created, and trying again fails the same way. A table with 250 small commits failed against a local S3 emulator. That emulator is slower than real S3, so the exact size at which real S3 fails was not measured.",
@@ -251,7 +251,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "When a schema or catalog is deleted with force=true, the server removes the permission rules of every deleted table, volume, function and model one at a time. Each removal makes the permission library rebuild its index of all rules in the metastore, so the cleanup costs the number of deleted objects times the number of all rules.",
     "impact": "Dropping a schema of about 1,000 tables on a server with about 20,000 other tables returns HTTP 500 after 10 seconds even though the schema is gone, and the server spends about 30 more seconds cleaning up while permission checks for every other user wait. Spark's DROP SCHEMA CASCADE reports a failure and a retry gets 'not found'. The bigger the metastore, the worse it gets: a schema with 20,000 tables would take minutes.",
@@ -283,7 +283,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "The permission system keeps one database connection open for the life of the server and never checks that it still works. If the network or a database failover drops it silently, the next grant waits on the dead connection while holding the lock that every permission check needs.",
     "impact": "One grant or revoke after a database failover can make every request that needs a permission check fail on that server, reads included, for about 15 minutes or until someone restarts it. The rest of the server recovers in seconds.",
@@ -299,7 +299,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "On its first start with authorization enabled, the server creates the \"admin\" user and then, in a second, separate database write, gives it OWNER on the metastore. If the server stops between those two writes, the user exists but the grant does not. On every later start the server sees that \"admin\" exists and skips the setup, so the grant is never written.",
     "impact": "A first start that is interrupted at the wrong moment leaves the server with no metastore owner: the admin gets PERMISSION_DENIED when creating catalogs, adding users or granting anything, and restarting does not help. The only ways out are inserting a row into the casbin_rule table by hand or starting over with an empty database. Reproduced on a real server with PostgreSQL by killing it while its grant write waited on a table lock.",
@@ -315,7 +315,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "Unity Catalog decides whether a grant on a catalog or schema covers the objects inside it by following parent links that it saves only while authorization is turned on. Anything created while authorization was off (the bundled sample catalog, or a server that was used for a while before authorization was enabled) has no such link.",
     "impact": "Once authorization is enabled, catalog and schema grants do not reach any object that existed before the switch, so users who were granted access to a whole catalog cannot see or read its existing schemas, tables, volumes, functions or models, while the grant shows as present. The admin has to grant every old object one by one; nothing is exposed that should not be.",
@@ -347,7 +347,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "When Gemini calls a Unity Catalog function with bad arguments (a missing required parameter, an extra one, a value of the wrong type), the client raises an error. The Gemini tool passed that error straight up, and the Gemini SDK does not catch errors from tools, so both the automatic function calling chat and the manual generate_tool_call_messages helper stopped with an exception in the middle of the response's calls.",
     "impact": "Any Gemini agent built with UCFunctionToolkit, through automatic function calling or generate_tool_call_messages, crashes when the model leaves out or adds an argument, after the functions of earlier calls in that response have already run; their results are lost, so sending the message again runs them twice. Example: the model asks for two transfers in one turn, the first is written, the second misses the amount. The chat raises, the history has no record of the first transfer, and resending the message writes it twice. The model is also never told what was wrong, so it cannot correct itself.",
@@ -379,7 +379,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review"
+   "status": "Updating after review"
   },
   {
    "number": 2806,
@@ -486,7 +486,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "The CLI saves a multi-line Python function body on a single line, with the two characters \\n between the lines (the docs tell users to write it that way, and the sample functions are stored like that too). The CLI's own 'function call' knows to split those, but the Python library used for agent tools (unitycatalog-ai) runs the text as is, and Python rejects it with 'SyntaxError: unexpected character after line continuation character'.",
     "impact": "Anyone who creates a function the way docs/usage/functions.md shows, or uses the sample functions, and then calls it from Python or hands it to an agent framework (LangChain, LlamaIndex, OpenAI and the other integrations) gets a SyntaxError on every call; the tool never runs. get_function_as_callable and get_function_source also return code that does not compile.",
@@ -513,7 +513,7 @@
    "mergedAt": null,
    "checks": "running",
    "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "When a managed table, volume or model is dropped, the server queues a task to delete its files later. The background worker that runs those tasks took only one task per minute, even if thousands were waiting.",
     "impact": "Any deployment that drops more than about 1,440 managed objects a day per server never catches up: the waiting list grows forever, the files of dropped tables stay in cloud storage (and keep costing money), and their paths stay reserved. One forced delete of a catalog with 5,000 tables takes three and a half days to clean.",
@@ -529,7 +529,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "For a table function in serverless mode, the client turned the result into a pandas table with toPandas() and wrote it as CSV. Databricks Connect gives array columns as numpy arrays and integer columns that contain a NULL as decimals (floats), and their printed text is not the data: a long array is shortened to '[0 1 2 ... 1197 1198 1199]', doubles keep only 8 digits, structs and maps come out as Python dict text, booleans as True, binary as b'...'.",
     "impact": "Every agent that calls a table function through DatabricksFunctionClient in serverless mode (the default) gets a CSV in which ARRAY cells with more than 1000 elements lose all but the first and last three values, doubles inside arrays are rounded to 8 digits, and BIGINT IDs in a column with any NULL come back as doubles (9007199254740993 becomes 9007199254740992.0), with no error and truncated=False. The agent then answers from or acts on numbers and IDs that are not in the data. The same function on a SQL warehouse returns the exact values.",
@@ -545,7 +545,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "In sandbox mode the function runs in a separate process that sends back the result and then exits. Python's normal exit for that process waits for every thread the function started, and the client waits for the process to exit before it uses the result, all under the 20-second timeout.",
     "impact": "A tool that finishes its work and returns, but leaves a background thread running past the timeout, is reported to the agent as 'timed out' and its result is thrown away, although the work (an email, a database write) is done; an agent that retries does it again. Shorter threads just delay every result.",
@@ -561,7 +561,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "The Python AI library replaces a function by deleting it and creating it again. The server deletes a function's grants together with the function, so after the replace nobody but the owner has any privilege on it. The call succeeds and says nothing.",
     "impact": "Every redeploy of a Unity Catalog AI tool with replace=True through the OSS function client silently revokes all grants on the function, so every other user and agent that had EXECUTE gets PERMISSION_DENIED until someone grants them again by hand. replace=True is the documented way to update a tool, so this hits anyone who updates shared tools with authorization on.",
@@ -609,7 +609,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "In the Databricks client's local mode the function runs in a child Python process that writes the result to a file and then exits. Python's normal exit waits for every thread the function started, and the client waits for the child to exit, under the 20-second timeout.",
     "impact": "A tool that finishes its work and returns, but leaves a background thread running past the timeout, is reported to the agent as 'timed out' and its written result is thrown away, although the work is done; an agent that retries does it again. Shorter threads delay every result. This is separate from the queued fix for child processes holding the output pipes, which still waits for the child to exit.",
@@ -657,7 +657,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "The two launch scripts build the java command as one text string and let the shell split it into words. The classpath contains the checkout's folder path, so a space in that path cuts the classpath into pieces, and java reads one of the pieces as the program to run.",
     "impact": "Anyone whose checkout path contains a space cannot start the Unity Catalog server with bin/start-uc-server or use the bin/uc command line at all; both stop immediately with 'Could not find or load main class'. The quickstart fails for them, and the automatic first-run build has the same problem.",
@@ -1016,7 +1016,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "The connector sent every table a view reads to the server as a dependency, and the server rejects names it does not know.",
     "impact": "Spark 4.2 users cannot create a view in Unity Catalog that also reads a table of another catalog, such as spark_catalog, or files by path. The statement fails with a 404 and the view SQL offers no way around it.",
@@ -1265,7 +1265,7 @@
    "state": "open",
    "createdAt": "2026-12-17T19:57:30Z",
    "mergedAt": null,
-   "checks": "running",
+   "checks": "passing",
    "review": "REVIEW_REQUIRED",
    "status": "In review"
   },
@@ -1278,7 +1278,7 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "In review"
+   "status": "Updating after review"
   },
   {
    "number": 2670,
