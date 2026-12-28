@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-28T05:18:49Z",
+ "generated_at": "2026-12-28T05:23:33Z",
  "stages": [
   "reported",
   "fix sent",
@@ -1860,19 +1860,19 @@
    "release": null,
    "files": [
     {
-     "path": "ai/integrations/gemini/src/unitycatalog/ai/gemini/toolkit.py",
+     "path": "ai/core/src/unitycatalog/ai/core/base.py",
      "lines": [
       [
        "h",
-       "@@ -12,6 +12,7 @@"
+       "@@ -19,6 +19,14 @@"
       ],
       [
        "c",
-       "from pydantic import BaseModel, ConfigDict, Field, create_model, model_validator"
+       "_client_lock = threading.Lock()"
       ],
       [
        "c",
-       "from pydantic_core import to_jsonable_python"
+       ""
       ],
       [
        "c",
@@ -1880,55 +1880,207 @@
       ],
       [
        "a",
-       "from unitycatalog.ai.core.base import FunctionExecutionResult"
+       "class InvalidFunctionCallError(ValueError):"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    A function call that whoever made it, such as a model, can correct, for example one with"
+      ],
+      [
+       "a",
+       "    arguments that the function rejects. Errors in the setup or in running the function are not of"
+      ],
+      [
+       "a",
+       "    this type."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
       ],
       [
        "c",
-       "from unitycatalog.ai.core.client import BaseFunctionClient"
+       "@dataclass"
       ],
       [
        "c",
-       "from unitycatalog.ai.core.utils.client_utils import validate_or_set_default_client"
+       "class FunctionExecutionResult:"
       ],
       [
        "c",
-       "from unitycatalog.ai.core.utils.function_processing_utils import ("
+       "    \"\"\""
       ],
       [
        "h",
-       "@@ -437,11 +438,18 @@"
+       "@@ -161,6 +169,9 @@"
+      ],
+      [
+       "c",
+       "            input_params: The function's input parameters definition. It should be"
+      ],
+      [
+       "c",
+       "                of type InputParams in unitycatalog, or FunctionParameterInfos in databricks."
+      ],
+      [
+       "c",
+       "            parameters: The parameters to validate."
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "        Raises:"
+      ],
+      [
+       "a",
+       "            InvalidFunctionCallError: If the parameters do not match the definition."
+      ],
+      [
+       "c",
+       "        \"\"\""
+      ],
+      [
+       "c",
+       "        parameters = deepcopy(parameters)"
+      ],
+      [
+       "c",
+       "        if input_params and input_params.parameters:"
+      ],
+      [
+       "h",
+       "@@ -172,17 +183,19 @@"
+      ],
+      [
+       "c",
+       "                    except ValueError as e:"
+      ],
+      [
+       "c",
+       "                        invalid_params[param.name] = str(e)"
+      ],
+      [
+       "c",
+       "                elif param.parameter_default is None:"
+      ],
+      [
+       "d",
+       "                    raise ValueError(f\"Parameter {param.name} is required but not provided.\")"
+      ]
+     ],
+     "truncated": true,
+     "additions": 17,
+     "deletions": 4
+    },
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/client.py",
+     "lines": [
+      [
+       "h",
+       "@@ -13,7 +13,11 @@"
+      ],
+      [
+       "c",
+       "import nest_asyncio"
+      ],
+      [
+       "c",
+       "from typing_extensions import override"
       ],
       [
        "c",
        ""
       ],
       [
+       "d",
+       "from unitycatalog.ai.core.base import BaseFunctionClient, FunctionExecutionResult"
+      ],
+      [
+       "a",
+       "from unitycatalog.ai.core.base import ("
+      ],
+      [
+       "a",
+       "    BaseFunctionClient,"
+      ],
+      [
+       "a",
+       "    FunctionExecutionResult,"
+      ],
+      [
+       "a",
+       "    InvalidFunctionCallError,"
+      ],
+      [
+       "a",
+       ")"
+      ],
+      [
        "c",
-       "        def func(**kwargs: Any) -> str:"
+       "from unitycatalog.ai.core.executor.common import SANDBOX_UNSUPPORTED_MESSAGE"
       ],
       [
        "c",
-       "            arguments = to_jsonable_python(kwargs, fallback=_function_call_value_to_python)"
+       "from unitycatalog.ai.core.executor.local import ("
+      ],
+      [
+       "c",
+       "    NO_OUTPUT_MESSAGE,"
+      ],
+      [
+       "h",
+       "@@ -1096,10 +1100,16 @@"
+      ],
+      [
+       "c",
+       "        input_params = (function_info.input_params and function_info.input_params.parameters) or []"
+      ],
+      [
+       "c",
+       "        param_types = {param.name: _parameter_type(param) for param in input_params}"
+      ],
+      [
+       "c",
+       "        arguments = process_function_parameter_defaults(function_info, parameters)"
       ],
       [
        "d",
-       "            result = client.execute_function("
+       "        return {"
       ],
       [
        "d",
-       "                function_name=function_name,"
+       "            name: convert_json_argument(name, value, param_types.get(name))"
       ],
       [
        "d",
-       "                parameters=_restore_integers(arguments, params_type_json),"
+       "            for name, value in arguments.items()"
       ],
       [
        "d",
-       "                enable_retriever_tracing=mlflow_tracing_enabled(\"gemini\"),"
+       "        }"
       ],
       [
-       "d",
-       "            )"
+       "a",
+       "        converted = {}"
+      ],
+      [
+       "a",
+       "        for name, value in arguments.items():"
       ],
       [
        "a",
@@ -1936,23 +2088,7 @@
       ],
       [
        "a",
-       "                result = client.execute_function("
-      ],
-      [
-       "a",
-       "                    function_name=function_name,"
-      ],
-      [
-       "a",
-       "                    parameters=_restore_integers(arguments, params_type_json),"
-      ],
-      [
-       "a",
-       "                    enable_retriever_tracing=mlflow_tracing_enabled(\"gemini\"),"
-      ],
-      [
-       "a",
-       "                )"
+       "                converted[name] = convert_json_argument(name, value, param_types.get(name))"
       ],
       [
        "a",
@@ -1960,47 +2096,39 @@
       ],
       [
        "a",
-       "                # The Gemini SDK does not catch errors of a function call, so a call with"
+       "                # A default that can't be converted is an error of the function, not of the call."
       ],
       [
        "a",
-       "                # arguments the function rejects would stop the loop over the calls of a"
+       "                if name not in parameters:"
       ],
       [
        "a",
-       "                # response and lose the results of the calls that already ran. Send the error to"
+       "                    raise"
       ],
       [
        "a",
-       "                # the model instead, in the same form as the error of a function that fails."
-      ],
-      [
-       "a",
-       "                result = FunctionExecutionResult(error=str(e))"
-      ],
-      [
-       "c",
-       ""
+       "                raise InvalidFunctionCallError(str(e)) from e"
       ]
      ],
      "truncated": true,
-     "additions": 13,
+     "additions": 15,
      "deletions": 5
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-25T04:05:20Z",
-    "updated_at": "2026-12-25T06:37:43Z",
+    "last_push": "2026-12-26T03:48:12Z",
+    "updated_at": "2026-12-28T05:17:32Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 495
   },
@@ -2445,7 +2573,11 @@
      "lines": [
       [
        "h",
-       "@@ -209,8 +209,14 @@"
+       "@@ -19,6 +19,14 @@"
+      ],
+      [
+       "c",
+       "_client_lock = threading.Lock()"
       ],
       [
        "c",
@@ -2453,11 +2585,67 @@
       ],
       [
        "c",
-       "        Returns:"
+       ""
+      ],
+      [
+       "a",
+       "class InvalidFunctionCallError(ValueError):"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    A function call that whoever made it, such as a model, can correct, for example one with"
+      ],
+      [
+       "a",
+       "    arguments that the function rejects. Errors in the setup or in running the function are not of"
+      ],
+      [
+       "a",
+       "    this type."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
       ],
       [
        "c",
-       "            FunctionExecutionResult: The result of executing the function."
+       "@dataclass"
+      ],
+      [
+       "c",
+       "class FunctionExecutionResult:"
+      ],
+      [
+       "c",
+       "    \"\"\""
+      ],
+      [
+       "h",
+       "@@ -161,6 +169,9 @@"
+      ],
+      [
+       "c",
+       "            input_params: The function's input parameters definition. It should be"
+      ],
+      [
+       "c",
+       "                of type InputParams in unitycatalog, or FunctionParameterInfos in databricks."
+      ],
+      [
+       "c",
+       "            parameters: The parameters to validate."
       ],
       [
        "a",
@@ -2469,11 +2657,7 @@
       ],
       [
        "a",
-       "            ValueError: If the function does not exist, or the parameters do not match its"
-      ],
-      [
-       "a",
-       "                input parameters."
+       "            InvalidFunctionCallError: If the parameters do not match the definition."
       ],
       [
        "c",
@@ -2481,251 +2665,179 @@
       ],
       [
        "c",
-       "        function_info = self.get_function(function_name, **kwargs)"
-      ],
-      [
-       "a",
-       "        if function_info is None:"
-      ],
-      [
-       "a",
-       "            raise ValueError(f\"Function {function_name} does not exist.\")"
+       "        parameters = deepcopy(parameters)"
       ],
       [
        "c",
-       "        parameters = self._prepare_parameters(function_info, parameters or {})"
+       "        if input_params and input_params.parameters:"
+      ],
+      [
+       "h",
+       "@@ -172,17 +183,19 @@"
       ],
       [
        "c",
-       "        self.validate_input_params(function_info.input_params, parameters)"
+       "                    except ValueError as e:"
       ],
       [
        "c",
-       ""
+       "                        invalid_params[param.name] = str(e)"
+      ],
+      [
+       "c",
+       "                elif param.parameter_default is None:"
+      ],
+      [
+       "d",
+       "                    raise ValueError(f\"Parameter {param.name} is required but not provided.\")"
       ]
      ],
-     "truncated": false,
-     "additions": 6,
-     "deletions": 0
+     "truncated": true,
+     "additions": 33,
+     "deletions": 4
     },
     {
      "path": "ai/core/src/unitycatalog/ai/core/client.py",
      "lines": [
       [
        "h",
-       "@@ -1161,6 +1161,8 @@"
+       "@@ -13,7 +13,11 @@"
       ],
       [
        "c",
-       "            **kwargs: Additional keyword arguments."
+       "import nest_asyncio"
       ],
       [
        "c",
-       "        \"\"\""
-      ],
-      [
-       "c",
-       "        function_info = await self.get_function_async(function_name, **kwargs)"
-      ],
-      [
-       "a",
-       "        if function_info is None:"
-      ],
-      [
-       "a",
-       "            raise ValueError(f\"Function {function_name} does not exist.\")"
-      ],
-      [
-       "c",
-       "        parameters = self._prepare_parameters(function_info, parameters or {})"
-      ],
-      [
-       "c",
-       "        self.validate_input_params(function_info.input_params, parameters)"
+       "from typing_extensions import override"
       ],
       [
        "c",
        ""
-      ]
-     ],
-     "truncated": false,
-     "additions": 2,
-     "deletions": 0
-    },
-    {
-     "path": "ai/integrations/anthropic/src/unitycatalog/ai/anthropic/utils.py",
-     "lines": [
-      [
-       "h",
-       "@@ -4,14 +4,28 @@"
-      ],
-      [
-       "c",
-       "from pydantic import BaseModel, Field, ValidationError"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "from anthropic.types import ContentBlock, Message, ToolUseBlock"
       ],
       [
        "d",
-       "from unitycatalog.ai.core.base import BaseFunctionClient"
-      ],
-      [
-       "a",
        "from unitycatalog.ai.core.base import BaseFunctionClient, FunctionExecutionResult"
       ],
       [
-       "c",
-       "from unitycatalog.ai.core.utils.client_utils import validate_or_set_default_client"
+       "a",
+       "from unitycatalog.ai.core.base import ("
       ],
       [
-       "c",
-       "from unitycatalog.ai.core.utils.function_processing_utils import construct_original_function_name"
+       "a",
+       "    BaseFunctionClient,"
       ],
       [
-       "c",
-       "from unitycatalog.ai.core.utils.validation_utils import mlflow_tracing_enabled"
+       "a",
+       "    FunctionExecutionResult,"
       ],
       [
-       "c",
-       ""
+       "a",
+       "    InvalidFunctionCallError,"
       ],
       [
-       "c",
-       "_logger = logging.getLogger(__name__)"
-      ],
-      [
-       "c",
-       ""
+       "a",
+       ")"
       ],
       [
        "c",
-       ""
-      ],
-      [
-       "a",
-       "def _execute_function("
-      ],
-      [
-       "a",
-       "    client: BaseFunctionClient, function_name: str, arguments: Dict[str, Any], **kwargs: Any"
-      ],
-      [
-       "a",
-       ") -> FunctionExecutionResult:"
-      ],
-      [
-       "a",
-       "    \"\"\""
-      ],
-      [
-       "a",
-       "    Executes the function, and returns an error result instead of raising when the function does"
-      ],
-      [
-       "a",
-       "    not exist or rejects the arguments, so the model can correct the call and the results of the"
-      ],
-      [
-       "a",
-       "    other tool calls in the response are kept."
-      ],
-      [
-       "a",
-       "    \"\"\""
-      ],
-      [
-       "a",
-       "    try:"
-      ],
-      [
-       "a",
-       "        return client.execute_function(function_name, arguments, **kwargs)"
-      ],
-      [
-       "a",
-       "    except ValueError as e:"
-      ],
-      [
-       "a",
-       "        return FunctionExecutionResult(error=str(e))"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "a",
-       ""
+       "from unitycatalog.ai.core.executor.common import SANDBOX_UNSUPPORTED_MESSAGE"
       ],
       [
        "c",
-       "class ConversationMessage(BaseModel):"
+       "from unitycatalog.ai.core.executor.local import ("
       ],
       [
        "c",
-       "    role: str = Field("
+       "    NO_OUTPUT_MESSAGE,"
       ],
-      [
-       "c",
-       "        ..., description=\"The role of the message sender, e.g., 'user' or 'assistant'.\""
-      ]
-     ],
-     "truncated": true,
-     "additions": 18,
-     "deletions": 3
-    },
-    {
-     "path": "ai/integrations/litellm/src/unitycatalog/ai/litellm/utils.py",
-     "lines": [
       [
        "h",
-       "@@ -4,6 +4,7 @@"
+       "@@ -1096,10 +1100,16 @@"
       ],
       [
        "c",
-       "from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator"
+       "        input_params = (function_info.input_params and function_info.input_params.parameters) or []"
       ],
       [
        "c",
-       ""
+       "        param_types = {param.name: _parameter_type(param) for param in input_params}"
       ],
       [
        "c",
-       "from litellm.types.utils import ChatCompletionMessageToolCall, Choices, Message"
+       "        arguments = process_function_parameter_defaults(function_info, parameters)"
+      ],
+      [
+       "d",
+       "        return {"
+      ],
+      [
+       "d",
+       "            name: convert_json_argument(name, value, param_types.get(name))"
+      ],
+      [
+       "d",
+       "            for name, value in arguments.items()"
+      ],
+      [
+       "d",
+       "        }"
       ],
       [
        "a",
-       "from unitycatalog.ai.core.base import FunctionExecutionResult"
+       "        converted = {}"
       ],
       [
-       "c",
-       "from unitycatalog.ai.core.client import BaseFunctionClient"
+       "a",
+       "        for name, value in arguments.items():"
+      ],
+      [
+       "a",
+       "            try:"
+      ],
+      [
+       "a",
+       "                converted[name] = convert_json_argument(name, value, param_types.get(name))"
+      ],
+      [
+       "a",
+       "            except ValueError as e:"
+      ],
+      [
+       "a",
+       "                # A default that can't be converted is an error of the function, not of the call."
+      ],
+      [
+       "a",
+       "                if name not in parameters:"
+      ],
+      [
+       "a",
+       "                    raise"
+      ],
+      [
+       "a",
+       "                raise InvalidFunctionCallError(str(e)) from e"
       ]
      ],
      "truncated": true,
      "additions": 17,
-     "deletions": 2
+     "deletions": 5
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-25T03:45:52Z",
-    "updated_at": "2026-12-25T06:37:38Z",
+    "last_push": "2026-12-26T03:50:45Z",
+    "updated_at": "2026-12-28T05:17:27Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 491
   },
@@ -2921,7 +3033,7 @@
      "lines": [
       [
        "h",
-       "@@ -339,14 +339,17 @@"
+       "@@ -339,14 +339,19 @@"
       ],
       [
        "c",
@@ -2945,7 +3057,11 @@
       ],
       [
        "a",
-       "              // For model_enum.mustache: this run writes no api_client.py or rest.py."
+       "              // For model_enum.mustache and model_generic.mustache: this run writes no api_client.py or"
+      ],
+      [
+       "a",
+       "              // rest.py."
       ],
       [
        "a",
@@ -2985,7 +3101,11 @@
       ],
       [
        "a",
-       "              // and python/model_enum.mustache so enums keep values a newer server adds."
+       "              // and python/model_enum.mustache and python/model_generic.mustache so enums keep values a"
+      ],
+      [
+       "a",
+       "              // newer server adds."
       ],
       [
        "c",
@@ -3001,7 +3121,7 @@
       ]
      ],
      "truncated": false,
-     "additions": 5,
+     "additions": 7,
      "deletions": 2
     },
     {
@@ -3131,21 +3251,61 @@
      "truncated": true,
      "additions": 52,
      "deletions": 0
+    },
+    {
+     "path": "clients/python/build/templates/model_generic.mustache",
+     "lines": [
+      [
+       "h",
+       "@@ -0,0 +1,406 @@"
+      ],
+      [
+       "a",
+       "{{! Copied from OpenAPI Generator v7.9.0 (python/model_generic.mustache). Enums that the spec declares"
+      ],
+      [
+       "a",
+       "    inline on a property, such as routine_body of FunctionInfo, are plain strings with a validator, so"
+      ],
+      [
+       "a",
+       "    model_enum.mustache does not cover them. In this copy from_dict, which reads responses, passes a"
+      ],
+      [
+       "a",
+       "    context that makes those validators accept a value a newer server added. A model built directly,"
+      ],
+      [
+       "a",
+       "    such as a CreateFunction with a misspelled value, is still checked."
+      ],
+      [
+       "a",
+       "    Re-sync this copy from the new version whenever sbt-openapi-generator in project/plugins.sbt is"
+      ],
+      [
+       "a",
+       "    upgraded. }}"
+      ]
+     ],
+     "truncated": true,
+     "additions": 406,
+     "deletions": 0
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-25T02:22:45Z",
-    "updated_at": "2026-12-25T06:37:33Z",
+    "last_push": "2026-12-26T05:52:02Z",
+    "updated_at": "2026-12-28T05:17:21Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 489
   },
@@ -3325,7 +3485,7 @@
      "lines": [
       [
        "h",
-       "@@ -596,6 +596,31 @@"
+       "@@ -596,6 +596,29 @@"
       ],
       [
        "c",
@@ -3341,7 +3501,11 @@
       ],
       [
        "a",
-       "_BACKSLASH_QUOTE_STRING_RE = re.compile(r\"'(?:[^'\\\\]|\\\\.)*'\", re.DOTALL)"
+       "# One quoted literal whose only escapes are \\\\ and \\', the two that released clients wrote."
+      ],
+      [
+       "a",
+       "_BACKSLASH_QUOTE_STRING_RE = re.compile(r\"'(?:[^'\\\\]|\\\\[\\\\'])*'\")"
       ],
       [
        "a",
@@ -3373,11 +3537,19 @@
       ],
       [
        "a",
-       "    way, and ast.literal_eval and json.loads both reject them. Returns None for any other default,"
+       "    way, with each backslash and quote escaped by a backslash, and ast.literal_eval and json.loads"
       ],
       [
        "a",
-       "    and for one that still does not parse, so the caller keeps its raw text."
+       "    both reject them. Returns None for any other default, so the caller keeps its raw text. That"
+      ],
+      [
+       "a",
+       "    includes a literal with another escape, such as '\\\\x41<newline>', which released clients never"
+      ],
+      [
+       "a",
+       "    wrote and which SQL and Python read differently."
       ],
       [
        "a",
@@ -3409,27 +3581,7 @@
       ],
       [
        "a",
-       "    escaped = _RAW_CONTROL_CHARACTER_RE.sub(lambda m: f\"\\\\x{ord(m.group()):02x}\", default_str)"
-      ],
-      [
-       "a",
-       "    try:"
-      ],
-      [
-       "a",
-       "        parsed = ast.literal_eval(escaped)"
-      ],
-      [
-       "a",
-       "    except (ValueError, SyntaxError):"
-      ],
-      [
-       "a",
-       "        return None"
-      ],
-      [
-       "a",
-       "    return parsed if isinstance(parsed, str) else None"
+       "    return re.sub(r\"\\\\(.)\", r\"\\1\", default_str[1:-1])"
       ],
       [
        "a",
@@ -3442,26 +3594,34 @@
       [
        "c",
        "@handle_pydantic_validation_errors"
+      ],
+      [
+       "c",
+       "def process_function_parameter_defaults("
+      ],
+      [
+       "c",
+       "    function_info: \"FunctionInfo\", parameters: Optional[dict[str, Any]] = None"
       ]
      ],
      "truncated": true,
-     "additions": 31,
+     "additions": 29,
      "deletions": 1
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-25T01:40:21Z",
-    "updated_at": "2026-12-25T06:37:28Z",
+    "last_push": "2026-12-26T03:38:34Z",
+    "updated_at": "2026-12-28T05:17:15Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 487
   },
@@ -3799,7 +3959,7 @@
       ],
       [
        "h",
-       "@@ -217,6 +219,30 @@"
+       "@@ -217,6 +219,46 @@"
       ],
       [
        "c",
@@ -3815,11 +3975,19 @@
       ],
       [
        "a",
-       "def _parses_as_function_body(body: str) -> bool:"
+       "def _count_statements(body: str) -> int | None:"
       ],
       [
        "a",
-       "    lines = textwrap.dedent(body).split(\"\\n\")"
+       "    \"\"\"How many statements a function body has, 0 if it holds only comments, None if it is invalid.\"\"\""
+      ],
+      [
+       "a",
+       "    # A function needs a statement, so the added `pass` lets a body of only comments parse."
+      ],
+      [
+       "a",
+       "    lines = [*textwrap.dedent(body).split(\"\\n\"), \"pass\"]"
       ],
       [
        "a",
@@ -3827,7 +3995,7 @@
       ],
       [
        "a",
-       "        ast.parse(\"def _body():\\n\" + \"\\n\".join(PRIMARY_INDENT + line for line in lines))"
+       "        module = ast.parse(\"def _body():\\n\" + \"\\n\".join(PRIMARY_INDENT + line for line in lines))"
       ],
       [
        "a",
@@ -3835,15 +4003,11 @@
       ],
       [
        "a",
-       "        return False"
+       "        return None"
       ],
       [
        "a",
-       "    return True"
-      ],
-      [
-       "a",
-       ""
+       "    return len(module.body[0].body) - 1"
       ],
       [
        "a",
@@ -3851,43 +4015,39 @@
       ],
       [
        "a",
-       "def split_escaped_line_breaks(body: str) -> str:"
-      ],
-      [
-       "a",
-       "    \"\"\""
-      ],
-      [
-       "a",
-       "    Read a body written on one line with the two characters `\\\\n` between its lines, the form that"
-      ],
-      [
-       "a",
-       "    `bin/uc function create --def \"c=a*b\\\\nreturn c\"` stores and the CLI's `function call` runs."
-      ],
-      [
-       "a",
        ""
+      ],
+      [
+       "a",
+       "def _has_line_break_escape_only_in_comments(body: str) -> bool:"
+      ],
+      [
+       "a",
+       "    try:"
+      ],
+      [
+       "a",
+       "        tokens = list(tokenize.generate_tokens(io.StringIO(textwrap.dedent(body)).readline))"
       ]
      ],
      "truncated": true,
-     "additions": 29,
-     "deletions": 1
+     "additions": 48,
+     "deletions": 2
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-24T10:52:17Z",
-    "updated_at": "2026-12-25T06:37:21Z",
+    "last_push": "2026-12-26T03:38:31Z",
+    "updated_at": "2026-12-28T05:17:09Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 484
   },
@@ -4219,7 +4379,7 @@
      "lines": [
       [
        "h",
-       "@@ -97,13 +97,23 @@"
+       "@@ -97,13 +97,28 @@"
       ],
       [
        "c",
@@ -4271,19 +4431,27 @@
       ],
       [
        "a",
-       "   * Cleans ready tasks one after another until none is ready, an attempt fails, or {@code owner}"
+       "   * Cleans ready tasks one after another until none is ready, an attempt loses its lease, or {@code"
       ],
       [
        "a",
-       "   * shuts down. Taking only one task per poll would let a backlog of more drops than polls grow"
+       "   * owner} shuts down. Taking only one task per poll would let a backlog of more drops than polls"
       ],
       [
        "a",
-       "   * without bound. A failure ends the poll so a task that keeps failing is not retried in a tight"
+       "   * grow without bound. A failed attempt does not end the poll: its task waits for the retry"
       ],
       [
        "a",
-       "   * loop. The owner is checked rather than the interrupt flag, which a cancelled attempt clears."
+       "   * backoff, so the next claim takes another one. An attempt that lost its lease left its task"
+      ],
+      [
+       "a",
+       "   * ready, so claiming on could take the same task again in a tight loop. The owner is checked"
+      ],
+      [
+       "a",
+       "   * rather than the interrupt flag, which a cancelled attempt clears."
       ],
       [
        "a",
@@ -4303,11 +4471,23 @@
       ],
       [
        "a",
-       "      while (!owner.isShutdown() && attempt() == Attempt.SUCCEEDED) {"
+       "      while (!owner.isShutdown()) {"
       ],
       [
        "a",
-       "        // Claim the next ready task."
+       "        Attempt attempt = attempt();"
+      ],
+      [
+       "a",
+       "        if (attempt == Attempt.NONE || attempt == Attempt.LEASE_LOST) {"
+      ],
+      [
+       "a",
+       "          return;"
+      ],
+      [
+       "a",
+       "        }"
       ],
       [
        "a",
@@ -4316,46 +4496,26 @@
       [
        "c",
        "    } catch (Throwable t) {"
-      ],
-      [
-       "c",
-       "      LOGGER.warn(\"Storage cleanup poll failed; will retry on the next interval\", t);"
-      ],
-      [
-       "c",
-       "    }"
-      ],
-      [
-       "h",
-       "@@ -142,9 +152,19 @@"
-      ],
-      [
-       "c",
-       "   * @return false if no task was claimed; true if a task was claimed, even if it needs a retry"
-      ],
-      [
-       "c",
-       "   */"
       ]
      ],
      "truncated": true,
-     "additions": 26,
-     "deletions": 5
+     "additions": 41,
+     "deletions": 10
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-24T03:20:44Z",
-    "updated_at": "2026-12-25T06:37:17Z",
+    "last_push": "2026-12-26T03:38:27Z",
+    "updated_at": "2026-12-28T05:17:03Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 482
   },
@@ -4385,7 +4545,7 @@
      "lines": [
       [
        "h",
-       "@@ -806,9 +806,17 @@"
+       "@@ -806,9 +806,24 @@"
       ],
       [
        "c",
@@ -4441,7 +4601,35 @@
       ],
       [
        "a",
-       "                rows = [[_spark_scalar_result_to_text(v) for v in row] for row in limited.collect()]"
+       "                types = [field.dataType for field in limited.schema.fields]"
+      ],
+      [
+       "a",
+       "                rows = ["
+      ],
+      [
+       "a",
+       "                    ["
+      ],
+      [
+       "a",
+       "                        _spark_scalar_result_to_text(_shortest_floats(value, data_type))"
+      ],
+      [
+       "a",
+       "                        for value, data_type in zip(row, types, strict=True)"
+      ],
+      [
+       "a",
+       "                    ]"
+      ],
+      [
+       "a",
+       "                    for row in limited.collect()"
+      ],
+      [
+       "a",
+       "                ]"
       ],
       [
        "a",
@@ -4458,26 +4646,42 @@
       [
        "c",
        "                return FunctionExecutionResult("
+      ],
+      [
+       "h",
+       "@@ -950,6 +965,31 @@"
+      ],
+      [
+       "c",
+       "    return function.data_type != ColumnTypeName.TABLE_TYPE"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
       ]
      ],
-     "truncated": false,
-     "additions": 9,
+     "truncated": true,
+     "additions": 41,
      "deletions": 1
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-24T11:30:53Z",
-    "updated_at": "2026-12-25T06:37:14Z",
+    "last_push": "2026-12-26T03:41:22Z",
+    "updated_at": "2026-12-28T05:16:57Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 481
   },
@@ -4633,8 +4837,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T03:37:11Z",
@@ -4642,8 +4846,8 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 480
   },
@@ -4761,15 +4965,15 @@
       ],
       [
        "h",
-       "@@ -680,10 +686,14 @@"
+       "@@ -573,6 +579,14 @@"
       ],
       [
        "c",
-       "                f\"Invalid data_type {data_type}, allowed values are {ALLOWED_DATA_TYPES}.\""
+       "        return await self.catalogs_client.get_catalog(name=name)"
       ],
       [
        "c",
-       "            )"
+       ""
       ],
       [
        "c",
@@ -4777,39 +4981,39 @@
       ],
       [
        "a",
-       "        grants: List[PrivilegeAssignment] = []"
+       "def _describe_grants(grants: List[PrivilegeAssignment]) -> str:"
       ],
       [
-       "c",
-       "        try:"
+       "a",
+       "    \"\"\"Names each principal and its privileges, such as `carol@example.com: EXECUTE, MANAGE`.\"\"\""
       ],
       [
-       "c",
-       "            if await self.get_function_async(str(function_name), timeout=timeout):"
+       "a",
+       "    return \"; \".join("
       ],
       [
-       "c",
-       "                if replace:"
+       "a",
+       "        f\"{grant.principal}: {', '.join(getattr(p, 'value', p) for p in grant.privileges)}\""
       ]
      ],
      "truncated": true,
-     "additions": 48,
-     "deletions": 0
+     "additions": 97,
+     "deletions": 12
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-24T15:12:28Z",
-    "updated_at": "2026-12-25T06:37:09Z",
+    "last_push": "2026-12-26T03:45:38Z",
+    "updated_at": "2026-12-28T05:16:51Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 479
   },
@@ -5005,7 +5209,7 @@
      "lines": [
       [
        "h",
-       "@@ -3,10 +3,12 @@"
+       "@@ -3,14 +3,18 @@"
       ],
       [
        "c",
@@ -5056,8 +5260,36 @@
        "import tempfile"
       ],
       [
+       "d",
+       "from typing import Any, BinaryIO, Iterator"
+      ],
+      [
+       "a",
+       "import threading"
+      ],
+      [
+       "a",
+       "import time"
+      ],
+      [
+       "a",
+       "from typing import Any, BinaryIO, Iterator, Optional"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "import cloudpickle"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
        "h",
-       "@@ -621,6 +623,58 @@"
+       "@@ -621,6 +625,103 @@"
       ],
       [
        "c",
@@ -5073,27 +5305,11 @@
       ],
       [
        "a",
-       "def _run_runner("
+       "# How long to wait for the end of the runner's output once the runner has exited."
       ],
       [
        "a",
-       "    args: list[str], env: dict[str, str], timeout: float"
-      ],
-      [
-       "a",
-       ") -> tuple[int | None, str, str]:"
-      ],
-      [
-       "a",
-       "    \"\"\""
-      ],
-      [
-       "a",
-       "    Runs the runner script and returns its exit code, or None when it timed out, and the text it"
-      ],
-      [
-       "a",
-       "    wrote to stdout and stderr."
+       "_OUTPUT_END_TIMEOUT_SECONDS = 1"
       ],
       [
        "a",
@@ -5101,47 +5317,35 @@
       ],
       [
        "a",
-       "    The output goes to temporary files, not pipes. A process that the function starts, such as a"
+       ""
       ],
       [
        "a",
-       "    command run with `subprocess` or a program left running in the background, inherits the"
+       "class _OutputReader:"
       ],
       [
        "a",
-       "    output of the runner, and reading a pipe would wait until that process exits too: past the"
-      ],
-      [
-       "a",
-       "    timeout, or until the timeout for a function that had already returned. On a timeout the"
-      ],
-      [
-       "a",
-       "    runner is killed, on POSIX systems with the processes it started, since it runs in its own"
-      ],
-      [
-       "a",
-       "    session."
+       "    \"\"\""
       ]
      ],
      "truncated": true,
-     "additions": 63,
-     "deletions": 14
+     "additions": 111,
+     "deletions": 15
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-24T13:58:07Z",
-    "updated_at": "2026-12-25T06:37:04Z",
+    "last_push": "2026-12-26T03:45:34Z",
+    "updated_at": "2026-12-28T05:16:45Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 477
   },
@@ -5171,7 +5375,27 @@
      "lines": [
       [
        "h",
-       "@@ -507,6 +507,14 @@"
+       "@@ -400,7 +400,7 @@"
+      ],
+      [
+       "c",
+       "    function_source = dedent_code(function_source)"
+      ],
+      [
+       "c",
+       "    function_name = _extract_function_name(function_source)"
+      ],
+      [
+       "c",
+       "    script = f\"\"\""
+      ],
+      [
+       "d",
+       "import sys, cloudpickle, json, pickle, traceback, asyncio, os, types"
+      ],
+      [
+       "a",
+       "import sys, cloudpickle, json, pickle, traceback, asyncio, os, time, types"
       ],
       [
        "c",
@@ -5179,75 +5403,115 @@
       ],
       [
        "c",
-       "if __name__ == \"__main__\":"
+       "try:"
       ],
       [
        "c",
-       "    main()"
+       "    import resource"
       ],
       [
-       "a",
-       "    # The result file is written. Exit without waiting for threads that the function left"
-      ],
-      [
-       "a",
-       "    # running, as a normal exit would, since the calling process waits for this one to exit."
-      ],
-      [
-       "a",
-       "    for stream in (sys.stdout, sys.stderr):"
-      ],
-      [
-       "a",
-       "        try:"
-      ],
-      [
-       "a",
-       "            stream.flush()"
-      ],
-      [
-       "a",
-       "        except Exception:"
-      ],
-      [
-       "a",
-       "            pass"
-      ],
-      [
-       "a",
-       "    os._exit(0)"
+       "h",
+       "@@ -474,6 +474,22 @@"
       ],
       [
        "c",
-       "\"\"\""
+       "            raise ResultTooLarge()"
       ],
       [
        "c",
-       "    return script"
+       "        return self.f.write(data)"
       ],
       [
        "c",
        ""
+      ],
+      [
+       "a",
+       "def stop_daemon_children(multiprocessing_module):"
+      ],
+      [
+       "a",
+       "    # A pool replaces a worker that has stopped, so look again until none is left, for a second at"
+      ],
+      [
+       "a",
+       "    # most."
+      ],
+      [
+       "a",
+       "    deadline = time.monotonic() + 1"
+      ],
+      [
+       "a",
+       "    while True:"
+      ],
+      [
+       "a",
+       "        children = [c for c in multiprocessing_module.active_children() if c.daemon]"
+      ],
+      [
+       "a",
+       "        if not children:"
+      ],
+      [
+       "a",
+       "            return"
+      ],
+      [
+       "a",
+       "        late = time.monotonic() >= deadline"
+      ],
+      [
+       "a",
+       "        for child in children:"
+      ],
+      [
+       "a",
+       "            child.kill() if late else child.terminate()"
+      ],
+      [
+       "a",
+       "        if late:"
+      ],
+      [
+       "a",
+       "            return"
+      ],
+      [
+       "a",
+       "        for child in children:"
+      ],
+      [
+       "a",
+       "            child.join(max(0, deadline - time.monotonic()))"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "def main():"
       ]
      ],
-     "truncated": false,
-     "additions": 8,
-     "deletions": 0
+     "truncated": true,
+     "additions": 40,
+     "deletions": 1
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-24T19:59:41Z",
-    "updated_at": "2026-12-25T06:37:01Z",
+    "last_push": "2026-12-26T03:40:11Z",
+    "updated_at": "2026-12-28T05:16:39Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 476
   },
@@ -5479,8 +5743,8 @@
    ],
    "track": {
     "feedback": [],
-    "stage": 3,
-    "checks": "running",
+    "stage": 4,
+    "checks": "passing",
     "review": "waiting",
     "approved_by": [],
     "last_push": "2026-12-26T03:36:00Z",
@@ -5488,8 +5752,8 @@
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "nobody",
-    "next": "Tests are running"
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 475
   },
@@ -5519,7 +5783,7 @@
      "lines": [
       [
        "h",
-       "@@ -121,6 +121,18 @@"
+       "@@ -121,6 +121,19 @@"
       ],
       [
        "c",
@@ -5535,11 +5799,15 @@
       ],
       [
        "a",
-       "# REST client adapters that are not closed yet, closed when the interpreter exits. A closed one is"
+       "# REST client adapters whose close has not finished yet. The interpreter's exit closes them, or waits"
       ],
       [
        "a",
-       "# removed, so a long-running process that creates and closes clients doesn't keep every one alive."
+       "# for a close that another thread is still running. One that has closed is removed, so a long-running"
+      ],
+      [
+       "a",
+       "# process that creates and closes clients doesn't keep every one alive."
       ],
       [
        "a",
@@ -5595,7 +5863,7 @@
       ],
       [
        "h",
-       "@@ -209,6 +221,7 @@"
+       "@@ -209,6 +222,7 @@"
       ],
       [
        "c",
@@ -5627,35 +5895,31 @@
       ],
       [
        "h",
-       "@@ -245,6 +258,7 @@"
+       "@@ -248,17 +262,18 @@"
       ],
       [
        "c",
-       "            if first:"
-      ],
-      [
-       "c",
-       "                loop = self._started_loop()"
+       "        if not first:"
       ]
      ],
      "truncated": true,
-     "additions": 14,
-     "deletions": 10
+     "additions": 19,
+     "deletions": 14
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-24T22:09:23Z",
-    "updated_at": "2026-12-25T06:36:57Z",
+    "last_push": "2026-12-26T03:40:06Z",
+    "updated_at": "2026-12-28T05:16:33Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 474
   },
@@ -5927,21 +6191,37 @@
      "truncated": false,
      "additions": 7,
      "deletions": 10
+    },
+    {
+     "path": "build/sbt",
+     "lines": [
+      [
+       "h",
+       "@@ -92,7 +92,9 @@"
+      ],
+      [
+       "c",
+       "  maven-local: file://${HOME}/.m2/repository"
+      ]
+     ],
+     "truncated": true,
+     "additions": 3,
+     "deletions": 1
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-24T13:21:58Z",
-    "updated_at": "2026-12-25T06:36:54Z",
+    "last_push": "2026-12-26T04:58:46Z",
+    "updated_at": "2026-12-28T05:16:28Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 473
   },
@@ -6281,7 +6561,7 @@
       ],
       [
        "h",
-       "@@ -697,6 +702,33 @@"
+       "@@ -697,6 +702,44 @@"
       ],
       [
        "c",
@@ -6325,23 +6605,23 @@
       ]
      ],
      "truncated": true,
-     "additions": 32,
+     "additions": 47,
      "deletions": 0
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-25T00:11:12Z",
-    "updated_at": "2026-12-25T06:36:52Z",
+    "last_push": "2026-12-26T04:46:09Z",
+    "updated_at": "2026-12-28T05:16:23Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 471
   },
@@ -6749,7 +7029,7 @@
       ],
       [
        "h",
-       "@@ -25,14 +27,31 @@"
+       "@@ -25,14 +27,33 @@"
       ],
       [
        "c",
@@ -6777,7 +7057,11 @@
       ],
       [
        "a",
-       "    # body can still call the function by name."
+       "    # body can still call the function by name. __debug__ is an identifier that Python does not let"
+      ],
+      [
+       "a",
+       "    # any code define."
       ],
       [
        "a",
@@ -6790,6 +7074,10 @@
       [
        "a",
        "        and not keyword.iskeyword(func_name)"
+      ],
+      [
+       "a",
+       "        and func_name != '__debug__'"
       ],
       [
        "a",
@@ -6818,34 +7106,26 @@
       [
        "d",
        "    func_def = ast.parse(f\"def {func_name}({', '.join(param_names)}):\\n    pass\")"
-      ],
-      [
-       "a",
-       "    name = python_name(func_name)"
-      ],
-      [
-       "a",
-       "    func_def = ast.parse(f\"def {name}({', '.join(param_names)}):\\n    pass\")"
       ]
      ],
      "truncated": true,
-     "additions": 23,
+     "additions": 25,
      "deletions": 4
     }
    ],
    "track": {
     "feedback": [],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-24T10:34:06Z",
-    "updated_at": "2026-12-25T06:36:42Z",
+    "last_push": "2026-12-26T03:50:42Z",
+    "updated_at": "2026-12-28T05:16:16Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 467
   },
@@ -9160,7 +9440,7 @@
       "maintainer": true,
       "path": null,
       "text": "no production code issues. i just left a few comments on the tests. `PermissionServiceTest` still has `isIn(404, 500)` (with a stale comment) and `OpenSharingDisabledTest` only checks `unrouted.status().isSuccess()` is false, so both would still pass if this regressed to 500. should we tighten both to require 404 now…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -9170,7 +9450,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/auth/decorator/UnityAccessDecorator.java",
       "text": "right now we test fallback routes and annotated endpoints, but nothing checks that a matched non-fallback route without an annotated method still throws and doesn't reach `delegate`. could we add a unit test in `UnityAccessDecoratorTest` for that branch?",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -9180,20 +9460,20 @@
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/ArmeriaServerBuilderTest.java",
       "text": "jackson's `asInt()` accepts `\"404\"` as a string whereas iceberg's parser rejects it, so this could miss a response-format breakage. should we parse with `ErrorResponseParser` like the rest of the iceberg tests do? [code]",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-23T19:07:15Z",
-    "updated_at": "2026-12-27T06:58:17Z",
+    "last_push": "2026-12-27T07:06:09Z",
+    "updated_at": "2026-12-28T05:16:10Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "timothyw553 left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 453
   },
@@ -9478,16 +9758,16 @@
    "track": {
     "feedback": [],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-25T05:27:05Z",
-    "updated_at": "2026-12-28T01:08:35Z",
+    "last_push": "2026-12-26T06:06:56Z",
+    "updated_at": "2026-12-28T05:16:00Z",
     "conflicts": false,
     "last_comment": null,
     "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "A test job failed for a reason outside this change. Waiting for a maintainer to re-run it"
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 452
   },
@@ -10244,7 +10524,7 @@
       "maintainer": true,
       "path": null,
       "text": "looks good overall, just left one comment on the upgrade note in `rest.mustache`.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -10254,20 +10534,20 @@
       "maintainer": true,
       "path": "clients/python/build/templates/asyncio/rest.mustache",
       "text": "if someone follows this note on upgrade, wouldn't `getCommits` break again since upstream v7.11.0 still drops `GET` bodies? maybe update this comment (along with `build.sbt:348-349` and issue #2026) so we keep the `GET`-body change until upstream sends it too: [code]",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-23T00:57:30Z",
-    "updated_at": "2026-12-27T07:43:04Z",
+    "last_push": "2026-12-27T07:53:02Z",
+    "updated_at": "2026-12-28T05:15:56Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "timothyw553 left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 448
   },
@@ -10470,7 +10750,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks for adding the Spark coverage and checking the stored schema fields. Could we reuse an existing server-starting scenario and cover a rejected location as well?",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -10480,20 +10760,20 @@
       "maintainer": true,
       "path": "connectors/spark/src/test/scala-shims/spark-4.0-4.1/io/unitycatalog/spark/IcebergManagedTableReadWriteTest.java",
       "text": "[AI Assisted] Could we fold this into `testHyphenInTableName`, which already creates a namespace, so the server and Spark session start once? Could we also check a rejected location and confirm no schema is created? The following version passes for the file and S3 suites. Add the `assertThatThrownBy` static import and…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-22T23:51:01Z",
-    "updated_at": "2026-12-28T02:02:14Z",
+    "last_push": "2026-12-28T02:14:59Z",
+    "updated_at": "2026-12-28T05:15:48Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 446
   },
@@ -10918,7 +11198,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks for following up on #2614. The group type and message now survive shortening. I left two notes: how much child exception text the summary can displace, and how to pin the shortened output in the test.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -10928,7 +11208,7 @@
       "maintainer": true,
       "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
       "text": "[AI Assisted] Can we keep the last child exception's type when the group message is very long? The group summary can take half of the budget and cut off the child's type and the start of its message, even when both fit before.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -10938,20 +11218,20 @@
       "maintainer": true,
       "path": "ai/core/tests/core/test_local_subprocess_executor.py",
       "text": "[AI Assisted] Can we pin the exact shortened text with a plain exception and a one-member group? That exercises Python 3.10 and avoids depending on CPython's default group-width limit. [code]",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-22T21:01:52Z",
-    "updated_at": "2026-12-28T02:00:45Z",
+    "last_push": "2026-12-28T02:07:50Z",
+    "updated_at": "2026-12-28T05:15:39Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 443
   },
@@ -14255,7 +14535,7 @@
       "maintainer": true,
       "path": null,
       "text": "good fix for direct path requests. i left three comments on the external-volume managed-storage gap, registration test coverage, and the bare s3 listing prefix.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -14265,7 +14545,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
       "text": "to my understanding `literalKeysOverlap` catches this on direct path requests, but `validateNotOverlapWithManagedStorage` still doesn't check aliases when an external volume or table claims storage. if an external volume uses a dot-segment or escaped path, `TemporaryVolumeCredentialsService` could vend a credential co…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -14275,7 +14555,7 @@
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/persist/utils/ExternalLocationUtilsTest.java",
       "text": "this only calls `validateNotOverlapWithRegisteredTables`, not `resolveRegistrationStorage`, so it wouldn't catch registration dropping the overlap check. also the incoming path uses percent escapes, which the Iceberg API rejects anyway. could we add a case through `resolveRegistrationStorage` using a stored alias and…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -14285,7 +14565,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
       "text": "while looking at `AwsPolicyGenerator`, it also adds the bare `sanitizedPath` (without `/`) to `s3:prefix`, so a credential for `a` can list object names in sibling prefixes like `ab` too. do supported clients actually list with the bare key, or could we drop `conditionalPrefixes.add(sanitizedPath)` (separately from th…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -14298,23 +14578,23 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "approved",
     "approved_by": [
      "shba24"
     ],
-    "last_push": "2026-12-26T07:53:11Z",
-    "updated_at": "2026-12-28T01:08:47Z",
+    "last_push": "2026-12-27T06:23:28Z",
+    "updated_at": "2026-12-28T05:15:30Z",
     "conflicts": false,
     "last_comment": {
      "who": "shba24",
      "at": "2026-12-23T17:58:34Z",
      "maintainer": true
     },
-    "state": "action",
-    "waiting_on": "you",
-    "next": "timothyw553 left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Approved by shba24. Waiting to be merged"
    },
    "id": 429
   },
@@ -28641,7 +28921,7 @@
       "maintainer": true,
       "path": null,
       "text": "left a few comments, mostly on preserving stored lineage during spark 4.2 property edits, filtering metric views and nested namespaces, and handling missing creation context. also one small comment on test assertions.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -28651,7 +28931,7 @@
       "maintainer": true,
       "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCProxyViewSupport.scala",
       "text": "on spark 4.2, `ALTER VIEW ... SET TBLPROPERTIES` doesn't pass `viewDependencies` through, so if `spark_catalog` was backed by uc at creation time and loads as spark's built-in catalog during the property edit, the filter drops its tables and erases the stored lineage (or fails with 404 if a retained source table was d…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -28661,7 +28941,7 @@
       "maintainer": true,
       "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCViewDependencies.scala",
       "text": "if a non-uc catalog `ext` is active and has a nested namespace `nest.s.t`, spark resolves it as `ext.nest.s.t`, whereas `qualify` leaves it 3 parts so `isUCCatalog(qualified.head)` tries to load `nest` as a catalog and wipes out the whole dependency list (including valid uc tables in the same query). could we use the…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -28671,7 +28951,7 @@
       "maintainer": true,
       "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCProxyViewSupport.scala",
       "text": "to my understanding, spark fills `view.viewDependencies()` directly for metric views, so they hit this `Some(deps)` branch and still send non-uc sources like `spark_catalog.default.metric_src`. should we apply the same-server filter to spark-supplied dependencies when saving a metric view definition (without filtering…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -28681,7 +28961,7 @@
       "maintainer": true,
       "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCProxyViewSupport.scala",
       "text": "a rest-created view won't have the saved creation context properties, so `toView` falls back to `(t.getCatalogName, Array(t.getSchemaName))`, whereas returning `false` here treats a missing context as unchanged and leaves stored lineage empty on a same-sql replace under a different schema. should we share the `toView`…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -28691,22 +28971,22 @@
       "maintainer": true,
       "path": "connectors/spark/src/test/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCViewDDLIntegrationTest.java",
       "text": "this doesn't check that the view actually started with empty lineage before the replace, which is the branch being tested. also the pr description says `testReplaceViewKeepsStoredLineageWhenASourceCatalogCannotBeLoaded` failed at the merge base, though it actually passed there and guards the `f0a3086b` follow-up. [cod…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "community approved",
     "approved_by": [
      "Sergey-Bar"
     ],
-    "last_push": "2026-12-22T16:30:30Z",
-    "updated_at": "2026-12-27T08:48:10Z",
+    "last_push": "2026-12-27T09:14:04Z",
+    "updated_at": "2026-12-28T05:15:15Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "timothyw553 left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 369
   },
