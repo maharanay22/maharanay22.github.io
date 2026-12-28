@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-28T03:38:52Z",
+ "generated_at": "2026-12-28T03:44:16Z",
  "stages": [
   "reported",
   "fix sent",
@@ -8435,11 +8435,111 @@
    "release": null,
    "files": [
     {
+     "path": "server/src/main/java/io/unitycatalog/server/migrate/SchemaMigrator.java",
+     "lines": [
+      [
+       "h",
+       "@@ -324,8 +324,9 @@"
+      ],
+      [
+       "c",
+       "   * connects, and a check must change nothing. Sets {@code IFEXISTS=TRUE} on each H2 file URL the"
+      ],
+      [
+       "c",
+       "   * pool may use ({@code hibernate.connection.url}, or the data source class's URL property), also"
+      ],
+      [
+       "c",
+       "   * behind a wrapping driver, replacing an {@code IFEXISTS} the URL sets, and removing one that a"
+      ],
+      [
+       "d",
+       "   * data source property sets (H2 reads those as settings of the URL, and refuses a different"
+      ],
+      [
+       "d",
+       "   * value). Returns whether there was one."
+      ],
+      [
+       "a",
+       "   * data source property or a {@code hibernate.connection} property sets (the pool passes both to"
+      ],
+      [
+       "a",
+       "   * H2, which reads them as settings of the URL, and refuses a different value). Returns whether"
+      ],
+      [
+       "a",
+       "   * there was one."
+      ],
+      [
+       "c",
+       "   */"
+      ],
+      [
+       "c",
+       "  private static boolean openH2OnlyIfItExists(Properties hibernateProperties) {"
+      ],
+      [
+       "c",
+       "    boolean h2File = false;"
+      ],
+      [
+       "h",
+       "@@ -338,8 +339,8 @@"
+      ],
+      [
+       "c",
+       "    }"
+      ],
+      [
+       "c",
+       "    if (h2File) {"
+      ],
+      [
+       "c",
+       "      for (String key : hibernateProperties.stringPropertyNames()) {"
+      ],
+      [
+       "d",
+       "        if (key.startsWith(HIKARI_DATA_SOURCE)"
+      ],
+      [
+       "d",
+       "            && key.substring(HIKARI_DATA_SOURCE.length()).equalsIgnoreCase(\"ifexists\")) {"
+      ],
+      [
+       "a",
+       "        if (key.equalsIgnoreCase(HIKARI_DATA_SOURCE + \"ifexists\")"
+      ],
+      [
+       "a",
+       "            || key.equalsIgnoreCase(\"hibernate.connection.ifexists\")) {"
+      ],
+      [
+       "c",
+       "          hibernateProperties.remove(key);"
+      ],
+      [
+       "c",
+       "        }"
+      ],
+      [
+       "c",
+       "      }"
+      ]
+     ],
+     "truncated": false,
+     "additions": 5,
+     "deletions": 4
+    },
+    {
      "path": "server/src/main/java/io/unitycatalog/server/persist/utils/HibernateConfigurator.java",
      "lines": [
       [
        "h",
-       "@@ -285,9 +285,43 @@"
+       "@@ -285,9 +285,57 @@"
       ],
       [
        "c",
@@ -8463,6 +8563,42 @@
       ],
       [
        "a",
+       "    // A data source class gets only its own hibernate.hikari.dataSource.<name> properties: the pool"
+      ],
+      [
+       "a",
+       "    // does not use hibernate.connection.url for it either, and fails on a name the class has no"
+      ],
+      [
+       "a",
+       "    // setter for."
+      ],
+      [
+       "a",
+       "    if (hikariConfig.getDataSourceClassName() != null || hikariConfig.getDataSource() != null) {"
+      ],
+      [
+       "a",
+       "      return hikariConfig;"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       "    // MySQL and H2 ignore the case of these names, so PASSWORD is password, and mode is MODE."
+      ],
+      [
+       "a",
+       "    Set<String> hikariNames = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);"
+      ],
+      [
+       "a",
+       "    hikariNames.addAll(hikariConfig.getDataSourceProperties().stringPropertyNames());"
+      ],
+      [
+       "a",
        "    for (String name : hibernateProperties.stringPropertyNames()) {"
       ],
       [
@@ -8483,11 +8619,11 @@
       ],
       [
        "a",
-       "      if (!NOT_DRIVER_PROPERTIES.contains(driverName)"
+       "      if (!NOT_DRIVER_PROPERTIES.contains(driverName.toLowerCase(Locale.ROOT))"
       ],
       [
        "a",
-       "          && !hikariConfig.getDataSourceProperties().containsKey(driverName)) {"
+       "          && !hikariNames.contains(driverName)) {"
       ],
       [
        "a",
@@ -8520,46 +8656,10 @@
       [
        "a",
        ""
-      ],
-      [
-       "a",
-       "  /**"
-      ],
-      [
-       "a",
-       "   * The hibernate.connection names that are Hibernate's own settings, or that the pool sets itself"
-      ],
-      [
-       "a",
-       "   * (the user name and password), and so are not passed to the driver."
-      ],
-      [
-       "a",
-       "   */"
-      ],
-      [
-       "a",
-       "  private static final Set<String> NOT_DRIVER_PROPERTIES ="
-      ],
-      [
-       "a",
-       "      Set.of("
-      ],
-      [
-       "a",
-       "          \"autocommit\","
-      ],
-      [
-       "a",
-       "          \"datasource\","
-      ],
-      [
-       "a",
-       "          \"driver_class\","
       ]
      ],
      "truncated": true,
-     "additions": 34,
+     "additions": 48,
      "deletions": 0
     }
    ],
@@ -87523,11 +87623,11 @@
     "approved_by": [],
     "last_push": "2026-12-03T04:08:13Z",
     "updated_at": "2026-12-03T04:45:55Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. A maintainer's approval is required before it can merge"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 98
   },
