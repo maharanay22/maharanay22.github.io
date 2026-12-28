@@ -1,7 +1,295 @@
 {
- "generated_at": "2026-12-28T07:24:44Z",
+ "generated_at": "2026-12-28T22:37:37Z",
  "repo": "lance-format/lance",
  "items": [
+  {
+   "number": 14359,
+   "title": "fix(python): refuse fractional Python values for integer columns of a schema",
+   "url": "https://github.com/lance-format/lance/pull/14359",
+   "state": "open",
+   "createdAt": "2026-12-28T19:28:23Z",
+   "mergedAt": null,
+   "checks": "failing",
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "When you gave Lance plain Python rows, a dict of columns or a pandas column of objects together with a schema, a number such as 4.75 going into a whole-number column was cut to 4 without any error.",
+    "impact": "Anyone who writes rows, column dicts or pandas object columns (such as Decimal values from a database) with a schema that has integer columns silently stores 4 for 4.75, while the same data in an Arrow table is refused. A fractional merge_insert key changes the wrong row. The lost part cannot be recovered from the table.",
+    "fix": "Lance now checks these values and stops with an error that names the column and the value. Whole numbers written as 2.0 still work. Touches types.py next to the open PR #13547, which does the same for Pydantic models only."
+   }
+  },
+  {
+   "number": 14358,
+   "title": "fix(python): keep truncating double queries on UInt8 columns",
+   "url": "https://github.com/lance-format/lance/pull/14358",
+   "state": "open",
+   "createdAt": "2026-12-28T19:27:46Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Since #14025 (merged tonight), a query of doubles on a column of byte vectors is rounded before it is turned into bytes. A value just below 1 becomes 1, where it used to become 0.",
+    "impact": "Such a search can return a different nearest row than before, without an error. It needs a value extremely close to the next whole number, so it is rare. It is on main only since #14025.",
+    "fix": "Queries on byte columns skip the extra rounding step and are turned into bytes directly, as before #14025."
+   }
+  },
+  {
+   "number": 14355,
+   "title": "fix: plan the update condition again when a commit is retried",
+   "url": "https://github.com/lance-format/lance/pull/14355",
+   "state": "open",
+   "createdAt": "2026-12-28T18:57:13Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "update() turns its WHERE condition into a plan once, using the column types of the version it started from. When the commit is retried on a newer version where a column has another type, the old plan is reused and picks the wrong rows. No error is raised.",
+    "impact": "An update that races with a column being widened, or runs on a handle opened before that, can silently overwrite rows its WHERE does not select, or skip rows it does select.",
+    "fix": "The condition is kept as written and planned again for every attempt, as was already done for the SET values."
+   }
+  },
+  {
+   "number": 14354,
+   "title": "fix: recompute checkpointed add_columns fragments whose files were removed",
+   "url": "https://github.com/lance-format/lance/pull/14354",
+   "state": "open",
+   "createdAt": "2026-12-28T18:55:19Z",
+   "mergedAt": null,
+   "checks": "failing",
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "A long add_columns job can save its progress in a checkpoint file. The checkpoint remembers the names of finished data files, not their contents. If the job stops and a cleanup runs before it is resumed, cleanup deletes those files because no table version uses them yet. The resumed job does not notice: it commits a version that points at the deleted files and reports success.",
+    "impact": "Anyone who resumes add_columns from a UDF checkpoint file after a cleanup removed the unfinished files (default cleanup does this once they are seven days old) gets a successful call and a new table version whose new column cannot be read. Reading the whole table fails too, until the user restores an older version or drops the column. The original columns are not damaged.",
+    "fix": "On resume, each saved piece is reused only if its data files still exist; otherwise it is computed again. The checkpoint also replaces the old entry, so the new result is kept for the next resume."
+   }
+  },
+  {
+   "number": 14353,
+   "title": "fix(sql): read only the struct fields that a query uses",
+   "url": "https://github.com/lance-format/lance/pull/14353",
+   "state": "open",
+   "createdAt": "2026-12-28T18:53:12Z",
+   "mergedAt": null,
+   "checks": "failing",
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "A struct column groups several values, for example an image's path and its bytes. A SQL query that needed only the path still loaded the bytes of every image and then threw them away.",
+    "impact": "A SQL query that uses one field of a struct column reads the entire struct, so listing image paths also reads every image (65.6 MB instead of 47 KB in the example). On cloud storage that is paid for and slow, and it grows with the table.",
+    "fix": "The read now checks which parts of the struct the query uses and loads only those."
+   }
+  },
+  {
+   "number": 14352,
+   "title": "fix(sql): sort and join fragments with different dictionaries",
+   "url": "https://github.com/lance-format/lance/pull/14352",
+   "state": "open",
+   "createdAt": "2026-12-28T18:51:12Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "ORDER BY, JOIN and other queries that gather rows of several fragments fail with 'Dictionary key bigger than the key type' although every fragment is valid and a plain SELECT works.",
+    "impact": "Dataset.sql with ORDER BY or a JOIN fails on tables of pandas categoricals (int8 keys) written in several appends, even with only 60 categories in total.",
+    "fix": "Sorts, merges, repartitions and joins inside Dataset.sql work on 32-bit dictionary keys; the column's own type is restored afterwards, splitting a batch only when its values do not fit."
+   }
+  },
+  {
+   "number": 14351,
+   "title": "fix(python): filter time64[us] columns with PyArrow expressions",
+   "url": "https://github.com/lance-format/lance/pull/14351",
+   "state": "open",
+   "createdAt": "2026-12-28T18:49:06Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Filtering a time-of-day column with a PyArrow expression stopped with a confusing \"No match for FieldRef\" error. This is the column type PyArrow picks for every Python time value. DuckDB sends its conditions the same way, so its queries failed too.",
+    "impact": "Time-of-day columns made from Python times cannot be filtered with PyArrow expressions, and DuckDB queries with a condition on such a column fail. No data is harmed. A SQL string filter gets around it in Lance, but not in DuckDB, so this is on the border between high and medium.",
+    "fix": "Lance now understands how PyArrow writes this type, and no longer hides these columns from the filter."
+   }
+  },
+  {
+   "number": 14350,
+   "title": "fix: store columns added from prepared Blob v2 values under the logical blob type",
+   "url": "https://github.com/lance-format/lance/pull/14350",
+   "state": "open",
+   "createdAt": "2026-12-28T18:47:04Z",
+   "mergedAt": null,
+   "checks": "failing",
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Blob columns can be written from 'prepared' values, a special input shape that says where each payload already lives. Appends turn that input shape into the normal blob column type before saving the table's schema, but adding a new column (add_columns) or joining one in (merge) saved the input shape itself as the column's type.",
+    "impact": "Anyone who adds a Blob v2 column from prepared values (BlobDescriptorArrayBuilder, ManagedBlobWriter.finish_column) with add_columns or merge gets a table whose schema keeps the prepared struct: every later append or merge_insert of ordinary blob values is refused and the Python schema property raises, until the column is dropped. The stored bytes themselves read back correctly.",
+    "fix": "Before the new column is merged into the table schema, prepared blob fields (also inside structs and lists) are replaced with the normal blob type, in add_columns, in the per-fragment updater that assigns field ids, and in merge. Data files are written exactly as before."
+   }
+  },
+  {
+   "number": 14349,
+   "title": "fix: limit multivector candidates per query vector without a full sort",
+   "url": "https://github.com/lance-format/lance/pull/14349",
+   "state": "open",
+   "createdAt": "2026-12-28T18:44:45Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "A search with many query vectors (multivector search) can stop with an out-of-memory error when it runs with a small memory limit and spilling to disk turned on, even on a table of 200 rows.",
+    "impact": "Programs that run Lance's search plan inside their own engine with a small memory limit can see searches fail. Lance's own searches keep spilling off by default and are not affected.",
+    "fix": "Each query vector now keeps only the candidates that scoring really reads, instead of sorting all of them, so it no longer reserves a large block of memory. Results stay the same."
+   }
+  },
+  {
+   "number": 14348,
+   "title": "fix(merge_insert): apply FirstSeen before the update condition on indexed joins",
+   "url": "https://github.com/lance-format/lance/pull/14348",
+   "state": "open",
+   "createdAt": "2026-12-28T18:42:30Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "FirstSeen tells Lance to use only the first input row for each key. With an index on the key, Lance checked the update condition first, so when the first row did not pass, it used the next row for that key, which should have been skipped.",
+    "impact": "Rust and Java users who upsert with FirstSeen and an update condition get a skipped duplicate written into the table when the key column has an index. The wrong row is written with no error, and the same merge gives another result without the index. Python does not offer this option, so Python users are not affected.",
+    "fix": "Lance now removes the later rows for a key before it checks the condition, with and without an index."
+   }
+  },
+  {
+   "number": 14347,
+   "title": "fix(merge_insert): plan the delete condition again when a commit is retried",
+   "url": "https://github.com/lance-format/lance/pull/14347",
+   "state": "open",
+   "createdAt": "2026-12-28T18:40:44Z",
+   "mergedAt": null,
+   "checks": "failing",
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "merge_insert turns the delete condition into a plan once, using the column types of the version it started from. When the commit is retried on a newer version where a column has another type, the old plan is reused and deletes the wrong rows. No error is raised.",
+    "impact": "A merge that replaces a region of a table with when_not_matched_by_source_delete(condition) can silently delete rows outside the condition when it races with a column being widened, or runs on a handle opened before that.",
+    "fix": "The condition is also kept as SQL and planned again for every attempt. Python, Java and the directory namespace get this through a new builder method; no existing public Rust API changes. Rust programs that call WhenNotMatchedBySource::delete_if themselves must switch to the new method to get the fix."
+   }
+  },
+  {
+   "number": 14346,
+   "title": "fix(merge_insert): update struct fields stored beside a Blob v2 field",
+   "url": "https://github.com/lance-format/lance/pull/14346",
+   "state": "open",
+   "createdAt": "2026-12-28T18:38:15Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "merge_insert accepts a source that has only some fields of a struct and leaves the rest as stored. If the struct also holds an image or other large value stored as a Blob v2, updating some of the rows failed with an error about schema fields and column indices. Updating every row of a fragment worked.",
+    "impact": "Tables that keep a caption, label or path in the same struct as a Blob v2 image cannot update those fields with merge_insert: updating some rows of a fragment always fails with an internal schema error. Nothing is lost: the merge fails and the table stays as it was.",
+    "fix": "The merge now reads only the small description of a blob it does not change, and drops it before writing. The stored blob stays where it is."
+   }
+  },
+  {
+   "number": 14345,
+   "title": "fix: do not reserve memory for the requested k in graph, multivector and FTS search",
+   "url": "https://github.com/lance-format/lance/pull/14345",
+   "state": "open",
+   "createdAt": "2026-12-28T18:36:05Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "HNSW, multivector and multi-segment full-text searches reserve memory for the requested number of results before knowing how many rows exist, so a huge k or limit fails at once.",
+    "impact": "A vector or full-text search with a very large k or limit, which callers use to ask for all matches, aborts the whole process even on a table of a few hundred rows. It takes an unusually large value (the runs used 2^40 and above); normal values are not affected. An issue about this kind of crash (#8110) was filed by a user, and upstream merged the same fix for other index types (#12136).",
+    "fix": "Reservations are bounded by the rows or graph nodes that exist, or grow as results arrive. Results do not change."
+   }
+  },
+  {
+   "number": 14344,
+   "title": "fix(merge_insert): merge by index with different dictionaries",
+   "url": "https://github.com/lance-format/lance/pull/14344",
+   "state": "open",
+   "createdAt": "2026-12-28T18:34:10Z",
+   "mergedAt": null,
+   "checks": "failing",
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "A merge_insert that uses the scalar index of its key fails with 'Dictionary key bigger than the key type' although target and source are valid.",
+    "impact": "merge_insert on a table with a scalar index on the key fails for pandas categoricals (int8 keys) written in several appends, so upserts that work without the index stop working.",
+    "fix": "The sorts and the join of the indexed merge work on 32-bit dictionary keys and the column's own type is restored before writing; rows are gathered with an exact dictionary merge."
+   }
+  },
+  {
+   "number": 14343,
+   "title": "fix(fts): return flat-scored full-text results in score order",
+   "url": "https://github.com/lance-format/lance/pull/14343",
+   "state": "open",
+   "createdAt": "2026-12-28T18:32:19Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "A text search filtered by a vector search gives back rows unsorted, so asking for the best 3 matches can return the 3 worst. Text searches on a column without an index also came back unsorted when no limit was set.",
+    "impact": "Hybrid queries that rank by text and restrict by vector similarity (full_text_query plus a VectorSearchQuery filter, prefilter=True) with a limit return an arbitrary, often the lowest-scoring, set of rows instead of the best matches, without an error. Searches without a limit on unindexed text only lose their order.",
+    "fix": "The rows are now sorted by text score before the limit is applied, using the same sort other text searches use."
+   }
+  },
+  {
+   "number": 14342,
+   "title": "fix(fts): keep element granularity when optimizing an index without documents",
+   "url": "https://github.com/lance-format/lance/pull/14342",
+   "state": "open",
+   "createdAt": "2026-12-28T18:30:38Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "A full-text index can treat each text in a list as its own document. If such an index has seen only empty or missing lists so far, and more such rows are added and the indexes are optimized, Lance writes an index with no parts at all. It then can no longer tell that the index works per list entry and refuses to open it.",
+    "impact": "An element-level full-text index on a list column that has no text yet becomes unreadable after an append of more rows without text and optimize_indices(): every later search on it fails, and optimize_indices() fails for the whole table, until the index is created again. This is realistic for columns such as tags or captions that are filled in later. No table data is lost.",
+    "fix": "When the optimizer merges index parts that are all empty, it now keeps one empty part, which records how the index works. A new build already did this. Ordinary per-row indexes are unchanged."
+   }
+  },
+  {
+   "number": 14341,
+   "title": "fix: compare date columns with timestamps outside the nanosecond range",
+   "url": "https://github.com/lance-format/lance/pull/14341",
+   "state": "open",
+   "createdAt": "2026-12-28T18:28:50Z",
+   "mergedAt": null,
+   "checks": "failing",
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "A filter such as \"valid_to > now()\" on a date column stopped with an error if any date in the column was after 2262 or before 1677. The special date 9999-12-31, widely used for \"never ends\", is enough to trigger it. A timestamp column compared with DATE '9999-12-31' failed too.",
+    "impact": "Anyone who keeps a date column with far-off dates, such as 9999-12-31 for \"no end date\", cannot filter it against now() or any timestamp: the whole scan, count, delete or update fails because of that one value. No data is harmed. Comparing with current_date() or a plain string gets around it, so this is on the border between high and medium.",
+    "fix": "Lance now compares the dates as whole days instead of converting them to nanoseconds, which cannot hold those years. This also lets an index on the date column speed up such filters."
+   }
+  },
+  {
+   "number": 14340,
+   "title": "fix(io): accept a retried create-only data file PUT that finds its own object",
+   "url": "https://github.com/lance-format/lance/pull/14340",
+   "state": "open",
+   "createdAt": "2026-12-28T18:28:03Z",
+   "mergedAt": null,
+   "checks": null,
+   "review": null,
+   "status": "In review",
+   "explain": {
+    "broken": "Since early December, Lance asks S3 to refuse writing a data file if a file already exists at that name. The S3 client automatically re-sends a request when the answer gets lost (timeout, dropped connection, server error after saving). If the first try had already saved the file, the re-sent request is refused by that very file, and Lance treats this as a failure.",
+    "impact": "Anyone writing to S3 with the default conditional PUT setting has the whole write (write_dataset, merge_insert, update, add_columns, compact_files) fail when one data file PUT lands but its response is lost and the client retries it; before #12183 the same retry succeeded. A long write job loses all its work because of one transient network hiccup.",
+    "fix": "When S3 refuses the file because it already exists, Lance now reads that file back. If it holds exactly the bytes Lance sent, the file is Lance's own and the write continues. If it is anything else, the original error is kept, so the protection against overwriting another file stays."
+   }
+  },
   {
    "number": 14256,
    "title": "fix: start a new 2.0 data file before a dictionary outgrows its key type",
@@ -41,7 +329,7 @@
    "state": "open",
    "createdAt": "2026-12-28T06:16:52Z",
    "mergedAt": null,
-   "checks": null,
+   "checks": "failing",
    "review": null,
    "status": "In review",
    "explain": {
@@ -73,7 +361,7 @@
    "state": "open",
    "createdAt": "2026-12-28T06:14:56Z",
    "mergedAt": null,
-   "checks": null,
+   "checks": "failing",
    "review": null,
    "status": "In review",
    "explain": {
@@ -137,7 +425,7 @@
    "state": "open",
    "createdAt": "2026-12-28T06:12:01Z",
    "mergedAt": null,
-   "checks": null,
+   "checks": "failing",
    "review": null,
    "status": "In review",
    "explain": {
@@ -233,7 +521,7 @@
    "state": "open",
    "createdAt": "2026-12-28T06:03:12Z",
    "mergedAt": null,
-   "checks": "failing",
+   "checks": null,
    "review": null,
    "status": "In review",
    "explain": {
@@ -345,7 +633,7 @@
    "state": "open",
    "createdAt": "2026-12-28T05:57:23Z",
    "mergedAt": null,
-   "checks": "failing",
+   "checks": null,
    "review": null,
    "status": "In review",
    "explain": {
@@ -665,7 +953,7 @@
    "state": "open",
    "createdAt": "2026-12-28T05:38:34Z",
    "mergedAt": null,
-   "checks": "failing",
+   "checks": null,
    "review": null,
    "status": "In review",
    "explain": {
@@ -681,7 +969,7 @@
    "state": "open",
    "createdAt": "2026-12-28T05:28:34Z",
    "mergedAt": null,
-   "checks": "failing",
+   "checks": null,
    "review": null,
    "status": "In review",
    "explain": {
