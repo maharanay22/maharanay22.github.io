@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-29T00:09:58Z",
+ "generated_at": "2026-12-29T00:29:28Z",
  "stages": [
   "reported",
   "fix sent",
@@ -22,7 +22,7 @@
     "Windows"
    ],
    "stars": 4480,
-   "forks": 819,
+   "forks": 818,
    "package": "unitycatalog-ai",
    "impact": "Keeps catalog data correct across the server, Spark and the CLI: Spark keeps column DEFAULT values, CREATE SCHEMA keeps its comment and location, column type names keep their case, DECIMAL(p,s) columns can be created from the CLI, and force-deleting a credential no longer breaks external locations. Also makes Unity Catalog functions work correctly as tools for AI agents, with arguments and results converted correctly for Anthropic, LiteLLM and the OSS client.",
    "downloads_month": 505112,
@@ -32,10 +32,10 @@
    "contributor_total": 152,
    "contributors_checked": "2026-12-29",
    "period_rank": 1,
-   "period_commits": 180,
+   "period_commits": 183,
    "period_total": 40,
    "period_since": "2026-07-18",
-   "period_checked": "2026-12-28"
+   "period_checked": "2026-12-29"
   },
   {
    "full": "lance-format/lance",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 30761,
+   "stars": 30762,
    "forks": 6874,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -211,9 +211,9 @@
    "contributors_checked": "2026-12-29",
    "period_rank": null,
    "period_commits": null,
-   "period_total": 60,
+   "period_total": 61,
    "period_since": "2026-07-18",
-   "period_checked": "2026-12-28"
+   "period_checked": "2026-12-29"
   },
   {
    "full": "databricks/databricks-sql-python",
@@ -284,7 +284,7 @@
     "Tool Calls"
    ],
    "stars": 66312,
-   "forks": 14499,
+   "forks": 14500,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 129489626,
@@ -20548,18 +20548,79 @@
     }
    ],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-29T00:21:58Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2808#pullrequestreview-6538236837",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks, the gain is large and the decision matches the matcher: I compared it against jCasbin's own evaluation over many random policies, links, revocations and filtered removals, including chains longer than ten links and cycles, and found no difference. The main asks are a test that fails if the model…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-29T00:21:58Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2808#discussion_r5080345735",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/auth/IndexedEnforcerTest.java",
+      "text": "[AI Assisted] Decisions now come from the policy index rather than the rule list, so the paths that change the index are the ones this comparison most needs: revoking rules, clearing a principal or a resource (as dropping them does), and adding rules back. Could the comparison run them on both enforcers? [code]",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-29T00:21:58Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2808#discussion_r5080345741",
+      "maintainer": true,
+      "path": "server/src/test/java/io/unitycatalog/server/auth/IndexedEnforcerTest.java",
+      "text": "[AI Assisted] `IndexedEnforcer` restates the matcher and effect in `jcasbin_auth_model.conf`. If the model changes, for example a deny effect or another kind of link, the server would keep deciding by the old rules and nothing would fail. Could we add a test that pins the model, plus one for the 10-link limit around a…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-29T00:21:58Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2808#discussion_r5080345745",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/auth/IndexedEnforcer.java",
+      "text": "[AI Assisted] The `g2` role manager here is jCasbin's `DomainManager`. Its `hasLink` locks the `DefaultRoleManager` inside it, not the `DomainManager`, so `synchronized (hierarchy)` only keeps walks from running `getUsers` at the same time as each other. That is enough today, but the comment gives a different reason.…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-29T00:21:58Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2808#discussion_r5080345751",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/auth/JCasbinAuthorizer.java",
+      "text": "[AI Assisted] #2801 adds `rebuiltFrom`, which builds `new SyncedEnforcer(model)`. With both changes merged, after that rebuild the live enforcer is a plain `SyncedEnforcer`, and checks go back to matching every rule. Whichever of the two lands second should build an `IndexedEnforcer` there as well. With `new IndexedEn…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-29T00:21:58Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2808#discussion_r5080345759",
+      "maintainer": true,
+      "path": "server/src/main/java/io/unitycatalog/server/auth/IndexedEnforcer.java",
+      "text": "[AI Assisted] nit: `Model.hasPolicy` looks a rule up by its `List.toString()` text, so the lookup is exact only while no value contains \", \". That holds because the server's principals and resources are ids and its actions are privilege names. Could the Javadoc say so, so that a future caller passing other strings see…",
+      "answered": false
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
+    "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-25T04:12:58Z",
-    "updated_at": "2026-12-25T06:37:41Z",
+    "updated_at": "2026-12-29T00:21:59Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 494
   },
@@ -24623,7 +24684,7 @@
      "lines": [
       [
        "h",
-       "@@ -344,6 +344,60 @@"
+       "@@ -344,6 +344,62 @@"
       ],
       [
        "c",
@@ -24743,7 +24804,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 54,
+     "additions": 56,
      "deletions": 0
     },
     {
@@ -24886,6 +24947,26 @@
    "track": {
     "feedback": [
      {
+      "kind": "inline comment",
+      "who": "shba24",
+      "at": "2026-12-29T00:12:42Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2788#discussion_r5080287999",
+      "maintainer": true,
+      "path": ".github/workflows/helm-chart-tests.yml",
+      "text": "**Should fix, low probability:** A split env list with auth and secrets would drop either the authorization variable or the secrets, and CI would stay green The one-`env:` check only renders `on.yaml` and `escaped.yaml`, and neither has storage secrets or the MySQL driver variable. The secret checks grep the variable…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "shba24",
+      "at": "2026-12-29T00:12:41Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2788#discussion_r5080287903",
+      "maintainer": true,
+      "path": "helm/README.md",
+      "text": "**Should fix, high probability:** The chart README fails the generated-file check The pinned `helm-docs` generator rewrites this description. **All three Helm CI jobs fail** at the README check. <details> <summary>Details</summary> **For example:** The file, MySQL, and PostgreSQL jobs stop before the chart checks run.…",
+      "answered": false
+     },
+     {
       "kind": "comment",
       "who": "shba24",
       "at": "2026-12-28T22:40:09Z",
@@ -24924,26 +25005,6 @@
       "path": "helm/templates/server/configmap.yaml",
       "text": "**Nit, medium probability:** Override users discover the new requirement only during rendering The references for `auth.enabled` and `server.config.override` omit the new validation rule. Users who combine those documented settings learn about the requirement **only when rendering fails**. <details> <summary>Details</…",
       "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "shba24",
-      "at": "2026-12-28T21:28:28Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2788#discussion_r5079051404",
-      "maintainer": true,
-      "path": "helm/templates/server/configmap.yaml",
-      "text": "**Should fix, low probability:** A continued line or an escaped key passes the check, but the server still runs with authorization off The check reads `server.properties` one natural line at a time. `Properties.load` joins a line that ends in `\\` with the next line, and it decodes escapes in keys. In both of the examp…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "shba24",
-      "at": "2026-12-28T21:28:27Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2788#discussion_r5079051295",
-      "maintainer": true,
-      "path": "helm/templates/server/configmap.yaml",
-      "text": "**Blocker, low probability:** A duplicate property can leave authorization disabled The check matches physical lines, but the server loads Java properties. A later bare key can override the matched line and leave **authentication disabled**. <details> <summary>Details</summary> **For example:** An operator puts `serve…",
-      "answered": true
      }
     ],
     "stage": 4,
@@ -24951,16 +25012,16 @@
     "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-28T22:42:45Z",
-    "updated_at": "2026-12-28T23:00:02Z",
+    "updated_at": "2026-12-29T00:12:43Z",
     "conflicts": false,
     "last_comment": {
      "who": "shba24",
      "at": "2026-12-28T22:40:09Z",
      "maintainer": true
     },
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "shba24 left review comments. Reply or update the PR"
    },
    "id": 472
   },
