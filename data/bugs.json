@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-29T00:59:23Z",
+ "generated_at": "2026-12-29T01:09:36Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,8 +105,8 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 30762,
-   "forks": 6874,
+   "stars": 30763,
+   "forks": 6875,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
    "downloads_month": 20844721,
@@ -20379,7 +20379,7 @@
      "lines": [
       [
        "h",
-       "@@ -0,0 +1,99 @@"
+       "@@ -0,0 +1,112 @@"
       ],
       [
        "a",
@@ -20499,7 +20499,7 @@
       ]
      ],
      "truncated": true,
-     "additions": 99,
+     "additions": 112,
      "deletions": 0
     },
     {
@@ -20507,18 +20507,58 @@
      "lines": [
       [
        "h",
-       "@@ -203,7 +203,7 @@"
+       "@@ -31,6 +31,7 @@"
+      ],
+      [
+       "c",
+       "import org.casbin.jcasbin.main.Enforcer;"
+      ],
+      [
+       "c",
+       "import org.casbin.jcasbin.main.SyncedEnforcer;"
+      ],
+      [
+       "c",
+       "import org.casbin.jcasbin.model.Model;"
+      ],
+      [
+       "a",
+       "import org.casbin.jcasbin.persist.Adapter;"
+      ],
+      [
+       "c",
+       "import org.hibernate.Session;"
+      ],
+      [
+       "c",
+       "import org.hibernate.SessionFactory;"
+      ],
+      [
+       "c",
+       "import org.slf4j.Logger;"
+      ],
+      [
+       "h",
+       "@@ -201,13 +202,21 @@"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
       ],
       [
        "c",
        "  private SyncedEnforcer newEnforcer() {"
       ],
       [
-       "c",
+       "d",
        "    Model model = new Model();"
       ],
       [
-       "c",
+       "d",
        "    model.loadModelFromText(modelText);"
       ],
       [
@@ -20527,7 +20567,7 @@
       ],
       [
        "a",
-       "    SyncedEnforcer enforcer = new IndexedEnforcer(model, adapter);"
+       "    SyncedEnforcer enforcer = createEnforcer(adapter);"
       ],
       [
        "c",
@@ -20540,11 +20580,55 @@
       [
        "c",
        "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * Creates every enforcer that can become the live one, so they all have the same type. Loads the"
+      ],
+      [
+       "a",
+       "   * policy from the store, or starts empty when it is null."
+      ],
+      [
+       "a",
+       "   */"
+      ],
+      [
+       "a",
+       "  private SyncedEnforcer createEnforcer(Adapter store) {"
+      ],
+      [
+       "a",
+       "    Model model = new Model();"
+      ],
+      [
+       "a",
+       "    model.loadModelFromText(modelText);"
+      ],
+      [
+       "a",
+       "    return new IndexedEnforcer(model, store);"
+      ],
+      [
+       "a",
+       "  }"
+      ],
+      [
+       "a",
+       ""
       ]
      ],
-     "truncated": false,
-     "additions": 1,
-     "deletions": 1
+     "truncated": true,
+     "additions": 13,
+     "deletions": 6
     }
    ],
    "track": {
@@ -22027,7 +22111,35 @@
      "lines": [
       [
        "h",
-       "@@ -20,6 +20,7 @@"
+       "@@ -1,5 +1,6 @@"
+      ],
+      [
+       "c",
+       "package io.unitycatalog.server.auth;"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "import com.google.common.annotations.VisibleForTesting;"
+      ],
+      [
+       "c",
+       "import dev.failsafe.ExecutionContext;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.exception.BaseException;"
+      ],
+      [
+       "c",
+       "import io.unitycatalog.server.exception.ErrorCode;"
+      ],
+      [
+       "h",
+       "@@ -20,6 +21,7 @@"
       ],
       [
        "c",
@@ -22059,7 +22171,39 @@
       ],
       [
        "h",
-       "@@ -80,6 +81,19 @@"
+       "@@ -31,6 +33,7 @@"
+      ],
+      [
+       "c",
+       "import org.casbin.jcasbin.main.Enforcer;"
+      ],
+      [
+       "c",
+       "import org.casbin.jcasbin.main.SyncedEnforcer;"
+      ],
+      [
+       "c",
+       "import org.casbin.jcasbin.model.Model;"
+      ],
+      [
+       "a",
+       "import org.casbin.jcasbin.persist.Adapter;"
+      ],
+      [
+       "c",
+       "import org.hibernate.Session;"
+      ],
+      [
+       "c",
+       "import org.hibernate.SessionFactory;"
+      ],
+      [
+       "c",
+       "import org.slf4j.Logger;"
+      ],
+      [
+       "h",
+       "@@ -80,6 +83,20 @@"
       ],
       [
        "c",
@@ -22084,71 +22228,11 @@
       [
        "a",
        "  /**"
-      ],
-      [
-       "a",
-       "   * jCasbin's role manager keeps a role object for every name that has been in a grouping link, and"
-      ],
-      [
-       "a",
-       "   * removing the link leaves both roles in it. Each dropped table, volume, function, model or"
-      ],
-      [
-       "a",
-       "   * schema would leave its roles behind until the next reload, which a single instance without"
-      ],
-      [
-       "a",
-       "   * policy refresh never does. After this many removed links (or as many as the live links, if"
-      ],
-      [
-       "a",
-       "   * there are more), the role links are rebuilt from the live policy."
-      ],
-      [
-       "a",
-       "   */"
-      ],
-      [
-       "a",
-       "  static final long MIN_REMOVED_LINKS_BEFORE_REBUILD = 10_000;"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "a",
-       "  private final AtomicLong removedLinks = new AtomicLong();"
-      ],
-      [
-       "a",
-       "  private volatile long rebuildAfterRemovedLinks = MIN_REMOVED_LINKS_BEFORE_REBUILD;"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "  public JCasbinAuthorizer("
-      ],
-      [
-       "c",
-       "      HibernateConfigurator hibernateConfigurator, ServerProperties serverProperties)"
-      ],
-      [
-       "h",
-       "@@ -267,13 +281,19 @@"
-      ],
-      [
-       "c",
-       "  void reloadFromStore() {"
       ]
      ],
      "truncated": true,
-     "additions": 111,
-     "deletions": 9
+     "additions": 133,
+     "deletions": 15
     }
    ],
    "track": {
