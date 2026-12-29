@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-29T01:19:26Z",
+ "generated_at": "2026-12-29T01:30:03Z",
  "stages": [
   "reported",
   "fix sent",
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 66312,
+   "stars": 66313,
    "forks": 14501,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -33052,18 +33052,106 @@
      "lines": [
       [
        "h",
-       "@@ -250,6 +250,8 @@"
+       "@@ -244,22 +244,26 @@"
+      ],
+      [
+       "c",
+       "          String schemaName = registeredModelInfo.getSchemaName();"
+      ],
+      [
+       "c",
+       "          RepositoryUtils.CatalogAndSchemaDao catalogAndSchemaDao ="
+      ],
+      [
+       "c",
+       "              RepositoryUtils.getCatalogAndSchemaDaoOrThrow(session, catalogName, schemaName);"
+      ],
+      [
+       "d",
+       "          NormalizedURL parentStorageLocation ="
+      ],
+      [
+       "d",
+       "              ExternalLocationUtils.getManagedStorageLocation("
+      ],
+      [
+       "a",
+       "          ExternalLocationUtils.ManagedStorageRoot storageRoot ="
+      ],
+      [
+       "a",
+       "              ExternalLocationUtils.resolveManagedStorageRoot("
+      ],
+      [
+       "c",
+       "                  catalogAndSchemaDao, this::getDefaultModelsStorageRoot);"
       ],
       [
        "c",
        "          NormalizedURL storageLocation ="
       ],
       [
-       "c",
+       "d",
        "              ExternalLocationUtils.getManagedLocationForModel(parentStorageLocation, modelId);"
       ],
       [
+       "d",
+       "          ExternalLocationUtils.validateNotOverlapWithRegisteredTables(session, storageLocation);"
+      ],
+      [
+       "d",
+       "          repositories"
+      ],
+      [
+       "d",
+       "              .getStorageLocationValidator()"
+      ],
+      [
+       "d",
+       "              .validateModelLocation(session, storageLocation);"
+      ],
+      [
+       "a",
+       "              ExternalLocationUtils.getManagedLocationForModel(storageRoot.location(), modelId);"
+      ],
+      [
+       "a",
+       "          // The name comes first, so that a repeated create reports the existing model and not an"
+      ],
+      [
+       "a",
+       "          // overlap of the new location."
+      ],
+      [
        "c",
+       "          SchemaInfoDAO schemaInfoDAO = catalogAndSchemaDao.schemaInfoDAO();"
+      ],
+      [
+       "c",
+       "          RegisteredModelInfoDAO existingRegisteredModel ="
+      ],
+      [
+       "c",
+       "              getRegisteredModelDao(session, schemaInfoDAO.getId(), registeredModelInfo.getName());"
+      ],
+      [
+       "c",
+       "          if (existingRegisteredModel != null) {"
+      ],
+      [
+       "c",
+       "            throw new BaseException("
+      ],
+      [
+       "c",
+       "                ErrorCode.ALREADY_EXISTS, \"Registered model already exists: \" + fullName);"
+      ],
+      [
+       "c",
+       "          }"
+      ],
+      [
+       "a",
        "          ExternalLocationUtils.validateNotOverlapWithRegisteredTables(session, storageLocation);"
       ],
       [
@@ -33072,24 +33160,20 @@
       ],
       [
        "a",
-       "              session, catalogAndSchemaDao, storageLocation);"
+       "              session, storageRoot, storageLocation);"
       ],
       [
-       "c",
+       "a",
        "          repositories"
       ],
       [
-       "c",
+       "a",
        "              .getStorageLocationValidator()"
-      ],
-      [
-       "c",
-       "              .validateModelLocation(session, storageLocation);"
       ]
      ],
-     "truncated": false,
-     "additions": 2,
-     "deletions": 0
+     "truncated": true,
+     "additions": 11,
+     "deletions": 7
     },
     {
      "path": "server/src/main/java/io/unitycatalog/server/persist/Repositories.java",
@@ -33157,102 +33241,10 @@
       [
        "c",
        "        Objects.requireNonNullElseGet(metrics, UnityCatalogMetrics::noop);"
-      ],
-      [
-       "c",
-       "    this.sessionFactory = sessionFactory;"
-      ],
-      [
-       "d",
-       "    this.externalLocationUtils = new ExternalLocationUtils(sessionFactory);"
-      ],
-      [
-       "a",
-       "    this.externalLocationUtils ="
-      ],
-      [
-       "a",
-       "        new ExternalLocationUtils("
-      ],
-      [
-       "a",
-       "            sessionFactory,"
-      ],
-      [
-       "a",
-       "            Stream.of("
-      ],
-      [
-       "a",
-       "                    ServerProperties.Property.TABLE_STORAGE_ROOT,"
-      ],
-      [
-       "a",
-       "                    ServerProperties.Property.MODEL_STORAGE_ROOT)"
-      ],
-      [
-       "a",
-       "                .map(serverProperties::get)"
-      ],
-      [
-       "a",
-       "                .filter(Objects::nonNull)"
-      ],
-      [
-       "a",
-       "                .map(NormalizedURL::from)"
-      ],
-      [
-       "a",
-       "                .toList());"
-      ],
-      [
-       "c",
-       "    this.ownedCloudCredentialVendor ="
-      ],
-      [
-       "c",
-       "        cloudCredentialVendor != null"
       ]
      ],
      "truncated": true,
      "additions": 12,
-     "deletions": 1
-    },
-    {
-     "path": "server/src/main/java/io/unitycatalog/server/persist/SchemaRepository.java",
-     "lines": [
-      [
-       "h",
-       "@@ -92,7 +92,8 @@"
-      ],
-      [
-       "c",
-       "                .validateSchemaStorageRoot(session, storageRoot);"
-      ],
-      [
-       "c",
-       "            NormalizedURL storageLocation ="
-      ],
-      [
-       "c",
-       "                ExternalLocationUtils.getManagedLocationForSchema(storageRoot, schemaId);"
-      ],
-      [
-       "d",
-       "            ExternalLocationUtils.validateStorageRootNotInDataSecurable(session, storageRoot);"
-      ],
-      [
-       "a",
-       "            ExternalLocationUtils.validateStorageRootNotInDataSecurable("
-      ],
-      [
-       "a",
-       "                session, storageRoot, storageLocation);"
-      ]
-     ],
-     "truncated": true,
-     "additions": 2,
      "deletions": 1
     }
    ],
@@ -33266,7 +33258,7 @@
       "maintainer": true,
       "path": null,
       "text": "On the earlier review that found no issues at d3d5bf11: thank you for walking through the default-root, query/fragment, owner-location and non-normalized cases in 7d27869ed. I checked them at the head and they hold, and the one small gap I saw (an escaped Azure lookup also parses escaped catalog rows from other accoun…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "comment",
@@ -33276,7 +33268,7 @@
       "maintainer": true,
       "path": null,
       "text": "Thanks for the detailed write-up on the review at d3d5bf11 and for covering Azure too. I agree the new catalog and schema checks and the Azure coverage at 9aecf593 settle those points. The Azure alias lookup still reads alias-spelled rows from other accounts for escaped paths, but that only costs a few extra parsed ro…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -33286,7 +33278,7 @@
       "maintainer": true,
       "path": null,
       "text": "Reviewed at 7d27869e: no issues found.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -33296,7 +33288,7 @@
       "maintainer": true,
       "path": null,
       "text": "Reviewed at 11e32a22: no blocking issues found.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -33306,7 +33298,7 @@
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/persist/utils/ExternalLocationUtilsTest.java",
       "text": "**Nit, medium probability:** The candidate query already excludes the other bucket The query now excludes `bucket2` before the authority comparison. The comment still says that only the authority check keeps this catalog separate. <details> <summary>Details</summary> **For example:** For a request in `bucket`, `isAtOr…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -33316,24 +33308,24 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
       "text": "**Nit, medium probability:** Queries and fragments also select the larger lookup `isPlainLocation` checks `%`, `?`, and `#`. The comment says that only an escape causes the table, staging-table, and model queries. <details> <summary>Details</summary> **For example:** A stored location such as `s3://bucket/root_123?que…",
-      "answered": false
+      "answered": true
      }
     ],
     "stage": 3,
-    "checks": "failing",
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-28T21:57:01Z",
-    "updated_at": "2026-12-29T00:45:37Z",
+    "last_push": "2026-12-29T01:12:26Z",
+    "updated_at": "2026-12-29T01:20:16Z",
     "conflicts": false,
     "last_comment": {
      "who": "shba24",
      "at": "2026-12-29T00:45:37Z",
      "maintainer": true
     },
-    "state": "action",
-    "waiting_on": "you",
-    "next": "shba24 left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 429
   },
@@ -119478,7 +119470,7 @@
     ],
     "last_push": "2026-12-16T18:44:41Z",
     "updated_at": "2026-12-21T22:14:09Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
     "state": "waiting",
     "waiting_on": "maintainers",
