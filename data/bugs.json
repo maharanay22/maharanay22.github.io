@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-29T16:30:21Z",
+ "generated_at": "2026-12-29T16:46:51Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 30845,
+   "stars": 30844,
    "forks": 6879,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -47656,91 +47656,75 @@
      "lines": [
       [
        "h",
-       "@@ -179,13 +179,21 @@"
+       "@@ -150,16 +150,33 @@"
       ],
       [
        "c",
-       "    // (Spark 4.2) or the stored ones (Spark 4.3). Leave the stored definition and dependencies"
+       "  }"
       ],
       [
        "c",
-       "    // alone then, since the server re-checks the dependencies it is sent: a metric view's YAML has"
+       ""
       ],
       [
        "c",
-       "    // none to derive, and a plain view's may name a dropped source table."
+       "  /**"
       ],
       [
        "d",
-       "    // The same query text under another schema names other tables, so compare the lineage sent"
+       "   * Replaces the view in place with `updateTable`, keeping its ID, owner, and grants. Spark's"
       ],
       [
        "d",
-       "    // (Spark's, or derived from the query text) with the stored one. Null means it could not be"
+       "   * default `createOrReplaceView` replaces, and creates on `NoSuchViewException`, so a missing view"
       ],
       [
        "d",
-       "    // derived, and then the stored lineage stays. So does none: a view created without lineage"
+       "   * or a non-view at `ident` is reported that way: over a table, the follow-up `createView` then"
       ],
       [
        "d",
-       "    // has nothing to compare with."
+       "   * fails and Spark reports its \"cannot replace a table with a view\" error."
       ],
       [
        "a",
-       "    // So with the same query text, the dependencies are sent in two cases only:"
+       "   * `CREATE OR REPLACE VIEW`: replaces the view, or creates it when it is missing, as Spark's"
       ],
       [
        "a",
-       "    //  - Spark passes others than the stored ones (a metric view was replaced). Its list is compared"
+       "   * default does. Spark's property changes call [[replaceView]] instead, so the override tells the"
       ],
       [
        "a",
-       "    //    before the tables of other catalogs are left out, so the stored list passed back always"
+       "   * two apart when the query text is the same: a replacement always records the tables the text"
       ],
       [
        "a",
-       "    //    counts as unchanged, whatever this session's catalogs are."
+       "   * names now, which can differ with the session's settings and catalogs."
       ],
       [
        "a",
-       "    //  - Spark passes none and the view's catalog or schema changed, so the text names other tables."
+       "   */"
       ],
       [
        "a",
-       "    //    Otherwise the derived list is not used: this session's catalogs can differ from the ones"
+       "  override def createOrReplaceView(ident: Identifier, view: View): View ="
       ],
       [
        "a",
-       "    //    the view was created with, for example when `spark_catalog` was a UC catalog then."
+       "    try {"
       ],
       [
        "a",
-       "    // Null means the lineage could not be derived, and then the stored lineage stays too."
-      ],
-      [
-       "c",
-       "    val definitionChanged = ct.getViewDefinition != existing.getViewDefinition"
-      ],
-      [
-       "c",
-       "    val storedDependencies = dependencyNames(existing.getViewDependencies)"
-      ],
-      [
-       "d",
-       "    val dependenciesChanged = ct.getViewDependencies != null && storedDependencies.nonEmpty &&"
+       "      updateExistingView(ident, view, isReplacement = true)"
       ],
       [
        "a",
-       "    val lineageMayChange = Option(view.viewDependencies()) match {"
+       "    } catch {"
       ],
       [
        "a",
-       "      case Some(deps) => dependencyNames(toUcDependencyList(tableNames(deps))) != storedDependencies"
-      ],
-      [
-       "a",
-       "      case None => creationContextChanged(existing, ct)"
+       "      case _: NoSuchViewException => createView(ident, view)"
       ],
       [
        "a",
@@ -47748,36 +47732,104 @@
       ],
       [
        "a",
-       "    val dependenciesChanged = lineageMayChange && ct.getViewDependencies != null &&"
+       ""
+      ],
+      [
+       "a",
+       "  /** `ALTER VIEW`: changes properties or schema binding, or the query (`ALTER VIEW ... AS`). */"
+      ],
+      [
+       "a",
+       "  override def replaceView(ident: Identifier, view: View): View ="
+      ],
+      [
+       "a",
+       "    updateExistingView(ident, view, isReplacement = false)"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * Replaces the view in place with `updateTable`, keeping its ID, owner, and grants. A missing"
+      ],
+      [
+       "a",
+       "   * view or a non-view at `ident` is reported as `NoSuchViewException`, on which"
+      ],
+      [
+       "a",
+       "   * [[createOrReplaceView]] creates the view: over a table, that `createView` then fails and Spark"
+      ],
+      [
+       "a",
+       "   * reports its \"cannot replace a table with a view\" error."
       ],
       [
        "c",
-       "      dependencyNames(ct.getViewDependencies) != storedDependencies"
-      ],
-      [
-       "c",
-       "    if (definitionChanged || dependenciesChanged) {"
-      ],
-      [
-       "c",
-       "      update.viewDefinition(ct.getViewDefinition).viewDependencies(ct.getViewDependencies)"
-      ],
+       "   *"
+      ]
+     ],
+     "truncated": true,
+     "additions": 83,
+     "deletions": 42
+    },
+    {
+     "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCSingleCatalogViewSupport.scala",
+     "lines": [
       [
        "h",
-       "@@ -237,18 +245,26 @@"
+       "@@ -44,6 +44,10 @@"
       ],
       [
        "c",
-       "      .viewDefinition(view.queryText())"
+       "  override def replaceView(ident: Identifier, view: View): View ="
+      ],
+      [
+       "c",
+       "    ucProxy.replaceView(ident, view)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  // Spark's default would call `replaceView`, which the proxy treats as an `ALTER VIEW`."
+      ],
+      [
+       "a",
+       "  override def createOrReplaceView(ident: Identifier, view: View): View ="
+      ],
+      [
+       "a",
+       "    ucProxy.createOrReplaceView(ident, view)"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "  override def dropView(ident: Identifier): Boolean ="
+      ],
+      [
+       "c",
+       "    ucProxy.dropView(ident)"
       ],
       [
        "c",
        ""
       ]
      ],
-     "truncated": true,
-     "additions": 54,
-     "deletions": 31
+     "truncated": false,
+     "additions": 4,
+     "deletions": 0
     },
     {
      "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCViewDependencies.scala",
@@ -47844,7 +47896,7 @@
       ],
       [
        "h",
-       "@@ -17,6 +19,9 @@"
+       "@@ -17,6 +19,11 @@"
       ],
       [
        "c",
@@ -47857,54 +47909,10 @@
       [
        "c",
        " * a successful derivation with no base tables (e.g. `SELECT 1`) yields `Some(Seq.empty)`."
-      ],
-      [
-       "a",
-       " *"
-      ],
-      [
-       "a",
-       " * Only tables of UC catalogs on the view's own server are listed, since the server rejects a view"
-      ],
-      [
-       "a",
-       " * with a dependency it cannot find; see [[collectTableDependencies]]."
-      ],
-      [
-       "c",
-       " */"
-      ],
-      [
-       "c",
-       "private[spark] object UCViewDependencies extends Logging {"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "h",
-       "@@ -28,13 +33,17 @@"
-      ],
-      [
-       "c",
-       "  def derive("
-      ],
-      [
-       "c",
-       "      queryText: String,"
-      ],
-      [
-       "c",
-       "      currentCatalog: String,"
-      ],
-      [
-       "d",
-       "      currentNamespace: Seq[String]): Option[Seq[String]] = {"
       ]
      ],
      "truncated": true,
-     "additions": 134,
+     "additions": 140,
      "deletions": 14
     }
    ],
@@ -107236,11 +107244,11 @@
     "approved_by": [],
     "last_push": "2026-12-03T04:08:13Z",
     "updated_at": "2026-12-03T04:45:55Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. A maintainer's approval is required before it can merge"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 98
   },
@@ -119748,7 +119756,7 @@
     ],
     "last_push": "2026-12-16T18:44:41Z",
     "updated_at": "2026-12-21T22:14:09Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
     "state": "waiting",
     "waiting_on": "maintainers",
