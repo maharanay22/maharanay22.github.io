@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-29T02:30:13Z",
+ "generated_at": "2026-12-29T02:53:26Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 30772,
+   "stars": 30774,
    "forks": 6875,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 66317,
+   "stars": 66318,
    "forks": 14501,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -329,6 +329,243 @@
   }
  ],
  "items": [
+  {
+   "kind": "fix",
+   "repo": "unitycatalog/unitycatalog",
+   "status": "review",
+   "title": "Reject schema comments the comment column cannot store with 400",
+   "date": "2026-12-29",
+   "created_at": "2026-12-29T02:30:02Z",
+   "merged_at": null,
+   "reported": true,
+   "pr": {
+    "number": 2874,
+    "url": "https://github.com/unitycatalog/unitycatalog/pull/2874"
+   },
+   "issue": null,
+   "proof": null,
+   "impact": {
+    "level": "medium",
+    "auto": true
+   },
+   "release": null,
+   "files": [
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/persist/SchemaRepository.java",
+     "lines": [
+      [
+       "h",
+       "@@ -55,6 +55,7 @@"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       "  public SchemaInfo createSchema(CreateSchema createSchema) {"
+      ],
+      [
+       "c",
+       "    ValidationUtils.validateSqlObjectName(createSchema.getName());"
+      ],
+      [
+       "a",
+       "    validateComment(createSchema.getComment());"
+      ],
+      [
+       "c",
+       "    String callerId = IdentityUtils.findPrincipalEmailAddress();"
+      ],
+      [
+       "c",
+       "    NormalizedURL storageRoot = NormalizedURL.from(createSchema.getStorageRoot());"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "h",
+       "@@ -113,6 +114,24 @@"
+      ],
+      [
+       "c",
+       "        Optional.of(Connection.TRANSACTION_READ_COMMITTED));"
+      ],
+      [
+       "c",
+       "  }"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  /**"
+      ],
+      [
+       "a",
+       "   * Checks a requested schema comment against the limits of the comment column, so that a comment"
+      ],
+      [
+       "a",
+       "   * it cannot store is a 400 rather than a server error. PostgreSQL cannot store a NUL character,"
+      ],
+      [
+       "a",
+       "   * and the column is {@link SchemaInfoDAO#MAX_COMMENT_LENGTH} long on H2 and PostgreSQL. The same"
+      ],
+      [
+       "a",
+       "   * limits apply on every database."
+      ],
+      [
+       "a",
+       "   */"
+      ],
+      [
+       "a",
+       "  private static void validateComment(String comment) {"
+      ],
+      [
+       "a",
+       "    if (comment == null) {"
+      ],
+      [
+       "a",
+       "      return;"
+      ],
+      [
+       "a",
+       "    }"
+      ],
+      [
+       "a",
+       "    ValidationUtils.checkArgument("
+      ],
+      [
+       "a",
+       "        comment.indexOf('\\0') < 0, \"Schema comment cannot contain the NUL character (\\\\u0000)\");"
+      ],
+      [
+       "a",
+       "    ValidationUtils.checkArgument("
+      ],
+      [
+       "a",
+       "        comment.length() <= SchemaInfoDAO.MAX_COMMENT_LENGTH,"
+      ],
+      [
+       "a",
+       "        \"Schema comment cannot be longer than %s UTF-16 code units\","
+      ],
+      [
+       "a",
+       "        SchemaInfoDAO.MAX_COMMENT_LENGTH);"
+      ],
+      [
+       "a",
+       "  }"
+      ],
+      [
+       "a",
+       ""
+      ]
+     ],
+     "truncated": true,
+     "additions": 20,
+     "deletions": 0
+    },
+    {
+     "path": "server/src/main/java/io/unitycatalog/server/service/IcebergRestCatalogService.java",
+     "lines": [
+      [
+       "h",
+       "@@ -342,10 +342,8 @@"
+      ],
+      [
+       "c",
+       "  /**"
+      ],
+      [
+       "c",
+       "   * Applies the Iceberg API's limits on a namespace comment: no NUL character, and at most {@link"
+      ],
+      [
+       "c",
+       "   * SchemaInfoDAO#MAX_COMMENT_LENGTH} UTF-16 code units. The comment is written to the schema's"
+      ],
+      [
+       "d",
+       "   * comment column rather than as a property, so the property checks do not cover it. These are"
+      ],
+      [
+       "d",
+       "   * limits of this API, not of what each database can store: a schema comment set through the UC"
+      ],
+      [
+       "d",
+       "   * REST API is not checked here, so there H2 keeps a NUL character, PostgreSQL fails on one with a"
+      ],
+      [
+       "d",
+       "   * server error, and MySQL keeps a longer comment (see docs/usage/api/iceberg.md)."
+      ],
+      [
+       "a",
+       "   * comment column rather than as a property, so the property checks do not cover it. The UC REST"
+      ],
+      [
+       "a",
+       "   * API has the same limits on a schema comment, which {@link SchemaRepository} checks."
+      ],
+      [
+       "c",
+       "   */"
+      ],
+      [
+       "c",
+       "  private static void validateNamespaceComment(String comment) {"
+      ],
+      [
+       "c",
+       "    if (comment == null) {"
+      ]
+     ],
+     "truncated": false,
+     "additions": 2,
+     "deletions": 4
+    }
+   ],
+   "track": {
+    "feedback": [
+     {
+      "kind": "review commented",
+      "who": "cschanhniem",
+      "at": "2026-12-29T02:32:13Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2874#pullrequestreview-6539229547",
+      "maintainer": false,
+      "path": null,
+      "text": "Static review of head commit cd05136ab8c4aaefcd633c99a0184ac4880c616d (nothing cloned, nothing run). No Critical or Required findings. Optional: this branch has diverged from main (1 commit ahead, 1 behind), and main has changed the wording of the NUL-character message. Main's `IcebergRestCatalogService` message, its…",
+      "answered": false
+     }
+    ],
+    "stage": 3,
+    "checks": "running",
+    "review": "commented",
+    "approved_by": [],
+    "last_push": "2026-12-29T02:03:29Z",
+    "updated_at": "2026-12-29T02:32:13Z",
+    "conflicts": false,
+    "last_comment": null,
+    "state": "action",
+    "waiting_on": "you",
+    "next": "cschanhniem left review comments. Reply or update the PR"
+   },
+   "id": 587
+  },
   {
    "kind": "fix",
    "repo": "lance-format/lance",
@@ -30226,7 +30463,7 @@
      "yili-db"
     ],
     "last_push": "2026-12-28T08:31:45Z",
-    "updated_at": "2026-12-29T01:55:03Z",
+    "updated_at": "2026-12-29T02:30:05Z",
     "conflicts": false,
     "last_comment": null,
     "state": "done",
