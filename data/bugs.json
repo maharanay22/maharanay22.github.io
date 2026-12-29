@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-29T08:04:39Z",
+ "generated_at": "2026-12-29T08:34:43Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 30813,
+   "stars": 30818,
    "forks": 6877,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -133,8 +133,8 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 51001,
-   "forks": 20933,
+   "stars": 51003,
+   "forks": 20936,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
    "downloads_month": 745944046,
@@ -283,8 +283,8 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 66335,
-   "forks": 14513,
+   "stars": 66336,
+   "forks": 14514,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
    "downloads_month": 129489626,
@@ -47896,6 +47896,56 @@
    "track": {
     "feedback": [
      {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-29T08:15:28Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#discussion_r5083481847",
+      "maintainer": true,
+      "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCViewDependencies.scala",
+      "text": "[AI Assisted] Can we call out that a metric view still needs at least one UC table on the view's endpoint? Please cover both create and replace when filtering removes the last dependency, including that the failed replace keeps the prior view.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-29T08:15:27Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#discussion_r5083481823",
+      "maintainer": true,
+      "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCProxyViewSupport.scala",
+      "text": "[AI Assisted] Can we distinguish a real same-text replacement from a property edit? Changing `spark.sql.caseSensitive` can change which tables the same SQL reads. I verified that the replacement reads both UC tables, but `getTable` still returns only the original dependency. Main records both.",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-29T08:15:27Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#discussion_r5083481831",
+      "maintainer": true,
+      "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCProxyViewSupport.scala",
+      "text": "[AI Assisted] What should happen when lineage is unknown and the definition changes? Sending `view_definition` without `view_dependencies` clears the old list. Can we make that case explicit and test it rather than saying omission preserves the list?",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-29T08:15:27Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#discussion_r5083481838",
+      "maintainer": true,
+      "path": "connectors/spark/src/test/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCViewDDLIntegrationTest.java",
+      "text": "[AI Assisted] Can we fold these six cases into the existing CTE, schema-change, dropped-source, REST, and metric-view scenarios? I tried the fold and kept the `getTable` assertions in each case. The cases don't need separate server starts.",
+      "answered": false
+     },
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-29T08:15:26Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#pullrequestreview-6541988719",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Can we settle the source policy first: which catalogs count as part of the view's server, and should replacement behavior be a separate change? The mixed-source creates now work, but a same-text replacement can change what Spark reads without updating the stored dependencies. Please preserve property-onl…",
+      "answered": false
+     },
+     {
       "kind": "review commented",
       "who": "timothyw553",
       "at": "2026-12-27T08:48:10Z",
@@ -47903,56 +47953,6 @@
       "maintainer": true,
       "path": null,
       "text": "left a few comments, mostly on preserving stored lineage during spark 4.2 property edits, filtering metric views and nested namespaces, and handling missing creation context. also one small comment on test assertions.",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-27T08:48:10Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#discussion_r5065369609",
-      "maintainer": true,
-      "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCProxyViewSupport.scala",
-      "text": "on spark 4.2, `ALTER VIEW ... SET TBLPROPERTIES` doesn't pass `viewDependencies` through, so if `spark_catalog` was backed by uc at creation time and loads as spark's built-in catalog during the property edit, the filter drops its tables and erases the stored lineage (or fails with 404 if a retained source table was d…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-27T08:48:10Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#discussion_r5065369613",
-      "maintainer": true,
-      "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCViewDependencies.scala",
-      "text": "if a non-uc catalog `ext` is active and has a nested namespace `nest.s.t`, spark resolves it as `ext.nest.s.t`, whereas `qualify` leaves it 3 parts so `isUCCatalog(qualified.head)` tries to load `nest` as a catalog and wipes out the whole dependency list (including valid uc tables in the same query). could we use the…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-27T08:48:10Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#discussion_r5065369618",
-      "maintainer": true,
-      "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCProxyViewSupport.scala",
-      "text": "to my understanding, spark fills `view.viewDependencies()` directly for metric views, so they hit this `Some(deps)` branch and still send non-uc sources like `spark_catalog.default.metric_src`. should we apply the same-server filter to spark-supplied dependencies when saving a metric view definition (without filtering…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-27T08:48:10Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#discussion_r5065369621",
-      "maintainer": true,
-      "path": "connectors/spark/src/main/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCProxyViewSupport.scala",
-      "text": "a rest-created view won't have the saved creation context properties, so `toView` falls back to `(t.getCatalogName, Array(t.getSchemaName))`, whereas returning `false` here treats a missing context as unchanged and leaves stored lineage empty on a same-sql replace under a different schema. should we share the `toView`…",
-      "answered": true
-     },
-     {
-      "kind": "inline comment",
-      "who": "timothyw553",
-      "at": "2026-12-27T08:48:10Z",
-      "url": "https://github.com/unitycatalog/unitycatalog/pull/2712#discussion_r5065369624",
-      "maintainer": true,
-      "path": "connectors/spark/src/test/scala-shims/spark-4.2-4.3/io/unitycatalog/spark/UCViewDDLIntegrationTest.java",
-      "text": "this doesn't check that the view actually started with empty lineage before the replace, which is the branch being tested. also the pr description says `testReplaceViewKeepsStoredLineageWhenASourceCatalogCannotBeLoaded` failed at the merge base, though it actually passed there and guards the `f0a3086b` follow-up. [cod…",
       "answered": true
      }
     ],
@@ -47963,12 +47963,12 @@
      "Sergey-Bar"
     ],
     "last_push": "2026-12-27T09:14:04Z",
-    "updated_at": "2026-12-28T19:08:51Z",
+    "updated_at": "2026-12-29T08:15:28Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review. Sergey-Bar approved it as a community reviewer"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 369
   },
