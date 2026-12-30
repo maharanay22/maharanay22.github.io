@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30T15:56:04Z",
+ "generated_at": "2026-12-30T17:01:14Z",
  "repo": "lance-format/lance",
  "items": [
   {
@@ -155,7 +155,7 @@
    "mergedAt": null,
    "checks": "failing",
    "review": null,
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "FirstSeen tells Lance to use only the first input row for each key. With an index on the key, Lance checked the update condition first, so when the first row did not pass, it used the next row for that key, which should have been skipped.",
     "impact": "Rust and Java users who upsert with FirstSeen and an update condition get a skipped duplicate written into the table when the key column has an index. The wrong row is written with no error, and the same merge gives another result without the index. Python does not offer this option, so Python users are not affected.",
@@ -233,7 +233,7 @@
    "state": "open",
    "createdAt": "2026-12-28T18:32:12Z",
    "mergedAt": null,
-   "checks": "running",
+   "checks": "failing",
    "review": null,
    "status": "In review",
    "explain": {
@@ -539,7 +539,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "When a merge matches rows on two or more indexed columns and one is a decimal-point number, Lance sorted minus zero before zero but then compared them as equal. The rows were not in the order the join needed, so it skipped some matches.",
     "impact": "Anyone who upserts or deletes on several indexed key columns, one of them a float such as a coordinate, can get duplicate rows or undeleted rows when the data holds both 0.0 and -0.0. There is no error. The upsert reports success and leaves the old row next to the new one. Turning the index off for the merge avoids it.",
@@ -651,7 +651,7 @@
    "mergedAt": null,
    "checks": "failing",
    "review": null,
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "A MemWAL search looks at rows on disk and at recent rows still in memory. The query is given as 32-bit floats. On disk it is converted to the column's type, but in memory that was done only for 16-bit columns, so a 64-bit column failed with a type mismatch.",
     "impact": "Anyone with a float64 vector column in a MemWAL table gets an error from every vector search that sees unflushed rows, so search stops working after each write until the next flush. It fails with an error; it does not return wrong rows. Float32 and float16 columns work. Passing the query as a one-row list array of float64 also works, but the documentation does not say so.",
@@ -665,7 +665,7 @@
    "state": "open",
    "createdAt": "2026-12-28T05:56:01Z",
    "mergedAt": null,
-   "checks": "running",
+   "checks": null,
    "review": null,
    "status": "In review",
    "explain": {
@@ -921,7 +921,7 @@
    "state": "open",
    "createdAt": "2026-12-28T05:40:25Z",
    "mergedAt": null,
-   "checks": "running",
+   "checks": "failing",
    "review": null,
    "status": "In review",
    "explain": {
