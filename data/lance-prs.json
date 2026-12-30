@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30T03:01:16Z",
+ "generated_at": "2026-12-30T05:11:08Z",
  "repo": "lance-format/lance",
  "items": [
   {
@@ -155,7 +155,7 @@
    "mergedAt": null,
    "checks": "failing",
    "review": null,
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "FirstSeen tells Lance to use only the first input row for each key. With an index on the key, Lance checked the update condition first, so when the first row did not pass, it used the next row for that key, which should have been skipped.",
     "impact": "Rust and Java users who upsert with FirstSeen and an update condition get a skipped duplicate written into the table when the key column has an index. The wrong row is written with no error, and the same merge gives another result without the index. Python does not offer this option, so Python users are not affected.",
@@ -539,7 +539,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "When a merge matches rows on two or more indexed columns and one is a decimal-point number, Lance sorted minus zero before zero but then compared them as equal. The rows were not in the order the join needed, so it skipped some matches.",
     "impact": "Anyone who upserts or deletes on several indexed key columns, one of them a float such as a coordinate, can get duplicate rows or undeleted rows when the data holds both 0.0 and -0.0. There is no error. The upsert reports success and leaves the old row next to the new one. Turning the index off for the merge avoids it.",
@@ -923,7 +923,7 @@
    "mergedAt": null,
    "checks": null,
    "review": null,
-   "status": "In review",
+   "status": "Updating after review",
    "explain": {
     "broken": "Lance reads filtered rows in small pieces and glues neighbouring pieces together to go faster. A dictionary column stores its distinct values once per fragment, and with int8 keys one piece can hold only 128 of them. When the glued pieces together have more distinct values than that, the gluing step failed and took the whole query with it, even though every fragment is valid.",
     "impact": "Filters, updates and searches fail outright on tables with small-key dictionary (categorical) columns once enough fragments are read together; creating a scalar index is enough to break a filter that worked before. The user sees 'Dictionary key bigger than the key type'. Lance itself creates tables like this: when a small-key dictionary fills up while writing, it starts a new file.",
