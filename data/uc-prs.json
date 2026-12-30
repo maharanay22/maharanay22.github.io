@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-29T18:44:52Z",
+ "generated_at": "2026-12-30T01:32:31Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -478,12 +478,9 @@
    "number": 2801,
    "title": "[Server] Release the Casbin roles that dropped tables, volumes, functions and models leave in memory",
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2801",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-25T01:50:19Z",
-   "mergedAt": null,
-   "checks": "passing",
-   "review": "APPROVED",
-   "status": "In review",
+   "mergedAt": "2026-12-30T00:48:44Z",
    "explain": {
     "broken": "When authorization is on, every object is linked to its parent in the permission library (Casbin). Dropping the object removes the link, but the library keeps an internal record for each name that was ever linked and never frees it. The server only rebuilds the library's state on a policy reload, which a single server with the default settings never does.",
     "impact": "A long-running server with authorization on loses about 540 bytes of memory for every table, volume, function, model or schema that is dropped, and never gets it back until restart: 8,000 table drops through the API kept 8,000 extra objects and 4.3 MB; 500,000 drops kept 285 MB. Servers whose users or jobs create and drop tables all the time (ETL staging tables, test schemas) slowly fill the heap and eventually crash with out-of-memory. Nothing else grew in a soak of about 200,000 mixed requests (file handles, threads, database connections and pending requests stayed flat).",
@@ -524,7 +521,7 @@
    "state": "open",
    "createdAt": "2026-12-25T00:24:28Z",
    "mergedAt": null,
-   "checks": "passing",
+   "checks": "running",
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
@@ -825,12 +822,9 @@
    "number": 2769,
    "title": "[Server] Answer unrouted requests with 404 or 405, not 500, when authorization is enabled",
    "url": "https://github.com/unitycatalog/unitycatalog/pull/2769",
-   "state": "open",
+   "state": "merged",
    "createdAt": "2026-12-23T19:17:14Z",
-   "mergedAt": null,
-   "checks": "passing",
-   "review": "REVIEW_REQUIRED",
-   "status": "In review",
+   "mergedAt": "2026-12-30T00:46:58Z",
    "explain": {
     "broken": "When authorization is turned on, the server's permission check runs on every request, even ones for URLs or HTTP methods the server doesn't have. For those it can't find a handler to check, so it crashes with 'Couldn't unwrap service.' and the client gets HTTP 500 instead of 404 Not Found or 405 Method Not Allowed. Without authorization the same requests correctly get 404/405.",
     "impact": "Every deployment with authorization enabled answers requests for unsupported endpoints (for example Iceberg's list-views, or the Delta temporary-path-credentials endpoint that is in api/delta.yaml but not served) with a 500 server error instead of 404/405. Iceberg clients that don't check the advertised endpoint list get a body they cannot parse, which is exactly the problem #1836 fixed for servers without authorization. Monitoring counts these as server failures, the server log fills with stack traces, and clients that retry on 5xx retry requests that can never succeed.",
