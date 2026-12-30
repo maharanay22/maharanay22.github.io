@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-30T00:29:06Z",
+ "generated_at": "2026-12-30T00:42:50Z",
  "stages": [
   "reported",
   "fix sent",
@@ -312,7 +312,7 @@
     "CLI"
    ],
    "stars": 1520,
-   "forks": 323,
+   "forks": 324,
    "package": "pydantic-settings",
    "impact": "Settings read field names correctly when validate_by_alias=False is used with pydantic 2.14.",
    "downloads_month": 593656586,
@@ -10617,11 +10617,11 @@
     "approved_by": [],
     "last_push": "2026-12-28T08:59:05Z",
     "updated_at": "2026-12-28T20:06:09Z",
-    "conflicts": false,
+    "conflicts": true,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "The branch conflicts with main. Rebase it"
    },
    "id": 544
   },
@@ -23045,7 +23045,47 @@
      "lines": [
       [
        "h",
-       "@@ -97,13 +97,28 @@"
+       "@@ -36,6 +36,9 @@"
+      ],
+      [
+       "c",
+       "public final class StorageCleanupWorker implements AutoCloseable {"
+      ],
+      [
+       "c",
+       "  private static final Logger LOGGER = LoggerFactory.getLogger(StorageCleanupWorker.class);"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "  /** Failures in a row that end a poll: the cause is then likely shared, not one bad task. */"
+      ],
+      [
+       "a",
+       "  static final int MAX_CONSECUTIVE_FAILURES = 5;"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "  private final CleanupTaskRepository taskRepository;"
+      ],
+      [
+       "c",
+       "  private final FileOperations fileOperations;"
+      ],
+      [
+       "c",
+       "  private final Clock clock;"
+      ],
+      [
+       "h",
+       "@@ -97,13 +100,40 @@"
       ],
       [
        "c",
@@ -23097,75 +23137,35 @@
       ],
       [
        "a",
-       "   * Cleans ready tasks one after another until none is ready, an attempt loses its lease, or {@code"
+       "   * Cleans ready tasks one after another until none is ready, an attempt loses its lease, {@link"
       ],
       [
        "a",
-       "   * owner} shuts down. Taking only one task per poll would let a backlog of more drops than polls"
+       "   * #MAX_CONSECUTIVE_FAILURES} attempts in a row fail, or {@code owner} shuts down. Taking only one"
       ],
       [
        "a",
-       "   * grow without bound. A failed attempt does not end the poll: its task waits for the retry"
+       "   * task per poll would let a backlog of more drops than polls grow without bound. A failed attempt"
       ],
       [
        "a",
-       "   * backoff, so the next claim takes another one. An attempt that lost its lease left its task"
+       "   * does not end the poll: its task waits for the retry backoff, so the next claim takes another"
       ],
       [
        "a",
-       "   * ready, so claiming on could take the same task again in a tight loop. The owner is checked"
+       "   * one. Several failures in a row do end it, so that a storage outage or a revoked credential does"
       ],
       [
        "a",
-       "   * rather than the interrupt flag, which a cancelled attempt clears."
+       "   * not send the whole backlog to storage in one poll; the next poll goes on with the tasks behind"
       ],
       [
        "a",
-       "   */"
-      ],
-      [
-       "a",
-       "  void pollQuietly(ScheduledExecutorService owner) {"
-      ],
-      [
-       "c",
-       "    try {"
-      ],
-      [
-       "d",
-       "      runOnce();"
-      ],
-      [
-       "a",
-       "      while (!owner.isShutdown()) {"
-      ],
-      [
-       "a",
-       "        Attempt attempt = attempt();"
-      ],
-      [
-       "a",
-       "        if (attempt == Attempt.NONE || attempt == Attempt.LEASE_LOST) {"
-      ],
-      [
-       "a",
-       "          return;"
-      ],
-      [
-       "a",
-       "        }"
-      ],
-      [
-       "a",
-       "      }"
-      ],
-      [
-       "c",
-       "    } catch (Throwable t) {"
+       "   * them. An attempt that lost its lease left its task ready, so claiming on could take the same"
       ]
      ],
      "truncated": true,
-     "additions": 41,
+     "additions": 56,
      "deletions": 10
     },
     {
@@ -23315,7 +23315,7 @@
       "maintainer": false,
       "path": null,
       "text": "Thanks for the quick fix @maharanay22 ! I tried 304207d33 with two workers draining the same 100 tasks on H2. In 5 of 5 runs they split the work about evenly, with nothing left over and nothing cleaned twice. Looks good to me. One non-blocking question: since a failure no longer ends the poll, an outage or a revoked c…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "comment",
@@ -23328,21 +23328,21 @@
       "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-28T15:23:18Z",
-    "updated_at": "2026-12-29T23:54:42Z",
+    "last_push": "2026-12-30T00:03:37Z",
+    "updated_at": "2026-12-30T00:25:06Z",
     "conflicts": false,
     "last_comment": {
      "who": "vanalex",
      "at": "2026-12-29T23:54:42Z",
      "maintainer": false
     },
-    "state": "action",
-    "waiting_on": "you",
-    "next": "vanalex commented. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 482
   },
