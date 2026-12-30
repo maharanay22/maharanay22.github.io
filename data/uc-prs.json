@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30T08:17:53Z",
+ "generated_at": "2026-12-30T08:42:58Z",
  "repo": "unitycatalog/unitycatalog",
  "items": [
   {
@@ -811,11 +811,11 @@
    "mergedAt": null,
    "checks": "passing",
    "review": "REVIEW_REQUIRED",
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
-    "broken": "When Spark creates a table in Unity Catalog, the connector stores each column's type as JSON. For a string column with a collation (for example case-insensitive UTF8_LCASE) it writes the type as 'string collate UTF8_LCASE'. Spark and Delta themselves write such a column as type 'string' plus a '__COLLATIONS' note in the column's metadata. The server checks Delta table columns against the Delta type list and does not know 'string collate ...'.",
-    "impact": "Any Spark user who creates a Delta table with a collated top-level string column (or a collated array element or map value) in a Unity Catalog catalog gets HTTP 400 'Invalid type_json ... Unsupported Delta primitive type: string collate UTF8_LCASE', so the table cannot be created at all. Collated strings inside a STRUCT already worked. For other table formats the server stores the odd form, which other readers of type_json do not expect.",
-    "fix": "The connector now writes each column exactly as Spark's own StructField JSON (type 'string', collation under '__COLLATIONS'), which the server accepts. View columns (Spark 4.2) are read back with their collations, and the '__COLLATIONS' key is kept out of the column metadata Spark gets on table load. Columns without collations are written exactly as before, and old type_json values still load."
+    "broken": "For a string column with a collation (for example case-insensitive UTF8_LCASE), the connector writes the column type as 'string collate UTF8_LCASE'. Spark and Delta write 'string' plus a '__COLLATIONS' note, and the server accepts only that form for Delta tables.",
+    "impact": "Registering an existing Delta table with such a column from a Spark session without Delta's own catalog fails with HTTP 400. With Delta's catalog loaded, Delta 4.5.0 refuses new tables with these columns itself, so this change does not help there. For other table formats the server stores the odd form, which other readers of type_json do not expect.",
+    "fix": "The connector writes each table column exactly as Spark's own StructField JSON, which the server accepts. Once the update in Approvals is sent, view columns are stored as before."
    }
   },
   {
@@ -935,9 +935,9 @@
    "review": "REVIEW_REQUIRED",
    "status": "In review",
    "explain": {
-    "broken": "Since #2614, the local mode reads a function's result as a pickle file instead of JSON. A function can write that file itself and fill a dict with millions of different numbers that all have the same hash. Python then needs a comparison against every earlier key for each new key, so loading takes hours.",
+    "broken": "Since #2614, the local mode reads a function's result as a pickle file instead of JSON. A function can write that file itself and fill a dict with keys that are very slow to insert, for example millions of numbers with the same hash. Loading it can take hours.",
     "impact": "The application that called the function (for example an agent) hangs while reading the result. This happens after the function's own time limit, so no timeout stops it. #2614 is not released yet, so no user has hit it.",
-    "fix": "The check that already runs before loading now also counts, for each dict, keys that share a hash and refuses the result when more than 16 do. It also refuses sets and tuple keys up front; those were always rejected afterwards anyway."
+    "fix": "The check that runs before loading now inserts the keys itself under a time limit and refuses the result when that takes too long. It also counts the memory of those keys, and refuses sets, tuple keys and a few other slow cases up front."
    }
   },
   {
