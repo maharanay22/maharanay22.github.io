@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30T12:46:45Z",
+ "generated_at": "2026-12-30T15:56:04Z",
  "repo": "lance-format/lance",
  "items": [
   {
@@ -233,9 +233,9 @@
    "state": "open",
    "createdAt": "2026-12-28T18:32:12Z",
    "mergedAt": null,
-   "checks": null,
+   "checks": "running",
    "review": null,
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "A text search filtered by a vector search gives back rows unsorted, so asking for the best 3 matches can return the 3 worst. Text searches on a column without an index also came back unsorted when no limit was set.",
     "impact": "Hybrid queries that rank by text and restrict by vector similarity (full_text_query plus a VectorSearchQuery filter, prefilter=True) with a limit return an arbitrary, often the lowest-scoring, set of rows instead of the best matches, without an error. Searches without a limit on unindexed text only lose their order.",
@@ -665,9 +665,9 @@
    "state": "open",
    "createdAt": "2026-12-28T05:56:01Z",
    "mergedAt": null,
-   "checks": null,
+   "checks": "running",
    "review": null,
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "The MemWAL scanner reads a table together with rows that are not merged into it yet. It compared 32-bit decimals in a way that never matches, and did not know Lance's own filter functions.",
     "impact": "Anyone filtering a MemWAL LsmScanner on a float32 column with a decimal value such as 0.1 silently gets no rows, and filters that use the JSON functions or contains_tokens fail. The same filters work on the dataset itself. Python, Java and Rust are all affected.",
@@ -921,9 +921,9 @@
    "state": "open",
    "createdAt": "2026-12-28T05:40:25Z",
    "mergedAt": null,
-   "checks": null,
+   "checks": "running",
    "review": null,
-   "status": "Updating after review",
+   "status": "In review",
    "explain": {
     "broken": "Lance reads filtered rows in small pieces and glues neighbouring pieces together to go faster. A dictionary column stores its distinct values once per fragment, and with int8 keys one piece can hold only 128 of them. When the glued pieces together have more distinct values than that, the gluing step failed and took the whole query with it, even though every fragment is valid.",
     "impact": "Filters, updates and searches fail outright on tables with small-key dictionary (categorical) columns once enough fragments are read together; creating a scalar index is enough to break a filter that worked before. The user sees 'Dictionary key bigger than the key type'. Lance itself creates tables like this: when a small-key dictionary fills up while writing, it starts a new file.",
