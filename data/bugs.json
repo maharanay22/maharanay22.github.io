@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2026-12-30T08:27:47Z",
+ "generated_at": "2026-12-30T08:42:31Z",
  "stages": [
   "reported",
   "fix sent",
@@ -105,7 +105,7 @@
     "Streaming",
     "GenAI Eval"
    ],
-   "stars": 30897,
+   "stars": 30898,
    "forks": 6870,
    "package": "mlflow",
    "impact": "Keeps MLflow's AI gateway and tracking reliable: streaming responses carry correct content, token usage and tool definitions across Databricks, Mistral, Anthropic and Gemini, async logging keeps batches in order, and GenAI scorers accept NumPy values.",
@@ -133,7 +133,7 @@
     "Reductions",
     "String regex"
    ],
-   "stars": 51019,
+   "stars": 51020,
    "forks": 20954,
    "package": "pandas",
    "impact": "Correct results for Arrow-backed data in pandas 3: regex classes match Unicode and Python whitespace, Series.mode works on booleans, and ffill/bfill no longer return a view that silently changes the original.",
@@ -283,7 +283,7 @@
     "Streaming",
     "Tool Calls"
    ],
-   "stars": 66393,
+   "stars": 66394,
    "forks": 14552,
    "package": "litellm",
    "impact": "In review: proxy keeps its internal callbacks, including per-model budget limits, when callbacks is configured as a single string.",
@@ -30085,18 +30085,69 @@
     }
    ],
    "track": {
-    "feedback": [],
+    "feedback": [
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-30T08:27:34Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2751#discussion_r5095873072",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
+      "text": "[AI Assisted] nit: a dict's key table is dropped only when the dict goes into another value, so a tuple of rows keeps every row's table charged until `TUPLE`, while a list drops them every 1000 rows at `APPENDS`. With a 1 MB limit, 8000 one-key rows pass as a list and are refused as a tuple; main accepts both, and `to…",
+      "answered": false
+     },
+     {
+      "kind": "review commented",
+      "who": "yili-db",
+      "at": "2026-12-30T08:27:33Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2751#pullrequestreview-6557431214",
+      "maintainer": true,
+      "path": null,
+      "text": "[AI Assisted] Thanks for the follow-up. Inserting the keys in the scan, in the order the load does and under one time budget, bounds the load in a general way and lets the valid dicts the per-hash count refused load again; I ran the new tests at this head on Python 3.12 and 3.10, and against main's executor, where 12…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-30T08:27:33Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2751#discussion_r5095873038",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
+      "text": "[AI Assisted] This count now includes the table that holds each dict's keys, which is the largest part for a dict-heavy result, but the message still describes only 64 bytes for each list, tuple, dict or set and 8 for each item. The local-mode section of `docs/ai/client.md` describes the count the same way and does no…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-30T08:27:33Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2751#discussion_r5095873050",
+      "maintainer": true,
+      "path": "ai/core/src/unitycatalog/ai/core/executor/local_subprocess.py",
+      "text": "[AI Assisted] Why a fixed 10 seconds rather than `EXECUTOR_MAX_CPU_TIME_LIMIT`? The function builds the same dicts in the subprocess under that limit, whose default is also 10 seconds. A user who raises it for a heavier function can get a result that the subprocess built in time and the caller then refuses, and the er…",
+      "answered": false
+     },
+     {
+      "kind": "inline comment",
+      "who": "yili-db",
+      "at": "2026-12-30T08:27:33Z",
+      "url": "https://github.com/unitycatalog/unitycatalog/pull/2751#discussion_r5095873057",
+      "maintainer": true,
+      "path": "ai/core/tests/core/test_local_subprocess_executor.py",
+      "text": "[AI Assisted] Two of the new paths have no test: the budget shared by all dicts (resetting `key_seconds` in each `add_keys` call passes every test here) and a list or dict used as a dict key (removing the `isinstance(key, _Container)` branch passes too). These two fail with either change, pass at this head and take we…",
+      "answered": false
+     }
+    ],
     "stage": 4,
     "checks": "passing",
-    "review": "waiting",
+    "review": "commented",
     "approved_by": [],
     "last_push": "2026-12-28T05:44:01Z",
-    "updated_at": "2026-12-28T19:08:49Z",
+    "updated_at": "2026-12-30T08:27:34Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "waiting",
-    "waiting_on": "maintainers",
-    "next": "Tests pass. Waiting for a maintainer to review"
+    "state": "action",
+    "waiting_on": "you",
+    "next": "yili-db left review comments. Reply or update the PR"
    },
    "id": 444
   },
@@ -107339,11 +107390,11 @@
     "approved_by": [],
     "last_push": "2026-12-03T04:08:13Z",
     "updated_at": "2026-12-03T04:45:55Z",
-    "conflicts": true,
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "The branch conflicts with main. Rebase it"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. A maintainer's approval is required before it can merge"
    },
    "id": 98
   },
