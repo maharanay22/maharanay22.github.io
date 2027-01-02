@@ -1,6 +1,6 @@
 {
  "login": "maharanay22",
- "generated_at": "2027-01-02T00:39:23Z",
+ "generated_at": "2027-01-02T00:49:19Z",
  "stages": [
   "reported",
   "fix sent",
@@ -24126,13 +24126,13 @@
     "checks": "passing",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-29T09:23:51Z",
-    "updated_at": "2026-12-29T18:12:46Z",
-    "conflicts": true,
+    "last_push": "2026-12-30T19:32:37Z",
+    "updated_at": "2027-01-02T00:35:37Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "The branch conflicts with main. Rebase it"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 477
   },
@@ -24292,13 +24292,13 @@
     "checks": "passing",
     "review": "waiting",
     "approved_by": [],
-    "last_push": "2026-12-29T09:23:51Z",
-    "updated_at": "2026-12-29T18:12:49Z",
-    "conflicts": true,
+    "last_push": "2026-12-30T19:32:35Z",
+    "updated_at": "2027-01-02T00:35:34Z",
+    "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "The branch conflicts with main. Rebase it"
+    "state": "waiting",
+    "waiting_on": "maintainers",
+    "next": "Tests pass. Waiting for a maintainer to review"
    },
    "id": 476
   },
@@ -25403,110 +25403,42 @@
    "release": null,
    "files": [
     {
-     "path": "server/src/main/java/io/unitycatalog/server/migrate/SchemaMigrator.java",
+     "path": "server/src/main/java/io/unitycatalog/server/migrate/DropRangeCheckMigration.java",
      "lines": [
       [
        "h",
-       "@@ -40,6 +40,7 @@"
+       "@@ -35,10 +35,18 @@"
       ],
       [
        "c",
-       "import java.util.concurrent.locks.ReentrantLock;"
+       "       AND cc.constraint_name = tc.constraint_name"
       ],
       [
        "c",
-       "import java.util.function.BiConsumer;"
+       "      WHERE tc.constraint_type = 'CHECK'"
       ],
       [
        "c",
-       "import java.util.function.BiFunction;"
+       "        AND tc.table_schema = %s"
+      ],
+      [
+       "d",
+       "        AND LOWER(tc.table_name) = ?"
       ],
       [
        "a",
-       "import java.util.function.Supplier;"
+       "        AND %s = ?"
       ],
       [
        "c",
-       "import java.util.regex.Matcher;"
+       "        AND cc.check_clause = ?"
       ],
       [
        "c",
-       "import java.util.regex.Pattern;"
+       "      \"\"\";"
       ],
       [
        "c",
-       "import java.util.stream.Collectors;"
-      ],
-      [
-       "h",
-       "@@ -627,6 +628,10 @@"
-      ],
-      [
-       "c",
-       "   * for the first: on H2, one in this process. Returns the number of steps it ran or recorded."
-      ],
-      [
-       "c",
-       "   */"
-      ],
-      [
-       "c",
-       "  public int upgradeSchema() {"
-      ],
-      [
-       "a",
-       "    return inRootLocaleOnH2(this::upgradeSchemaUnderLock);"
-      ],
-      [
-       "a",
-       "  }"
-      ],
-      [
-       "a",
-       ""
-      ],
-      [
-       "a",
-       "  private int upgradeSchemaUnderLock() {"
-      ],
-      [
-       "c",
-       "    try (RunLock lock = RunLock.acquire(dataSource, kind)) {"
-      ],
-      [
-       "c",
-       "      refuseIfUnsupported(state());"
-      ],
-      [
-       "c",
-       "      requireValidHistory(true);"
-      ],
-      [
-       "h",
-       "@@ -697,6 +702,44 @@"
-      ],
-      [
-       "c",
-       ""
-      ],
-      [
-       "c",
-       "  /** {@link #checkSchema(PrintStream)} printing in {@code style}. */"
-      ],
-      [
-       "c",
-       "  int checkSchema(PrintStream out, ConsoleTable style) {"
-      ],
-      [
-       "a",
-       "    return inRootLocaleOnH2(() -> checkSchemaInCurrentLocale(out, style));"
-      ],
-      [
-       "a",
-       "  }"
-      ],
-      [
-       "a",
        ""
       ],
       [
@@ -25515,20 +25447,88 @@
       ],
       [
        "a",
-       "   * Runs {@code action} with {@link Locale#ROOT} as the JVM's default locale when the database is"
+       "   * The table name of {@link #STANDARD_LOOKUP} in lower case on H2. H2's {@code LOWER()} follows"
       ],
       [
        "a",
-       "   * H2, whose LOWER() and UPPER() follow that default. In Turkish or Azerbaijani, LOWER() turns the"
+       "   * the JVM's default locale: in Turkish or Azerbaijani it turns the I of UC_FUNCTIONS into a"
       ],
       [
        "a",
-       "   * I of UC_FUNCTIONS into a dotless i, so the CHECK lookup of V25 finds nothing and setting up or"
+       "   * dotless i, and the lookup finds nothing. The steps' tables have ASCII names."
+      ],
+      [
+       "a",
+       "   */"
+      ],
+      [
+       "a",
+       "  private static final String H2_TABLE_NAME ="
+      ],
+      [
+       "a",
+       "      \"TRANSLATE(tc.table_name, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')\";"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "c",
+       "  private static final String POSTGRES_LOOKUP ="
+      ],
+      [
+       "c",
+       "      \"\"\""
+      ],
+      [
+       "c",
+       "      SELECT con.conname"
+      ],
+      [
+       "h",
+       "@@ -131,8 +139,8 @@"
+      ],
+      [
+       "c",
+       "      Connection connection, DatabaseKind kind, String expectedClause) throws SQLException {"
+      ],
+      [
+       "c",
+       "    String lookupSql ="
+      ],
+      [
+       "c",
+       "        switch (kind) {"
+      ],
+      [
+       "d",
+       "          case H2 -> STANDARD_LOOKUP.formatted(\"CURRENT_SCHEMA\");"
+      ],
+      [
+       "d",
+       "          case MYSQL -> STANDARD_LOOKUP.formatted(\"DATABASE()\");"
+      ],
+      [
+       "a",
+       "          case H2 -> STANDARD_LOOKUP.formatted(\"CURRENT_SCHEMA\", H2_TABLE_NAME);"
+      ],
+      [
+       "a",
+       "          case MYSQL -> STANDARD_LOOKUP.formatted(\"DATABASE()\", \"LOWER(tc.table_name)\");"
+      ],
+      [
+       "c",
+       "          case POSTGRESQL -> POSTGRES_LOOKUP;"
+      ],
+      [
+       "c",
+       "        };"
       ]
      ],
      "truncated": true,
-     "additions": 47,
-     "deletions": 0
+     "additions": 11,
+     "deletions": 3
     }
    ],
    "track": {
@@ -25541,20 +25541,20 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/migrate/SchemaMigrator.java",
       "text": "**Blocker, medium probability:** Concurrent H2 queries return different results during migration `Locale.setDefault(Locale.ROOT)` affects every thread, but `ROOT_LOCALE_LOCK` only coordinates migrator calls. Concurrent H2 queries can therefore return **different results** while a migration runs. <details> <summary>Det…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-26T04:46:09Z",
-    "updated_at": "2026-12-30T20:49:26Z",
+    "last_push": "2026-12-30T19:37:17Z",
+    "updated_at": "2027-01-02T00:40:22Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "shba24 left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 471
   },
@@ -25699,7 +25699,7 @@
      "lines": [
       [
        "h",
-       "@@ -40,6 +40,7 @@"
+       "@@ -40,6 +40,11 @@"
       ],
       [
        "c",
@@ -25715,7 +25715,23 @@
       ],
       [
        "a",
-       "from unitycatalog.ai.core.utils.json_argument_utils import _parameter_type, convert_json_argument"
+       "from unitycatalog.ai.core.utils.json_argument_utils import ("
+      ],
+      [
+       "a",
+       "    _parameter_type,"
+      ],
+      [
+       "a",
+       "    convert_json_argument,"
+      ],
+      [
+       "a",
+       "    convert_sql_default,"
+      ],
+      [
+       "a",
+       ")"
       ],
       [
        "c",
@@ -25731,7 +25747,7 @@
       ],
       [
        "h",
-       "@@ -840,7 +841,7 @@"
+       "@@ -840,7 +845,7 @@"
       ],
       [
        "c",
@@ -25767,7 +25783,7 @@
       ],
       [
        "h",
-       "@@ -923,15 +924,23 @@"
+       "@@ -923,15 +928,23 @@"
       ],
       [
        "c",
@@ -25800,27 +25816,139 @@
       [
        "c",
        "    \"\"\""
-      ],
-      [
-       "d",
-       "    Fills omitted parameters with their literal defaults for local execution, which runs only"
-      ],
-      [
-       "d",
-       "    the Python body and cannot evaluate a SQL expression default such as current_date()."
-      ],
-      [
-       "a",
-       "    Returns the arguments for local execution. Omitted parameters get their literal defaults,"
-      ],
-      [
-       "a",
-       "    since local execution runs only the Python body and cannot evaluate a SQL expression default"
       ]
      ],
      "truncated": true,
-     "additions": 19,
+     "additions": 25,
      "deletions": 6
+    },
+    {
+     "path": "ai/core/src/unitycatalog/ai/core/utils/json_argument_utils.py",
+     "lines": [
+      [
+       "h",
+       "@@ -76,6 +76,64 @@"
+      ],
+      [
+       "c",
+       "    return _convert_json_scalar(name, value, column_type, _convert_json_value)"
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "c",
+       ""
+      ],
+      [
+       "a",
+       "# The DATE and TIMESTAMP text that a SQL cast reads: fields may have one digit, and the month, the"
+      ],
+      [
+       "a",
+       "# day and the time may be left out. ISO 8601 parsing needs two digits and the whole date."
+      ],
+      [
+       "a",
+       "_SQL_DATE_RE = re.compile("
+      ],
+      [
+       "a",
+       "    r\"(\\d{4})(?:-(\\d{1,2})(?:-(\\d{1,2})(?:[ T](.*))?)?)?\", re.ASCII | re.DOTALL"
+      ],
+      [
+       "a",
+       ")"
+      ],
+      [
+       "a",
+       "_SQL_TIME_RE = re.compile("
+      ],
+      [
+       "a",
+       "    r\"(\\d{1,2})(?::(\\d{1,2})(?::(\\d{1,2})(?:\\.(\\d*))?)?)?\""
+      ],
+      [
+       "a",
+       "    r\" *(?:(Z|UTC|GMT)|([+-])(\\d{1,2})(?::?(\\d{1,2}))?)?\","
+      ],
+      [
+       "a",
+       "    re.ASCII,"
+      ],
+      [
+       "a",
+       ")"
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       ""
+      ],
+      [
+       "a",
+       "def _sql_datetime_to_iso(text: str, column_type: str) -> str:"
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    Rewrites the text of a DATE, TIMESTAMP or TIMESTAMP_NTZ default in ISO 8601 form, or returns"
+      ],
+      [
+       "a",
+       "    it unchanged if it has another form. As in a SQL cast, a DATE ignores what follows the day,"
+      ],
+      [
+       "a",
+       "    and a TIMESTAMP_NTZ ignores the time zone."
+      ],
+      [
+       "a",
+       "    \"\"\""
+      ],
+      [
+       "a",
+       "    date_match = _SQL_DATE_RE.fullmatch(text.strip())"
+      ],
+      [
+       "a",
+       "    if not date_match:"
+      ],
+      [
+       "a",
+       "        return text"
+      ],
+      [
+       "a",
+       "    year, month, day, rest = date_match.groups()"
+      ],
+      [
+       "a",
+       "    date = f\"{year}-{int(month or 1):02}-{int(day or 1):02}\""
+      ],
+      [
+       "a",
+       "    if column_type == \"DATE\" or not rest:"
+      ],
+      [
+       "a",
+       "        return date"
+      ],
+      [
+       "a",
+       "    time_match = _SQL_TIME_RE.fullmatch(rest)"
+      ]
+     ],
+     "truncated": true,
+     "additions": 58,
+     "deletions": 0
     }
    ],
    "track": {
@@ -27522,7 +27650,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Good to merge with the two suggestions applied. The folded Parquet cases preserve the earlier checks, and the Delta case verifies that both columns are computed. Optional: A Delta snapshot assertion could also verify the stored generation expression, identity mode, and step. `CatalogV2UtilSuite` already…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -27532,7 +27660,7 @@
       "maintainer": true,
       "path": "connectors/spark/src/test/java/io/unitycatalog/spark/DeltaExternalTableReadWriteTest.java",
       "text": "[AI Assisted] Can we keep the positional write from #2232 in the same session? Naming the input columns no longer checks whether an insert binds a middle partition column by position. [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -27542,20 +27670,20 @@
       "maintainer": true,
       "path": "connectors/spark/src/test/java/io/unitycatalog/spark/UCProxySuite.java",
       "text": "[AI Assisted] Spark still checks whether the table exists. The rejected-column cases verify that no create request is sent. [code]",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-28T08:31:44Z",
-    "updated_at": "2026-12-30T19:55:05Z",
+    "last_push": "2027-01-02T00:17:50Z",
+    "updated_at": "2027-01-02T00:40:14Z",
     "conflicts": false,
     "last_comment": null,
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 458
   },
@@ -33764,7 +33892,7 @@
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/persist/utils/ExternalLocationUtilsTest.java",
       "text": "[AI Assisted] Both of these fail without the change in `isAtOrUnderRoot`. [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "review commented",
@@ -33774,7 +33902,7 @@
       "maintainer": true,
       "path": null,
       "text": "[AI Assisted] Thanks for the update. The merge with main covers the Azure host case, and the new tests and the upgrade note look good. One stored shape is still left out of the bucket condition, and with the three suggestions below applied, this is good to merge.",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -33784,7 +33912,7 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
       "text": "[AI Assisted] A stored location with a query or a fragment right after the bucket is not matched here, though the per-location check reads it as the bucket root. Matching it here also covers the bucket condition in `aliasCandidates`. [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -33794,7 +33922,7 @@
       "maintainer": true,
       "path": "server/src/test/java/io/unitycatalog/server/persist/utils/ExternalLocationUtilsTest.java",
       "text": "[AI Assisted] This is the case of `plainPathCannotReachManagedStorageStoredWithQueryOrFragment` with the query or the fragment right after the bucket, for `s3` and `gs`. [code]",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -33804,7 +33932,7 @@
       "maintainer": true,
       "path": "docs/server/breaking-changes.md",
       "text": "**Nit, medium probability:** Upgrade note understates what fails for an affected Iceberg table The note says an affected table or volume only loses credentials, for table, volume or path credential requests. `StorageCredentialVendorImpl.vendCredential` now runs `getClientCredentialForPath` for every `CredentialUse.CLI…",
-      "answered": false
+      "answered": true
      },
      {
       "kind": "inline comment",
@@ -33814,24 +33942,24 @@
       "maintainer": true,
       "path": "server/src/main/java/io/unitycatalog/server/persist/utils/ExternalLocationUtils.java",
       "text": "**Nit, medium probability:** Capitalized Azure authorities also select the larger lookup The comment limits the larger candidate list to escapes, queries, and fragments. `isPlainLocation` also rejects capitalized Azure authorities, so those requests **select the larger candidate list**. <details> <summary>Details</sum…",
-      "answered": false
+      "answered": true
      }
     ],
-    "stage": 4,
-    "checks": "passing",
+    "stage": 3,
+    "checks": "running",
     "review": "commented",
     "approved_by": [],
-    "last_push": "2026-12-30T09:42:34Z",
-    "updated_at": "2026-12-30T18:13:34Z",
-    "conflicts": true,
+    "last_push": "2026-12-30T19:32:34Z",
+    "updated_at": "2027-01-02T00:35:28Z",
+    "conflicts": false,
     "last_comment": {
      "who": "shba24",
      "at": "2026-12-30T17:04:05Z",
      "maintainer": true
     },
-    "state": "action",
-    "waiting_on": "you",
-    "next": "yili-db left review comments. Reply or update the PR"
+    "state": "waiting",
+    "waiting_on": "nobody",
+    "next": "Tests are running"
    },
    "id": 429
   },
@@ -47896,7 +48024,7 @@
      "lines": [
       [
        "h",
-       "@@ -150,16 +150,33 @@"
+       "@@ -171,16 +171,33 @@"
       ],
       [
        "c",
@@ -48024,7 +48152,7 @@
      "lines": [
       [
        "h",
-       "@@ -44,6 +44,10 @@"
+       "@@ -47,6 +47,10 @@"
       ],
       [
        "c",
